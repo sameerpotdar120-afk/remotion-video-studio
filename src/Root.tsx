@@ -13,9 +13,11 @@ import { CaesarThumb } from "./caesar/Thumb";
 import { Lighthouse, LIGHTHOUSE_FRAMES } from "./lighthouse/Lighthouse";
 import { CoTrial, CO_FRAMES } from "./co_trial/CoTrial";
 import { LighthouseThumb } from "./lighthouse/Thumb";
+import { COEpisode, CO_EP_FRAMES } from "./co/CO";
 
 export const Root: React.FC = () => (
   <>
+    <Composition id="CO" component={COEpisode} width={1080} height={1920} fps={30} durationInFrames={CO_EP_FRAMES} defaultProps={{ noAudio: false }} />
     <Composition id="LighthouseThumb" component={LighthouseThumb} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="CoTrial" component={CoTrial} width={1080} height={1920} fps={30} durationInFrames={CO_FRAMES} defaultProps={{ noAudio: false }} />
     <Composition id="Lighthouse" component={Lighthouse} width={1080} height={1920} fps={30} durationInFrames={LIGHTHOUSE_FRAMES} defaultProps={{ noAudio: false }} />
