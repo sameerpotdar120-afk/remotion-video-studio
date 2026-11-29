@@ -12,7 +12,9 @@ const GREEN = '#3CFF8A';
 
 // ------------------------------------------------------------------ the heartbeat
 /** beat times of the river's monitor line (the Thames alive, or the one beat of the Yamuna) */
-export const BEATS = [0.15, 0.95, 5.46, 6.2, 6.92, 7.62, 55.4, 56.2, 57.0, 57.8, 58.6, 95.7, 96.5, 97.3, 99.5, 101.9, 102.6];
+const BEAT_LIST = [0.15, 0.95, 5.46, 6.2, 6.92, 7.62, 55.4, 56.2, 57.0, 57.8, 58.6, 95.7, 96.5, 97.3, 99.5, 101.9, 102.6];
+/** plus the last beats shifted before 0, so the line at frame 0 matches the last frame (the loop) */
+export const BEATS = [...BEAT_LIST.filter((b) => b > DUR - 2).map((b) => b - DUR), ...BEAT_LIST];
 /** flatline stretches (the dead river) */
 export const FLAT: [number, number][] = [[1.0, 5.4], [36.9, 39.5], [98.16, 99.45], [100.3, 101.7]];
 const spike = (d: number) => {
@@ -341,6 +343,15 @@ export const Thames: React.FC<{ captions?: boolean; audio?: string; thumb?: bool
       {t >= 99.48 && t < 100.3 && <div style={{ position: 'absolute', right: 40, top: 160, padding: '6px 18px', borderRadius: 10, background: 'rgba(0,0,0,0.6)', fontFamily: UI, fontWeight: 800, fontSize: 40, color: '#fff' }}>कल्पना</div>}
 
       {captions && !thumb && <Captions t={t} y={what === 'split' ? 1640 : 1620} />}
+      {thumb && (
+        <>
+          <div style={{ position: 'absolute', left: 40, top: 300, fontFamily: UI, fontWeight: 800, fontSize: 70, color: '#FF5A5A', textShadow: '0 4px 14px #000' }}>यमुना · आज</div>
+          <div style={{ position: 'absolute', left: 40, top: 1140, fontFamily: UI, fontWeight: 800, fontSize: 70, color: GREEN, textShadow: '0 4px 14px #000' }}>Thames · आज</div>
+          <div style={{ position: 'absolute', left: 0, right: 0, top: 820, textAlign: 'center', transform: 'translateY(-50%)' }}>
+            <div style={{ display: 'inline-block', padding: '6px 40px 14px', borderRadius: 24, background: 'rgba(8,9,12,0.78)', border: `6px solid ${Y}`, boxShadow: `0 0 40px ${Y}88`, fontFamily: UI, fontWeight: 800, fontSize: 150, lineHeight: 1.1, color: Y }}>यमुना भी?</div>
+          </div>
+        </>
+      )}
       <div style={{ position: 'absolute', left: 20, right: 20, top: 1892, textAlign: 'center', fontFamily: LABEL, fontSize: 15, letterSpacing: 0.5, color: 'rgba(255,255,255,0.45)', whiteSpace: 'nowrap' }}>{CREDIT}</div>
     </AbsoluteFill>
   );
