@@ -173,7 +173,7 @@ THE YOUNGER SON aged 6, both with short black hair, wool sweaters. Peaceful face
 ## Already have (from the trial — DO NOT regenerate)
 BG02 windpipe · BG03 lung air sacs · BG04 blood vessel · BG05 deep-red backdrop · BG06 board texture · LG01–LG03 · RB01–RB05 · HB01, HB01b, HB02–HB05 · MO01–MO03 · FX01–FX03 · MN01–MN03.
 
-**New to generate: 61 images** (CS1, SET01–SET07 + SET01b, WL01–WL04, FM01–FM11, AG01–AG05, PR01–PR12, CO01–CO03, BR01–BR02, HT01–HT02, AR01, GA01–GA02, NS01, EY01, FX10–FX13).
+**New to generate: 57 images** (CS1, SET01–SET07 + SET01b, WL01–WL04, FM01–FM11, AG01–AG05, PR01–PR12, CO01–CO03, BR01–BR02, HT01–HT02, AR01, GA01–GA02, NS01, EY01, FX10–FX13).
 
 ---
 
@@ -244,4 +244,4 @@ BG02 windpipe · BG03 lung air sacs · BG04 blood vessel · BG05 deep-red backdr
 ---
 
 ## What to send
-One Drive folder or zip with the **61 new images** at native size, named by code. The trial pieces are already on my side.
+One Drive folder or zip with the **57 new images** at native size, named by code. The trial pieces are already on my side.
