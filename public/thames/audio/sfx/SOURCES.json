@@ -1,0 +1,127 @@
+[
+ {
+  "key": "heartbeat",
+  "archive_item": "sonniss-gdc-2019-game-audio-bundle-normalized",
+  "file": "Sound Spark LLC – Forge Sound Design Toolkit/Heart_Beat_02.wav"
+ },
+ {
+  "key": "river_flow",
+  "archive_item": "sonniss-gdc-2020-game-audio-bundle-normalized",
+  "file": "Ivo Vicic - Mountain rivers and streams/63 River_near field_LOOP 11.mp3"
+ },
+ {
+  "key": "bubbles",
+  "archive_item": "sonniss-gdc-2020-game-audio-bundle-normalized",
+  "file": "Articulated Sounds - Bubbles Water & Aquariums/LIQUID BUBBLE Sequence, Medium Force, 04.wav"
+ },
+ {
+  "key": "boat_engine",
+  "archive_item": "sonniss-gdc-2026-game-audio-bundle-normalized",
+  "file": "Epic Stock Media - Public Spaces - Basic Transportation Sounds/BOATMotr_Diesel Engine Boat Idle Steady Rpm Hum Motor Mic One 01_ESM_CPS.mp3"
+ },
+ {
+  "key": "splash_small",
+  "archive_item": "sonniss-gdc-2020-game-audio-bundle-normalized",
+  "file": "Bluezone - Splash/Bluezone_BC0256_water_splash_small_008.wav"
+ },
+ {
+  "key": "splash",
+  "archive_item": "sonniss-gdc-2020-game-audio-bundle-normalized",
+  "file": "Bluezone - Splash/Bluezone_BC0256_water_splash_008.wav"
+ },
+ {
+  "key": "cough",
+  "archive_item": "sonniss-gdc-2026-game-audio-bundle-normalized",
+  "file": "Epic Stock Media - AAA Game Character Police Officer/HMNCough_Police Officer Cough Vocal Male 11.wav"
+ },
+ {
+  "key": "walla_british",
+  "archive_item": "sonniss-gdc-2026-game-audio-bundle-normalized",
+  "file": "Jake Fielding - British Walla and Crowd/CRWDWalla_Pub Walla, Crowd, Bar, _Jake Fielding_British Walla and Crowd_14.mp3"
+ },
+ {
+  "key": "tunnel_room",
+  "archive_item": "sonniss-gdc-2018-game-audio-bundle-normalized",
+  "file": "Olivier Girardot - Underground Atmospheres/Underground atmosphere - Artificial Tunnel 3 - Loop.mp3"
+ },
+ {
+  "key": "drill",
+  "archive_item": "sonniss-gdc-2020-game-audio-bundle-normalized",
+  "file": "The Sound Pack Tree - Construction & Tools/Rotary Hammer Drill in Wall 01.wav"
+ },
+ {
+  "key": "sewer_cascade",
+  "archive_item": "sonniss-gdc-2018-game-audio-bundle-normalized",
+  "file": "Olivier Girardot - Underground Atmospheres/Sewer Cascade.wav"
+ },
+ {
+  "key": "hand_bell",
+  "archive_item": "sonniss-gdc-2024-game-audio-bundle-normalized",
+  "file": "Mechanical Wave - Sound Effects Collection/BELLHand_Metallic Bell_ 22_MWSFX_SEC.wav"
+ },
+ {
+  "key": "coins",
+  "archive_item": "sonniss-gdc-2020-game-audio-bundle-normalized",
+  "file": "The Sound Pack Tree - Money/Drop Couple of Gold Coins on Coins 03.wav"
+ },
+ {
+  "key": "stone_hit_b",
+  "archive_item": "sonniss-gdc-2020-game-audio-bundle-normalized",
+  "file": "PMSFX - Rocky Impacts/PM_RI_Source_92 Rocks Impact Hit Single Stone.wav"
+ },
+ {
+  "key": "brick_hit",
+  "archive_item": "sonniss-gdc-2020-game-audio-bundle-normalized",
+  "file": "PMSFX - Shattering Bricks/PM_SB_SOURCE_16 Impact brick rock dirt gravel single hit.wav"
+ },
+ {
+  "key": "pencil_tick",
+  "archive_item": "sonniss-gdc-2023-game-audio-bundle-normalized",
+  "file": "CB Sound Design - Essential Sounds Vol.02 Pencils/colorpencil_6.wav"
+ },
+ {
+  "key": "marker_strike",
+  "archive_item": "sonniss-gdc-2023-game-audio-bundle-normalized",
+  "file": "CB Sound Design - Essential Sounds Vol.02 Pencils/marker_2.wav"
+ },
+ {
+  "key": "paper_slide",
+  "archive_item": "sonniss-gdc-2020-game-audio-bundle-normalized",
+  "file": "SpillAudio - Paper/a4_sheet_page_sliding_001.wav"
+ },
+ {
+  "key": "shutter",
+  "archive_item": "sonniss-gdc-2020-game-audio-bundle-normalized",
+  "file": "PMSFX - Point and Shoot FUJI Cam/PM_POS_FUJI_MKH8040_149 Camera, shutter sound, photo being taken.wav"
+ },
+ {
+  "key": "counter",
+  "archive_item": "sonniss-gdc-2020-game-audio-bundle-normalized",
+  "file": "CB Sounddesign - Infographic SFX/Counter_9.wav"
+ },
+ {
+  "key": "brick_lay",
+  "archive_item": "sonniss-gdc-2020-game-audio-bundle-normalized",
+  "file": "The Sound Pack Tree - Construction & Tools/Lay Brick 15.wav"
+ },
+ {
+  "key": "crane_hoist",
+  "archive_item": "sonniss-gdc-2016-game-audio-bundle-normalized",
+  "file": "Hzandbits - Construction Ambiances/Amb,Construction,Ext,Crane,Hoisting,Various engine speeds.mp3"
+ },
+ {
+  "key": "wind_rush",
+  "archive_item": "sonniss-gdc-2026-game-audio-bundle-normalized",
+  "file": "344 Audio - Elemental Palette Designed Vol. 1/WINDDsgn_Wind, Rush, Whoosh, Long x5 01_344 Audio_Elemental Palette Designed Vol 1.wav"
+ },
+ {
+  "key": "deep_thud",
+  "archive_item": "sonniss-gdc-2019-game-audio-bundle-normalized",
+  "file": "Baxter Audio - IMPACT/10 Hit Deep Thud.wav"
+ },
+ {
+  "key": "ui_click",
+  "archive_item": "sonniss-gdc-2026-game-audio-bundle-normalized",
+  "file": "Epic Stock Media - Board Game - Sound Set Kit for Tabletop and Digital Games/UIClick_UI Button Analog Vintage Double Click Neutral Dry Press 11_ESM_BG.wav"
+ }
+]

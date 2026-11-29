@@ -1,0 +1,78 @@
+{
+ "th05_bazalgette": {
+  "w": 1254,
+  "h": 1228
+ },
+ "th17_fish": {
+  "w": 1185,
+  "h": 1075
+ },
+ "th18_seal": {
+  "w": 1070,
+  "h": 834
+ },
+ "th19_seahorse": {
+  "w": 612,
+  "h": 1174
+ },
+ "th20_shark": {
+  "w": 1231,
+  "h": 420
+ },
+ "th01a_thames_alive": {
+  "w": 2160,
+  "h": 3840
+ },
+ "th01b_thames_dead": {
+  "w": 2160,
+  "h": 3840
+ },
+ "th02_yamuna_foam": {
+  "w": 2160,
+  "h": 3840
+ },
+ "th03_victorian_outfalls": {
+  "w": 2160,
+  "h": 3840
+ },
+ "th04_parliament_stink": {
+  "w": 2160,
+  "h": 3840
+ },
+ "th06_sewer_construction": {
+  "w": 2160,
+  "h": 3840
+ },
+ "th07_thames_1957": {
+  "w": 2160,
+  "h": 3840
+ },
+ "th08_treatment_plant": {
+  "w": 2160,
+  "h": 3840
+ },
+ "th09_oxygen_boat": {
+  "w": 2160,
+  "h": 3840
+ },
+ "th10_super_sewer": {
+  "w": 2160,
+  "h": 3840
+ },
+ "th11_chhath_yamuna": {
+  "w": 2160,
+  "h": 3840
+ },
+ "th12_najafgarh_drain": {
+  "w": 2160,
+  "h": 3840
+ },
+ "th13_treated_meets_dirty": {
+  "w": 2160,
+  "h": 3840
+ },
+ "th16_yamuna_clean_imagined": {
+  "w": 2160,
+  "h": 3840
+ }
+}
