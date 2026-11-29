@@ -63,7 +63,7 @@ The whole subject inside the frame with a small margin, nothing cropped, clean s
 
 ---
 
-## ASSETS (27 images)
+## ASSETS (30 images)
 
 ### Backgrounds (no cut-out header): portrait 1024x1536
 | Code | Prompt |
@@ -129,4 +129,4 @@ The whole subject inside the frame with a small margin, nothing cropped, clean s
 - **Style:** a small white line over a big orange line, in a tall narrow bold font. I'll use a free, open-licence font close to the reference's.
 
 ## What to send
-All **27 images** (BG01–BG06, MN01–MN03, LG01–LG03, RB01–RB05, HB01, HB01b, HB02–HB05, MO01–MO03, FX01–FX03) in one Drive folder or zip, at native size.
+All **30 images** (BG01–BG06, MN01–MN03, LG01–LG03, RB01–RB05, HB01, HB01b, HB02–HB05, MO01–MO03, FX01–FX03) in one Drive folder or zip, at native size.
