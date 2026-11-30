@@ -107,11 +107,21 @@ const FX = {
   crowd: () => { const d = 2.0; const m = bandpass(noise(d, (t) => (0.6 + 0.4 * Math.sin(t * 5)) * Math.min(1, t / 0.2, (d - t) / 0.4)), 300, 2500); return m; },
   siren: () => { const d = 0.9, n = Math.round(d * SR), o = new Float32Array(n); let ph = 0; for (let i = 0; i < n; i++) { const t = i / SR, f = 700 + 500 * Math.sin(2 * Math.PI * 1.6 * t); ph += 2 * Math.PI * f / SR; o[i] = Math.sin(ph) * 0.5 * Math.min(1, t * 30, (d - t) * 6); } return o; },
   tape: () => { const d = 0.7, n = Math.round(d * SR), o = new Float32Array(n); let ph = 0; for (let i = 0; i < n; i++) { const t = i / SR, f = 420 * (1 - 0.8 * t / d); ph += 2 * Math.PI * f / SR; o[i] = (Math.sin(ph) + 0.4 * Math.sin(2 * ph)) * 0.4 * (1 - t / d); } return o; },
+  // co-mm (MM-reels style) tactile kit, all code-made
+  metal: () => { const a = tone(3200, 3000, 0.08, 45), b = tone(5150, 5000, 0.05, 70), r = tone(2400, 2380, 0.6, 5); return r.map((v, i) => v * 0.15 + (a[i] || 0) * 0.6 + (b[i] || 0) * 0.4); },
+  paper: () => bandpass(noise(0.42, (t, d) => Math.sin((Math.PI * t) / d) * (0.7 + 0.3 * Math.sin(t * 160))), 1200, 7000),
+  scratch: () => bandpass(noise(0.18, (t, d) => Math.min(1, t / 0.01) * (1 - t / d) * (0.6 + 0.4 * Math.sin(t * 420))), 1800, 6500),
+  crackle: () => { const d = 1.2, o = new Float32Array(Math.round(d * SR)); for (let k = 0; k < 26; k++) { const c = bandpass(noise(0.012, (t, dd) => 1 - t / dd), 1500, 6000); const off = Math.round(rnd() * (d - 0.02) * SR); for (let i = 0; i < c.length && off + i < o.length; i++) o[off + i] += c[i] * (0.4 + rnd()); } const lo = lowpass(noise(d, (t) => Math.min(1, t / 0.1, (d - t) / 0.2)), 300); return o.map((v, i) => v + lo[i] * 0.5); },
+  creak: () => { const d = 0.9, n = Math.round(d * SR), o = new Float32Array(n); let ph = 0; for (let i = 0; i < n; i++) { const t = i / SR, f = 180 + 90 * Math.sin(t * 7) + 40 * t; ph += 2 * Math.PI * f / SR; o[i] = (Math.sin(ph) + 0.5 * Math.sin(3 * ph)) * 0.35 * (0.6 + 0.4 * Math.sin(t * 61)) * Math.min(1, t * 20, (d - t) * 6); } return bandpass(o, 150, 2500); },
+  hiss: () => bandpass(noise(1.3, (t, d) => Math.min(1, t / 0.05) * Math.exp(-t * 1.6)), 2500, 9000),
+  slap: () => { const n = bandpass(noise(0.08, (t, d) => 1 - t / d), 600, 5000); const b = tone(180, 90, 0.1, 30); return n.map((v, i) => v + (b[i] || 0) * 0.5); },
+  flip: () => { const o = new Float32Array(Math.round(0.7 * SR)); for (let k = 0; k < 9; k++) { const c = bandpass(noise(0.015, (t, d) => 1 - t / d), 2000, 8000); const off = Math.round(k * 0.07 * SR); for (let i = 0; i < c.length; i++) o[off + i] += c[i]; } return o; },
+  breath: () => bandpass(noise(1.0, (t, d) => Math.sin((Math.PI * t) / d) ** 2), 300, 2200),
   shimmer: () => { const o = new Float32Array(Math.round(1.6 * SR)); [0, 4, 7, 12, 16].forEach((n, k) => { const b = bell(semi(n + 24), 1.2); for (let i = 0; i < b.length && i + k * 3000 < o.length; i++) o[i + k * 3000] += b[i] * 0.6; }); return o; },
 };
 // 2026-11-05 user: effects were too loud -> all about 5 dB lower
 const SFXK = 0.4;   // 2026-11-05 user (2nd time): effects still too loud → 0.56 → 0.4
-const GAIN = { whoosh: 0.35 * SFXK, coin: 0.25 * SFXK, pop: 0.12 * SFXK, thump: 0.6 * SFXK, knock: 0.35 * SFXK, tick: 0.18 * SFXK, hoof: 0.22 * SFXK, chatter: 0.12 * SFXK, bite: 0.25 * SFXK, shimmer: 0.12 * SFXK, boom: 0.9 * SFXK, hit: 0.6 * SFXK, riser: 0.35 * SFXK, swell: 0.35 * SFXK, buzz: 0.3 * SFXK, heart: 0.8 * SFXK, typing: 0.35 * SFXK, crowd: 0.25 * SFXK, siren: 0.22 * SFXK, tape: 0.4 * SFXK, crash: 0.7 * SFXK, bonk: 0.5 * SFXK, chainsaw: 0.35 * SFXK, crack: 0.6 * SFXK, thud: 0.7 * SFXK, thunder: 0.6 * SFXK, ding: 0.25 * SFXK, pop2: 0.2 * SFXK };
+const GAIN = { whoosh: 0.35 * SFXK, coin: 0.25 * SFXK, pop: 0.12 * SFXK, thump: 0.6 * SFXK, knock: 0.35 * SFXK, tick: 0.18 * SFXK, hoof: 0.22 * SFXK, chatter: 0.12 * SFXK, bite: 0.25 * SFXK, shimmer: 0.12 * SFXK, boom: 0.9 * SFXK, hit: 0.6 * SFXK, riser: 0.35 * SFXK, swell: 0.35 * SFXK, buzz: 0.3 * SFXK, heart: 0.8 * SFXK, typing: 0.35 * SFXK, crowd: 0.25 * SFXK, siren: 0.22 * SFXK, tape: 0.4 * SFXK, crash: 0.7 * SFXK, bonk: 0.5 * SFXK, chainsaw: 0.35 * SFXK, crack: 0.6 * SFXK, thud: 0.7 * SFXK, thunder: 0.6 * SFXK, ding: 0.25 * SFXK, pop2: 0.2 * SFXK, metal: 0.5 * SFXK, paper: 0.35 * SFXK, scratch: 0.22 * SFXK, crackle: 0.3 * SFXK, creak: 0.4 * SFXK, hiss: 0.35 * SFXK, slap: 0.45 * SFXK, flip: 0.3 * SFXK, breath: 0.3 * SFXK };
 for (const c of S.sfx || []) {
   const t0 = shotStart(c.shot) + (c.at || 0);
   const n = c.repeat || 1;
