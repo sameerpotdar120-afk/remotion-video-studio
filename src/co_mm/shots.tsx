@@ -13,7 +13,7 @@ const D = CUTS.map((c, i) => (CUTS[i + 1] ?? END) - c); // shot lengths; d(n) = 
 const d = (n: number) => D[n - 1];
 
 // ---------- the bedroom diorama ----------
-const Room: React.FC<{ morning?: boolean; pale?: boolean; ag?: string; co?: number; bulb?: "on" | "off" | null; fam?: string; glow?: number }> =
+export const Room: React.FC<{ morning?: boolean; pale?: boolean; ag?: string; co?: number; bulb?: "on" | "off" | null; fam?: string; glow?: number }> =
   ({ morning = false, pale = false, ag = "AG01", co = 0, bulb = null, fam, glow = 1 }) => {
     const t = useT(); const famK = fam ?? (pale ? "FM03" : morning ? "FM02" : "FM01");
     const flick = glow * (0.85 + S(t * 9) * 0.05 + S(t * 23) * 0.04);
