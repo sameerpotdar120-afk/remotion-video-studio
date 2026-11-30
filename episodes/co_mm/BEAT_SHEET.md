@@ -50,8 +50,8 @@ Camera notation: `move → target ("word")`. "new" = a new image needed (listed 
 | 28 | 56.40–57.86 | and it keeps making the gas | AND IT KEEPS / **MAKING GAS** (pink) | ROOM | CO molecules keep rising from the coals, faster | tilt up following the molecules | soft bubbling |
 | 29 | 57.86–59.54 | In a closed room | IN A / **CLOSED ROOM** (pink) | ROOM | Wide room (SET01); the door and window get red rings drawn round them (code) | pull back → whole room ("room") | 2 scratches |
 | 30 | 59.54–61.24 | there's nowhere for it to go | NOWHERE / **TO GO** (pink) | ROOM | Molecules bounce off the ceiling and walls and pile up; a faint grey haze fills the room from the top down (code) | slow push | thuds on bounces |
-| 31 | 61.24–63.78 | So with every breath, it goes in | WITH EVERY / **BREATH** (cyan) | ROOM | Father in profile (FM07, **remade MN01**); molecules drift towards his face and in on each breath (code breathing rise of the quilt) | travel molecules → face ("breath") | breath in |
-| 32 | 63.78–64.78 | Through the nose | THROUGH / **THE NOSE** (cyan) | BODY | Nose close-up (**remade MN02**) → nostril (**remade MN03**), radial zoom-blur in | zoom-through ("nose") | whoosh_riser |
+| 31 | 61.24–63.78 | So with every breath, it goes in | WITH EVERY / **BREATH** (cyan) | ROOM | Father in profile (FM07); molecules drift towards his face and in on each breath (code breathing rise of the quilt) | travel molecules → face ("breath") | breath in |
+| 32 | 63.78–64.78 | Through the nose | THROUGH / **THE NOSE** (cyan) | BODY | Nose close-up (NS01) → nostril (**remade MN03**), radial zoom-blur in | zoom-through ("nose") | whoosh_riser |
 | 33 | 64.78–66.14 | down into the lungs | DOWN INTO / **THE LUNGS** (cyan) | BODY | Fly down the airway (BG02) past the bronchial tree (LG01) to the air sacs (LG02) | travel down the airway | air rush |
 | 34 | 66.14–68.06 | and straight into the blood | STRAIGHT INTO / **THE BLOOD** (pink) | BODY | Through the air-sac wall (LG03) into the bloodstream tunnel (BG04); blood cells tumble past, near and far (parallax) | zoom-through, then depth pan | heartbeat starts |
 | 35 | 68.06–71.52 | Your blood carries oxygen using a protein called haemoglobin | BLOOD CARRIES / **OXYGEN** (cyan) → A PROTEIN / **HAEMOGLOBIN** (cyan) | BODY | O2 molecules (MO02) ride on blood cells (RB01); at 70.0 push into one cell (RB05) to reveal haemoglobin (HB01b) with O2 in its 4 pockets | push → cell, then → haemoglobin ("haemoglobin") | heartbeat, swoosh |
@@ -70,7 +70,7 @@ Camera notation: `move → target ("word")`. "new" = a new image needed (listed 
 | 48 | 102.94–106.92 | Every winter, the news reports the same thing again and again. | EVERY WINTER / **AGAIN & AGAIN** (pink) | WALNUT | Real headlines as pinned cards, one per ~0.8 s, with their sources: "Four of a family die after inhaling 'angithi' smoke in Delhi" (Lokmat Times), "Six die after inhaling toxic fumes from coal braziers in two separate incidents in Delhi" (Deccan Herald), "Amid biting cold, 6 die from suffocation due to angithis in closed rooms" (The Statesman) | pull back as the cards stack | paper slides, pin pops |
 | 49 | 106.92–109.74 | A heater or a coal pot. A closed room. | HEATER · COAL POT / **CLOSED ROOM** (pink) | MUSTARD | A heater (new) drops, then the angithi drops, then a small closed-room diorama (new, or the door SET04 as a cut-out) drops between them | reframe on each item | 3 thuds |
 | 50 | 109.74–111.94 | A family that never wakes up. | A FAMILY THAT / **NEVER WAKES UP** (pink) | ROOM | The grey morning bed (FM03); light fades almost to black | slow pull back | low boom |
-| 51 | 111.94–113.50 | **★ MUSIC SWITCH ★** So here's what to remember. | SO REMEMBER / **THIS** (lime) | EMERALD | Tilt into emerald tiles; a pinned card slides up: "What to remember" | tilt in | swoosh, ding |
+| 51 | 111.94–113.50 | So here's what to remember. | SO REMEMBER / **THIS** (lime) | EMERALD | Tilt into emerald tiles; a pinned card slides up: "What to remember" | tilt in | swoosh, ding |
 | 52 | 113.50–116.18 | Never sleep with anything burning in a closed room. | NEVER SLEEP / **WITH FIRE INSIDE** (lime) | EMERALD | The angithi drops; a red cross draws under it; a crossed-out bed icon (code) | push → angithi ("burning") | thud, scratch |
 | 53 | 116.18–117.60 | Put it out | PUT IT / **OUT** (lime) | ROOM | Water poured onto the coals, steam bursts (AG04) | push → steam | hiss |
 | 54 | 117.60–119.06 | and take it outside before bed | TAKE IT / **OUTSIDE** (lime) | ROOM | Hands carry the angithi (AG05) out of the door; a green tick draws under it | travel → door | footsteps, ding |
@@ -89,8 +89,8 @@ Camera notation: `move → target ("word")`. "new" = a new image needed (listed 
   - **14 January 2024, Alipur, Delhi:** news reports; the card quotes a real headline.
   - **"Over 200 times":** ATSDR/CDC.
   - **No invented headlines.** The montage uses real headlines with their outlets.
-- [x] **Music switch marked:** beat 51, at 111.94 s. Dark track before it, calm track after it.
-- [x] **The family looks the same in every shot.** The father close-ups MN01, MN02 and MN03 get remade from CS1.
+- [x] **No music (your call):** sound effects only, all made in code. Beat 51 still turns the tone from problem to fix, with a soft riser and a ding.
+- [x] **The family looks the same in every shot.** The trial close-ups MN01 and MN02 are dropped (FM07 and NS01 match already) and MN03 is remade from CS1 + NS01.
 
 Sources:
 - [Lokmat Times: Four of a family die after inhaling 'angithi' smoke in Delhi](https://www.lokmattimes.com/national/four-of-a-family-die-after-inhaling-angithi-smoke-in-delhi)
