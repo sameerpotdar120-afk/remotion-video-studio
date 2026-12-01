@@ -18,9 +18,13 @@ import { CoMMEpisode, CO_MM_FRAMES } from "./co_mm/CoMM";
 import { CoMMThumb } from "./co_mm/Thumb";
 import { GoldTrial, GOLD_FRAMES, GOLD_FPS } from "./gold/Gold";
 import { GoldTrial2, GOLD2_FRAMES, GOLD2_FPS } from "./gold/GoldV2";
+import { FaceQA } from "./gold/FaceQA";
+import { GoldTrial3, GOLD3_FRAMES, GOLD3_FPS } from "./gold/GoldV3";
 
 export const Root: React.FC = () => (
   <>
+    <Composition id="GoldTrial3" component={GoldTrial3} width={1080} height={1920} fps={GOLD3_FPS} durationInFrames={GOLD3_FRAMES} defaultProps={{ noAudio: false }} />
+    <Composition id="GoldFaceQA" component={FaceQA} width={1080} height={1920} fps={24} durationInFrames={1} defaultProps={{ k: "SM01" }} />
     <Composition id="GoldTrial2" component={GoldTrial2} width={1080} height={1920} fps={GOLD2_FPS} durationInFrames={GOLD2_FRAMES} defaultProps={{ noAudio: false }} />
     <Composition id="GoldTrial" component={GoldTrial} width={1080} height={1920} fps={GOLD_FPS} durationInFrames={GOLD_FRAMES} defaultProps={{ noAudio: false }} />
     <Composition id="CoMMThumb" component={CoMMThumb} width={1080} height={1920} fps={30} durationInFrames={1} />

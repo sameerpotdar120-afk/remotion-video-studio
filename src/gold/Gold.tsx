@@ -132,7 +132,7 @@ export const TownWorld: React.FC<{ t: number }> = ({ t }) => {
   return <>
     <Img src={src("BG03")} style={{ position: "absolute", left: -900, top: 0, width: 2880, height: 1920 }} />
     <Actor k={t < 9.8 ? "TF04" : "TF05"} x={60} y={1740} h={980} eyes={{ seed: 31, lookX: -0.7, mood: t < 9.8 ? "confused" : "smug" }} mouth={t < 9.8 ? "rest" : "grin"} shadow={0.5} />
-    <Actor k={trio} x={720} y={1760} h={1180} eyes={{ seed: 41 }} eyesEach={eyesEach} mouthEach={trio === "TF02" ? ["smirk", "O", "frown"] : trio === "TF03" ? ["frown", "chew", "smirk"] : ["frown", "rest", "frown"]} shadow={0.5} />
+    <Actor k={trio} x={720} y={1760} h={1180} eyes={{ seed: 41 }} eyesEach={eyesEach} mouthEach={trio === "TF02" ? ["smirk", null, "frown"] : trio === "TF03" ? ["frown", "chew", "smirk"] : ["frown", "rest", "frown"]} shadow={0.5} />
   </>;
 };
 export const CAM_D: CK[] = [[8.16, -350, 1160, 1.08], [8.48, 560, 1160, 1.05, easeOut], [10.9, 640, 1060, 1.2]];
