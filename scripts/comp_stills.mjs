@@ -14,7 +14,7 @@ const opts = fs.existsSync(CHROME) ? { browserExecutable: CHROME } : {};
 const composition = await selectComposition({ serveUrl, id, inputProps, ...opts });
 fs.mkdirSync(out, { recursive: true });
 for (const t of ts) {
-  const frame = Math.min(composition.durationInFrames - 1, Math.round(t * 30));
+  const frame = Math.min(composition.durationInFrames - 1, Math.round(t * composition.fps));
   const o = `${out}/f${String(frame).padStart(4, "0")}.jpg`;
   await renderStill({ serveUrl, composition, frame, output: o, inputProps, scale, imageFormat: "jpeg", jpegQuality: 85, ...opts });
 }

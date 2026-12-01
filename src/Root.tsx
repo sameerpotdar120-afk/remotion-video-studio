@@ -16,9 +16,11 @@ import { LighthouseThumb } from "./lighthouse/Thumb";
 import { COEpisode, CO_EP_FRAMES } from "./co/CO";
 import { CoMMEpisode, CO_MM_FRAMES } from "./co_mm/CoMM";
 import { CoMMThumb } from "./co_mm/Thumb";
+import { GoldTrial, GOLD_FRAMES, GOLD_FPS } from "./gold/Gold";
 
 export const Root: React.FC = () => (
   <>
+    <Composition id="GoldTrial" component={GoldTrial} width={1080} height={1920} fps={GOLD_FPS} durationInFrames={GOLD_FRAMES} defaultProps={{ noAudio: false }} />
     <Composition id="CoMMThumb" component={CoMMThumb} width={1080} height={1920} fps={30} durationInFrames={1} />
     <Composition id="CoMM" component={CoMMEpisode} width={1080} height={1920} fps={30} durationInFrames={CO_MM_FRAMES} defaultProps={{ noAudio: false }} />
     <Composition id="CO" component={COEpisode} width={1080} height={1920} fps={30} durationInFrames={CO_EP_FRAMES} defaultProps={{ noAudio: false }} />
