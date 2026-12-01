@@ -76,7 +76,7 @@ export const WindowWorld: React.FC<{ t: number }> = ({ t }) => {
   const fall = clamp((t - 7.32) / 0.55);
   return <>
     <Img src={src("BG01")} style={{ position: "absolute", left: -500, top: -260, width: 2100, height: 1400, filter: "blur(3px) brightness(0.75)" }} />
-    <Actor k="SM04" x={760} y={1060} h={760} eyes={{ mood: "happy", seed: 4, lookX: -0.3 }} mouth="smirk" sy={1 + Math.sin(t * 9) * 0.004} filter="blur(0.8px)" />
+    <Actor k="SM04" x={760} y={1060} h={760} eyes={{ seed: 4, lookX: -0.3, lid: 0.2 }} mouth="smirk" sy={1 + Math.sin(t * 9) * 0.004} filter="blur(0.8px)" />
     <div style={{ position: "absolute", left: -40, top: 690, width: 1160, height: 160, background: "linear-gradient(#7a4a22,#4a2a12)", boxShadow: "0 -6px 18px rgba(0,0,0,0.4)" }} />
     {t > 5.75 ? <Im k="PR02" x={230} y={-500 + (560 + 500) * st} w={300} /> : null}
     {t > 6.42 ? <Im k="PR04" x={880} y={-500 + (560 + 500) * br} w={250} /> : null}

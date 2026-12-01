@@ -72,7 +72,7 @@ const DeskWorld: React.FC<{ t: number }> = ({ t }) => {
       <div style={{ ...hand, left: 640, top: 1450, fontSize: 34, fontWeight: 700, fontStyle: "normal", letterSpacing: "0.08em" }}>SOLD</div>
       {[0, 1, 2].map((i) => t > 7.52 + i * 0.07 ? <div key={i} style={{ ...hand, left: 672, top: 1508 + i * 78, fontSize: 58, color: "#7a1a12" }}>0</div> : null)}
     </div> : null}
-    <Ring x={688} y={1640} rx={75} ry={160} at={7.62} width={9} />
+    <Ring x={688} y={1640} rx={75} ry={160} at={9.71} width={9} />   {/* Ring runs on composition time (9.71 s = v2's 7.62 after the warp) */}
     {web > 0 ? <Im k="FX04" x={300} y={980} w={420} opacity={web * 0.75} /> : null}
     <Im k="FX05" x={540 + S(t * 0.7) * 40} y={900} w={1000} opacity={0.35} blend="screen" />
   </>;
