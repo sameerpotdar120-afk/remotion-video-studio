@@ -64,7 +64,7 @@ const Mustard: React.FC<{ t: number }> = ({ t }) => {
         <div style={{ position: "absolute", left: -75, top: 150, width: 150, textAlign: "center", fontFamily: "Georgia, serif", fontWeight: 700, fontSize: 52, color: t < 85.48 ? "#3a2412" : "#a3121a",
           transform: `scaleY(${t > 85.3 && t < 85.6 ? Math.abs(Math.cos((t - 85.3) / 0.3 * Math.PI)) : 1})` }}>{t < 85.45 ? "20¢" : "$15"}</div>
       </div> : null}
-      <FlapPlate x={540} y={1650} text="75" unit="TIMES THE PRICE" at={86.9} size={200} />
+      <FlapPlate x={540} y={1610} text="75" unit="TIMES THE PRICE" at={86.9} size={200} />
     </>}
     <Im k="FX05" x={540 + S(t * 0.7) * 40} y={900} w={1000} opacity={0.32} blend="screen" />
   </>;

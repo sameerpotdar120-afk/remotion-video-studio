@@ -158,7 +158,7 @@ export const FlapPlate: React.FC<{ x: number; y: number; text: string; unit: str
           <span style={{ fontFamily: ANTON, fontSize: size * 0.82, color: "#F6EAD2", filter: blur ? "blur(3px)" : "none", transform: blur ? `translateY(${((t * 30 + i) % 1) * 30 - 15}px)` : "none" }}>{show}</span>
           <div style={{ position: "absolute", left: 0, right: 0, top: "50%", height: 3, background: "rgba(0,0,0,0.65)" }} /></div>; })}
     </div>
-    <div style={{ fontFamily: ANTON, fontSize: size * 0.34, color: "#C8202B", textAlign: "center", marginTop: 14, letterSpacing: "0.06em" }}>{unit}</div>
+    <div style={{ fontFamily: ANTON, fontSize: size * 0.34, color: "#C8202B", textAlign: "center", marginTop: 14, letterSpacing: "0.06em", whiteSpace: "nowrap" }}>{unit}</div>
   </div>;
 };
 // brass date plate: 14 | JANUARY | 2024, month tile red; tiles flip in
