@@ -11,9 +11,9 @@
 | 5 | One morning, he walks into the middle of the street, lifts the bottle high, and shouts, "Gold! Gold from the American River!" | STORY: he strides into the middle of the street and lifts the bottle; a sun glint |
 | 6 | The town laughs. His neighbour laughs loudest of all. "The only gold around here is the sunset!" | STORY: the crowd laughing; the neighbour (spiky-haired townsman) laughing loudest |
 | 7 | So he pulls the cork, and tips it. Gold dust pours into his palm. | STORY: close-up of his hand: the cork pops, gold dust pours into his palm; 3D: inside the bottle, dust swirling |
-| 8 | This is San Francisco, 1848. News crawls in by horse, and gold rumours come and go. Nobody runs for a rumour. They run for proof. And the proof is shining in his hand. | DESK: brass date plate 1848 SAN FRANCISCO; a rider brings news; rumour cards drop and are crossed out; then the glowing palm |
-| 9 | Up the river, men are scraping gold out with knives and spoons. And the only store on the road there is his. | 3D: dive into the river (cross-section) to men scraping gravel with knives and spoons; STORY: the road with only his store on it |
-| 10 | The neighbour is still laughing when the first man runs. Then ten more. Then the neighbour. | STORY: the neighbour still laughing as one man runs, then ten, then the neighbour himself |
+| 8 | In 1848, news reaches town on horseback, weeks late, and gold stories turn out to be fake all the time. People don't move for a story. They move when they see it. And now they can see it, glittering in his hand. | DESK: brass date plate 1848 SAN FRANCISCO; a rider brings news; rumour cards drop and are crossed out; then the glowing palm |
+| 9 | Up the river, miners are digging it out with anything they've got, even knives and spoons. And the one store on the trail to the river belongs to him. | 3D: dive into the river (cross-section) to men scraping gravel with knives and spoons; STORY: the road with only his store on it |
+| 10 | One man grabs his hat and sprints for the river while the neighbour is still laughing. Ten more follow him. And then, the neighbour. | STORY: the neighbour still laughing as one man runs, then ten, then the neighbour himself |
 | 11 | Within days, the town is almost empty, and nearly everyone stops at his store on the way out. | STORY: long pan down the emptying street to a queue at his store |
 | 12 | A pan that reportedly cost him twenty cents now sells for fifteen dollars. Seventy-five times what he paid. | DESK: a 20c price tag flips to $15; flip counter rolls to x75 |
 | 13 | He becomes California's first millionaire, without ever lifting a shovel. | STORY: him behind a counter stacked with gold bars; DESK: source card |
@@ -41,9 +41,9 @@ Here's what they don't know. Up the river, at his other store, the miners have s
 One morning, he walks into the middle of the street, lifts the bottle high, and shouts, "Gold! Gold from the American River!"
 The town laughs. His neighbour laughs loudest of all. "The only gold around here is the sunset!"
 So he pulls the cork, and tips it. Gold dust pours into his palm.
-This is San Francisco, 1848. News crawls in by horse, and gold rumours come and go. Nobody runs for a rumour. They run for proof. And the proof is shining in his hand.
-Up the river, men are scraping gold out with knives and spoons. And the only store on the road there is his.
-The neighbour is still laughing when the first man runs. Then ten more. Then the neighbour.
+In 1848, news reaches town on horseback, weeks late, and gold stories turn out to be fake all the time. People don't move for a story. They move when they see it. And now they can see it, glittering in his hand.
+Up the river, miners are digging it out with anything they've got, even knives and spoons. And the one store on the trail to the river belongs to him.
+One man grabs his hat and sprints for the river while the neighbour is still laughing. Ten more follow him. And then, the neighbour.
 Within days, the town is almost empty, and nearly everyone stops at his store on the way out.
 A pan that reportedly cost him twenty cents now sells for fifteen dollars. Seventy-five times what he paid.
 He becomes California's first millionaire, without ever lifting a shovel.
