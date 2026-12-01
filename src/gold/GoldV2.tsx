@@ -54,12 +54,12 @@ const DeskWorld: React.FC<{ t: number }> = ({ t }) => {
   return <>
     {[-1080, 0, 1080].map((x, i) => <Img key={i} src={src("MM01")} style={{ position: "absolute", left: x, top: 0, width: 1080, height: 1920, transform: i === 1 ? undefined : "scaleX(-1)" }} />)}
     {/* pans */}
-    {t > 5.82 ? <><Im k="PR02" x={310} y={-600 + (1050 + 600) * drop(5.82)} w={420} />
-      <div style={{ position: "absolute", left: 306, top: 840, transformOrigin: "50% 0%", transform: `rotate(${swing(6.14)}deg)` }}><Im k="PR08" x={0} y={95} w={95} /></div></> : null}
+    {t > 5.82 ? <Im k="PR02" x={310} y={-600 + (1050 + 600) * drop(5.82)} w={420} /> : null}
+    {t > 6.14 ? <><div style={{ position: "absolute", left: 306, top: 840, transformOrigin: "50% 0%", transform: `rotate(${swing(6.14)}deg)` }}><Im k="PR08" x={0} y={95} w={95} /></div></> : null}
     {/* pickaxes, crossed */}
     {t > 6.46 ? <Im k="PR07" x={770} y={-600 + (1060 + 600) * drop(6.46)} w={430} rot={10} /> : null}
     {t > 6.6 ? <Im k="PR07" x={800} y={-600 + (1090 + 600) * drop(6.6)} w={430} rot={-75} /> : null}
-    {t > 6.6 ? <div style={{ position: "absolute", left: 840, top: 860, transformOrigin: "50% 0%", transform: `rotate(${swing(6.92)}deg)` }}><Im k="PR08" x={0} y={95} w={95} /></div> : null}
+    {t > 6.92 ? <div style={{ position: "absolute", left: 840, top: 860, transformOrigin: "50% 0%", transform: `rotate(${swing(6.92)}deg)` }}><Im k="PR08" x={0} y={95} w={95} /></div> : null}
     {/* nobody is buying: the ledger slides up, its SOLD column stays at zero */}
     {t > 7.32 ? <div style={{ position: "absolute", left: 0, top: (1 - led) * 700 }}>
       <Im k="PR09" x={540} y={1640} w={720} />
