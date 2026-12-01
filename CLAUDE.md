@@ -74,6 +74,13 @@ session picks it up. If the plugin is not loaded, run `claude plugin marketplace
 - Optional local tools it can use: whisper-cpp for word timing (build from source), Kokoro TTS and MusicGen (not
   needed: the VO is the creator's and the music is Mixkit).
 
+## Editing kit (creator, Dec 1)
+
+The full package now: GPT images and props from the creator, Veo video clips from the creator (real motion, e.g.
+battles, crowds, map-to-scene morphs), and everything else built here in code (maps, outlines, fills, cut-outs,
+parallax, 3D props, kinetic type, SFX). Label Veo clips "AI video" like the images. The style references are
+`docs/refs/russian_empire_analysis.md` and `docs/refs/style_samples_analysis.md`.
+
 ## Upload queue
 
 The current topic queue is `exports/week_plan_oct12-18.md`. When the creator asks "what's next?" (usually after a render),
