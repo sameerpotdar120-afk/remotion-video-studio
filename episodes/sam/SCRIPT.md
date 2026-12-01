@@ -13,7 +13,7 @@
 - **3D:** inside views.
 - **DESK:** MM props, ledger, counters and cards, with Anton titles.
 
-**Length:** 287 words, about 115 s at 150 wpm, or about 96 s at your usual pace (about 3 words a second).
+**Length:** 270 words, about 108 s at 150 wpm, or about 90 s at your usual pace (about 3 words a second).
 
 ---
 
