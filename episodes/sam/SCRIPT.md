@@ -1,6 +1,6 @@
 # The Man Who Sold the Shovels: script v2 (follows the reference's story beat by beat, our own words, no names)
 
-**Hook A** (67, WORKABLE, The Impossible Claim). 268 words, about 107 s at 150 wpm.
+**Hook A** (67, WORKABLE, The Impossible Claim). 292 words, about 117 s at 150 wpm (about 100–110 s at a natural narrator pace).
 
 | # | VO | ON SCREEN |
 |---|---|---|
