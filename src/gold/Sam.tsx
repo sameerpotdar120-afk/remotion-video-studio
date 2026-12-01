@@ -136,8 +136,8 @@ const Street: React.FC<{ t: number }> = ({ t }) => {
       <Actor k="TF11" x={runL(76.9)} y={1790} h={900} eyes={{ seed: 93, mood: "shock" }} mouth="O" shadow={0.4} />
     </> : null}
     {t > 78.5 && t < 82 ? <>
+      <Actor k="SM07" x={-456} y={1530} h={720} eyes={SMUG} mouth="grin" shadow={0.45} />
       <Actor k="CR01" x={-60} y={1790} h={560} eyes={null} mouth={null} />
-      <Actor k="SM07" x={-456} y={1505} h={720} eyes={SMUG} mouth="grin" />
       <Actor k={["MN07", "MN08"]} fps={7} x={2000 - 1700 * clamp((t - 79.0) / 1.6)} y={1800} h={980} eyes={{ seed: 21 }} mouth="grin" shadow={0.4} />
     </> : null}
   </>;
@@ -159,7 +159,7 @@ const Hands: React.FC<{ t: number }> = ({ t }) => {
 const Post: React.FC<{ t: number }> = ({ t }) => <>
   <Plate k="BG06" />
   {t < 30 ? <Actor k="MN09" x={250} y={1990} h={1050} eyes={{ seed: 21, lookX: 0.4 }} mouth="grin" />
-    : <Actor k="SM06" x={1000} y={1190} h={640} eyes={SMUG} mouth="smirk" />}
+    : <Actor k="SM06" x={1000} y={1235} h={640} eyes={SMUG} mouth="smirk" shadow={0.5} />}
 </>;
 
 // --- the river diggings (BG07) ---
