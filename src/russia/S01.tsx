@@ -307,6 +307,9 @@ const Snow: React.FC<{ t: number; amt: number }> = ({ t, amt }) => {
   );
 };
 
+/** the board camera on scene 1's last frame (10.6 s), where scene 2 picks up */
+export const S01_END_CAM = (): Cam => { const r = rider(10.6); return camFollow(KEYS, 10.6, r[0], r[1]); };
+
 export const S01: React.FC = () => {
   useFonts();
   const f = useCurrentFrame();

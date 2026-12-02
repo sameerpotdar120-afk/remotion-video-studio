@@ -35,9 +35,11 @@ OUT = ROOT / "public" / "russia" / "maps"
 uk.ImageFilter.UnsharpMask = lambda **k: ImageFilter.GaussianBlur(0.5)  # type: ignore[attr-defined]
 
 PLATES = [  # name, satellite zoom, dem zoom, lon0, lon1, lat0, lat1
-    ("asia", 6, 4, 18.0, 150.0, -6.0, 66.0),
+    ("asia", 6, 4, -15.0, 150.0, -6.0, 70.0),
     ("steppe", 8, 6, 36.0, 64.0, 42.0, 56.0),
     ("india", 7, 5, 60.0, 98.0, 5.0, 38.0),
+    ("paris", 8, 6, -2.0, 7.0, 46.0, 51.5),
+    ("moscow", 10, 8, 36.6, 38.7, 55.25, 56.25),
 ]
 PLACES = {  # lon, lat
     "don": (40.10, 47.42), "volga": (46.0, 51.5), "orenburg": (55.10, 51.77), "khiva": (60.36, 41.38),
@@ -113,8 +115,29 @@ def main() -> None:
     # Bangladesh and Burma joined. Ceylon (a separate crown colony), Nepal and Bhutan stay outside.
     bi = unary_union([C[n] for n in ("India", "Pakistan", "Bangladesh", "Myanmar")]).buffer(0.02).buffer(-0.02)
     geo["british_india1914"] = rings(bi, 0.01, 0.05)
+
+    # Napoleon's Europe, 1812 (simplified from modern countries; an illustration, noted in the credits)
+    def cl(n, *boxes):
+        g = C[n]
+        return unary_union([g.intersection(box(*bx)) for bx in boxes]) if boxes else g
+    fr = unary_union([C["France"], C["Belgium"], C["Netherlands"], C["Luxembourg"],
+                      cl("Germany", (5.8, 49.0, 7.4, 51.9), (5.8, 52.3, 11.0, 55.2)),              # left bank of the Rhine, the North Sea coast
+                      cl("Italy", (6.6, 43.7, 8.6, 46.6), (8.6, 41.2, 13.5, 44.3)),                # Piedmont and Liguria; Tuscany, Umbria, Lazio
+                      cl("Spain", (0.15, 40.5, 3.4, 42.9)),                                        # Catalonia
+                      C["Slovenia"], cl("Croatia", (13.4, 42.3, 17.6, 46.0))])                     # the Illyrian provinces
+    fr = fr.buffer(0.03).buffer(-0.03)
+    allies = unary_union([C[n] for n in ("Spain", "Germany", "Austria", "Switzerland", "Italy", "Denmark", "Norway",
+                                         "Czechia", "Slovakia", "Hungary", "Croatia", "Portugal")]
+                         + [cl("Poland", (15.5, 49.9, 23.9, 53.4)),                               # the Duchy of Warsaw
+                            cl("Russia", (19.5, 54.3, 22.95, 55.35))])                             # East Prussia
+    allies = allies.difference(fr).difference(C["Portugal"]).buffer(0)
+    geo["fr_empire1812"] = rings(fr, 0.01, 0.01)
+    geo["fr_allies1812"] = rings(allies, 0.01, 0.01)
+    ru12 = unary_union([ru, C["Finland"], C["Moldova"]]).buffer(0.02).buffer(-0.02)
+    geo["russia1812"] = rings(ru12, 0.02, 0.05)
+    for k, v in {"paris": (2.35, 48.86), "neman": (23.9, 54.9), "smolensk": (32.05, 54.78), "borodino": (35.82, 55.52)}.items():
+        PLACES[k] = v
     # the subcontinent's other states, as one soft region for context (the rest of India's official boundary)
-    geo["places"] = {k: [round(mx(a)), round(my(b))] for k, (a, b) in PLACES.items()}
     geo["route_march"] = ml([PLACES[k] for k in ROUTE_MARCH])
     plan = LineString([PLACES[k] for k in ROUTE_PLAN])
     geo["route_plan"] = ml(plan.coords)
@@ -128,6 +151,7 @@ def main() -> None:
         if n in want:
             lines.setdefault(n, []).extend([LineString(s.points[a:b]) for a, b in zip(list(s.parts), list(s.parts[1:]) + [len(s.points)])])
     geo["rivers"] = {n: [ml(l.simplify(0.01).coords) for l in ls if l.length > 0.3] for n, ls in lines.items()}
+    geo["places"] = {k: [round(mx(a)), round(my(b))] for k, (a, b) in PLACES.items()}
     gj.parent.mkdir(parents=True, exist_ok=True)
     gj.write_text(json.dumps(geo, separators=(",", ":")))
     print("geo kB", gj.stat().st_size // 1024, "rivers", {k: len(v) for k, v in geo["rivers"].items()})

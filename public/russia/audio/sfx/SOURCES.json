@@ -54,5 +54,41 @@
  "ratchet": {
   "bundle": "sonniss-gdc-2023-game-audio-bundle-normalized",
   "path": "344 Audio - Nuts And Bolts/Ratchet Clicking, Spin Once To Slow, Spin Twice To Slow, Spin Intermittent.flac"
+ },
+ "steps_loop": {
+  "bundle": "sonniss-gdc-2019-game-audio-bundle-normalized",
+  "path": "PMSFX - STEPS Dirt & Gravel/PM_SDNG_Stereo_Walk_Seamless_Loop_1.flac"
+ },
+ "army_gear": {
+  "bundle": "sonniss-gdc-2017-game-audio-bundle-normalized",
+  "path": "Joshua Reinhardt - Ultimate Cloth and Prop Collection/PR ARMY GEAR ROOM_WALK_C414.flac"
+ },
+ "rumble": {
+  "bundle": "sonniss-gdc-2020-game-audio-bundle-normalized",
+  "path": "344 Audio - Trailer Instruments Designed/LFE Rumble 3.flac"
+ },
+ "fire_big": {
+  "bundle": "sonniss-gdc-2018-game-audio-bundle-normalized",
+  "path": "Pole Position - The Burning House Library/Burning_House_t2_Fire_high_intensity_with_sizzling_and_some_debris_RE50_1.flac"
+ },
+ "fire_low": {
+  "bundle": "sonniss-gdc-2018-game-audio-bundle-normalized",
+  "path": "Pole Position - The Burning House Library/Burning_House_t4_Fire_low_intensity_with_crackling_MKH8060.flac"
+ },
+ "timber_fall": {
+  "bundle": "sonniss-gdc-2024-game-audio-bundle-normalized",
+  "path": "Mechanical Wave - Lumberjack/WOODBrk_Tree Crack and Fall-13_MWSFX_TJ.flac"
+ },
+ "debris": {
+  "bundle": "sonniss-gdc-2019-game-audio-bundle-normalized",
+  "path": "Matt Script - You Me & Debris/impact_wood_debris_fall_hit_02.flac"
+ },
+ "crickets": {
+  "bundle": "sonniss-gdc-2020-game-audio-bundle-normalized",
+  "path": "justsoundeffects - Crickets and Cicadas/JSE_Single Cricket Night Countryside Italy_05.flac"
+ },
+ "fire_ignite": {
+  "bundle": "sonniss-gdc-2018-game-audio-bundle-normalized",
+  "path": "Gregor Quendel \u2013 Designed Fire/Designed Fire - Impacts - Large, ignition 03.flac"
  }
 }
