@@ -14,7 +14,6 @@ import numpy as np
 from scipy.signal import butter, sosfilt
 
 SR = 48000
-VO_GAIN = 10 ** (9.7 / 20)
 
 
 def load(path):
@@ -94,11 +93,24 @@ def place(out, a, at, gain_db, pan, fi, fo, envpts):
     out[i:j] += a[: j - i]
 
 
+def lufs(a):
+    """integrated loudness (EBU R128) of a stereo float buffer, via ffmpeg"""
+    raw = subprocess.run(["ffmpeg", "-nostats", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", "-af", "ebur128", "-f", "null", "-"],
+                         input=a.astype(np.float32).tobytes(), capture_output=True).stderr.decode()
+    line = [l for l in raw.splitlines() if l.strip().startswith("I:")][-1]
+    return float(line.split()[1])
+
+
+VO_LUFS = -15.0       # the voice, fixed for the whole film
+SFX_BELOW = 11.0      # the effects bus sits this many LU under the voice
+DUCK_DB = 6.0         # and ducks this much more while the narrator speaks
+
+
 def main():
     scene, vo_path, sfx_dir, dst = int(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4]
     sc = SCENES[scene]
     n = int(sc["dur"] * SR)
-    out = np.zeros((n, 2), np.float32)
+    sfx = np.zeros((n, 2), np.float32)
     bank = {}
     for src, at, off, ln, gdb, fi, fo, hp, lp, pan, envpts in sc["cues"]:
         if src not in bank:
@@ -108,14 +120,24 @@ def main():
         # set the cut to its level: peak for transients, RMS for everything else
         ref = np.abs(a).max() if src in PEAKY else np.sqrt((a ** 2).mean())
         a = a / max(ref, 1e-6)
-        place(out, a, at, gdb, pan, fi, fo, envpts)
-    # the freeze (scene 1): everything but the wind stops dead at 10.1 s
-    vo = load(vo_path)
+        place(sfx, a, at, gdb, pan, fi, fo, envpts)
+    # the voice bus, at a fixed loudness for the whole film (measured on the full VO, so every scene matches)
+    vo_full = load(vo_path)
+    vo_gain = 10 ** ((VO_LUFS - lufs(vo_full)) / 20)
     v0, v1 = sc["vo"]
-    seg = vo[int(v0 * SR): int(v1 * SR)] * VO_GAIN
-    out[: len(seg)] += seg
-    # a peak limiter (5 ms look-around, 120 ms release) instead of turning the whole scene down
+    vo = np.zeros((n, 2), np.float32)
+    seg = vo_full[int(v0 * SR): int(v1 * SR)] * vo_gain
+    vo[: len(seg)] = seg[:n]
+    # the effects bus: trimmed to sit SFX_BELOW under the voice, then ducked under the words
     from scipy.ndimage import maximum_filter1d, uniform_filter1d
+    sfx *= 10 ** ((VO_LUFS - SFX_BELOW - lufs(sfx)) / 20)
+    venv = uniform_filter1d(np.abs(vo).max(axis=1), size=int(0.03 * SR))
+    speaking = (maximum_filter1d(venv, size=int(0.25 * SR)) > 0.02).astype(np.float32)
+    speaking = uniform_filter1d(speaking, size=int(0.18 * SR))           # smooth attack and release
+    duck = 10 ** (-DUCK_DB * speaking / 20)
+    sfx *= duck[:, None].astype(np.float32)
+    out = vo + sfx
+    # a peak limiter (5 ms look-around, 120 ms release)
     peak = float(np.abs(out).max())
     lvl = maximum_filter1d(np.abs(out).max(axis=1), size=int(0.005 * SR))
     g = np.minimum(1.0, 0.84 / np.maximum(lvl, 1e-6))
@@ -125,7 +147,7 @@ def main():
     out.astype(np.float32).tofile(raw)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", raw, "-c:a", "pcm_s24le", dst], check=True)
     subprocess.run(["rm", "-f", raw])
-    print("scene", scene, "peak", round(float(peak), 3), "->", dst)
+    print(f"scene {scene}: voice {lufs(vo):.1f} LUFS, effects {lufs(sfx):.1f} LUFS (ducked), mix {lufs(out):.1f} LUFS, peak before limiter {peak:.2f} -> {dst}")
 
 
 if __name__ == "__main__":
