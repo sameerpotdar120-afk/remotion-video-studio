@@ -81,6 +81,19 @@ battles, crowds, map-to-scene morphs), and everything else built here in code (m
 parallax, 3D props, kinetic type, SFX). Label Veo clips "AI video" like the images. The style references are
 `docs/refs/russian_empire_analysis.md` and `docs/refs/style_samples_analysis.md`.
 
+Veo never makes real people (Napoleon, tsars, generals): they come only from the creator's GPT images, built into 2.5D
+layered shots in code (cut-out layers, parallax camera, depth of field, smoke/dust/snow on top, on-screen text that
+fades in word by word in the world). A GPT character reference image comes first; later images of that person attach it.
+
+Every transition into a video or an image goes THROUGH THE MAP (creator, Dec 2: "studio style documentary"): the
+tabletop board, the camera zooming into the place, then a smart change into the footage; and back out into the map
+after it. No hard cuts to footage. Rotate three moves: (1) pop-up: the image/clip stands up out of its place on the
+board like a pop-up book page and the camera pushes into it (folds back down on the way out); (2) dive and dissolve:
+the camera dives into the place and the map's terrain melts into the image's matching ground through the scene's own
+element (snow, smoke, dust, fire); (3) Veo morph for the biggest moments: we render the exact map frame as Veo's first
+frame and the clip's first frame as its last frame. The only exception so far: scene 1 opens on video at frame 0 (the
+hook) and exits into the map.
+
 ## Upload queue
 
 The current topic queue is `exports/week_plan_oct12-18.md`. When the creator asks "what's next?" (usually after a render),
