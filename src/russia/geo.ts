@@ -17,7 +17,7 @@ export const GEO = GEOJ as unknown as {
 };
 
 export const W = 1920, H = 1080;          // design frame (rendered at --scale=2 for 4K)
-export const CW = 4800, CH = 3200;        // the board canvas
+export const CW = 8400, CH = 3400;        // the board canvas (wide, so its side edges never show)
 export const PERSP = 1700;                // CSS perspective (px)
 
 const R = 6378137;

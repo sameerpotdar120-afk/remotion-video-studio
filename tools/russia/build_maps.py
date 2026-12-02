@@ -35,7 +35,7 @@ OUT = ROOT / "public" / "russia" / "maps"
 uk.ImageFilter.UnsharpMask = lambda **k: ImageFilter.GaussianBlur(0.5)  # type: ignore[attr-defined]
 
 PLATES = [  # name, satellite zoom, dem zoom, lon0, lon1, lat0, lat1
-    ("asia", 6, 4, 22.0, 116.0, -2.0, 62.0),
+    ("asia", 6, 4, 18.0, 150.0, -6.0, 66.0),
     ("steppe", 8, 6, 36.0, 64.0, 42.0, 56.0),
     ("india", 7, 5, 60.0, 98.0, 5.0, 38.0),
 ]

@@ -23,8 +23,8 @@ const KEYS: FKey[] = [
   [4.5, 300, 60, 800, 760],
   [6.5, 900, 50, 660, 520],
   [8.7, 2600, 38, 540, 250],
-  [10.6, 6000, 30, 470, 165],
-  [11.0, 6080, 30, 468, 164],
+  [10.6, 6500, 30, 470, 150],
+  [11.0, 6580, 30, 468, 149],
 ];
 /** the riders' ground point: from beyond the Volga toward Orenburg, then frozen */
 const rider = (t: number) => {
@@ -182,7 +182,8 @@ const Overlays: React.FC<{ c: Cam; t: number }> = ({ c, t }) => {
   const flatDir: [number, number] = [ibx - rbx, (iby - rby) * Math.cos((c.tilt * Math.PI) / 180)];
   const visible = ip.s > 0 && ip.s < 6 && ip.x > 110 && ip.x < W - 110 && ip.y > 110 && ip.y < H - 110;
   const ep = visible ? { x: ip.x, y: ip.y, on: true } : edgePoint(rp.x, rp.y, ip.x, ip.y, 110, flatDir);
-  const mk = win(t, T.bharat + 0.2, T.bharat2 + 0.2, 0.35, 0.4);
+  // the marker hands over to the planned route once the route line reaches the screen edge
+  const mk = win(t, T.bharat + 0.2, T.steppe + 1.0, 0.35, 0.4);
   // the strike arrow
   const aP = easeOut((t - T.hamle) / 0.45), aO = win(t, T.hamle, 5.6, 0.05, 0.6);
   const ax0 = rp.x + 40, ay0 = rp.y - 20, cxp = (ax0 + ep.x) / 2 + 120, cyp = Math.min(ax0, ep.y) - 60;
@@ -252,7 +253,7 @@ const Overlays: React.FC<{ c: Cam; t: number }> = ({ c, t }) => {
       )}
       {/* the planned route's stops */}
       {cities.map(([hi, en, lon, lat, d]) => { const p = projLL(c, lon, lat); return <Label key={en} x={p.x + 18} y={p.y - 34} hi={hi} en={en} size={30} anchor="l" o={clamp01((pDraw - d) / 0.12) * win(t, 0, 10.9, 0.1, 0.3)} />; })}
-      <Label x={(projLL(c, 61.5, 44.5)).x} y={(projLL(c, 61.5, 44.5)).y} hi="योजना का रास्ता" en="THE PLANNED ROUTE, 1801" size={28} o={win(t, T.steppe + 1.0, 10.9, 0.4, 0.3) * 0.95} />
+      <Label x={(projLL(c, 55.5, 44.2)).x} y={(projLL(c, 55.5, 44.2)).y} hi="योजना का रास्ता" en="THE PLANNED ROUTE, 1801" size={28} o={win(t, T.steppe + 1.0, 10.9, 0.4, 0.3) * 0.95} />
       {ruO > 0 && <Label x={(rp.x + rx1) / 2 + 30} y={(rp.y + ry1) / 2 - 40} hi="हज़ारों km" size={44} o={ruO * clamp01((t - T.door - 0.3) / 0.3)} />}
       {/* British India, 1801 (the Company's territories) */}
       <Label x={bil.x} y={bil.y} hi="ब्रिटिश इंडिया" en="BRITISH INDIA · EAST INDIA COMPANY, 1801" size={54} col="#fff" o={biO} />
@@ -264,7 +265,7 @@ const Overlays: React.FC<{ c: Cam; t: number }> = ({ c, t }) => {
       ); })}
       {/* the freeze: a question pin over the riders */}
       {q > 0 && (
-        <div style={{ position: 'absolute', left: rp.x + 150, top: rp.y - 30, transform: `translate(-50%,-50%) scale(${back(q)})` }}>
+        <div style={{ position: 'absolute', left: rp.x - 120, top: rp.y - 10, transform: `translate(-50%,-50%) scale(${back(q)})` }}>
           <div style={{ width: 70, height: 70, borderRadius: 35, background: '#fff', color: COL.ink, fontFamily: NUM, fontSize: 48, lineHeight: '70px', textAlign: 'center', boxShadow: '0 6px 24px rgba(0,0,0,0.6)' }}>?</div>
         </div>
       )}

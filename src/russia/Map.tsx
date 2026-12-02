@@ -10,7 +10,7 @@ const rect = (c: Cam, n: string) => {
   const [b0, b1, b2, b3] = GEO.plates[n].bounds;
   return { left: CW / 2 + (b0 - c.x) / c.mpp, top: CH / 2 - (b3 - c.y) / c.mpp, width: (b2 - b0) / c.mpp, height: (b3 - b1) / c.mpp };
 };
-const FEATHER = 'linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent), linear-gradient(180deg, transparent, #000 4%, #000 96%, transparent)';
+const FEATHER = 'linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent), linear-gradient(180deg, transparent, #000 10%, #000 90%, transparent)';
 export const SEA = '#0a0c0f';
 
 let preloaded: Promise<unknown> | null = null;
@@ -29,7 +29,7 @@ export const Plates: React.FC<{ c: Cam; tone?: string }> = ({ c, tone = 'graysca
       {GEO.order.map((n, i) => {
         const r = rect(c, n);
         const k = native(n);
-        const o = i === 0 ? 1 : Math.min(1, Math.max(0, (k * 7 - c.mpp) / (k * 3)));
+        const o = i === 0 ? 1 : Math.min(1, Math.max(0, (k * 4 - c.mpp) / (k * 2)));
         if (o <= 0) return null;
         const size = `${r.width}px ${r.height}px`, pos = `${r.left}px ${r.top}px`;
         return (
