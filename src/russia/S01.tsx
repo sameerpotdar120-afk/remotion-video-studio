@@ -88,7 +88,9 @@ const LL: Record<string, [number, number]> = { don: [40.1, 47.42], volga: [46.0,
 
 const BoardLayer: React.FC<{ c: Cam; t: number }> = ({ c, t }) => {
   const frost = clamp01((t - T.barf) / 1.2);
-  const eicP = easeOut((t - T.bharat2 - 0.35) / 0.8);
+  // British India by 1914 (terracotta) first, then what the British held in 1801 (pink) lights up inside it
+  const biP = easeOut((t - T.bharat2) / 0.6);
+  const eicP = easeOut((t - T.bharat2 - 0.55) / 0.8);
   const ruP = clamp01((t - 2.3) / 0.6);
   const r = rider(t);
   const marchPts = [LL.don, LL.volga, [r[0], r[1]]];
@@ -103,13 +105,15 @@ const BoardLayer: React.FC<{ c: Cam; t: number }> = ({ c, t }) => {
       <svg width={CW} height={CH} style={{ position: 'absolute', inset: 0, mixBlendMode: 'hard-light' }}>
         <defs><clipPath id="eicwipe"><circle cx={bx} cy={by} r={rad} /></clipPath></defs>
         <path d={pathOf(c, GEO.russia1801)} fill={COL.russia} opacity={0.78 * ruP} />
+        <path d={pathOf(c, GEO.british_india1914)} fill={COL.bi1914} opacity={0.62 * biP} />
         <g clipPath="url(#eicwipe)">
-          {Object.values(GEO.eic1801).map((rg, i) => <path key={i} d={pathOf(c, rg)} fill={COL.eic} opacity={0.85} />)}
+          {Object.values(GEO.eic1801).map((rg, i) => <path key={i} d={pathOf(c, rg)} fill={COL.eic} opacity={0.92} />)}
         </g>
       </svg>
       <svg width={CW} height={CH} style={{ position: 'absolute', inset: 0 }}>
         {Object.entries(GEO.rivers).map(([n, ls]) => <path key={n} d={pathOf(c, ls, false)} fill="none" stroke="rgba(190,214,240,0.32)" strokeWidth={2.4} />)}
         <path d={pathOf(c, GEO.russia1801)} fill="none" stroke="#fff" strokeOpacity={0.85 * ruP} strokeWidth={3} />
+        <path d={pathOf(c, GEO.british_india1914)} fill="none" stroke="#F6D2B4" strokeOpacity={0.85 * biP} strokeWidth={3} />
         <g clipPath="url(#eicwipe)">
           {Object.values(GEO.eic1801).map((rg, i) => <path key={i} d={pathOf(c, rg)} fill="none" stroke="#fff" strokeWidth={3} style={{ filter: 'drop-shadow(0 0 7px rgba(230,111,160,0.95))' }} />)}
         </g>
@@ -203,6 +207,7 @@ const Overlays: React.FC<{ c: Cam; t: number }> = ({ c, t }) => {
   const rx1 = rp.x + (ep.x - rp.x) * ruP, ry1 = rp.y + (ep.y - rp.y) * ruP;
   // British India's labels
   const biO = easeOut((t - T.bharat2 - 0.25) / 0.5);
+  const legO = easeOut((t - T.bharat2 - 0.75) / 0.4);
   const cityO = easeOut((t - T.bharat2 - 0.8) / 0.5);
   const bil = projLL(c, 81.5, 29.6);
   const towns: [string, string, number, number][] = [['कलकत्ता', 'CALCUTTA', 88.36, 22.57], ['मद्रास', 'MADRAS', 80.27, 13.08], ['बंबई', 'BOMBAY', 72.88, 19.08]];
@@ -256,7 +261,21 @@ const Overlays: React.FC<{ c: Cam; t: number }> = ({ c, t }) => {
       <Label x={(projLL(c, 55.5, 44.2)).x} y={(projLL(c, 55.5, 44.2)).y} hi="योजना का रास्ता" en="THE PLANNED ROUTE, 1801" size={28} o={win(t, T.steppe + 1.0, 10.9, 0.4, 0.3) * 0.95} />
       {ruO > 0 && <Label x={(rp.x + rx1) / 2 + 30} y={(rp.y + ry1) / 2 - 40} hi="हज़ारों km" size={44} o={ruO * clamp01((t - T.door - 0.3) / 0.3)} />}
       {/* British India, 1801 (the Company's territories) */}
-      <Label x={bil.x} y={bil.y} hi="ब्रिटिश इंडिया" en="BRITISH INDIA · EAST INDIA COMPANY, 1801" size={54} col="#fff" o={biO} />
+      <Label x={bil.x} y={bil.y} hi="ब्रिटिश इंडिया" en="BRITISH INDIA" size={54} col="#fff" o={biO} />
+      {/* the legend: the two colours */}
+      {legO > 0 && (
+        <div style={{ position: 'absolute', left: 36, bottom: 62, opacity: legO, transform: `translateY(${(1 - legO) * 12}px)`, padding: '14px 20px 12px', borderRadius: 14, background: 'rgba(12,14,18,0.86)', border: '1.5px solid rgba(255,255,255,0.14)' }}>
+          {([[COL.eic, '1801 में अंग्रेज़ों के पास', 'HELD BY THE EAST INDIA COMPANY, 1801'], [COL.bi1914, 'बाद का पूरा ब्रिटिश इंडिया', 'BRITISH INDIA AS IT LATER BECAME (BY 1914)']] as const).map(([col, hi, en], i) => (
+            <div key={i} style={{ display: 'flex', alignItems: 'center', marginTop: i ? 10 : 0 }}>
+              <div style={{ width: 34, height: 22, borderRadius: 5, background: col, border: '2px solid rgba(255,255,255,0.85)', marginRight: 14 }} />
+              <div>
+                <div style={{ fontFamily: HI, fontWeight: 800, fontSize: 26, lineHeight: 1.05, color: '#fff' }}>{hi}</div>
+                <div style={{ fontFamily: EN, fontWeight: 700, fontSize: 11, letterSpacing: 1.6, color: 'rgba(255,255,255,0.75)' }}>{en}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
       {towns.map(([hi, en, lon, lat]) => { const p = projLL(c, lon, lat); return (
         <React.Fragment key={en}>
           <div style={{ position: 'absolute', left: p.x - 7, top: p.y - 7, width: 14, height: 14, borderRadius: 7, background: '#fff', border: `3px solid ${COL.ink}`, opacity: cityO }} />

@@ -109,6 +109,10 @@ def main() -> None:
         g = g.intersection(land) if k not in ("bombay", "surat") else g
         eic[k] = rings(g.buffer(0), 0.01, 0.0)
     geo["eic1801"] = eic
+    # British India as it was by 1914 (the familiar silhouette): today's India (official boundary), Pakistan,
+    # Bangladesh and Burma joined. Ceylon (a separate crown colony), Nepal and Bhutan stay outside.
+    bi = unary_union([C[n] for n in ("India", "Pakistan", "Bangladesh", "Myanmar")]).buffer(0.02).buffer(-0.02)
+    geo["british_india1914"] = rings(bi, 0.01, 0.05)
     # the subcontinent's other states, as one soft region for context (the rest of India's official boundary)
     geo["places"] = {k: [round(mx(a)), round(my(b))] for k, (a, b) in PLACES.items()}
     geo["route_march"] = ml([PLACES[k] for k in ROUTE_MARCH])

@@ -6,7 +6,7 @@ export const HI = "'RUBaloo', 'Baloo 2', sans-serif";
 export const EN = "'RUMont', 'Montserrat', sans-serif";
 export const NUM = "'RUAnton', 'Anton', Impact, sans-serif";
 export const SERIF = "'RUSerif', 'DM Serif Display', serif";
-export const COL = { russia: '#D7263D', eic: '#E66FA0', india: '#FF9933', gold: '#FFD23F', white: '#F4F5F6', ink: '#0B0D10', route: '#F4F5F6' };
+export const COL = { russia: '#D7263D', eic: '#FF5FA8', bi1914: '#C9764A', india: '#FF9933', gold: '#FFD23F', white: '#F4F5F6', ink: '#0B0D10', route: '#F4F5F6' };
 
 let fontsP: Promise<unknown> | null = null;
 export const useFonts = () => {
