@@ -78,7 +78,7 @@ session picks it up. If the plugin is not loaded, run `claude plugin marketplace
 
 The full package now: GPT images and props from the creator, Veo video clips from the creator (real motion, e.g.
 battles, crowds, map-to-scene morphs), and everything else built here in code (maps, outlines, fills, cut-outs,
-parallax, 3D props, kinetic type, SFX). Label Veo clips "AI video" like the images. The style references are
+parallax, 3D props, kinetic type, SFX). Label Veo clips "AI video" like the images. No Gemini/Veo star mark anywhere in a video (creator, Dec 2): run `tools/russia/destar.py` on every Veo clip before use (it subtracts the mark; originals stay in `orig/`). The style references are
 `docs/refs/russian_empire_analysis.md` and `docs/refs/style_samples_analysis.md`.
 
 Veo never makes real people (Napoleon, tsars, generals): they come only from the creator's GPT images, built into 2.5D
