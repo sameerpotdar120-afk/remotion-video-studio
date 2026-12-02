@@ -1,0 +1,58 @@
+{
+ "wind_gusty": {
+  "bundle": "sonniss-gdc-2016-game-audio-bundle-normalized",
+  "path": "Pole Position Production - The Snow & Ice Textures Library/snow_ambience_wind_strong_08_gusty.flac"
+ },
+ "wind_arctic": {
+  "bundle": "sonniss-gdc-2023-game-audio-bundle-normalized",
+  "path": "344 Audio - Haunting Ambiences Vol. 2/Strong Wind Gusts, Arctic, Polar, Icy, Endless.flac"
+ },
+ "trot": {
+  "bundle": "sonniss-gdc-2024-game-audio-bundle-normalized",
+  "path": "UberDuo - Horsin\u2019 Around \u2013 Character Play Set/ANMLHors_Horse, Quarter Horse, Mare, Trot_Uberduo_HORS_Stereo-001.flac"
+ },
+ "gallop_sand": {
+  "bundle": "sonniss-gdc-2017-game-audio-bundle-normalized",
+  "path": "G4F SFX - Horses/G4F SFX06 - HORSES - Galloping outside in sand.flac"
+ },
+ "snort_a": {
+  "bundle": "sonniss-gdc-2017-game-audio-bundle-normalized",
+  "path": "G4F SFX - Horses/G4F SFX06 - HORSES - Snort 03.flac"
+ },
+ "snort_b": {
+  "bundle": "sonniss-gdc-2024-game-audio-bundle-normalized",
+  "path": "UberDuo - Horsin\u2019 Around \u2013 Character Play Set/ANMLHors_Horse, Quarter Horse, Mare, Snort_Uberduo_HORS_Stereo-001.flac"
+ },
+ "whinny": {
+  "bundle": "sonniss-gdc-2017-game-audio-bundle-normalized",
+  "path": "G4F SFX - Horses/G4F SFX06 - HORSES - Whinny distant 01.flac"
+ },
+ "snow_steps": {
+  "bundle": "sonniss-gdc-2016-game-audio-bundle-normalized",
+  "path": "Pole Position Production - The Snow & Ice Textures Library/snow_foley_walking_on_snow_02.flac"
+ },
+ "leather": {
+  "bundle": "sonniss-gdc-2017-game-audio-bundle-normalized",
+  "path": "SoundBits - Unsettling Creaks and Squeaks/Leather_Creak_11.flac"
+ },
+ "hit": {
+  "bundle": "sonniss-gdc-2023-game-audio-bundle-normalized",
+  "path": "344 Audio - Geophonic Design Vol. 2/DSGNBoom_Cinematic Hit 2_344 Audio_Geophonic Design Vol 2.flac"
+ },
+ "subdrop": {
+  "bundle": "sonniss-gdc-2020-game-audio-bundle-normalized",
+  "path": "344 Audio - Trailer Instruments Designed/Sub Drop 2.flac"
+ },
+ "lowboom": {
+  "bundle": "sonniss-gdc-2020-game-audio-bundle-normalized",
+  "path": "344 Audio - Conspiracy Theory/Low Boom 3.flac"
+ },
+ "pencil": {
+  "bundle": "sonniss-gdc-2023-game-audio-bundle-normalized",
+  "path": "344 Audio - Ultimate Chess SFX/Writing With Pencil 04.flac"
+ },
+ "ratchet": {
+  "bundle": "sonniss-gdc-2023-game-audio-bundle-normalized",
+  "path": "344 Audio - Nuts And Bolts/Ratchet Clicking, Spin Once To Slow, Spin Twice To Slow, Spin Intermittent.flac"
+ }
+}

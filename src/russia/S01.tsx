@@ -8,7 +8,8 @@ import { Board, Plates } from './Map';
 /** Scene 1 (0:00–0:10.6): "Tumhe kisi ne nahi bataya ki Russia ne Bharat par hamle ke liye 22,000 Cossacks bheje the.
  * Barf se dhake steppe ke raaste, hazaaron kilometer door, Bharat ki taraf."
  * Live Veo shot → the picture blows apart into snow on "Bharat" → the same riders (green-screen Veo, keyed) stand on a
- * tilted board map → pull back like a game board → the route, the distance, India and the Company's 1801 territory. */
+ * tilted board map → pull back like a game board → the route, the distance, and British India as it was in 1801 (the
+ * East India Company's territories only; no modern border is drawn anywhere in this scene). */
 export const S01_DUR = 11.0;
 // word times on the 1.10x VO (from the word-timed transcript)
 const T = { russia: 1.45, bharat: 2.16, hamle: 2.69, baais: 3.36, cossacks: 4.67, barf: 5.36, steppe: 6.55, door: 7.38, bharat2: 9.04, freeze: 10.1, end: 10.6 };
@@ -22,8 +23,8 @@ const KEYS: FKey[] = [
   [4.5, 300, 60, 800, 760],
   [6.5, 900, 50, 660, 520],
   [8.7, 2600, 38, 540, 250],
-  [10.6, 5800, 30, 480, 130],
-  [11.0, 5900, 30, 478, 128],
+  [10.6, 6000, 30, 470, 165],
+  [11.0, 6080, 30, 468, 164],
 ];
 /** the riders' ground point: from beyond the Volga toward Orenburg, then frozen */
 const rider = (t: number) => {
@@ -81,11 +82,12 @@ const cut = (pts: number[][], f: number) => {
   return out;
 };
 const toD = (c: Cam, pts: number[][]) => pts.map(([lon, lat], i) => { const [x, y] = BL(c, lon, lat); return `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`; }).join('');
+/** where British India (the Company's 1801 territories) is aimed at: between Bengal and the districts ceded by Awadh */
+const BI = [83.5, 25.6] as const;
 const LL: Record<string, [number, number]> = { don: [40.1, 47.42], volga: [46.0, 51.5], orenburg: [55.1, 51.77], khiva: [60.36, 41.38], bukhara: [64.42, 39.77], indus: [72.23, 33.89] };
 
 const BoardLayer: React.FC<{ c: Cam; t: number }> = ({ c, t }) => {
   const frost = clamp01((t - T.barf) / 1.2);
-  const ind = easeOut((t - T.bharat2) / 0.7);
   const eicP = easeOut((t - T.bharat2 - 0.35) / 0.8);
   const ruP = clamp01((t - 2.3) / 0.6);
   const r = rider(t);
@@ -101,7 +103,6 @@ const BoardLayer: React.FC<{ c: Cam; t: number }> = ({ c, t }) => {
       <svg width={CW} height={CH} style={{ position: 'absolute', inset: 0, mixBlendMode: 'hard-light' }}>
         <defs><clipPath id="eicwipe"><circle cx={bx} cy={by} r={rad} /></clipPath></defs>
         <path d={pathOf(c, GEO.russia1801)} fill={COL.russia} opacity={0.78 * ruP} />
-        <path d={pathOf(c, GEO.india)} fill={COL.india} opacity={0.14 * ind} />
         <g clipPath="url(#eicwipe)">
           {Object.values(GEO.eic1801).map((rg, i) => <path key={i} d={pathOf(c, rg)} fill={COL.eic} opacity={0.85} />)}
         </g>
@@ -109,9 +110,8 @@ const BoardLayer: React.FC<{ c: Cam; t: number }> = ({ c, t }) => {
       <svg width={CW} height={CH} style={{ position: 'absolute', inset: 0 }}>
         {Object.entries(GEO.rivers).map(([n, ls]) => <path key={n} d={pathOf(c, ls, false)} fill="none" stroke="rgba(190,214,240,0.32)" strokeWidth={2.4} />)}
         <path d={pathOf(c, GEO.russia1801)} fill="none" stroke="#fff" strokeOpacity={0.85 * ruP} strokeWidth={3} />
-        <path d={pathOf(c, GEO.india)} fill="none" stroke="#fff" strokeOpacity={0.95 * ind} strokeWidth={4} style={{ filter: 'drop-shadow(0 0 6px rgba(255,180,90,0.9))' }} />
         <g clipPath="url(#eicwipe)">
-          {Object.values(GEO.eic1801).map((rg, i) => <path key={i} d={pathOf(c, rg)} fill="none" stroke="#fff" strokeWidth={2.6} />)}
+          {Object.values(GEO.eic1801).map((rg, i) => <path key={i} d={pathOf(c, rg)} fill="none" stroke="#fff" strokeWidth={3} style={{ filter: 'drop-shadow(0 0 7px rgba(230,111,160,0.95))' }} />)}
         </g>
         {mDraw > 0 && <path d={toD(c, cut(marchPts, mDraw))} fill="none" stroke={COL.russia} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" opacity={0.95} />}
         {pDraw > 0 && <path d={toD(c, cut(plan, pDraw))} fill="none" stroke="#fff" strokeWidth={6} strokeDasharray="26 18" strokeLinecap="round" opacity={0.95} />}
@@ -133,7 +133,7 @@ const Riders: React.FC<{ c: Cam; t: number }> = ({ c, t }) => {
   const p = projLL(c, r[0], r[1]);
   const hpx = spriteH(c.mpp) * p.s;
   const wpx = hpx * (16 / 9);
-  const fade = clamp01((t - 3.4) / 0.5);           // close group → long column
+  const fade = clamp01((t - 3.55) / 0.25);          // close group → long column (a quick change, no double exposure)
   const frozen = t >= T.freeze;
   const grey = clamp01((t - T.freeze) / 0.35);
   const fFreeze = Math.round((T.freeze - 2.0) * 30);
@@ -176,9 +176,9 @@ const Overlays: React.FC<{ c: Cam; t: number }> = ({ c, t }) => {
   const r = rider(t);
   const rp = projLL(c, r[0], r[1]);
   const head = { x: rp.x, y: rp.y - spriteH(c.mpp) * rp.s * 0.62 };
-  const ip = projLL(c, 78.5, 24.0);
-  // India's direction on the flat board (robust even when India is behind the virtual camera)
-  const [rbx, rby] = BL(c, r[0], r[1]), [ibx, iby] = BL(c, 78.5, 24.0);
+  const ip = projLL(c, BI[0], BI[1]);
+  // British India's direction on the flat board (robust even when it is behind the virtual camera)
+  const [rbx, rby] = BL(c, r[0], r[1]), [ibx, iby] = BL(c, BI[0], BI[1]);
   const flatDir: [number, number] = [ibx - rbx, (iby - rby) * Math.cos((c.tilt * Math.PI) / 180)];
   const visible = ip.s > 0 && ip.s < 6 && ip.x > 110 && ip.x < W - 110 && ip.y > 110 && ip.y < H - 110;
   const ep = visible ? { x: ip.x, y: ip.y, on: true } : edgePoint(rp.x, rp.y, ip.x, ip.y, 110, flatDir);
@@ -200,10 +200,11 @@ const Overlays: React.FC<{ c: Cam; t: number }> = ({ c, t }) => {
   // ruler
   const ruO = win(t, T.door, T.bharat2 + 0.6, 0.3, 0.5), ruP = easeOut((t - T.door) / 0.8);
   const rx1 = rp.x + (ep.x - rp.x) * ruP, ry1 = rp.y + (ep.y - rp.y) * ruP;
-  // India + Company labels
-  const indO = easeOut((t - T.bharat2 - 0.2) / 0.5);
-  const eicO = easeOut((t - T.bharat2 - 0.8) / 0.5);
-  const ipc = projLL(c, 78.8, 22.5), eic = projLL(c, 86.0, 25.4);
+  // British India's labels
+  const biO = easeOut((t - T.bharat2 - 0.25) / 0.5);
+  const cityO = easeOut((t - T.bharat2 - 0.8) / 0.5);
+  const bil = projLL(c, 81.5, 29.6);
+  const towns: [string, string, number, number][] = [['कलकत्ता', 'CALCUTTA', 88.36, 22.57], ['मद्रास', 'MADRAS', 80.27, 13.08], ['बंबई', 'BOMBAY', 72.88, 19.08]];
   const ruL = projLL(c, 47.0, 55.2);
   const q = clamp01((t - T.freeze - 0.15) / 0.3);
   const cities: [string, string, number, number, number][] = [['ओरेनबर्ग', 'ORENBURG', 55.1, 51.77, 0], ['ख़ीवा', 'KHIVA', 60.36, 41.38, 0.3], ['बुख़ारा', 'BUKHARA', 64.42, 39.77, 0.6]];
@@ -227,12 +228,12 @@ const Overlays: React.FC<{ c: Cam; t: number }> = ({ c, t }) => {
       </svg>
       {/* Russia's name on the board */}
       <Label x={ruL.x} y={ruL.y} hi="रूसी साम्राज्य" en="RUSSIAN EMPIRE" size={50} o={win(t, 2.55, 6.6, 0.4, 0.5)} />
-      {/* the target marker, a game-style pointer to India while it is off screen */}
+      {/* the target marker, a game-style pointer to British India while it is off screen */}
       {mk > 0 && !ep.on && (
         <div style={{ position: 'absolute', left: ep.x, top: ep.y, transform: `translate(-50%,-50%) scale(${back(clamp01((t - T.bharat - 0.2) / 0.35))})`, opacity: mk }}>
-          <div style={{ padding: '10px 24px 8px', borderRadius: 14, background: 'rgba(12,14,18,0.86)', border: `3px solid ${COL.india}`, textAlign: 'center', boxShadow: `0 0 24px ${COL.india}88` }}>
-            <div style={{ fontFamily: HI, fontWeight: 800, fontSize: 40, lineHeight: 1, color: '#fff' }}>भारत ➜</div>
-            <div style={{ fontFamily: EN, fontWeight: 700, fontSize: 13, letterSpacing: 3, color: COL.india, marginTop: 4 }}>INDIA</div>
+          <div style={{ padding: '10px 24px 8px', borderRadius: 14, background: 'rgba(12,14,18,0.86)', border: `3px solid ${COL.eic}`, textAlign: 'center', boxShadow: `0 0 24px ${COL.eic}88` }}>
+            <div style={{ fontFamily: HI, fontWeight: 800, fontSize: 40, lineHeight: 1, color: '#fff' }}>ब्रिटिश इंडिया ➜</div>
+            <div style={{ fontFamily: EN, fontWeight: 700, fontSize: 13, letterSpacing: 3, color: COL.eic, marginTop: 4 }}>BRITISH INDIA · 1801</div>
           </div>
         </div>
       )}
@@ -253,12 +254,17 @@ const Overlays: React.FC<{ c: Cam; t: number }> = ({ c, t }) => {
       {cities.map(([hi, en, lon, lat, d]) => { const p = projLL(c, lon, lat); return <Label key={en} x={p.x + 18} y={p.y - 34} hi={hi} en={en} size={30} anchor="l" o={clamp01((pDraw - d) / 0.12) * win(t, 0, 10.9, 0.1, 0.3)} />; })}
       <Label x={(projLL(c, 61.5, 44.5)).x} y={(projLL(c, 61.5, 44.5)).y} hi="योजना का रास्ता" en="THE PLANNED ROUTE, 1801" size={28} o={win(t, T.steppe + 1.0, 10.9, 0.4, 0.3) * 0.95} />
       {ruO > 0 && <Label x={(rp.x + rx1) / 2 + 30} y={(rp.y + ry1) / 2 - 40} hi="हज़ारों km" size={44} o={ruO * clamp01((t - T.door - 0.3) / 0.3)} />}
-      {/* India and the Company */}
-      <Label x={ipc.x} y={ipc.y} hi="भारत" en="INDIA" size={64} col="#fff" o={indO} />
-      <Label x={eic.x + 40} y={eic.y - 56} hi="ईस्ट इंडिया कंपनी" en="EAST INDIA COMPANY · 1801" size={32} o={eicO} />
+      {/* British India, 1801 (the Company's territories) */}
+      <Label x={bil.x} y={bil.y} hi="ब्रिटिश इंडिया" en="BRITISH INDIA · EAST INDIA COMPANY, 1801" size={54} col="#fff" o={biO} />
+      {towns.map(([hi, en, lon, lat]) => { const p = projLL(c, lon, lat); return (
+        <React.Fragment key={en}>
+          <div style={{ position: 'absolute', left: p.x - 7, top: p.y - 7, width: 14, height: 14, borderRadius: 7, background: '#fff', border: `3px solid ${COL.ink}`, opacity: cityO }} />
+          <Label x={p.x + 16} y={p.y} hi={hi} en={en} size={26} anchor="l" o={cityO} />
+        </React.Fragment>
+      ); })}
       {/* the freeze: a question pin over the riders */}
       {q > 0 && (
-        <div style={{ position: 'absolute', left: head.x, top: head.y - 80, transform: `translate(-50%,-50%) scale(${back(q)})` }}>
+        <div style={{ position: 'absolute', left: rp.x + 150, top: rp.y - 30, transform: `translate(-50%,-50%) scale(${back(q)})` }}>
           <div style={{ width: 70, height: 70, borderRadius: 35, background: '#fff', color: COL.ink, fontFamily: NUM, fontSize: 48, lineHeight: '70px', textAlign: 'center', boxShadow: '0 6px 24px rgba(0,0,0,0.6)' }}>?</div>
         </div>
       )}

@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Russian Empire long-form: the per-scene sound mix. NO music (creator, Nov 26): the VO (1.10x) and Sonniss GDC
+recordings, each the literal thing on screen, placed on its word (sources: public/russia/audio/sfx/SOURCES.json).
+
+    python3 -I tools/russia/mix_scene.py <scene> <vo_110.wav> <sfx_dir> <out.wav>
+
+Levels are absolute (no per-scene loudness normalising), so scenes join without jumps; the full film gets one
+loudness pass at the end. VO gain brings the ElevenLabs read (-24.7 LUFS) to about -15 LUFS.
+"""
+import subprocess
+import sys
+
+import numpy as np
+from scipy.signal import butter, sosfilt
+
+SR = 48000
+VO_GAIN = 10 ** (9.7 / 20)
+
+
+def load(path):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
+
+
+def filt(a, hp=None, lp=None):
+    if hp:
+        a = sosfilt(butter(2, hp, "highpass", fs=SR, output="sos"), a, axis=0)
+    if lp:
+        a = sosfilt(butter(2, lp, "lowpass", fs=SR, output="sos"), a, axis=0)
+    return a.astype(np.float32)
+
+
+def env(n, pts):
+    """gain envelope from [(t, g), ...] (seconds relative to the cue start)"""
+    t = np.arange(n) / SR
+    xs, ys = zip(*pts)
+    return np.interp(t, xs, ys).astype(np.float32)
+
+
+# cues: (source, at, offset, length, level dBFS, fade in, fade out, hp, lp, pan -1..1 or (from, to), env pts)
+# The level is absolute: each cut is measured first, then set to its RMS level (beds, textures) or, for one-off
+# transients (PEAKY), to its peak level. The VO sits at about -18 dBFS RMS.
+PEAKY = {"hit", "subdrop", "lowboom", "snort_a", "snort_b", "ratchet"}
+# prettier-ignore
+SCENES = {
+    1: dict(dur=11.0, vo=(0.0, 11.0), cues=[
+        # the live shot (0–2.16): outside, in the blizzard, close to the riders
+        ("wind_gusty", 0.0, 18.0, 11.0, -27, 0.05, 0.6, 60, None, 0, [(0, 1.0), (2.1, 1.0), (2.4, 0.6), (5.2, 0.6), (5.8, 1.0), (9.6, 0.85), (10.05, 0.85), (10.3, 0.4), (11, 0.4)]),
+        ("trot", 0.0, 4.2, 2.45, -24, 0.02, 0.25, 70, None, (-0.5, 0.6), None),
+        ("gallop_sand", 0.0, 45.5, 2.5, -30, 0.02, 0.3, 120, 6000, (0.4, 0.2), None),
+        ("snow_steps", 0.0, 3.0, 2.3, -35, 0.02, 0.3, 200, None, -0.2, None),
+        ("leather", 0.15, 1.9, 1.7, -33, 0.05, 0.3, 150, None, -0.3, None),
+        ("snort_b", 0.55, 0.0, 0.9, -12, 0.01, 0.15, 100, None, -0.35, None),
+        ("snort_a", 1.35, 0.75, 0.75, -20, 0.01, 0.15, 150, 7000, 0.45, None),
+        # the picture blows apart into snow on "Bharat"
+        ("wind_arctic", 1.75, 22.3, 2.6, -22, 0.25, 0.8, 80, None, (-0.7, 0.7), None),
+        # on the board: the same riders, smaller and further off (thinner, quieter), stopping dead at the freeze
+        ("trot", 2.45, 0.6, 7.65, -36, 0.4, 0.04, 400, 7000, 0.15, None),
+        ("gallop_sand", 2.45, 60.0, 7.65, -38, 0.4, 0.04, 500, 5000, -0.1, None),
+        # "hamle": the strike
+        ("subdrop", 2.69, 0.0, 1.6, -10, 0.01, 0.6, None, 400, 0, None),
+        ("hit", 2.14, 0.0, 2.6, -5, 0.01, 0.9, 40, None, (0, 0.4), None),
+        # "baais hazaar": the counter rolls
+        ("ratchet", 3.36, 23.05, 0.95, -14, 0.01, 0.15, 300, None, 0.2, None),
+        ("snort_a", 4.7, 2.75, 0.6, -24, 0.01, 0.15, 300, 6000, -0.1, None),
+        # "barf se dhake": the wind rises
+        ("wind_arctic", 5.1, 27.0, 3.0, -25, 0.6, 1.0, 100, None, (0.6, -0.4), None),
+        # the route and the ruler are drawn
+        ("pencil", 6.55, 1.25, 1.25, -30, 0.02, 0.2, 300, None, -0.1, None),
+        ("pencil", 7.05, 1.35, 1.45, -34, 0.02, 0.25, 300, None, 0.2, None),
+        ("pencil", 7.4, 0.55, 0.75, -32, 0.02, 0.2, 300, None, 0.3, None),
+    ]),
+}
+
+
+def place(out, a, at, gain_db, pan, fi, fo, envpts):
+    n = len(a)
+    g = np.ones(n, np.float32) * (10 ** (gain_db / 20))
+    if fi:
+        k = min(n, int(fi * SR)); g[:k] *= np.linspace(0, 1, k)
+    if fo:
+        k = min(n, int(fo * SR)); g[n - k:] *= np.linspace(1, 0, k)
+    if envpts:
+        g *= env(n, envpts)
+    if isinstance(pan, tuple):
+        p = np.linspace(pan[0], pan[1], n, dtype=np.float32)
+    else:
+        p = np.full(n, pan, np.float32)
+    th = (p + 1) * np.pi / 4
+    a = a * g[:, None]
+    a = np.stack([a[:, 0] * np.cos(th) * 1.414, a[:, 1] * np.sin(th) * 1.414], 1)
+    i = int(at * SR)
+    j = min(len(out), i + n)
+    out[i:j] += a[: j - i]
+
+
+def main():
+    scene, vo_path, sfx_dir, dst = int(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4]
+    sc = SCENES[scene]
+    n = int(sc["dur"] * SR)
+    out = np.zeros((n, 2), np.float32)
+    bank = {}
+    for src, at, off, ln, gdb, fi, fo, hp, lp, pan, envpts in sc["cues"]:
+        if src not in bank:
+            bank[src] = load(f"{sfx_dir}/{src}.flac")
+        a = bank[src][int(off * SR): int((off + ln) * SR)]
+        a = filt(a, hp, lp)
+        # set the cut to its level: peak for transients, RMS for everything else
+        ref = np.abs(a).max() if src in PEAKY else np.sqrt((a ** 2).mean())
+        a = a / max(ref, 1e-6)
+        place(out, a, at, gdb, pan, fi, fo, envpts)
+    # the freeze (scene 1): everything but the wind stops dead at 10.1 s
+    vo = load(vo_path)
+    v0, v1 = sc["vo"]
+    seg = vo[int(v0 * SR): int(v1 * SR)] * VO_GAIN
+    out[: len(seg)] += seg
+    # a peak limiter (5 ms look-around, 120 ms release) instead of turning the whole scene down
+    from scipy.ndimage import maximum_filter1d, uniform_filter1d
+    peak = float(np.abs(out).max())
+    lvl = maximum_filter1d(np.abs(out).max(axis=1), size=int(0.005 * SR))
+    g = np.minimum(1.0, 0.84 / np.maximum(lvl, 1e-6))
+    g = np.minimum(g, uniform_filter1d(g, size=int(0.12 * SR)))
+    out *= g[:, None].astype(np.float32)
+    raw = dst + ".raw.f32"
+    out.astype(np.float32).tofile(raw)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", raw, "-c:a", "pcm_s24le", dst], check=True)
+    subprocess.run(["rm", "-f", raw])
+    print("scene", scene, "peak", round(float(peak), 3), "->", dst)
+
+
+if __name__ == "__main__":
+    main()
