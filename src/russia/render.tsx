@@ -1,0 +1,11 @@
+import React from 'react';
+import { Composition, registerRoot } from 'remotion';
+import { S01, S01_DUR } from './S01';
+
+/** Render-only entry for the Russian Empire long-form, scene by scene (16:9, 1920x1080 design px; --scale=2 for 4K). */
+const RenderRoot: React.FC = () => (
+  <>
+    <Composition id="RU01" component={S01} durationInFrames={Math.round(S01_DUR * 30)} fps={30} width={1920} height={1080} />
+  </>
+);
+registerRoot(RenderRoot);

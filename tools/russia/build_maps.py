@@ -1,0 +1,130 @@
+"""Plates and vectors for the Russian Empire long-form (free data only).
+
+    python3 -I tools/russia/build_maps.py <tile_cache> <ne_dir> [plate names]
+
+Plates (Web Mercator, EOX Sentinel-2 cloudless 2024, CC BY 4.0, graded with AWS terrarium relief by
+tools/build_ukweather_maps.py; the edit turns them black and white): Asia (wide), the steppe (close), India.
+
+Borders:
+- India: Natural Earth's India point-of-view admin-0 (India's official boundary), public domain.
+- Russia 1801: a simplified reconstruction for the map's scale, built from Natural Earth's modern countries:
+  Russia + Ukraine + Belarus + the Baltic states, minus later gains visible in these frames (the North Caucasus
+  south of ~44°N, Kaliningrad, Austrian Galicia). No free dataset has the 1801 border; this is drawn as an
+  illustration and labelled as such in the fact notes.
+- East India Company territory in 1801: simplified hand-drawn shapes (Bengal Presidency with Bihar and Benares, the
+  districts ceded by Awadh in 1801, the Northern Circars, the Madras Presidency with the Carnatic, Malabar, Kanara and
+  the Ceded Districts, Bombay and Surat), clipped to the land. Mysore, Travancore, Cochin and Awadh stay outside.
+- The 1801 march: the Don → Orenburg, and Paul's planned route Orenburg → Khiva → Bukhara → the upper Indus.
+"""
+import glob
+import json
+import sys
+from pathlib import Path
+
+import shapefile
+from PIL import ImageFilter
+from shapely.geometry import Polygon, box, shape, LineString
+from shapely.ops import unary_union
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import build_ukweather_maps as uk  # noqa: E402
+from build_thailand_maps import mx, my, rings  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "public" / "russia" / "maps"
+uk.ImageFilter.UnsharpMask = lambda **k: ImageFilter.GaussianBlur(0.5)  # type: ignore[attr-defined]
+
+PLATES = [  # name, satellite zoom, dem zoom, lon0, lon1, lat0, lat1
+    ("asia", 6, 4, 25.0, 100.0, 3.0, 62.0),
+    ("steppe", 8, 6, 36.0, 64.0, 42.0, 56.0),
+    ("india", 7, 5, 60.0, 98.0, 5.0, 38.0),
+]
+PLACES = {  # lon, lat
+    "don": (40.10, 47.42), "volga": (46.0, 51.5), "orenburg": (55.10, 51.77), "khiva": (60.36, 41.38),
+    "bukhara": (64.42, 39.77), "indus": (72.23, 33.89), "delhi": (77.21, 28.63), "calcutta": (88.36, 22.57),
+    "madras": (80.27, 13.08), "bombay": (72.88, 19.08), "moscow": (37.62, 55.75), "stpetersburg": (30.32, 59.94),
+}
+# East India Company territory, 1801 (simplified; lon, lat)
+EIC = {
+    "bengal": [(83.3, 24.2), (83.0, 25.4), (83.6, 26.0), (84.4, 27.3), (86.0, 26.9), (88.2, 26.6), (89.4, 26.5),
+               (89.9, 26.1), (92.2, 24.9), (92.3, 22.7), (91.6, 22.3), (90.0, 21.8), (88.3, 21.6), (86.9, 21.6),
+               (86.6, 22.6), (85.8, 23.4), (84.4, 23.6)],
+    "ceded_awadh": [(78.0, 29.9), (79.6, 29.3), (80.4, 28.6), (81.0, 28.4), (82.0, 27.4), (84.4, 27.3),
+                    (83.6, 26.0), (83.0, 25.4), (81.8, 25.2), (80.3, 25.9), (79.0, 26.6), (78.3, 27.3),
+                    (79.3, 27.4), (80.0, 27.0), (81.3, 26.6), (82.3, 26.7), (82.6, 27.1), (81.4, 27.9),
+                    (80.2, 28.2), (79.3, 28.0), (78.4, 28.4)],
+    "circars": [(80.0, 15.8), (81.5, 16.2), (82.4, 17.0), (83.6, 18.0), (84.8, 19.2), (84.3, 19.6), (83.2, 18.9),
+                (82.0, 18.0), (80.9, 17.2), (80.0, 16.6)],
+    "madras": [(77.0, 8.3), (78.2, 8.2), (79.3, 9.4), (79.9, 10.8), (80.3, 13.0), (80.1, 15.0), (79.3, 15.9),
+               (78.2, 15.9), (76.3, 15.6), (75.2, 14.6), (74.6, 14.6), (74.8, 12.8), (75.6, 11.3), (76.2, 10.1),
+               (76.7, 9.4), (77.2, 9.6), (77.4, 10.6), (78.4, 11.0), (78.6, 12.2), (78.0, 12.9), (77.4, 12.4),
+               (76.6, 12.0), (76.1, 12.7), (76.6, 13.5), (77.7, 13.4), (78.0, 13.0)],
+    "bombay": [(72.75, 18.85), (73.05, 18.9), (73.1, 19.35), (72.8, 19.4)],
+    "surat": [(72.6, 21.05), (73.05, 21.05), (73.05, 21.3), (72.6, 21.3)],
+}
+ROUTE_MARCH = ["don", "volga", "orenburg"]
+ROUTE_PLAN = ["orenburg", "khiva", "bukhara", "indus"]
+
+
+def ml(coords) -> list:
+    return [[round(mx(x)), round(my(y))] for x, y in coords]
+
+
+def main() -> None:
+    cache, ne = Path(sys.argv[1]), Path(sys.argv[2])
+    only = set(sys.argv[3:])
+    OUT.mkdir(parents=True, exist_ok=True)
+    uk.OUT = OUT
+    gj = ROOT / "src" / "russia" / "geo.json"
+    geo = json.loads(gj.read_text()) if gj.exists() else {}
+    geo.setdefault("plates", {})
+    for name, zs, zd, lo0, lo1, la0, la1 in PLATES:
+        if (only and name not in only) or (not only and name in geo["plates"]):
+            continue
+        geo["plates"][name] = uk.build(name, zs, zd, lo0, lo1, la0, la1, cache, sat_water=True)
+        print(name, geo["plates"][name], flush=True)
+    geo["order"] = [n for n, *_ in PLATES]
+
+    sf = shapefile.Reader(glob.glob(str(ne / "ne_10m_admin_0_countries_ind" / "*.shp"))[0])
+    C = {r["ADMIN"]: shape(s.__geo_interface__).buffer(0) for r, s in zip(sf.records(), sf.shapes())}
+    india = C["India"]
+    geo["india"] = rings(india, 0.01, 0.003)
+    land = unary_union([g for g in C.values()]).buffer(0)
+
+    # Russia, 1801 (simplified illustration)
+    ru = unary_union([C[n] for n in ("Russia", "Ukraine", "Belarus", "Estonia", "Latvia", "Lithuania")])
+    ru = ru.intersection(box(19.0, 40.0, 100.0, 78.0))
+    ru = ru.difference(box(36.0, 38.0, 49.5, 44.0))      # North Caucasus: later
+    ru = ru.difference(box(19.0, 54.2, 22.95, 55.4))     # Kaliningrad: Prussian
+    ru = ru.difference(box(22.0, 47.5, 25.6, 50.6))      # Galicia: Austrian
+    geo["russia1801"] = rings(ru.buffer(0), 0.02, 0.05)
+
+    # East India Company, 1801 (simplified), clipped to the land
+    eic = {}
+    for k, pts in EIC.items():
+        g = Polygon(pts).buffer(0)
+        g = g.intersection(land) if k not in ("bombay", "surat") else g
+        eic[k] = rings(g.buffer(0), 0.01, 0.0)
+    geo["eic1801"] = eic
+    # the subcontinent's other states, as one soft region for context (the rest of India's official boundary)
+    geo["places"] = {k: [round(mx(a)), round(my(b))] for k, (a, b) in PLACES.items()}
+    geo["route_march"] = ml([PLACES[k] for k in ROUTE_MARCH])
+    plan = LineString([PLACES[k] for k in ROUTE_PLAN])
+    geo["route_plan"] = ml(plan.coords)
+
+    # rivers for the steppe (Volga, Ural, Don, Syr Darya, Amu Darya, Indus) to give the frosted map some life
+    rv = shapefile.Reader(glob.glob(str(ne / "ne_10m_rivers_lake_centerlines" / "*.shp"))[0])
+    want = {"Volga", "Ural", "Don", "Syr Darya", "Amu Darya", "Indus", "Ganges"}
+    lines = {}
+    for r, s in zip(rv.records(), rv.shapes()):
+        n = str(r["name"])
+        if n in want:
+            lines.setdefault(n, []).extend([LineString(s.points[a:b]) for a, b in zip(list(s.parts), list(s.parts[1:]) + [len(s.points)])])
+    geo["rivers"] = {n: [ml(l.simplify(0.01).coords) for l in ls if l.length > 0.3] for n, ls in lines.items()}
+    gj.parent.mkdir(parents=True, exist_ok=True)
+    gj.write_text(json.dumps(geo, separators=(",", ":")))
+    print("geo kB", gj.stat().st_size // 1024, "rivers", {k: len(v) for k, v in geo["rivers"].items()})
+
+
+if __name__ == "__main__":
+    main()
