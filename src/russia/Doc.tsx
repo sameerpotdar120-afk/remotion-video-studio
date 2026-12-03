@@ -469,8 +469,8 @@ export const Stat: React.FC<{ value: string; hi: string; en?: string; o: number;
 };
 /** kinetic words: big Hindi words that land one by one on their VO times (centre of frame by default) */
 export const Words: React.FC<{ t: number; words: [string, number][]; y?: number; size?: number; col?: string; hl?: number[]; hlCol?: string; out?: number; en?: string; enAt?: number }> = ({ t, words, y = 470, size = 120, col = '#fff', hl = [], hlCol = COL.gold, out = 1e9, en, enAt = 0 }) => {
-  const o = 1 - clamp01((t - out) / 0.3);
-  if (o <= 0 || t < words[0][1] - 0.1) return null;
+  const o = 1 - clamp01((t - out) / 0.15);             // a short fade, so the old line is gone before the next line's first word
+  if (o <= 0 || t < words[0][1] - 0.05) return null;
   return (
     <div style={{ position: 'absolute', left: 0, right: 0, top: y, textAlign: 'center', opacity: o }}>
       <div style={{ fontFamily: HI, fontWeight: 800, fontSize: size, lineHeight: 1.1, whiteSpace: 'nowrap' }}>

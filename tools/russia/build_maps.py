@@ -52,7 +52,7 @@ PLATES = [  # name, satellite zoom, dem zoom, lon0, lon1, lat0, lat1
     ("crimea", 9, 7, 29.5, 37.2, 44.2, 47.2),      # Crimea 1783, Sevastopol, Odessa
     ("borodino", 11, 9, 35.4, 36.3, 55.35, 55.75),  # the field of Borodino, 7 September 1812
     ("sinop", 11, 9, 34.7, 35.5, 41.85, 42.2),     # Sinop bay, 30 November 1853
-    ("sevastopol", 13, 10, 33.42, 33.66, 44.56, 44.66),  # Sevastopol bay, close
+    ("sevastopol", 13, 10, 33.42, 33.68, 44.47, 44.66),  # Sevastopol bay, close; south to Balaklava (scene 50)
 ]
 PLACES = {  # lon, lat
     "don": (40.10, 47.42), "volga": (46.0, 51.5), "orenburg": (55.10, 51.77), "khiva": (60.36, 41.38),

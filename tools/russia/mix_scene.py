@@ -139,6 +139,50 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    50: dict(dur=38.87, vo=(1000.69, 1039.56), cues=[
+        # the allied fleets cross from Varna and land
+        ("sea_waves", 0.00, 0.0, 3.6, -31, 0.3, 0.8, 150, 6000, (-0.3, 0.3), None),
+        ("cloth_whoosh", 0.20, 0.2, 1.0, -30, 0.05, 0.4, 250, None, (-0.4, 0.3), None),
+        ("token_wood", 1.72, 0.0, 0.4, -29, 0.0, 0.2, 200, None, 0.2, None),
+        ("army_gear", 2.25, 0.0, 1.6, -31, 0.2, 0.5, 150, None, 0.1, None),
+        # down onto Sevastopol, Catherine's base, the fleet
+        ("cloth_whoosh", 3.55, 0.2, 0.9, -30, 0.05, 0.4, 250, None, (0.3, -0.3), None),
+        ("token_wood", 5.30, 0.0, 0.4, -29, 0.0, 0.2, 200, None, -0.3, None),
+        ("chain", 6.40, 0.0, 1.4, -31, 0.0, 0.6, 200, None, 0.1, None),
+        ("token_wood", 7.72, 0.0, 0.4, -29, 0.0, 0.2, 200, None, 0.3, None),
+        # the siege begins; the day counter
+        ("gun_distant", 10.65, 0.0, 1.8, -29, 0.0, 0.7, 100, None, -0.2, None),
+        ("rumble", 10.70, 0.0, 3.0, -33, 0.3, 0.8, 60, 4000, 0.0, None),
+        ("clock_loop", 11.45, 0.0, 1.8, -32, 0.1, 0.4, 200, None, 0.3, None),
+        # in the trenches
+        ("cloth_whoosh", 13.20, 0.2, 0.9, -30, 0.05, 0.4, 250, None, (-0.2, 0.2), None),
+        ("wind_gusty", 13.40, 0.0, 5.0, -34, 0.5, 0.8, 200, 6000, (0.3, -0.3), None),
+        ("gun_distant", 14.20, 0.0, 1.6, -31, 0.0, 0.6, 100, None, 0.3, None),
+        ("army_gear", 14.50, 0.0, 2.5, -34, 0.3, 0.6, 150, None, -0.2, None),
+        ("shell_hit", 15.85, 0.0, 1.4, -30, 0.0, 0.6, 80, None, 0.4, None),
+        ("cloth_whoosh", 18.20, 0.1, 0.8, -31, 0.05, 0.3, 250, None, (0.2, -0.2), None),
+        # the allies had: rifles, steamships, the telegraph, a railway
+        ("gun_distant", 21.15, 0.0, 1.2, -29, 0.0, 0.5, 150, None, 0.4, None),
+        ("token_wood", 21.20, 0.0, 0.4, -30, 0.0, 0.2, 200, None, 0.6, None),
+        ("whistle", 21.86, 0.0, 1.0, -32, 0.0, 0.4, 400, None, 0.4, None),
+        ("token_wood", 21.86, 0.0, 0.4, -30, 0.0, 0.2, 200, None, 0.6, None),
+        ("tick", 23.68, 0.0, 0.3, -29, 0.0, 0.1, 300, None, 0.5, None),
+        ("tick", 23.84, 0.0, 0.3, -30, 0.0, 0.1, 300, None, 0.5, None),
+        ("tick", 24.06, 0.0, 0.3, -29, 0.0, 0.1, 300, None, 0.5, None),
+        ("token_wood", 27.33, 0.0, 0.4, -30, 0.0, 0.2, 200, None, 0.6, None),
+        ("hammer_wood", 27.45, 0.0, 0.4, -29, 0.0, 0.2, 150, None, 0.3, None),
+        ("hammer_wood", 27.80, 0.0, 0.4, -30, 0.0, 0.2, 150, None, 0.3, None),
+        ("hammer_wood", 28.15, 0.0, 0.4, -29, 0.0, 0.2, 150, None, 0.3, None),
+        # Russia: old muskets
+        ("cloth_whoosh", 29.70, 0.1, 0.8, -31, 0.05, 0.3, 250, None, (0.3, -0.4), None),
+        ("token_wood", 31.80, 0.0, 0.4, -29, 0.0, 0.2, 200, None, -0.6, None),
+        ("leather", 31.90, 0.0, 0.9, -32, 0.0, 0.4, 200, None, -0.5, None),
+        # no railway south; months on foot
+        ("cloth_whoosh", 32.75, 0.2, 1.0, -30, 0.05, 0.4, 250, None, (-0.3, 0.3), None),
+        ("hit", 34.33, 0.0, 0.4, -28, 0.0, 0.2, 150, None, 0.2, None),
+        ("steps_loop", 35.55, 0.0, 3.3, -30, 0.3, 0.6, 120, None, (0.2, -0.2), None),
+        ("token_wood", 37.10, 0.0, 0.4, -29, 0.0, 0.2, 200, None, -0.5, None),
+    ]),
     49: dict(dur=34.64, vo=(966.05, 1000.69), cues=[
         # 1853: the Ottoman Empire lights up, Russia crosses the Prut
         ("cloth_whoosh", 1.20, 0.2, 0.9, -30, 0.05, 0.4, 250, None, (-0.3, 0.3), None),

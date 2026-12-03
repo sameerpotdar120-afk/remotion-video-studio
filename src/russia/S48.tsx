@@ -58,7 +58,7 @@ const Factory: React.FC<{ x: number; y: number; k: number; t: number; i: number 
     {[18, 38, 56].map((wx) => <rect key={wx} x={wx} y={94} width={8} height={10} fill="#ffd27a" />)}
   </svg>
 ));
-const Steamer: React.FC<{ x: number; y: number; o: number; flip: boolean; t: number }> = ({ x, y, o, flip, t }) => (o <= 0 ? null : (
+export const Steamer: React.FC<{ x: number; y: number; o: number; flip: boolean; t: number }> = ({ x, y, o, flip, t }) => (o <= 0 ? null : (
   <svg width={96} height={80} viewBox="0 0 96 80" style={{ position: 'absolute', left: x - 48, top: y - 64, opacity: o, transform: flip ? 'scaleX(-1)' : undefined, filter: 'drop-shadow(0 3px 4px rgba(0,0,0,0.8))' }}>
     {[0, 1, 2].map((j) => { const u = ((t * 0.8 + j / 3) % 1); return <circle key={j} cx={46 - 26 * u} cy={26 - 18 * u} r={5 + 9 * u} fill={SMOKE} opacity={(1 - u) * 0.9} />; })}
     <rect x={42} y={24} width={10} height={24} fill="#222" stroke="#fff" strokeWidth={2} />
