@@ -139,6 +139,41 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    67: dict(dur=25.04, vo=(1363.69, 1388.73), cues=[
+        # to the Baltic: the squadron weighs anchor at Libau
+        ("cloth_whoosh", 0.25, 0.3, 1.2, -31, 0.05, 0.5, 250, None, (0.3, -0.3), None),
+        ("sea_waves", 2.30, 0.0, 3.4, -33, 0.5, 0.8, 150, 6000, (-0.3, 0.3), None),
+        ("chain", 3.40, 0.0, 1.2, -33, 0.1, 0.5, 200, None, 0.3, None),
+        # half the world round Africa: the counters run
+        ("cloth_whoosh", 4.40, 0.2, 1.1, -30, 0.05, 0.5, 250, None, (-0.3, 0.3), None),
+        ("sea_waves", 4.80, 2.0, 5.6, -37, 0.8, 1.0, 150, 5000, (0.3, -0.3), None),
+        ("tick", 5.20, 0.0, 0.3, -35, 0.0, 0.1, 400, None, 0.3, None),
+        ("tick", 5.92, 0.0, 0.3, -35, 0.0, 0.1, 400, None, 0.3, None),
+        ("tick", 6.64, 0.0, 0.3, -35, 0.0, 0.1, 400, None, 0.3, None),
+        ("tick", 7.36, 0.0, 0.3, -35, 0.0, 0.1, 400, None, 0.3, None),
+        ("tick", 8.08, 0.0, 0.3, -35, 0.0, 0.1, 400, None, 0.3, None),
+        ("tick", 8.80, 0.0, 0.3, -35, 0.0, 0.1, 400, None, 0.3, None),
+        ("tick", 9.52, 0.0, 0.3, -35, 0.0, 0.1, 400, None, 0.3, None),
+        # dive to Tsushima: the tired fleet, the Japanese navy
+        ("cloth_whoosh", 10.40, 0.0, 1.0, -30, 0.05, 0.4, 250, None, 0.0, None),
+        ("sea_waves", 11.00, 4.0, 6.2, -32, 0.6, 0.6, 150, 7000, (-0.3, 0.3), None),
+        ("cloth_whoosh", 15.62, 0.0, 0.8, -31, 0.05, 0.3, 300, None, -0.4, None),
+        ("cloth_whoosh", 16.42, 0.0, 0.8, -31, 0.05, 0.3, 300, None, 0.4, None),
+        ("broadside", 16.98, 0.0, 1.2, -28, 0.0, 0.6, 60, None, 0.3, None),
+        ("gun_distant", 17.30, 0.0, 1.6, -31, 0.0, 0.6, 80, None, -0.2, None),
+        # the battle (Veo)
+        ("shell_splash", 17.90, 0.0, 1.2, -29, 0.0, 0.6, 100, None, -0.3, None),
+        ("explosion", 18.40, 0.0, 1.6, -27, 0.0, 0.9, 60, None, 0.1, None),
+        ("fire_big", 18.60, 0.0, 2.0, -33, 0.2, 0.8, 150, None, 0.0, None),
+        ("sink_blast", 19.20, 0.0, 1.4, -29, 0.0, 0.8, 60, None, 0.3, None),
+        ("broadside", 19.60, 0.0, 1.0, -30, 0.0, 0.5, 60, None, -0.3, None),
+        ("cloth_whoosh", 20.10, 0.0, 0.9, -31, 0.05, 0.4, 250, None, 0.0, None),
+        # 38 ships; 35 sink, 3 reach Vladivostok
+        ("token_wood", 20.25, 0.0, 0.8, -33, 0.0, 0.3, 300, None, 0.3, None),
+        ("sink_splash", 22.20, 0.0, 1.4, -30, 0.0, 0.7, 100, None, 0.3, None),
+        ("bubbles", 22.50, 0.0, 1.2, -33, 0.1, 0.5, 200, None, 0.3, None),
+        ("hit", 23.86, 0.0, 0.4, -28, 0.0, 0.2, 120, None, 0.2, None),
+    ]),
     66: dict(dur=19.14, vo=(1344.55, 1363.69), cues=[
         # out of Port Arthur to the empire's heart; the wound
         ("cloth_whoosh", 0.20, 0.3, 1.3, -30, 0.05, 0.5, 250, None, (-0.3, 0.3), None),
