@@ -61,7 +61,7 @@ const headAt = (t: number) => {
 };
 
 /** a Cossack on horseback with a lance, facing right */
-const Rider: React.FC<{ x: number; y: number; s: number; o: number; flip: boolean; ph: number }> = ({ x, y, s, o, flip, ph }) => (
+export const Rider: React.FC<{ x: number; y: number; s: number; o: number; flip: boolean; ph: number }> = ({ x, y, s, o, flip, ph }) => (
   <svg width={64} height={56} viewBox="0 0 64 56" style={{ position: 'absolute', left: x - 32 * s, top: y - 50 * s, width: 64 * s, height: 56 * s, opacity: o, transform: flip ? 'scaleX(-1)' : undefined, filter: 'drop-shadow(0 3px 3px rgba(0,0,0,0.75))' }}>
     <g fill="#1b1d21" stroke="#f3e6c8" strokeWidth={1.6} strokeLinejoin="round">
       <path d={`M14 30 Q16 22 30 22 L42 22 Q48 16 52 12 L57 14 L54 22 Q52 26 48 30 L46 32 Q44 36 40 36 L22 36 Q16 36 14 30 Z`} />

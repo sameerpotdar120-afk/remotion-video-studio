@@ -139,6 +139,40 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    46: dict(dur=27.73, vo=(896.16, 923.89), cues=[
+        # the turn back west; the food is gone
+        ("wind_arctic", 0.00, 0.0, 7.3, -34, 0.5, 0.6, 150, 7000, (-0.3, 0.3), None),
+        ("cloth_whoosh", 0.55, 0.2, 0.9, -30, 0.05, 0.4, 250, None, (0.3, -0.3), None),
+        ("token_wood", 0.70, 0.0, 0.5, -29, 0.0, 0.2, 200, None, 0.3, None),
+        ("steps_loop", 0.90, 0.0, 6.2, -31, 0.5, 0.8, 120, None, (0.3, -0.3), None),
+        ("grain_sack", 1.35, 0.0, 1.0, -27, 0.0, 0.4, 150, None, -0.2, None),
+        ("hit", 2.28, 0.0, 0.4, -30, 0.0, 0.2, 150, None, -0.2, None),
+        # the Cossacks strike
+        ("gallop_sand", 3.55, 0.0, 3.4, -28, 0.2, 0.8, 150, None, (-0.4, 0.4), None),
+        ("hit", 4.30, 0.0, 0.4, -31, 0.0, 0.2, 150, None, -0.3, None),
+        ("whinny", 4.60, 0.0, 1.2, -31, 0.0, 0.4, 200, None, 0.3, None),
+        ("hit", 5.26, 0.0, 0.4, -31, 0.0, 0.2, 150, None, 0.3, None),
+        ("hit", 6.22, 0.0, 0.4, -31, 0.0, 0.2, 150, None, -0.2, None),
+        # the cold: the blizzard
+        ("wind_arctic", 7.10, 0.0, 4.6, -26, 0.4, 0.6, 120, None, (-0.4, 0.4), None),
+        ("snow_steps", 7.20, 0.0, 4.4, -28, 0.3, 0.6, 150, None, (0.2, -0.2), None),
+        ("leather", 8.60, 0.0, 0.8, -32, 0.05, 0.3, 200, None, 0.4, None),
+        # the band drawn: in, then back
+        ("cloth_whoosh", 11.55, 0.2, 0.9, -31, 0.05, 0.4, 250, None, 0.0, None),
+        ("pencil", 11.80, 0.0, 1.2, -29, 0.0, 0.3, 300, None, (-0.4, 0.4), None),
+        ("pencil", 12.10, 0.0, 2.6, -31, 0.0, 0.5, 300, None, (0.4, -0.4), None),
+        ("token_wood", 13.55, 0.0, 0.5, -28, 0.0, 0.2, 200, None, -0.4, None),
+        # General Winter? struck out
+        ("wind_arctic", 15.20, 0.0, 1.6, -33, 0.2, 0.6, 200, 7000, 0.0, None),
+        ("pencil", 19.25, 0.0, 0.6, -26, 0.0, 0.2, 300, None, 0.0, None),
+        ("hammer_wood", 21.58, 0.0, 0.5, -26, 0.0, 0.2, 150, None, 0.3, None),
+        # 35 days in Moscow; the supply line snaps
+        ("page_flip", 24.28, 0.0, 0.6, -29, 0.0, 0.2, 300, None, 0.4, None),
+        ("paper_rip", 26.20, 0.0, 0.7, -27, 0.0, 0.3, 200, None, -0.3, None),
+        ("hit", 26.25, 0.0, 0.4, -30, 0.0, 0.2, 150, None, -0.3, None),
+        ("hit", 26.40, 0.0, 0.4, -30, 0.0, 0.2, 150, None, 0.0, None),
+        ("hit", 26.55, 0.0, 0.4, -30, 0.0, 0.2, 150, None, 0.3, None),
+    ]),
     45: dict(dur=21.25, vo=(874.91, 896.16), cues=[
         # the French march in
         ("steps_loop", 0.00, 0.0, 1.5, -30, 0.1, 0.5, 120, None, (-0.5, 0.0), None),
