@@ -139,6 +139,32 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    64: dict(dur=27.98, vo=(1296.42, 1324.4), cues=[
+        # the lease stamp lands; the harbour pops up
+        ("hit", 0.05, 0.0, 0.3, -31, 0.0, 0.15, 150, None, 0.2, None),
+        ("cloth_whoosh", 0.45, 0.2, 1.0, -30, 0.05, 0.4, 250, None, (-0.2, 0.3), None),
+        ("sea_waves", 0.70, 0.0, 3.6, -31, 0.4, 0.8, 150, 6000, (-0.3, 0.3), None),
+        ("chain", 1.80, 0.0, 1.2, -34, 0.1, 0.5, 200, None, 0.3, None),
+        ("whistle", 2.40, 0.0, 1.3, -33, 0.0, 0.6, 200, None, -0.3, None),
+        # 1900: troops into Manchuria, and staying
+        ("cloth_whoosh", 4.00, 0.2, 1.1, -30, 0.05, 0.4, 250, None, (0.3, -0.3), None),
+        ("army_gear", 5.60, 0.0, 2.6, -32, 0.3, 0.7, 150, None, (-0.3, 0.3), None),
+        ("steps_loop", 5.80, 0.0, 2.4, -34, 0.3, 0.7, 200, None, (-0.2, 0.2), None),
+        ("hit", 8.34, 0.0, 0.4, -29, 0.0, 0.2, 150, None, 0.2, None),
+        # east to Japan; Korea; Russia at the door
+        ("cloth_whoosh", 10.30, 0.2, 1.1, -31, 0.05, 0.4, 250, None, (-0.3, 0.4), None),
+        ("lowboom", 12.30, 0.0, 1.5, -32, 0.0, 0.8, None, 2000, 0.0, None),
+        ("pencil", 15.10, 0.0, 0.9, -31, 0.0, 0.3, 300, None, -0.2, None),
+        ("hit", 17.85, 0.0, 0.4, -29, 0.0, 0.2, 150, None, -0.2, None),
+        # a modern power, a strong navy
+        ("token_wood", 22.10, 0.0, 0.4, -29, 0.0, 0.2, 200, None, 0.3, None),
+        ("sea_waves", 24.80, 0.0, 3.1, -32, 0.4, 0.8, 150, 6000, (-0.2, 0.4), None),
+        ("whistle", 25.20, 0.0, 1.3, -32, 0.0, 0.6, 200, None, 0.4, None),
+        ("chain", 25.40, 0.0, 1.0, -35, 0.1, 0.5, 200, None, 0.4, None),
+        # February 1904
+        ("hit", 27.25, 0.0, 0.45, -27, 0.0, 0.2, 150, None, 0.0, None),
+        ("rumble", 27.30, 0.0, 0.7, -32, 0.1, 0.4, None, 3000, (-0.2, 0.2), None),
+    ]),
     63: dict(dur=28.84, vo=(1267.58, 1296.42), cues=[
         # the thread pulled across the empire
         ("cloth_whoosh", 0.20, 0.3, 1.3, -30, 0.05, 0.5, 250, None, (0.3, -0.3), None),

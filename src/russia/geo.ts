@@ -40,6 +40,8 @@ export const GEO = GEOJ as unknown as {
   chukotka_e: Ring[];
   british1900: Ring[];
   kwantung: Ring[];
+  korea: Ring[];
+  manchuria: Ring[];
 };
 
 export const W = 1920, H = 1080;          // design frame (rendered at --scale=2 for 4K)
