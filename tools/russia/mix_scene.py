@@ -139,6 +139,24 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    78: dict(dur=8.25, vo=(1606.42, 1614.67), cues=[
+        # the carriage: the abdication paper, two ticks, the signature
+        ("cloth_whoosh", 0.02, 0.0, 0.9, -32, 0.05, 0.4, 250, None, 0.0, None),
+        ("clock_loop", 0.30, 0.0, 3.3, -38, 0.4, 0.5, 300, None, 0.3, None),
+        ("page_flip", 0.40, 0.0, 0.6, -31, 0.0, 0.3, 300, None, -0.3, None),
+        ("pencil", 0.52, 0.0, 0.35, -32, 0.02, 0.15, 400, None, -0.3, None),
+        ("pencil", 1.43, 0.3, 0.35, -32, 0.02, 0.15, 400, None, -0.3, None),
+        ("pencil", 2.33, 0.6, 0.95, -30, 0.05, 0.3, 400, None, -0.2, None),
+        ("cloth_whoosh", 3.35, 0.0, 0.9, -32, 0.05, 0.4, 250, None, 0.0, None),
+        # the crown goes to Michael
+        ("token_wood", 3.62, 0.0, 0.4, -32, 0.0, 0.2, 200, None, -0.3, None),
+        ("cloth_whoosh", 3.80, 0.2, 1.3, -33, 0.1, 0.6, 250, None, (-0.3, 0.3), None),
+        ("leather", 4.20, 0.0, 0.6, -35, 0.0, 0.3, 200, None, 0.3, None),
+        # the next day: refused
+        ("token_wood", 5.55, 0.0, 0.4, -32, 0.0, 0.2, 200, None, 0.4, None),
+        ("hammer_wood", 7.40, 0.0, 0.5, -29, 0.0, 0.3, 200, None, 0.0, None),
+        ("lowboom", 7.75, 0.0, 0.5, -34, 0.0, 0.3, 30, None, 0.0, None),
+    ]),
     77: dict(dur=30.98, vo=(1575.44, 1606.42), cues=[
         # 12 March; the crown cracks
         ("cloth_whoosh", 0.05, 0.2, 1.3, -31, 0.05, 0.6, 250, None, (0.3, -0.3), None),
