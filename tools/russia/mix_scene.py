@@ -139,6 +139,31 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    59: dict(dur=23.4, vo=(1193.2, 1216.6), cues=[
+        # the long flight east
+        ("cloth_whoosh", 0.20, 0.3, 1.3, -29, 0.05, 0.5, 250, None, (-0.5, 0.5), None),
+        # British and French ships at Canton and off Beijing; China defeated
+        ("sea_waves", 2.20, 0.0, 3.4, -33, 0.4, 0.8, 150, 6000, (-0.3, 0.3), None),
+        ("broadside", 2.50, 0.0, 1.2, -33, 0.0, 0.6, 80, None, -0.4, None),
+        ("broadside", 3.40, 0.0, 1.2, -33, 0.0, 0.6, 80, None, 0.4, None),
+        ("hit", 4.25, 0.0, 0.4, -27, 0.0, 0.2, 150, None, -0.2, None),
+        # north to the Amur
+        ("cloth_whoosh", 5.75, 0.2, 1.0, -30, 0.05, 0.4, 250, None, (-0.2, 0.3), None),
+        ("pencil", 7.95, 0.0, 0.9, -30, 0.0, 0.3, 300, None, -0.2, None),
+        ("token_wood", 7.95, 0.0, 0.4, -29, 0.0, 0.2, 200, None, -0.3, None),
+        ("pencil", 9.60, 0.0, 0.9, -30, 0.0, 0.3, 300, None, 0.3, None),
+        ("token_wood", 9.60, 0.0, 0.4, -29, 0.0, 0.2, 200, None, 0.4, None),
+        ("rain", 11.30, 0.0, 2.6, -38, 0.6, 0.8, 300, 5000, (-0.3, 0.3), None),
+        # Vladivostok: the harbour, a steamer's whistle
+        ("cloth_whoosh", 16.10, 0.2, 0.9, -30, 0.05, 0.4, 250, None, (0.2, -0.2), None),
+        ("sea_waves", 17.20, 0.0, 2.8, -31, 0.4, 0.8, 150, 6000, (-0.3, 0.3), None),
+        ("whistle", 17.70, 0.0, 1.2, -32, 0.0, 0.6, 200, None, 0.4, None),
+        ("hammer_wood", 18.30, 0.0, 0.8, -33, 0.0, 0.3, 200, None, -0.4, None),
+        # the name: VLADI + VOSTOK
+        ("hit", 20.04, 0.0, 0.4, -29, 0.0, 0.2, 150, None, 0.0, None),
+        ("token_wood", 21.85, 0.0, 0.4, -29, 0.0, 0.2, 200, None, 0.3, None),
+        ("token_wood", 22.70, 0.0, 0.4, -29, 0.0, 0.2, 200, None, -0.3, None),
+    ]),
     58: dict(dur=19.33, vo=(1173.87, 1193.2), cues=[
         # the 1895 agreement: paper and two seals
         ("page_flip", 0.45, 0.0, 0.8, -29, 0.0, 0.3, 300, None, 0.0, None),
