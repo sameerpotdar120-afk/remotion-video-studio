@@ -188,6 +188,13 @@ def main() -> None:
                            C["Turkmenistan"].intersection(box(52.0, 35.0, 60.0, 43.0))])
     era[1881] = unary_union([era[1856], far_east, central, cl("Turkey", (40.6, 39.9, 43.8, 41.6))]).difference(box(145.0, 43.0, 158.0, 51.5))
     geo["era"] = {str(y): rings(g.buffer(0.02).buffer(-0.02), 0.02, 0.05) for y, g in era.items()}
+    # the neighbours in the Time of Troubles, about 1610 (simplified): the Polish-Lithuanian Commonwealth and Sweden
+    plc = unary_union([C["Poland"], C["Lithuania"], C["Belarus"], cl("Latvia", (20.9, 55.6, 28.3, 57.0)),
+                       cl("Ukraine", (22.0, 47.6, 34.6, 52.4)), cl("Russia", (19.5, 54.3, 22.95, 55.35))])
+    plc = plc.difference(era[1613]).buffer(0.02).buffer(-0.02)
+    swe = unary_union([C["Sweden"], C["Finland"], cl("Estonia", (21.5, 58.3, 28.3, 59.8))]).buffer(0.02).buffer(-0.02)
+    geo["plc1610"] = rings(plc, 0.01, 0.05)
+    geo["sweden1610"] = rings(swe, 0.01, 0.05)
     # 1914: South Sakhalin went to Japan in 1905 (Portsmouth); Tuva (a protectorate from 1914) is left out
     geo["russia1914"] = rings(ru05.difference(box(141.0, 45.5, 145.5, 50.0)).buffer(0.02).buffer(-0.02), 0.02, 0.05)
     jp = unary_union([C["Japan"], C["Taiwan"], C["Russia"].intersection(box(145.0, 43.0, 158.0, 51.5))])

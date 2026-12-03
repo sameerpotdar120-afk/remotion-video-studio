@@ -139,6 +139,71 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    9: dict(dur=14.33, vo=(95.98, 110.31), cues=[
+        # "ghar mein aag": the Tsardom smoulders
+        ("fire_ignite", 0.25, 0.0, 2.2, -30, 0.3, 0.8, 120, None, 0.0, None),
+        ("fire_low", 0.3, 2.0, 2.2, -30, 0.3, 0.6, 120, None, 0.0, None),
+        # the neighbours light up; 1610
+        ("ratchet", 1.42, 23.05, 0.35, -24, 0.0, 0.12, 300, None, -0.5, None),
+        ("ratchet", 1.62, 23.05, 0.35, -25, 0.0, 0.12, 300, None, -0.2, None),
+        ("tick", 2.58, 0.0, 0.3, -25, 0.0, 0.1, 400, None, 0.0, None),
+        # the winged hussar gallops into Moscow
+        ("gallop_sand", 4.3, 45.5, 1.5, -27, 0.1, 0.3, 120, 7000, (-0.6, 0.4), None),
+        ("trot", 4.3, 4.2, 1.5, -31, 0.1, 0.3, 70, None, (-0.6, 0.4), None),
+        ("whinny", 5.25, 0.1, 0.9, -27, 0.02, 0.3, 200, None, 0.4, None),
+        # the Kremlin stands up out of the board: camp fires, soldiers' kit, winter air; folds back down
+        ("page_flip", 5.1, 0.0, 0.9, -21, 0.0, 0.2, 200, None, 0.0, None),
+        ("fire_low", 5.75, 6.0, 1.6, -31, 0.2, 0.4, 150, None, -0.4, None),
+        ("army_gear", 5.75, 2.0, 1.6, -33, 0.2, 0.4, 150, None, 0.2, None),
+        ("wind_gusty", 5.75, 20.0, 1.6, -37, 0.2, 0.4, 80, None, 0, None),
+        ("page_flip", 6.75, 0.45, 0.6, -24, 0.0, 0.15, 200, None, 0.0, None),
+        ("tick", 7.2, 0.0, 0.3, -25, 0.0, 0.1, 400, None, 0.0, None),
+        # Sweden's arrow takes Novgorod
+        ("cloth_whoosh", 7.7, 0.3, 1.0, -30, 0.05, 0.4, 250, None, (-0.6, 0.0), None),
+        ("army_gear", 9.1, 8.0, 1.2, -32, 0.1, 0.5, 150, None, -0.3, None),
+        ("token_wood", 9.22, 0.1, 0.25, -21, 0.0, 0.1, 150, None, -0.3, None),
+        # "Russia naam ka desh" ... "khatm": the name cracks, the red drains
+        ("lowboom", 11.88, 0.0, 1.3, -24, 0.0, 0.6, 40, None, 0, None),
+        ("timber_fall", 13.08, 2.2, 1.2, -19, 0.02, 0.5, 80, None, 0.2, None),
+        ("subdrop", 13.24, 0.0, 1.09, -15, 0.01, 0.5, None, 300, 0, None),
+        ("rumble", 13.24, 2.0, 1.09, -26, 0.05, 0.5, None, 220, 0, None),
+    ]),
+    8: dict(dur=18.22, vo=(77.76, 95.98), cues=[
+        # the empty "?" at Moscow; everyone reaches for it from every side, and it rattles
+        ("wind_arctic", 0.0, 30.0, 3.7, -36, 0.3, 0.5, 150, None, 0.0, None),
+        ("cloth_whoosh", 1.55, 0.35, 0.6, -34, 0.03, 0.25, 300, None, -0.70, None),
+        ("cloth_whoosh", 1.72, 0.35, 0.6, -35, 0.03, 0.25, 300, None, -0.42, None),
+        ("cloth_whoosh", 1.89, 0.35, 0.6, -34, 0.03, 0.25, 300, None, -0.14, None),
+        ("cloth_whoosh", 2.06, 0.35, 0.6, -35, 0.03, 0.25, 300, None, 0.14, None),
+        ("cloth_whoosh", 2.23, 0.35, 0.6, -34, 0.03, 0.25, 300, None, 0.42, None),
+        ("cloth_whoosh", 2.40, 0.35, 0.6, -35, 0.03, 0.25, 300, None, 0.70, None),
+        ("token_wood", 2.62, 0.0, 0.85, -22, 0.0, 0.2, 150, None, 0.1, None),
+        # "agle 15 saal": the years roll 1598 → 1613; the board darkens into a bad dream
+        ("hit", 3.62, 0.45, 1.6, -21, 0.0, 0.8, 40, None, 0, None),
+        ("clock_loop", 3.8, 0.0, 2.4, -35, 0.2, 0.5, 300, None, 0.1, None),
+        ("lowboom", 5.92, 0.0, 1.5, -23, 0.0, 0.6, 40, None, 0, None),
+        ("rumble", 5.9, 2.0, 1.5, -30, 0.3, 0.5, None, 220, 0, None),
+        # the dive through the snow into the famine village (wind, one pair of feet on the snow) and back out
+        ("wind_arctic", 7.2, 22.3, 1.0, -26, 0.15, 0.4, 100, None, (0.5, -0.5), None),
+        ("wind_gusty", 7.45, 12.0, 1.75, -32, 0.3, 0.4, 80, None, 0, None),
+        ("snow_steps", 7.5, 6.0, 1.6, -35, 0.2, 0.4, 200, 6000, -0.1, None),
+        ("wind_arctic", 8.8, 50.0, 0.9, -28, 0.1, 0.4, 120, None, (-0.5, 0.5), None),
+        # three Dmitrys rise one after another, each stamped FAKE, each claiming the throne
+        ("cloth_whoosh", 9.2, 0.3, 0.7, -31, 0.03, 0.3, 250, None, 0.1, None),
+        ("cloth_whoosh", 9.6, 0.3, 0.6, -33, 0.03, 0.3, 250, None, 0.5, None),
+        ("cloth_whoosh", 9.8, 0.3, 0.6, -33, 0.03, 0.3, 250, None, -0.5, None),
+        ("token_wood", 10.11, 0.1, 0.25, -19, 0.0, 0.1, 150, None, 0.1, None),
+        ("token_wood", 10.23, 0.1, 0.25, -20, 0.0, 0.1, 150, None, 0.5, None),
+        ("token_wood", 10.35, 0.1, 0.25, -20, 0.0, 0.1, 150, None, -0.5, None),
+        ("page_flip", 12.25, 0.45, 0.5, -28, 0.0, 0.15, 300, None, 0.1, None),
+        ("page_flip", 12.47, 0.45, 0.5, -29, 0.0, 0.15, 300, None, 0.5, None),
+        ("page_flip", 12.69, 0.45, 0.5, -29, 0.0, 0.15, 300, None, -0.5, None),
+        # "Smuta": the board shakes, the word itself trembles
+        ("lowboom", 15.85, 0.0, 2.0, -18, 0.0, 0.8, 40, None, 0, None),
+        ("rumble", 15.85, 2.0, 2.37, -22, 0.1, 0.8, None, 260, 0, None),
+        ("timber_fall", 15.7, 2.2, 1.2, -22, 0.02, 0.5, 80, None, (-0.4, 0.4), None),
+        ("debris", 17.17, 0.0, 1.05, -25, 0.01, 0.4, 120, None, 0.3, None),
+    ]),
     7: dict(dur=12.45, vo=(65.31, 77.76), cues=[
         # the throne folds back down into Moscow; winter wind on the board
         ("page_flip", 0.0, 0.45, 0.6, -24, 0.0, 0.15, 200, None, 0.0, None),

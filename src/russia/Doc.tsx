@@ -216,20 +216,20 @@ export const PLATE = (code: string) => `russia/gpt/${code}.png`;
 
 /** a person rising out of their place on the map (documentary style): head and shoulders, bottom fading into the
  * map, a dark halo, a white name box (Hindi name, small English line), "AI illustration". */
-export const MapCard: React.FC<{ src: string; asp: number; t: number; t0: number; t1?: number; x: number; bottom: number; h: number; hi: string; en: string; bar?: string; crop?: number; o?: number }> = ({ src, asp, t, t0, t1 = 1e9, x, bottom, h, hi, en, bar = COL.russia, crop = 1, o = 1 }) => {
+export const MapCard: React.FC<{ src: string; asp: number; t: number; t0: number; t1?: number; x: number; bottom: number; h: number; hi: string; en: string; bar?: string; crop?: number; o?: number; imgFilter?: string; wmul?: number }> = ({ src, asp, t, t0, t1 = 1e9, x, bottom, h, hi, en, bar = COL.russia, crop = 1, o = 1, imgFilter = 'contrast(1.06) saturate(0.92)', wmul = 1 }) => {
   const out = clamp01((t - t1) / 0.4);
   if (t < t0 - 0.05 || out >= 1 || o <= 0) return null;
   const q = easeOut((t - t0) / 0.7) * (1 - easeOut(out));
   const lq = easeOut((t - t0 - 0.3) / 0.5) * (1 - out);
   const push = 1 + 0.05 * clamp01((t - t0) / 6);
-  const w = h * 0.92;
+  const w = h * 0.92 * wmul;
   const imgW = w * 1.04 * crop, imgH = imgW / asp;
   return (
     <div style={{ position: 'absolute', left: x - w / 2, top: bottom - h, width: w, height: h * 1.26, opacity: o * clamp01(q * 1.6) }}>
       <div style={{ position: 'absolute', left: -w * 0.2, top: h * 0.05, width: w * 1.4, height: h, background: 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0.75), rgba(0,0,0,0.35) 45%, rgba(0,0,0,0) 70%)', opacity: q }} />
       <div style={{ position: 'absolute', left: 0, top: 0, width: w, height: h, overflow: 'hidden', WebkitMaskImage: 'linear-gradient(180deg, #000 0%, #000 64%, rgba(0,0,0,0) 97%)' }}>
         <div style={{ position: 'absolute', inset: 0, transform: `translateY(${(1 - q) * h * 0.38}px) scale(${(1.08 - 0.08 * q) * push})`, transformOrigin: '50% 30%' }}>
-          <Img src={staticFile(src)} style={{ position: 'absolute', width: imgW, height: imgH, left: (w - imgW) / 2, top: -h * 0.02, filter: 'contrast(1.06) saturate(0.92)' }} />
+          <Img src={staticFile(src)} style={{ position: 'absolute', width: imgW, height: imgH, left: (w - imgW) / 2, top: -h * 0.02, filter: imgFilter }} />
         </div>
       </div>
       <div style={{ position: 'absolute', left: 0, right: 0, top: h * 0.86, textAlign: 'center', transform: `translateY(${(1 - lq) * 30}px) scale(${0.85 + 0.15 * lq})`, opacity: lq }}>
