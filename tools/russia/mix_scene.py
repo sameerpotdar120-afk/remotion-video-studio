@@ -139,6 +139,28 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    60: dict(dur=16.89, vo=(1216.6, 1233.49), cues=[
+        # out over the whole empire; the long line St Petersburg -> Alaska
+        ("cloth_whoosh", 0.25, 0.3, 1.3, -29, 0.05, 0.5, 250, None, (0.4, -0.4), None),
+        ("wind_arctic", 0.80, 0.0, 4.6, -36, 0.8, 1.0, 200, 6000, (-0.3, 0.3), None),
+        ("pencil", 1.05, 0.0, 1.3, -31, 0.0, 0.4, 300, None, (-0.5, 0.5), None),
+        # the strain: hard to hold it all
+        ("ratchet", 2.60, 0.0, 1.6, -33, 0.1, 0.6, 200, None, 0.0, None),
+        # across the date line to Alaska
+        ("cloth_whoosh", 5.05, 0.2, 1.1, -30, 0.05, 0.4, 250, None, (-0.3, 0.4), None),
+        ("wind_arctic", 5.80, 1.5, 3.0, -35, 0.6, 0.8, 200, 6000, (-0.3, 0.3), None),
+        # sold: the stamp
+        ("paper_rip", 8.70, 0.0, 0.5, -34, 0.0, 0.2, 400, None, 0.2, None),
+        ("hit", 8.84, 0.0, 0.4, -27, 0.0, 0.2, 150, None, 0.1, None),
+        # the price
+        ("coins", 10.10, 0.0, 1.4, -30, 0.0, 0.5, 200, None, 0.0, None),
+        ("coin_pouch", 11.50, 0.0, 0.8, -31, 0.0, 0.3, 200, None, 0.1, None),
+        # pull back: the far colony
+        ("cloth_whoosh", 11.95, 0.2, 1.1, -31, 0.05, 0.4, 250, None, (0.3, -0.3), None),
+        # no money, no power
+        ("hit", 15.52, 0.0, 0.35, -29, 0.0, 0.15, 150, None, -0.15, None),
+        ("hit", 16.55, 0.0, 0.33, -29, 0.0, 0.15, 150, None, 0.15, None),
+    ]),
     59: dict(dur=23.4, vo=(1193.2, 1216.6), cues=[
         # the long flight east
         ("cloth_whoosh", 0.20, 0.3, 1.3, -29, 0.05, 0.5, 250, None, (-0.5, 0.5), None),

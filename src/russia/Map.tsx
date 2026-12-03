@@ -29,7 +29,9 @@ export const Plates: React.FC<{ c: Cam; tone?: string }> = ({ c, tone = 'graysca
       {GEO.order.map((n, i) => {
         const r = rect(c, n);
         const k = native(n);
-        const o = i === 0 ? 1 : Math.min(1, Math.max(0, (k * 4 - c.mpp) / (k * 2)));
+        // the Pacific plate is the only imagery east of 178°E (Alaska), so it stays on whenever the camera is in the east
+        const east = n === 'pacific' ? Math.min(1, Math.max(0, (c.x / 111319.49 - 80) / 30)) : 0;
+        const o = i === 0 ? 1 : Math.max(east, Math.min(1, Math.max(0, (k * 4 - c.mpp) / (k * 2))));
         if (o <= 0) return null;
         const size = `${r.width}px ${r.height}px`, pos = `${r.left}px ${r.top}px`;
         return (
