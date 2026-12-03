@@ -139,6 +139,32 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    35: dict(dur=25.37, vo=(630.16, 655.53), cues=[
+        # the treaty
+        ("cloth_whoosh", 0.10, 0.2, 1.3, -29, 0.05, 0.5, 250, None, (-0.3, 0.3), None),
+        ("page_flip", 0.30, 0.0, 0.7, -24, 0.0, 0.2, 200, None, 0.5, None),
+        ("pencil", 3.25, 0.0, 0.5, -26, 0.0, 0.2, 300, None, 0.5, None),
+        ("token_wood", 2.75, 0.0, 0.3, -25, 0.0, 0.1, 150, None, 0.3, None),
+        ("token_wood", 3.05, 0.0, 0.3, -25, 0.0, 0.1, 150, None, 0.1, None),
+        ("token_wood", 3.35, 0.0, 0.3, -25, 0.0, 0.1, 150, None, -0.3, None),
+        # a merchant ship out through the Straits
+        ("sea_waves", 4.50, 1.0, 4.4, -29, 0.4, 0.8, 150, 5000, (0.3, -0.4), None),
+        ("cloth_whoosh", 5.20, 0.3, 1.0, -31, 0.05, 0.4, 250, None, (0.2, -0.3), None),
+        ("pencil", 8.15, 0.0, 0.4, -26, 0.0, 0.2, 300, None, 0.5, None),
+        # the narrow door
+        ("cloth_whoosh", 8.95, 0.2, 1.2, -29, 0.05, 0.5, 250, None, 0.0, None),
+        ("hit", 13.40, 0.0, 0.4, -27, 0.0, 0.2, 150, None, -0.2, None),
+        ("token_wood", 13.42, 0.0, 0.3, -25, 0.0, 0.1, 150, None, -0.2, None),
+        # the key; Constantinople
+        ("ratchet", 15.90, 0.0, 0.45, -25, 0.0, 0.2, 300, None, 0.1, None),
+        ("chain", 16.00, 0.4, 0.5, -30, 0.0, 0.2, 150, None, 0.1, None),
+        ("bell_toll", 19.90, 0.0, 1.4, -31, 0.0, 0.8, 150, None, 0.2, None),
+        # remember this: the pin drops
+        ("cloth_whoosh", 21.70, 0.3, 0.6, -28, 0.03, 0.3, 250, None, 0.0, None),
+        ("token_wood", 22.15, 0.0, 0.3, -22, 0.0, 0.1, 150, None, 0.0, None),
+        ("lowboom", 22.17, 0.0, 1.4, -26, 0.0, 0.7, 40, None, 0.0, None),
+        ("clock_loop", 23.00, 0.0, 2.3, -31, 0.2, 0.6, 200, None, 0.0, None),
+    ]),
     34: dict(dur=21.49, vo=(608.67, 630.16), cues=[
         # down into the strait as night falls
         ("cloth_whoosh", 0.10, 0.2, 1.4, -29, 0.05, 0.5, 250, None, (0.3, -0.2), None),

@@ -46,6 +46,7 @@ PLATES = [  # name, satellite zoom, dem zoom, lon0, lon1, lat0, lat1
     ("neva", 10, 8, 29.2, 31.4, 59.55, 60.25),     # the Neva mouth: St Petersburg, 1703
     ("chesma", 12, 10, 25.8, 26.6, 38.1, 38.6),    # Chesma bay, 1770
     ("chesmabay", 14, 11, 26.18, 26.36, 38.27, 38.38),  # the bay itself, close
+    ("straits", 9, 7, 25.4, 30.2, 39.5, 41.9),     # the Bosporus, Marmara and the Dardanelles
 ]
 PLACES = {  # lon, lat
     "don": (40.10, 47.42), "volga": (46.0, 51.5), "orenburg": (55.10, 51.77), "khiva": (60.36, 41.38),
