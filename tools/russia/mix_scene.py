@@ -139,6 +139,37 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    51: dict(dur=21.09, vo=(1039.56, 1060.65), cues=[
+        # down onto the harbour mouth; the allied fleet waits outside
+        ("cloth_whoosh", 0.10, 0.2, 1.0, -30, 0.05, 0.4, 250, None, (0.3, -0.3), None),
+        ("sea_waves", 1.30, 0.0, 2.9, -31, 0.4, 0.6, 150, 6000, (-0.3, 0.2), None),
+        ("token_wood", 1.20, 0.0, 0.4, -30, 0.0, 0.2, 200, None, -0.4, None),
+        # the Russians line up their own ships and sink them
+        ("token_wood", 3.64, 0.0, 0.4, -29, 0.0, 0.2, 200, None, 0.1, None),
+        ("cloth_whoosh", 4.05, 0.2, 0.8, -31, 0.05, 0.3, 250, None, (0.2, -0.2), None),
+        ("sink_splash", 4.50, 0.0, 2.0, -27, 0.1, 0.8, 80, None, -0.1, None),
+        ("bubbles", 5.10, 0.0, 1.6, -30, 0.1, 0.6, 150, None, 0.2, None),
+        ("timber_fall", 5.70, 0.0, 1.4, -30, 0.0, 0.6, 120, None, 0.1, None),
+        ("cloth_whoosh", 6.65, 0.1, 0.8, -31, 0.05, 0.3, 250, None, (-0.2, 0.2), None),
+        # two admirals killed
+        ("token_wood", 8.00, 0.0, 0.4, -29, 0.0, 0.2, 200, None, -0.3, None),
+        ("token_wood", 8.86, 0.0, 0.4, -29, 0.0, 0.2, 200, None, 0.3, None),
+        ("bell_toll", 10.20, 0.0, 2.2, -30, 0.0, 1.0, 150, None, 0.0, None),
+        # September 1855: the south side is given up
+        ("token_wood", 11.20, 0.0, 0.4, -29, 0.0, 0.2, 200, None, 0.5, None),
+        ("fire_low", 14.40, 0.0, 2.4, -32, 0.4, 0.8, 150, None, (-0.2, 0.2), None),
+        ("explosion", 14.60, 0.0, 1.6, -32, 0.0, 0.8, 60, None, 0.2, None),
+        ("steps_loop", 15.10, 0.0, 1.8, -31, 0.2, 0.5, 120, None, (0.0, 0.2), None),
+        ("hit", 15.75, 0.0, 0.4, -27, 0.0, 0.2, 150, None, 0.1, None),
+        # bullets vs disease
+        ("cloth_whoosh", 16.20, 0.2, 1.0, -30, 0.05, 0.4, 250, None, (0.3, -0.3), None),
+        ("gun_distant", 18.40, 0.0, 1.0, -30, 0.0, 0.5, 150, None, -0.3, None),
+        ("pencil", 19.05, 0.0, 0.4, -29, 0.0, 0.2, 300, None, -0.3, None),
+        ("token_wood", 19.30, 0.0, 0.4, -28, 0.0, 0.2, 200, None, 0.3, None),
+        ("lowboom", 19.35, 0.0, 1.2, -30, 0.0, 0.6, 40, None, 0.0, None),
+        # off to Paris
+        ("cloth_whoosh", 20.50, 0.2, 0.6, -31, 0.05, 0.3, 250, None, (0.3, -0.4), None),
+    ]),
     50: dict(dur=38.87, vo=(1000.69, 1039.56), cues=[
         # the allied fleets cross from Varna and land
         ("sea_waves", 0.00, 0.0, 3.6, -31, 0.3, 0.8, 150, 6000, (-0.3, 0.3), None),

@@ -61,7 +61,7 @@ const KEYS: CK[] = [
   K(1039.56, 34.6, 50.4, 4500, 28),
 ];
 
-const Medal: React.FC<{ x: number; y: number; k: number; o: number; col: string; hi: string; en: string; icon: React.ReactNode; side?: 'l' | 'r' }> = ({ x, y, k, o, col, hi, en, icon, side = 'l' }) => (o <= 0 || k <= 0 ? null : (
+export const Medal: React.FC<{ x: number; y: number; k: number; o: number; col: string; hi: string; en: string; icon: React.ReactNode; side?: 'l' | 'r' }> = ({ x, y, k, o, col, hi, en, icon, side = 'l' }) => (o <= 0 || k <= 0 ? null : (
   <div style={{ position: 'absolute', left: x - 74, top: y - 74, width: 148, height: 148, opacity: o, transform: `scale(${0.5 + 0.5 * back(k)})` }}>
     <div style={{ position: 'absolute', inset: 0, borderRadius: 74, background: 'radial-gradient(circle at 40% 35%, #2a2f38, #0d1015)', border: `6px solid ${col}`, boxShadow: `0 0 28px ${col}88, 0 12px 28px rgba(0,0,0,0.7)` }} />
     <svg viewBox="0 0 100 100" width={148} height={148} style={{ position: 'absolute', inset: 0 }}>{icon}</svg>
@@ -71,7 +71,7 @@ const Medal: React.FC<{ x: number; y: number; k: number; o: number; col: string;
     </div>
   </div>
 ));
-const S = { fill: 'none', stroke: '#f4f1ea', strokeWidth: 3.2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+export const S = { fill: 'none', stroke: '#f4f1ea', strokeWidth: 3.2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 const RIFLE = <g {...S}><path d="M14 60 L70 38 L88 31" /><path d="M14 60 L22 70 L36 64 L34 56" /><path d="M46 49 L50 56" /><path d="M84 33 L90 30" strokeWidth={2} /><circle cx={62} cy={42} r={2.5} fill="#f4f1ea" /></g>;
 const STEAM = <g {...S}><path d="M14 64 L86 64 L78 76 L22 76 Z" /><path d="M42 64 L42 40 L52 40 L52 64" /><path d="M47 34 Q40 26 48 20 Q56 14 50 8" strokeWidth={2.4} /><circle cx={30} cy={64} r={9} /></g>;
 const WIRE = <g {...S}><path d="M50 16 L50 86" /><path d="M30 28 L70 28 M34 40 L66 40" /><circle cx={32} cy={26} r={2.5} fill="#f4f1ea" /><circle cx={68} cy={26} r={2.5} fill="#f4f1ea" /><path d="M8 34 Q20 40 32 28 M68 28 Q80 40 92 34" strokeWidth={2} /></g>;
