@@ -200,5 +200,13 @@
  "crowd_scream": {
   "bundle": "sonniss-gdc-2015-game-audio-bundle-normalized",
   "path": "Coll Anderson - Battle Crowd/EFX EXT GROUP Agony Scream 02 A.flac"
+ },
+ "train_brake": {
+  "bundle": "sonniss-gdc-2019-game-audio-bundle-normalized",
+  "path": "Tone Glow Libraries - Steam Trains/Steam Train Arrival, Rail Clatter, Brakes Squeal, Idle, Mic on Locomotive.flac"
+ },
+ "machine_stop": {
+  "bundle": "sonniss-gdc-2017-game-audio-bundle-normalized",
+  "path": "Shapingwaves - BIG MACHINES/SW016_Big_Machines_Exciter_Machine_Siemens_1945_Start-Run-Stop_MKH8040_Take1.flac"
  }
 }

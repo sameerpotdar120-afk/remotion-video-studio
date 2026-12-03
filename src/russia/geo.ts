@@ -40,6 +40,8 @@ export const GEO = GEOJ as unknown as {
   chukotka_e: Ring[];
   british1900: Ring[];
   kwantung: Ring[];
+  sakhalin: Ring[];
+  sakhalin_s: Ring[];
   korea: Ring[];
   manchuria: Ring[];
 };

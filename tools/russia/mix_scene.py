@@ -139,6 +139,28 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    68: dict(dur=22.09, vo=(1388.73, 1410.82), cues=[
+        # the treaty stands up and is signed
+        ("cloth_whoosh", 0.00, 0.3, 0.9, -31, 0.05, 0.4, 250, None, -0.3, None),
+        ("page_flip", 0.25, 0.0, 0.8, -31, 0.0, 0.3, 300, None, -0.3, None),
+        ("pencil", 0.80, 0.0, 1.0, -32, 0.05, 0.4, 300, None, -0.3, None),
+        # Japan's gains: Kwantung, south Sakhalin
+        ("cloth_whoosh", 2.05, 0.0, 0.8, -32, 0.05, 0.3, 300, None, 0.0, None),
+        ("cloth_whoosh", 3.10, 0.2, 1.0, -31, 0.05, 0.4, 250, None, (-0.3, 0.3), None),
+        # the warm-water port, lost
+        ("cloth_whoosh", 5.90, 0.2, 1.0, -31, 0.05, 0.4, 250, None, (0.3, -0.3), None),
+        ("sea_waves", 6.90, 0.0, 4.2, -33, 0.6, 0.8, 150, 6000, (-0.3, 0.3), None),
+        ("hit", 10.75, 0.0, 0.4, -27, 0.0, 0.2, 120, None, 0.3, None),
+        # autumn 1905: trains run, then stop; factories run, then stop
+        ("cloth_whoosh", 11.50, 0.0, 1.1, -30, 0.05, 0.5, 250, None, (0.3, -0.3), None),
+        ("train_brake", 12.90, 3.0, 3.4, -32, 0.5, 0.4, 100, None, (-0.3, 0.3), None),
+        ("whistle", 13.20, 0.0, 1.2, -34, 0.05, 0.5, 200, None, 0.3, None),
+        ("hit", 14.90, 0.0, 0.4, -28, 0.0, 0.2, 120, None, 0.3, None),
+        ("machine_stop", 14.60, 152.4, 4.6, -33, 0.6, 0.8, 80, None, (0.2, -0.2), None),
+        ("train_brake", 16.30, 11.0, 2.6, -30, 0.05, 0.9, 100, None, -0.2, None),
+        # the Tsar rises out of St Petersburg
+        ("cloth_whoosh", 18.80, 0.0, 0.9, -31, 0.05, 0.4, 250, None, 0.0, None),
+    ]),
     67: dict(dur=25.04, vo=(1363.69, 1388.73), cues=[
         # to the Baltic: the squadron weighs anchor at Libau
         ("cloth_whoosh", 0.25, 0.3, 1.2, -31, 0.05, 0.5, 250, None, (0.3, -0.3), None),
