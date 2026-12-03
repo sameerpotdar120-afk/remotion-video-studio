@@ -139,6 +139,27 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    62: dict(dur=12.29, vo=(1255.29, 1267.58), cues=[
+        # into the village: the census book
+        ("cloth_whoosh", 0.25, 0.2, 1.0, -30, 0.05, 0.4, 250, None, (-0.2, 0.3), None),
+        ("wind_gusty", 0.50, 0.0, 3.4, -38, 0.5, 0.8, 300, 5000, (-0.3, 0.3), None),
+        ("page_flip", 1.20, 0.0, 0.8, -31, 0.0, 0.3, 300, None, -0.2, None),
+        ("pencil", 1.90, 0.0, 1.4, -30, 0.0, 0.4, 300, None, -0.3, None),
+        # the count
+        ("cloth_whoosh", 3.40, 0.2, 0.9, -31, 0.05, 0.4, 250, None, (0.3, -0.2), None),
+        ("ratchet", 3.50, 0.0, 2.2, -35, 0.1, 0.5, 300, None, 0.0, None),
+        ("token_wood", 5.60, 0.0, 0.4, -28, 0.0, 0.2, 200, None, 0.0, None),
+        # the languages land one by one
+        ("token_wood", 6.27, 0.0, 0.3, -33, 0.0, 0.15, 300, None, -0.4, None),
+        ("token_wood", 6.67, 0.0, 0.3, -33, 0.0, 0.15, 300, None, -0.2, None),
+        ("token_wood", 7.07, 0.0, 0.3, -33, 0.0, 0.15, 300, None, 0.0, None),
+        ("token_wood", 7.47, 0.0, 0.3, -33, 0.0, 0.15, 300, None, 0.2, None),
+        ("token_wood", 7.87, 0.0, 0.3, -33, 0.0, 0.15, 300, None, 0.4, None),
+        ("token_wood", 8.27, 0.0, 0.3, -33, 0.0, 0.15, 300, None, 0.1, None),
+        # the bar stops short of half
+        ("pencil", 9.40, 0.0, 0.9, -31, 0.0, 0.3, 300, None, 0.0, None),
+        ("hit", 11.11, 0.0, 0.35, -29, 0.0, 0.15, 150, None, 0.0, None),
+    ]),
     61: dict(dur=21.8, vo=(1233.49, 1255.29), cues=[
         # out from Alaska over the whole empire; the area counts up
         ("cloth_whoosh", 0.15, 0.3, 1.3, -29, 0.05, 0.5, 250, None, (-0.4, 0.3), None),
