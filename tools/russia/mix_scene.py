@@ -139,6 +139,38 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    27: dict(dur=22.11, vo=(464.29, 486.4), cues=[
+        # south to the Ottoman lands
+        ("cloth_whoosh", 0.10, 0.3, 1.0, -30, 0.03, 0.4, 250, None, (-0.4, 0.3), None),
+        # Charles at Bender, whispering to the Sultan; the court stirs
+        ("token_wood", 3.51, 0.1, 0.25, -25, 0.0, 0.1, 200, None, 0.2, None),
+        ("pencil", 3.76, 0.0, 0.9, -28, 0.1, 0.3, 300, None, (0.2, -0.1), None),
+        ("token_wood", 4.03, 0.2, 0.25, -25, 0.0, 0.1, 200, None, -0.1, None),
+        ("fire_ignite", 5.95, 0.0, 1.4, -26, 0.0, 0.6, 100, None, -0.1, None),
+        ("rumble", 6.00, 0.0, 2.2, -29, 0.2, 0.8, None, 400, 0.0, None),
+        # 1711: the Turks march north to the Prut
+        ("tick", 7.10, 0.0, 0.3, -25, 0.0, 0.1, 300, None, 0.0, None),
+        ("steps_loop", 7.40, 2.0, 3.6, -28, 0.3, 0.6, 120, None, (-0.2, 0.2), None),
+        ("gallop_sand", 8.20, 0.0, 2.0, -30, 0.3, 0.6, 150, None, (-0.3, 0.3), None),
+        ("sea_waves", 9.90, 4.0, 2.4, -33, 0.4, 0.6, 200, 3500, 0.2, None),
+        # the ring closes round Peter's camp
+        ("army_gear", 10.80, 0.0, 1.6, -27, 0.1, 0.6, 150, None, (-0.5, 0.5), None),
+        ("lowboom", 11.10, 0.0, 1.3, -25, 0.0, 0.6, 40, None, 0.0, None),
+        # the Ottoman camp: horses, the gun crew, the slow match
+        ("cloth_whoosh", 11.95, 0.3, 0.9, -28, 0.03, 0.4, 250, None, 0.0, None),
+        ("whinny", 12.60, 0.0, 1.2, -32, 0.05, 0.5, 200, None, -0.5, None),
+        ("fire_low", 12.30, 1.0, 2.2, -32, 0.3, 0.5, 150, None, 0.5, None),
+        ("gun_distant", 13.40, 0.0, 1.0, -31, 0.0, 0.5, 80, 6000, 0.2, None),
+        ("page_flip", 14.36, 0.45, 0.5, -25, 0.0, 0.2, 200, None, 0.0, None),
+        # the price tag swings: Azov
+        ("leather", 15.32, 0.0, 0.6, -25, 0.0, 0.2, 200, None, 0.3, None),
+        ("token_wood", 15.40, 0.1, 0.25, -24, 0.0, 0.1, 200, None, 0.3, None),
+        ("hit", 16.40, 0.0, 0.5, -24, 0.0, 0.25, 150, None, 0.2, None),
+        ("cloth_whoosh", 16.10, 0.4, 0.9, -31, 0.05, 0.4, 250, None, (-0.3, 0.5), None),
+        # Azov slips away
+        ("subdrop", 21.20, 0.0, 0.9, -26, 0.0, 0.5, None, None, 0.2, None),
+        ("lowboom", 21.25, 0.0, 0.85, -27, 0.0, 0.4, 40, None, 0.2, None),
+    ]),
     26: dict(dur=25.89, vo=(438.4, 464.29), cues=[
         # down to Poltava, summer on the steppe
         ("cloth_whoosh", 0.15, 0.3, 1.0, -30, 0.03, 0.4, 250, None, (-0.2, 0.3), None),

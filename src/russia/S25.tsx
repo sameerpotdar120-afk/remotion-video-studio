@@ -96,7 +96,7 @@ const NoIcon: React.FC<{ x: number; y: number; t: number; at: number; o: number;
 };
 
 /** a portrait in a ring */
-const Face: React.FC<{ x: number; y: number; r: number; src: string; w: number; l: number; tp: number; ring: string; o: number; k: number }> = ({ x, y, r, src, w, l, tp, ring, o, k }) => {
+export const Face: React.FC<{ x: number; y: number; r: number; src: string; w: number; l: number; tp: number; ring: string; o: number; k: number }> = ({ x, y, r, src, w, l, tp, ring, o, k }) => {
   if (o <= 0) return null;
   const s = r / 130;
   return (
