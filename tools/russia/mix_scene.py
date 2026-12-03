@@ -139,6 +139,25 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    47: dict(dur=22.06, vo=(923.89, 945.95), cues=[
+        # Russia turns and gives chase across Europe
+        ("cloth_whoosh", 0.60, 0.2, 1.0, -30, 0.05, 0.4, 250, None, (0.3, -0.3), None),
+        ("trot", 2.00, 0.0, 6.4, -31, 0.4, 0.8, 120, None, (0.4, -0.4), None),
+        ("army_gear", 2.10, 0.0, 6.2, -33, 0.4, 0.8, 150, None, (0.4, -0.4), None),
+        ("gun_distant", 4.85, 0.0, 1.8, -30, 0.1, 0.7, 120, None, -0.1, None),
+        ("cloth_whoosh", 7.65, 0.1, 0.8, -32, 0.05, 0.3, 250, None, -0.3, None),
+        ("cloth_whoosh", 8.10, 0.1, 0.8, -32, 0.05, 0.3, 250, None, 0.3, None),
+        # Alexander rides into Paris
+        ("page_flip", 8.86, 0.0, 0.7, -25, 0.0, 0.2, 200, None, 0.0, None),
+        ("trot", 9.00, 0.5, 3.0, -28, 0.2, 0.6, 120, None, (-0.3, 0.3), None),
+        ("whinny", 10.20, 0.0, 1.3, -31, 0.0, 0.5, 200, None, 0.3, None),
+        # Russia at its height; the pieces it added
+        ("cloth_whoosh", 12.10, 0.2, 0.9, -30, 0.05, 0.4, 250, None, (0.2, -0.2), None),
+        ("lowboom", 12.36, 0.0, 1.4, -28, 0.0, 0.7, 40, None, 0.0, None),
+        ("hammer_wood", 15.45, 0.0, 0.5, -27, 0.0, 0.2, 150, None, -0.2, None),
+        ("hammer_wood", 17.45, 0.0, 0.5, -27, 0.0, 0.2, 150, None, 0.2, None),
+        ("hammer_wood", 19.30, 0.0, 0.5, -27, 0.0, 0.2, 150, None, -0.1, None),
+    ]),
     46: dict(dur=27.73, vo=(896.16, 923.89), cues=[
         # the turn back west; the food is gone
         ("wind_arctic", 0.00, 0.0, 7.3, -34, 0.5, 0.6, 150, 7000, (-0.3, 0.3), None),

@@ -203,6 +203,11 @@ def main() -> None:
                            C["Turkmenistan"].intersection(box(52.0, 35.0, 60.0, 43.0))])
     era[1881] = unary_union([era[1856], far_east, central, cl("Turkey", (40.6, 39.9, 43.8, 41.6))]).difference(box(145.0, 43.0, 158.0, 51.5))
     geo["era"] = {str(y): rings(g.buffer(0.02).buffer(-0.02), 0.02, 0.05) for y, g in era.items()}
+    # what the Napoleonic wars added, piece by piece: Finland (from Sweden, 1809), Bessarabia (from the Ottomans, 1812),
+    # Congress Poland (1815)
+    geo["finland1809"] = rings(C["Finland"].buffer(0), 0.01, 0.05)
+    geo["bessarabia1812"] = rings(unary_union([C["Moldova"], C["Ukraine"].intersection(box(28.0, 45.1, 30.3, 46.7))]).buffer(0.02).buffer(-0.02), 0.01, 0.02)
+    geo["congress1815"] = rings(unary_union([poland_c, core.intersection(TRANS_NEMAN)]).buffer(0.02).buffer(-0.02), 0.01, 0.02)
     # the neighbours in the Time of Troubles, about 1610 (simplified): the Polish-Lithuanian Commonwealth and Sweden
     plc = unary_union([C["Poland"], C["Lithuania"], C["Belarus"], cl("Latvia", (20.9, 55.6, 28.3, 57.0)),
                        cl("Ukraine", (22.0, 47.6, 34.6, 52.4)), cl("Russia", (19.5, 54.3, 22.95, 55.35))])
