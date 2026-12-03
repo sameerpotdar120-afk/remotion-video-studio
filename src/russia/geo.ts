@@ -32,6 +32,8 @@ export const GEO = GEOJ as unknown as {
   sweden1700: Ring[];
   crimea1700: Ring[];
   ottoman1700: Ring[];
+  dk1700: Ring[];
+  plc1700: Ring[];
 };
 
 export const W = 1920, H = 1080;          // design frame (rendered at --scale=2 for 4K)

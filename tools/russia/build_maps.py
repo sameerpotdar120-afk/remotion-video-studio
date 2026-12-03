@@ -211,6 +211,14 @@ def main() -> None:
                                      "Kosovo", "Romania", "Moldova", "Syria", "Lebanon", "Israel", "Palestine", "Jordan", "Iraq", "Egypt", "Cyprus") if n in C]
                       + [C["Ukraine"].intersection(box(28.0, 45.2, 31.9, 47.3)), C["Georgia"].intersection(box(40.0, 41.3, 42.3, 43.0))]).difference(crim)
     geo["ottoman1700"] = rings(ott.buffer(0.02).buffer(-0.02), 0.01, 0.05)
+    # Sweden's enemies in 1700 (scene 21, simplified): Denmark-Norway with Schleswig-Holstein, and the Polish-Lithuanian
+    # Commonwealth (Courland as its vassal, right-bank Ukraine; Silesia, Pomerania and Ducal Prussia left out)
+    dk = unary_union([C["Denmark"], C["Norway"].intersection(box(4.0, 57.8, 32.0, 71.5)), C["Germany"].intersection(box(8.0, 53.9, 11.3, 55.1))])
+    geo["dk1700"] = rings(dk.buffer(0.02).buffer(-0.02), 0.01, 0.05)
+    pl = unary_union([C["Poland"].difference(box(14.0, 49.0, 16.2, 55.0)).difference(box(14.0, 53.55, 17.6, 55.0)), C["Lithuania"], C["Belarus"],
+                      C["Latvia"].intersection(box(20.9, 55.6, 28.3, 56.65)), C["Ukraine"].intersection(box(22.0, 47.3, 30.5, 52.4))])
+    pl = pl.difference(era[1700]).difference(ott).difference(swe17)
+    geo["plc1700"] = rings(pl.buffer(0.02).buffer(-0.02), 0.01, 0.05)
     # 1914: South Sakhalin went to Japan in 1905 (Portsmouth); Tuva (a protectorate from 1914) is left out
     geo["russia1914"] = rings(ru05.difference(box(141.0, 45.5, 145.5, 50.0)).buffer(0.02).buffer(-0.02), 0.02, 0.05)
     jp = unary_union([C["Japan"], C["Taiwan"], C["Russia"].intersection(box(145.0, 43.0, 158.0, 51.5))])

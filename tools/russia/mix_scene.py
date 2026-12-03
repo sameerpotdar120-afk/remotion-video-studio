@@ -139,6 +139,63 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    21: dict(dur=24.04, vo=(319.47, 343.51), cues=[
+        # no friends against the Turks: the empty handshake is struck out
+        ("pencil", 0.86, 0.0, 0.35, -26, 0.0, 0.15, 300, None, 0.3, None),
+        ("hit", 0.98, 0.0, 0.3, -26, 0.0, 0.15, 200, None, 0.3, None),
+        # north to the Baltic; Denmark, Poland and Russia: flags pop, the bracket closes round Sweden
+        ("cloth_whoosh", 1.53, 0.3, 1.0, -30, 0.03, 0.4, 250, None, (0.3, -0.2), None),
+        ("cloth_whoosh", 6.13, 0.6, 0.6, -31, 0.02, 0.3, 300, None, -0.5, None),
+        ("token_wood", 6.19, 0.1, 0.25, -24, 0.0, 0.1, 200, None, -0.5, None),
+        ("cloth_whoosh", 6.73, 0.6, 0.6, -31, 0.02, 0.3, 300, None, 0.0, None),
+        ("token_wood", 6.79, 0.1, 0.25, -24, 0.0, 0.1, 200, None, 0.0, None),
+        ("token_wood", 5.55, 0.1, 0.25, -25, 0.0, 0.1, 200, None, 0.5, None),
+        ("pencil", 7.53, 0.0, 0.8, -28, 0.05, 0.2, 300, None, (-0.5, 0.5), None),
+        # the Baltic coast glows; the sea
+        ("sea_waves", 8.73, 40.0, 4.4, -31, 0.6, 0.8, 150, None, (-0.3, 0.3), None),
+        ("pencil", 11.38, 0.0, 0.7, -29, 0.05, 0.2, 300, None, 0.3, None),
+        # 1700: the white flag at Azov; the arrow swings onto Sweden
+        ("cloth_whoosh", 13.13, 0.3, 0.9, -30, 0.03, 0.4, 250, None, (-0.2, 0.3), None),
+        ("cloth_whoosh", 14.88, 1.0, 0.7, -29, 0.02, 0.3, 300, None, 0.3, None),
+        ("army_gear", 16.03, 0.0, 2.3, -27, 0.2, 0.7, 120, None, (0.3, -0.3), None),
+        ("rumble", 16.13, 0.0, 2.2, -27, 0.4, 0.8, None, 400, 0.0, None),
+        ("token_wood", 18.13, 0.0, 0.4, -22, 0.0, 0.15, 150, None, -0.3, None),
+        # a quick war? the bar runs on to 1721
+        ("tick", 19.93, 0.0, 0.3, -25, 0.0, 0.1, 400, None, -0.5, None),
+        ("ratchet", 21.73, 23.05, 1.2, -26, 0.02, 0.3, 300, None, (-0.5, 0.5), None),
+        ("lowboom", 21.88, 0.0, 1.6, -22, 0.0, 0.8, 40, None, 0.0, None),
+    ]),
+    20: dict(dur=21.14, vo=(298.33, 319.47), cues=[
+        # pull back: Azov is ours, but the strait is still barred
+        ("cloth_whoosh", 0.57, 0.3, 0.9, -31, 0.03, 0.4, 250, None, (0.3, -0.2), None),
+        ("hit", 2.18, 0.0, 0.5, -21, 0.0, 0.25, 120, None, 0.2, None),
+        ("token_wood", 2.19, 0.0, 0.4, -23, 0.0, 0.15, 150, None, 0.2, None),
+        # west to Europe; the route leaves Moscow; the embassy on the road
+        ("cloth_whoosh", 3.37, 0.3, 1.0, -30, 0.03, 0.4, 250, None, (0.5, -0.5), None),
+        ("pencil", 6.07, 0.0, 1.3, -29, 0.05, 0.3, 300, None, (0.4, 0.0), None),
+        ("trot", 7.87, 0.0, 3.0, -31, 0.4, 0.8, 150, 6000, (0.1, -0.4), None),
+        ("token_wood", 8.37, 0.1, 0.25, -24, 0.0, 0.1, 200, None, 0.5, None),
+        # the name struck out, the alias written in
+        ("pencil", 9.65, 0.0, 0.4, -25, 0.0, 0.15, 300, None, -0.1, None),
+        ("pencil", 9.98, 0.4, 0.6, -27, 0.0, 0.2, 300, None, 0.1, None),
+        # the official paper stands up; the wax seal
+        ("page_flip", 10.92, 0.0, 0.8, -22, 0.0, 0.2, 200, None, 0.4, None),
+        ("pencil", 12.07, 0.0, 1.2, -30, 0.05, 0.3, 300, None, 0.4, None),
+        ("token_wood", 14.09, 0.0, 0.35, -21, 0.0, 0.12, 100, 3000, 0.4, None),
+        # Holland and England; the Amsterdam yard: saws, mallets, gulls and water
+        ("cloth_whoosh", 14.87, 0.3, 0.9, -30, 0.03, 0.4, 250, None, (-0.3, 0.2), None),
+        ("pencil", 14.97, 0.0, 1.0, -30, 0.05, 0.3, 300, None, (-0.1, -0.5), None),
+        ("page_flip", 16.17, 0.0, 0.8, -22, 0.0, 0.2, 200, None, 0.0, None),
+        ("sea_waves", 16.27, 5.0, 4.5, -32, 0.4, 0.6, 150, None, (-0.3, 0.3), None),
+        ("hit", 16.67, 0.0, 0.25, -30, 0.0, 0.1, 300, 5000, 0.4, None),
+        ("hit", 17.22, 0.0, 0.25, -33, 0.0, 0.1, 300, 5000, -0.4, None),
+        ("hit", 17.77, 0.0, 0.25, -30, 0.0, 0.1, 300, 5000, 0.4, None),
+        ("hit", 18.37, 0.0, 0.25, -33, 0.0, 0.1, 300, 5000, -0.4, None),
+        ("hit", 18.97, 0.0, 0.25, -30, 0.0, 0.1, 300, 5000, 0.4, None),
+        ("hit", 19.57, 0.0, 0.25, -33, 0.0, 0.1, 300, 5000, -0.4, None),
+        ("hit", 20.12, 0.0, 0.25, -30, 0.0, 0.1, 300, 5000, 0.4, None),
+        ("page_flip", 20.62, 0.45, 0.6, -24, 0.0, 0.2, 200, None, 0.0, None),
+    ]),
     19: dict(dur=22.2, vo=(276.13, 298.33), cues=[
         # the "?" becomes young Peter; his name
         ("cloth_whoosh", 1.57, 0.3, 0.8, -31, 0.03, 0.4, 250, None, 0.0, None),

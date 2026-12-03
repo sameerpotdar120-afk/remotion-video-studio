@@ -42,7 +42,7 @@ const SOUTH = curve([[37.62, 55.75], [38.3, 53.6], [39.0, 51.4], [39.4, 49.4], [
 const WAY = curve([[39.2, 51.67], [39.1, 51.45], [39.5, 50.95], [40.1, 50.4], [40.9, 49.7], [41.9, 49.3], [42.3, 48.6], [41.6, 47.8], [40.6, 47.55], [39.7, 47.23], [39.3, 47.1], [38.4, 46.6], [37.3, 45.9], [36.6, 45.3], [36.0, 44.6], [35.0, 43.8]], 10);
 const AZ_F = 10 / 15;                       // the share of WAY where Azov sits (point 10 of 15 legs, close enough)
 /** Azov and the Don delta, held by the Ottomans until 1696 */
-const AZOV_RING = [curve([[38.3, 47.55], [39.0, 47.75], [39.8, 47.75], [40.4, 47.4], [40.2, 46.85], [39.3, 46.7], [38.5, 46.85], [38.3, 47.55]], 4)];
+export const AZOV_RING = [curve([[38.3, 47.55], [39.0, 47.75], [39.8, 47.75], [40.4, 47.4], [40.2, 46.85], [39.3, 46.7], [38.5, 46.85], [38.3, 47.55]], 4)];
 
 /** a Russian galley (oars and a lateen-style sail), drawn in code */
 const Galley: React.FC<{ x: number; y: number; o: number; flip: boolean; s?: number }> = ({ x, y, o, flip, s = 1 }) => (
