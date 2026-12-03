@@ -47,6 +47,7 @@ export const GEO = GEOJ as unknown as {
   ottoman1914: Ring[];
   uk1914: Ring[];
   france1914: Ring[];
+  straitszone: Ring[];
   korea: Ring[];
   manchuria: Ring[];
 };

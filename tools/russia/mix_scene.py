@@ -139,6 +139,28 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    71: dict(dur=14.38, vo=(1449.42, 1463.8), cues=[
+        # a secret letter from London and Paris slides onto the board
+        ("page_flip", 1.20, 0.0, 0.8, -30, 0.0, 0.4, 300, None, 0.4, None),
+        ("hit", 1.45, 0.0, 0.3, -36, 0.0, 0.2, 200, 4000, 0.4, None),
+        ("pencil", 3.65, 0.0, 0.9, -33, 0.05, 0.3, 400, None, 0.4, None),
+        # the prize fills gold; the promise is stamped
+        ("cloth_whoosh", 5.10, 0.0, 1.0, -31, 0.05, 0.4, 250, None, (-0.2, 0.2), None),
+        ("page_flip", 5.45, 0.0, 0.6, -36, 0.0, 0.3, 300, None, 0.4, None),
+        ("hit", 6.90, 0.0, 0.4, -28, 0.0, 0.2, 120, None, 0.2, None),
+        # out to the Black Sea: Peter at Azov, the road south
+        ("cloth_whoosh", 7.45, 0.2, 1.1, -31, 0.05, 0.5, 250, None, (0.3, -0.3), None),
+        ("pencil", 9.02, 0.0, 1.8, -32, 0.05, 0.4, 400, None, (0.3, -0.3), None),
+        ("tick", 10.25, 0.0, 0.3, -35, 0.0, 0.1, 400, None, -0.2, None),
+        ("tick", 10.50, 0.0, 0.3, -35, 0.0, 0.1, 400, None, -0.2, None),
+        ("tick", 10.75, 0.0, 0.3, -35, 0.0, 0.1, 400, None, -0.2, None),
+        ("tick", 11.00, 0.0, 0.3, -35, 0.0, 0.1, 400, None, -0.2, None),
+        ("tick", 11.25, 0.0, 0.3, -35, 0.0, 0.1, 400, None, -0.2, None),
+        ("hit", 11.65, 0.0, 0.3, -32, 0.0, 0.2, 200, None, 0.3, None),
+        # back in on Constantinople; the target ring closes
+        ("cloth_whoosh", 11.90, 0.0, 1.3, -30, 0.05, 0.6, 250, None, (0.3, 0.0), None),
+        ("lowboom", 13.80, 0.0, 0.58, -31, 0.0, 0.3, 40, None, 0.0, None),
+    ]),
     70: dict(dur=23.57, vo=(1425.85, 1449.42), cues=[
         # out onto Europe; the year rolls to 1914; war
         ("cloth_whoosh", 0.30, 0.3, 1.2, -31, 0.05, 0.5, 250, None, (0.3, -0.3), None),
