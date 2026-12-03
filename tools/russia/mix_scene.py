@@ -139,6 +139,35 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    34: dict(dur=21.49, vo=(608.67, 630.16), cues=[
+        # down into the strait as night falls
+        ("cloth_whoosh", 0.10, 0.2, 1.4, -29, 0.05, 0.5, 250, None, (0.3, -0.2), None),
+        ("crickets", 1.00, 0.0, 6.0, -33, 0.8, 1.0, 300, None, -0.3, None),
+        ("sea_waves", 1.50, 4.0, 6.5, -32, 1.0, 1.0, 150, 4000, 0.2, None),
+        ("token_wood", 2.00, 0.1, 0.25, -27, 0.0, 0.1, 300, None, 0.2, None),
+        ("token_wood", 2.30, 0.1, 0.25, -27, 0.0, 0.1, 300, None, 0.3, None),
+        ("token_wood", 5.25, 0.1, 0.25, -27, 0.0, 0.1, 300, None, -0.4, None),
+        # the fire-ships light up and drift in
+        ("fire_ignite", 5.70, 0.0, 1.5, -25, 0.0, 0.6, 100, None, -0.3, None),
+        ("fire_low", 6.00, 0.0, 2.2, -28, 0.3, 0.6, 150, None, -0.2, None),
+        # V12: the harbour burns
+        ("cloth_whoosh", 7.85, 0.3, 0.8, -28, 0.03, 0.4, 250, None, 0.0, None),
+        ("fire_big", 8.00, 0.0, 5.4, -23, 0.4, 0.8, 80, None, 0.0, None),
+        ("explosion", 9.60, 0.0, 2.0, -27, 0.0, 1.0, 60, 6000, -0.3, None),
+        ("timber_fall", 11.20, 0.5, 1.8, -28, 0.0, 0.8, 100, None, 0.3, None),
+        ("shell_hit", 12.40, 0.0, 1.0, -29, 0.0, 0.5, 100, None, -0.4, None),
+        # back on the board: ship to ship
+        ("page_flip", 13.20, 0.45, 0.5, -28, 0.0, 0.2, 200, None, 0.0, None),
+        ("fire_low", 13.25, 0.0, 3.3, -25, 0.3, 0.9, 120, None, 0.0, None),
+        ("fire_ignite", 13.40, 0.0, 1.0, -29, 0.0, 0.5, 100, None, -0.3, None),
+        ("fire_ignite", 14.30, 0.2, 1.0, -29, 0.0, 0.5, 100, None, 0.1, None),
+        ("fire_ignite", 15.00, 0.4, 1.0, -30, 0.0, 0.5, 100, None, 0.4, None),
+        # dawn: wrecks
+        ("debris", 16.10, 0.0, 1.0, -29, 0.0, 0.5, 150, None, 0.2, None),
+        ("sea_waves", 16.20, 1.0, 4.5, -32, 0.8, 1.0, 150, 4000, -0.1, None),
+        ("subdrop", 18.55, 0.0, 1.2, -27, 0.0, 0.5, None, None, 0.0, None),
+        ("tick", 20.55, 0.0, 0.3, -24, 0.0, 0.1, 200, None, 0.0, None),
+    ]),
     33: dict(dur=22.12, vo=(586.55, 608.67), cues=[
         # war again: crossed swords
         ("cloth_whoosh", 0.10, 0.2, 1.3, -29, 0.05, 0.5, 250, None, (-0.2, 0.2), None),
