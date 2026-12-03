@@ -124,7 +124,7 @@ export const S36: React.FC = () => {
     { ring: ROAD, f: inOut(clamp01((t - T.rasta + 0.6) / 1.1)), col: COL.gold, w: 12, head: true, glow: true, o: win(t, T.rasta - 0.7, NEVER, 0.2, 0.1) },
   ];
 
-  const year = yearAt([[0, 1774], [T.y1783 - 0.3, 1783], [T.kuch, 1794], [T.jo - 0.3, 1796]], t, 0.6);
+  const year = yearAt([[0, 1774], [T.y1783 - 0.3, 1783], [T.kuch, 1794]], t, 0.6);
   const bakh = projLL(c, ...BAKH);
   const mid = proj(c, ...alongR(CHAIN_A, 1));
   const crim = projLL(c, 34.2, 45.35);

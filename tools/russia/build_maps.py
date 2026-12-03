@@ -231,6 +231,41 @@ def main() -> None:
                       C["Latvia"].intersection(box(20.9, 55.6, 28.3, 56.65)), C["Ukraine"].intersection(box(22.0, 47.3, 30.5, 52.4))])
     pl = pl.difference(era[1700]).difference(ott).difference(swe17)
     geo["plc1700"] = rings(pl.buffer(0.02).buffer(-0.02), 0.01, 0.05)
+    # the partitions of Poland-Lithuania, 1772 / 1793 / 1795 (scene 37, simplified): Silesia and Ducal Prussia are
+    # Prussian already; each bite is the cut polygon times what is left of the Commonwealth
+    sil = Polygon([(16.2, 51.8), (17.6, 51.6), (18.2, 51.2), (18.7, 50.4), (18.9, 49.9), (18.9, 49.4), (16.2, 49.4)])
+    ducal = Polygon([(19.3, 54.45), (22.8, 54.4), (22.8, 53.95), (22.0, 53.55), (21.0, 53.3), (20.2, 53.4), (19.7, 53.7), (19.4, 54.1)])
+    base = pl.difference(sil).difference(ducal)
+    cut = {
+        "72ru": Polygon([(25.9, 56.7), (26.5, 55.95), (27.6, 55.75), (28.8, 55.5), (29.2, 54.8), (29.6, 54.0), (30.1, 53.2), (30.35, 52.3), (34.0, 52.0), (34.0, 57.5)]),
+        "72pr": Polygon([(16.2, 55.0), (19.4, 54.6), (20.0, 54.4), (19.9, 53.7), (19.2, 53.15), (18.2, 52.95), (17.0, 52.85), (16.2, 53.0)]),
+        "72au": Polygon([(18.8, 49.98), (20.3, 50.02), (21.2, 50.3), (21.9, 50.6), (22.6, 50.75), (23.5, 50.5), (24.2, 50.05), (25.6, 49.6), (26.4, 49.4), (26.4, 48.0), (18.8, 48.0)]),
+        "93ru": Polygon([(27.6, 57.0), (27.6, 55.8), (26.8, 54.6), (26.6, 53.6), (26.2, 52.6), (25.8, 51.8), (26.0, 50.8), (26.3, 49.6), (26.3, 46.0), (34.0, 46.0), (34.0, 57.0)]),
+        "93pr": Polygon([(15.5, 51.0), (15.5, 55.0), (19.0, 54.7), (19.2, 53.2), (19.9, 52.85), (20.3, 52.3), (19.9, 51.8), (19.4, 51.1), (19.2, 50.4), (18.3, 50.5), (17.0, 51.2)]),
+        "95au": Polygon([(19.0, 49.9), (19.4, 51.0), (20.3, 51.3), (21.6, 51.6), (22.6, 52.2), (23.6, 52.1), (23.9, 51.4), (24.1, 50.8), (23.4, 50.3), (22.0, 50.3), (20.5, 50.0)]),
+        "95pr": Polygon([(18.0, 50.0), (19.0, 49.9), (19.4, 51.0), (20.3, 51.3), (21.6, 51.6), (22.6, 52.2), (23.6, 52.1), (23.9, 52.8), (23.6, 53.9), (23.95, 54.85), (22.8, 55.05), (21.3, 55.2), (18.0, 55.2)]),
+    }
+    part, left = {}, base
+    for yr in ("72", "93", "95"):
+        for who in ("ru", "pr", "au"):
+            k = yr + who
+            if yr == "95" and who == "ru":
+                continue
+            if k in cut:
+                part[k] = left.intersection(cut[k])
+        if yr == "95":
+            part["95ru"] = left.difference(part["95au"]).difference(part["95pr"])
+        left = left.difference(unary_union([v for kk, v in part.items() if kk.startswith(yr)]))
+        geo["plc" + ("1772" if yr == "72" else "1793" if yr == "93" else "1795")] = rings(left.buffer(0.02).buffer(-0.02), 0.01, 0.05) if not left.is_empty else []
+    for k, v in part.items():
+        geo["part" + k] = rings(v.buffer(0.02).buffer(-0.02), 0.01, 0.05)
+    geo["plc_whole"] = rings(base.buffer(0.02).buffer(-0.02), 0.01, 0.05)
+    prussia = unary_union([C["Germany"].intersection(box(11.0, 51.3, 15.1, 54.7)), C["Poland"].intersection(box(14.0, 49.0, 16.2, 55.0)),
+                           C["Poland"].intersection(box(14.0, 53.55, 17.6, 55.0)), C["Poland"].intersection(sil), C["Poland"].intersection(ducal),
+                           C["Russia"].intersection(box(19.5, 54.3, 22.95, 55.35)), C["Lithuania"].intersection(box(20.9, 55.2, 21.6, 55.8))])
+    geo["prussia1772"] = rings(prussia.buffer(0.02).buffer(-0.02), 0.01, 0.05)
+    austria = unary_union([C[n] for n in ("Austria", "Czechia", "Slovakia", "Hungary", "Slovenia", "Croatia") if n in C])
+    geo["austria1772"] = rings(austria.buffer(0.02).buffer(-0.02), 0.01, 0.05)
     # 1914: South Sakhalin went to Japan in 1905 (Portsmouth); Tuva (a protectorate from 1914) is left out
     geo["russia1914"] = rings(ru05.difference(box(141.0, 45.5, 145.5, 50.0)).buffer(0.02).buffer(-0.02), 0.02, 0.05)
     jp = unary_union([C["Japan"], C["Taiwan"], C["Russia"].intersection(box(145.0, 43.0, 158.0, 51.5))])

@@ -139,6 +139,39 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    37: dict(dur=30.69, vo=(690.51, 721.2), cues=[
+        # Catherine's gaze swings west
+        ("cloth_whoosh", 0.10, 0.2, 1.4, -29, 0.05, 0.5, 250, None, (0.4, -0.2), None),
+        ("cloth_whoosh", 2.40, 0.3, 1.1, -29, 0.05, 0.4, 250, None, (0.4, -0.4), None),
+        # Poland-Lithuania; Poles, Lithuanians
+        ("cloth_whoosh", 3.75, 0.2, 1.0, -31, 0.05, 0.4, 250, None, 0.0, None),
+        ("token_wood", 5.15, 0.0, 0.3, -25, 0.0, 0.1, 150, None, -0.3, None),
+        ("token_wood", 6.00, 0.0, 0.3, -25, 0.0, 0.1, 150, None, 0.3, None),
+        # cracks; the crown and the lords fall out
+        ("debris", 8.80, 0.0, 1.6, -33, 0.1, 0.6, 300, None, 0.0, None),
+        ("token_wood", 11.30, 0.0, 0.3, -24, 0.0, 0.1, 150, None, -0.1, None),
+        ("hit", 12.00, 0.0, 0.4, -29, 0.0, 0.2, 150, None, -0.4, None),
+        ("hit", 12.25, 0.0, 0.4, -29, 0.0, 0.2, 150, None, 0.3, None),
+        ("hit", 12.50, 0.0, 0.4, -29, 0.0, 0.2, 150, None, -0.2, None),
+        ("hit", 12.75, 0.0, 0.4, -29, 0.0, 0.2, 150, None, 0.4, None),
+        # three neighbours light up and point in
+        ("lowboom", 14.30, 0.0, 1.2, -30, 0.0, 0.6, 40, None, 0.5, None),
+        ("lowboom", 15.33, 0.0, 1.2, -30, 0.0, 0.6, 40, None, -0.5, None),
+        ("lowboom", 15.95, 0.0, 1.2, -30, 0.0, 0.6, 40, None, 0.0, None),
+        ("cloth_whoosh", 16.70, 0.2, 1.0, -30, 0.05, 0.4, 250, None, (-0.4, 0.4), None),
+        # the seams; once, twice, three times
+        ("pencil", 19.75, 0.0, 0.9, -25, 0.0, 0.3, 300, None, 0.0, None),
+        ("tick", 20.73, 0.0, 0.3, -26, 0.0, 0.1, 300, None, -0.3, None),
+        ("tick", 21.52, 0.0, 0.3, -26, 0.0, 0.1, 300, None, 0.0, None),
+        ("tick", 21.77, 0.0, 0.3, -26, 0.0, 0.1, 300, None, 0.3, None),
+        # three bites, torn off
+        ("paper_rip", 22.50, 0.0, 1.0, -24, 0.0, 0.2, 200, None, 0.2, None),
+        ("paper_rip", 23.58, 0.0, 1.0, -24, 0.0, 0.2, 200, None, -0.2, None),
+        ("paper_rip", 24.96, 0.0, 1.0, -23, 0.0, 0.2, 200, None, 0.0, None),
+        # gone from the map
+        ("wind_gusty", 25.80, 0.0, 4.89, -35, 1.0, 1.2, 200, 6000, 0.0, None),
+        ("pencil", 29.95, 0.0, 0.5, -24, 0.0, 0.2, 300, None, 0.2, None),
+    ]),
     36: dict(dur=34.98, vo=(655.53, 690.51), cues=[
         # the string to the Sultan snaps
         ("cloth_whoosh", 0.10, 0.2, 1.3, -29, 0.05, 0.5, 250, None, (0.3, -0.2), None),
