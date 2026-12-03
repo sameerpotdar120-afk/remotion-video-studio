@@ -139,6 +139,22 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    69: dict(dur=15.03, vo=(1410.82, 1425.85), cues=[
+        # the October Manifesto lands and its freedoms are written
+        ("page_flip", 0.50, 0.0, 0.8, -31, 0.0, 0.3, 300, None, 0.4, None),
+        ("pencil", 1.20, 0.0, 1.6, -33, 0.05, 0.5, 300, None, 0.4, None),
+        # the Duma hall stands up
+        ("cloth_whoosh", 2.45, 0.0, 0.9, -30, 0.05, 0.4, 250, None, 0.0, None),
+        ("crowd_murmur", 2.70, 20.0, 2.8, -33, 0.4, 0.6, 200, 7000, (-0.2, 0.2), None),
+        ("cloth_whoosh", 5.40, 0.0, 0.8, -31, 0.05, 0.4, 250, None, 0.0, None),
+        # out to Eurasia: three defeats
+        ("cloth_whoosh", 8.30, 0.2, 1.1, -30, 0.05, 0.5, 250, None, (0.3, -0.3), None),
+        ("hit", 10.10, 0.0, 0.4, -29, 0.0, 0.2, 120, None, 0.4, None),
+        ("hit", 11.70, 0.0, 0.4, -30, 0.0, 0.2, 120, None, -0.4, None),
+        ("hit", 12.42, 0.0, 0.4, -30, 0.0, 0.2, 120, None, -0.3, None),
+        ("hit", 13.47, 0.0, 0.4, -27, 0.0, 0.2, 120, None, 0.0, None),
+        ("lowboom", 13.47, 0.0, 1.4, -31, 0.0, 0.8, 40, None, 0.0, None),
+    ]),
     68: dict(dur=22.09, vo=(1388.73, 1410.82), cues=[
         # the treaty stands up and is signed
         ("cloth_whoosh", 0.00, 0.3, 0.9, -31, 0.05, 0.4, 250, None, -0.3, None),
