@@ -40,7 +40,7 @@ def env(n, pts):
 # The level is absolute: each cut is measured first, then set to its RMS level (beds, textures) or, for one-off
 # transients (PEAKY), to its peak level. The VO sits at about -18 dBFS RMS.
 PEAKY = {"hit", "subdrop", "lowboom", "snort_a", "snort_b", "ratchet", "broadside", "gun_distant", "shell_splash", "shell_hit",
-         "explosion", "sink_splash", "sink_blast", "token_wood", "tick", "page_flip"}
+         "explosion", "sink_splash", "sink_blast", "token_wood", "tick", "page_flip", "bell_toll"}
 # prettier-ignore
 SCENES = {
     1: dict(dur=11.0, vo=(0.0, 11.0), cues=[
@@ -139,6 +139,91 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    7: dict(dur=12.45, vo=(65.31, 77.76), cues=[
+        # the throne folds back down into Moscow; winter wind on the board
+        ("page_flip", 0.0, 0.45, 0.6, -24, 0.0, 0.15, 200, None, 0.0, None),
+        ("wind_arctic", 0.15, 30.0, 3.3, -33, 0.5, 0.3, 150, None, (-0.3, 0.3), None),
+        # "Moscow", Feodor rises, "maut"
+        ("token_wood", 1.04, 0.1, 0.25, -24, 0.0, 0.1, 200, None, -0.2, None),
+        ("cloth_whoosh", 1.8, 0.3, 0.9, -31, 0.05, 0.3, 250, None, 0.3, None),
+        ("lowboom", 2.92, 0.0, 1.2, -22, 0.0, 0.5, 40, None, 0, None),
+        # the dive through the snow into the Kremlin: wind, the procession's feet on the ice, torches, the funeral bell
+        ("wind_arctic", 3.25, 22.3, 1.0, -25, 0.15, 0.4, 100, None, (0.5, -0.5), None),
+        ("wind_gusty", 3.5, 8.0, 5.7, -33, 0.4, 0.4, 80, None, 0, None),
+        ("snow_steps", 3.6, 3.0, 5.4, -40, 0.5, 0.5, 200, 6000, -0.2, None),
+        ("fire_low", 3.6, 2.0, 5.4, -42, 0.5, 0.5, 200, 5000, 0.3, None),
+        ("bell_toll", 2.7, 0.0, 3.0, -21, 0.0, 1.0, 80, 6000, 0.35, None),
+        ("bell_toll", 4.5, 0.0, 3.0, -23, 0.0, 1.0, 80, 6000, 0.35, None),
+        ("bell_toll", 6.3, 0.0, 2.9, -22, 0.0, 1.0, 80, 6000, 0.35, None),
+        # the Rurik bar fills 862 → 1598, then snaps on "khatm" with the last toll
+        ("ratchet", 5.8, 23.05, 1.4, -23, 0.01, 0.25, 300, None, (-0.4, 0.4), None),
+        ("bell_toll", 7.68, 0.0, 3.2, -20, 0.0, 1.4, 80, 6000, 0.35, None),
+        ("timber_fall", 8.58, 2.2, 1.0, -19, 0.02, 0.4, 80, None, 0.4, None),
+        # back out through the snow to the board: no Tsar
+        ("wind_arctic", 8.9, 50.0, 1.3, -27, 0.15, 0.5, 120, None, (-0.5, 0.5), None),
+        ("wind_arctic", 10.0, 30.0, 2.45, -36, 0.4, 0.6, 150, None, 0.0, None),
+        ("token_wood", 11.05, 0.1, 0.25, -22, 0.0, 0.1, 200, None, 0.1, None),
+    ]),
+    6: dict(dur=6.89, vo=(58.42, 65.31), cues=[
+        # the board swings up from the Cossack road to Moscow
+        ("wind_arctic", 0.0, 50.0, 1.5, -29, 0.1, 0.6, 150, None, (-0.4, 0.3), None),
+        ("ratchet", 0.68, 23.05, 0.4, -24, 0.0, 0.15, 300, None, -0.2, None),
+        # "jeet" stands up, a pen strikes it out on "nahin"
+        ("token_wood", 1.45, 0.1, 0.25, -24, 0.0, 0.1, 200, None, 0.0, None),
+        ("pencil", 2.28, 1.75, 0.45, -24, 0.01, 0.15, 300, None, (-0.3, 0.3), None),
+        # the throne room stands up out of the board like a pop-up page; a big empty hall
+        ("page_flip", 2.5, 0.0, 1.0, -20, 0.0, 0.2, 200, None, 0.0, None),
+        ("cloth_whoosh", 2.85, 0.3, 0.9, -32, 0.05, 0.3, 250, None, 0.0, None),
+        ("wind_gusty", 3.1, 30.0, 3.79, -42, 0.6, 0.3, 200, 2500, 0, None),
+        # 1598
+        ("lowboom", 6.2, 0.0, 0.69, -20, 0.0, 0.3, 40, None, 0, None),
+    ]),
+    5: dict(dur=22.26, vo=(36.16, 58.42), cues=[
+        # "ye chaaron baatein": four medallions set down on the board, then the red thread pulled through them
+        ("token_wood", 0.04, 0.1, 0.25, -24, 0.0, 0.1, 200, None, -0.4, None),
+        ("token_wood", 0.26, 0.1, 0.25, -25, 0.0, 0.1, 200, None, -0.6, None),
+        ("token_wood", 0.48, 0.1, 0.25, -24, 0.0, 0.1, 200, None, 0.5, None),
+        ("token_wood", 0.70, 0.1, 0.25, -25, 0.0, 0.1, 200, None, -0.7, None),
+        ("cloth_whoosh", 0.85, 0.3, 1.0, -31, 0.05, 0.4, 250, None, (-0.6, 0.5), None),
+        ("wind_arctic", 1.95, 22.3, 0.9, -31, 0.15, 0.4, 150, None, (0.4, -0.4), None),
+        # the empire grows from Moscow, era by era (one ratchet click per treaty map), a low bed under it
+        ("rumble", 2.3, 2.0, 4.5, -31, 0.4, 1.0, None, 220, 0, None),
+        ("ratchet", 2.39, 23.05, 0.32, -23, 0.0, 0.12, 300, None, -0.50, None),
+        ("ratchet", 3.04, 23.05, 0.32, -24, 0.0, 0.12, 300, None, -0.36, None),
+        ("ratchet", 3.59, 23.05, 0.32, -23, 0.0, 0.12, 300, None, -0.21, None),
+        ("ratchet", 4.09, 23.05, 0.32, -24, 0.0, 0.12, 300, None, -0.07, None),
+        ("ratchet", 4.59, 23.05, 0.32, -23, 0.0, 0.12, 300, None, 0.07, None),
+        ("ratchet", 5.09, 23.05, 0.32, -24, 0.0, 0.12, 300, None, 0.21, None),
+        ("ratchet", 5.59, 23.05, 0.32, -23, 0.0, 0.12, 300, None, 0.36, None),
+        ("ratchet", 6.09, 23.05, 0.32, -24, 0.0, 0.12, 300, None, 0.50, None),
+        # Baltic → Pacific: the span arrow
+        ("cloth_whoosh", 5.80, 0.3, 1.0, -31, 0.05, 0.4, 250, None, (-0.7, 0.7), None),
+        # "teen sawaal": the 3 lands
+        ("hit", 7.86, 0.45, 1.8, -18, 0.0, 0.8, 40, None, 0, None),
+        # the questions land (a chip each), growth arrows, the 300-year bar, the crack and the red draining
+        ("token_wood", 10.40, 0.1, 0.25, -24, 0.0, 0.1, 200, None, 0.0, None),
+        ("cloth_whoosh", 11.25, 0.3, 1.0, -31, 0.05, 0.4, 250, None, (-0.3, 0.6), None),
+        ("token_wood", 12.76, 0.1, 0.25, -24, 0.0, 0.1, 200, None, 0.0, None),
+        ("ratchet", 12.89, 23.05, 1.2, -21, 0.01, 0.25, 300, None, (-0.4, 0.4), None),
+        ("token_wood", 15.31, 0.1, 0.25, -24, 0.0, 0.1, 200, None, 0.0, None),
+        ("timber_fall", 16.55, 2.2, 1.2, -16, 0.02, 0.4, 80, None, (-0.4, 0.4), None),
+        ("subdrop", 16.89, 0.0, 1.2, -14, 0.01, 0.5, None, 300, 0, None),
+        ("rumble", 16.89, 2.0, 1.2, -25, 0.05, 0.5, None, 220, 0, None),
+        # down to Orenburg; the road toward India, hooves on it
+        ("wind_arctic", 17.40, 50.0, 1.7, -30, 0.2, 0.6, 150, None, (0.5, -0.3), None),
+        ("token_wood", 18.52, 0.1, 0.25, -23, 0.0, 0.1, 200, None, -0.3, None),
+        ("trot", 18.10, 0.6, 1.3, -36, 0.2, 0.3, 400, 6000, (-0.3, 0.1), None),
+        # the riders stand up out of the board: snow, hooves, a snort; then fold back down
+        ("cloth_whoosh", 19.25, 0.3, 0.8, -30, 0.05, 0.3, 250, None, -0.2, None),
+        ("wind_gusty", 19.34, 18.0, 1.6, -28, 0.2, 0.4, 60, None, 0, None),
+        ("trot", 19.34, 4.2, 1.6, -27, 0.15, 0.35, 70, None, (0.5, -0.4), None),
+        ("gallop_sand", 19.34, 45.5, 1.6, -33, 0.15, 0.35, 120, 6000, (-0.3, 0.2), None),
+        ("snow_steps", 19.4, 3.0, 1.4, -36, 0.1, 0.3, 200, None, 0.2, None),
+        ("snort_b", 19.95, 0.0, 0.9, -16, 0.01, 0.15, 100, None, -0.35, None),
+        ("cloth_whoosh", 20.72, 0.3, 0.8, -31, 0.05, 0.3, 250, None, 0.2, None),
+        # the road stops short: "?"
+        ("token_wood", 21.10, 0.1, 0.25, -21, 0.0, 0.1, 200, None, 0.1, None),
+    ]),
     4: dict(dur=7.11, vo=(29.05, 36.16), cues=[
         # the board pulls out to the whole empire
         ("wind_arctic", 0.0, 50.0, 1.4, -28, 0.1, 0.6, 150, None, (0.5, -0.3), None),

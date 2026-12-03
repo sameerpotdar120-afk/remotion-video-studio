@@ -64,7 +64,7 @@ export const curve = (pts: [number, number][], n = 16): Ring => {
 };
 
 // ---------------------------------------------------------------- the board
-export type FillSpec = { rings: Ring[]; col: string; o: number; wipe?: { lon: number; lat: number; g: number; R?: number }; line?: number; lw?: number; hatch?: boolean };
+export type FillSpec = { rings: Ring[]; col: string; o: number; wipe?: { lon: number; lat: number; g: number; R?: number }; line?: number; lw?: number; hatch?: boolean; grp?: string };
 export type LineSpec = { ring: Ring; f: number; col: string; w?: number; dash?: string; head?: boolean; o?: number; glow?: boolean };
 /** the black-and-white satellite board with flat hard-light fills (relief shows through), white outlines, routes and
  * arrows drawn in board px; children are extra board-space layers */
@@ -83,12 +83,17 @@ export const MapBoard: React.FC<{ c: Cam; fills?: FillSpec[]; lines?: LineSpec[]
             {fills.map(clipOf)}
             <pattern id="hatch" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="22" height="22" fill="none" /><line x1="0" y1="0" x2="0" y2="22" stroke="#fff" strokeWidth="7" /></pattern>
           </defs>
-          {fills.map((f, i) => f.o > 0.001 && (
-            <g key={i} clipPath={f.wipe ? `url(#fw${i})` : undefined} opacity={f.o}>
-              <path d={pathOf(c, f.rings)} fill={f.col} />
-              {f.hatch && <path d={pathOf(c, f.rings)} fill="url(#hatch)" opacity={0.35} />}
-            </g>
-          ))}
+          {segs(fills).map((sg, k) => {
+            const one = (f: FillSpec, i: number, o: number) => f.o > 0.001 && (
+              <g key={i} clipPath={f.wipe ? `url(#fw${i})` : undefined} opacity={o}>
+                <path d={pathOf(c, f.rings)} fill={f.col} />
+                {f.hatch && <path d={pathOf(c, f.rings)} fill="url(#hatch)" opacity={0.35} />}
+              </g>
+            );
+            if (!sg.grp) return sg.items.map(([f, i]) => one(f, i, f.o));
+            // a group (e.g. one empire across eras): drawn solid, then faded as one, so overlaps never double up
+            return <g key={`g${k}`} opacity={Math.max(...sg.items.map(([f]) => f.o))}>{sg.items.map(([f, i]) => one(f, i, 1))}</g>;
+          })}
         </svg>
         <svg width={CW} height={CH} style={{ position: 'absolute', inset: 0 }}>
           {fills.map((f, i) => f.o > 0.001 && (f.line ?? 0.85) > 0 && (
@@ -104,6 +109,16 @@ export const MapBoard: React.FC<{ c: Cam; fills?: FillSpec[]; lines?: LineSpec[]
       {over}
     </Board>
   );
+};
+/** consecutive fills sharing a grp are drawn as one layer */
+const segs = (fills: FillSpec[]) => {
+  const out: { grp?: string; items: [FillSpec, number][] }[] = [];
+  fills.forEach((f, i) => {
+    const last = out[out.length - 1];
+    if (f.grp && last && last.grp === f.grp) last.items.push([f, i]);
+    else out.push({ grp: f.grp, items: [[f, i]] });
+  });
+  return out;
 };
 const RouteLine: React.FC<{ c: Cam; l: LineSpec }> = ({ c, l }) => {
   const pts = partPts(l.ring, l.f).map(([x, y]) => B(c, x, y));

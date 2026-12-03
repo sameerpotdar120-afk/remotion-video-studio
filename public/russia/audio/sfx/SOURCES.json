@@ -150,5 +150,10 @@
  "clock_loop": {
   "bundle": "sonniss-gdc-2023-game-audio-bundle-normalized",
   "path": "InspectorJ - Essentials 02 Clocks/CLOCKTick_InsJ_Clock-12_Ticking_Multi_LOOP.flac"
+ },
+ "bell_toll": {
+  "bundle": "sonniss-gdc-2023-game-audio-bundle-normalized",
+  "path": "Justsoundeffects - Urban Ambiences/AMBRlgn_Church Bells Ringing Village_JSE_UAG.flac",
+  "cut": "6.9-13.5 s"
  }
 }

@@ -5,6 +5,7 @@ import { renderStill, selectComposition } from '@remotion/renderer';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import fs from 'node:fs';
+import os from 'node:os';
 
 const [id, out, t0s, ...ts] = process.argv.slice(2);
 const T0 = parseFloat(t0s);
@@ -22,4 +23,5 @@ for (const [i, s] of ts.entries()) {
 const cols = 4, rows = Math.ceil(files.length / cols);
 execFileSync('ffmpeg', ['-v', 'error', '-y', '-pattern_type', 'glob', '-i', path.join(tmp, '*.l.jpg'), '-vf', `scale=480:-1,tile=${cols}x${rows}`, '-frames:v', '1', out]);
 fs.rmSync(tmp, { recursive: true });
+if (serveUrl.startsWith(os.tmpdir())) fs.rmSync(serveUrl, { recursive: true, force: true });   // each bundle copies public/ (GBs)
 console.log('sheet', out);
