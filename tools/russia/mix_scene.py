@@ -139,6 +139,43 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    30: dict(dur=21.05, vo=(532.4, 553.45), cues=[
+        # down from the empire onto the heartland; villages pop up
+        ("cloth_whoosh", 0.10, 0.2, 1.4, -30, 0.1, 0.6, 250, None, (0.4, -0.2), None),
+        ("token_wood", 1.36, 0.1, 0.25, -30, 0.0, 0.1, 300, None, -0.3, None),
+        ("token_wood", 1.62, 0.1, 0.25, -30, 0.0, 0.1, 300, None, 0.2, None),
+        ("token_wood", 1.90, 0.1, 0.25, -31, 0.0, 0.1, 300, None, 0.4, None),
+        # taxes: a coin from every village, into the purse at St Petersburg
+        ("coins", 4.20, 0.0, 1.0, -26, 0.0, 0.3, 300, None, 0.2, None),
+        ("coins", 4.62, 0.0, 1.0, -27, 0.0, 0.3, 300, None, -0.2, None),
+        ("coins", 5.00, 0.0, 1.0, -28, 0.0, 0.3, 300, None, 0.3, None),
+        ("coin_pouch", 4.95, 0.4, 1.6, -25, 0.05, 0.4, 200, None, -0.4, None),
+        # serfdom: the chains
+        ("chain", 5.10, 0.0, 1.4, -24, 0.02, 0.4, 150, None, 0.0, None),
+        ("chain", 6.10, 0.3, 1.0, -27, 0.02, 0.4, 150, None, 0.3, None),
+        # the city Peter was proud of
+        ("cloth_whoosh", 6.95, 0.3, 1.0, -30, 0.05, 0.4, 250, None, (0.3, -0.4), None),
+        ("bell_toll", 8.95, 0.0, 1.4, -31, 0.0, 0.8, 150, None, -0.3, None),
+        # the city on bones: rain on the swamp, piles hammered in
+        ("cloth_whoosh", 9.70, 0.3, 0.8, -28, 0.03, 0.4, 250, None, 0.0, None),
+        ("rain", 9.80, 2.0, 5.6, -25, 0.4, 0.7, 150, None, 0.0, None),
+        ("hammer_wood", 10.45, 0.0, 0.5, -27, 0.0, 0.2, 120, 4000, -0.4, None),
+        ("hammer_wood", 11.40, 0.0, 0.5, -29, 0.0, 0.2, 120, 3500, 0.3, None),
+        ("hammer_wood", 12.30, 0.0, 0.5, -27, 0.0, 0.2, 120, 4000, -0.4, None),
+        ("hammer_wood", 13.25, 0.0, 0.5, -30, 0.0, 0.2, 120, 3500, 0.3, None),
+        ("lowboom", 13.35, 0.0, 1.4, -26, 0.0, 0.7, 40, None, 0.0, None),
+        ("hammer_wood", 14.20, 0.0, 0.5, -28, 0.0, 0.2, 120, 4000, -0.4, None),
+        ("page_flip", 14.90, 0.45, 0.5, -26, 0.0, 0.2, 200, None, 0.0, None),
+        # job 1: the Baltic ticks; the coast in gold
+        ("token_wood", 15.08, 0.1, 0.3, -25, 0.0, 0.1, 200, None, 0.5, None),
+        ("tick", 15.90, 0.0, 0.3, -22, 0.0, 0.1, 200, None, 0.5, None),
+        ("token_wood", 15.92, 0.0, 0.3, -24, 0.0, 0.1, 150, None, 0.5, None),
+        ("pencil", 17.15, 0.0, 1.2, -28, 0.1, 0.3, 300, None, (-0.4, 0.2), None),
+        # the south
+        ("cloth_whoosh", 19.70, 0.2, 1.2, -28, 0.05, 0.5, 250, None, (0.0, 0.0), None),
+        ("pencil", 19.85, 0.0, 0.9, -27, 0.05, 0.2, 300, None, 0.0, None),
+        ("subdrop", 19.85, 0.0, 1.2, -27, 0.0, 0.5, None, None, 0.0, None),
+    ]),
     29: dict(dur=24.67, vo=(507.73, 532.4), cues=[
         # the treaty paper; two seals
         ("page_flip", 0.42, 0.0, 0.7, -24, 0.0, 0.2, 200, None, 0.3, None),

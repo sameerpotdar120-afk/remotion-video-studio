@@ -155,5 +155,28 @@
   "bundle": "sonniss-gdc-2023-game-audio-bundle-normalized",
   "path": "Justsoundeffects - Urban Ambiences/AMBRlgn_Church Bells Ringing Village_JSE_UAG.flac",
   "cut": "6.9-13.5 s"
+ },
+ "coins": {
+  "bundle": "sonniss-gdc-2020-game-audio-bundle-normalized",
+  "path": "The Sound Pack Tree - Money/Drop Couple of Gold Coins on Coins 03.flac"
+ },
+ "coin_pouch": {
+  "bundle": "sonniss-gdc-2018-game-audio-bundle-normalized",
+  "path": "Effectsworks - COINAGE/Coins_Pouch_Leather_Drop_Into_Takes_3.flac",
+  "trim": "2.3 s, 2.6 s"
+ },
+ "chain": {
+  "bundle": "sonniss-gdc-2020-game-audio-bundle-normalized",
+  "path": "Conor Bradley - Metal Chains/Heavy_Chain-Foley_On_Wood.flac",
+  "trim": "0.2 s, 1.4 s"
+ },
+ "hammer_wood": {
+  "bundle": "sonniss-gdc-2020-game-audio-bundle-normalized",
+  "path": "Wav Junction Sound Effects - Tools/0005_Hammer_on_Wood.flac",
+  "trim": "0.95 s, 0.5 s"
+ },
+ "rain": {
+  "bundle": "sonniss-gdc-2019-game-audio-bundle-normalized",
+  "path": "Invisible - Storm, gale and thunderstorm/rain_shower of rain_steady rain_forest_leaves.flac"
  }
 }
