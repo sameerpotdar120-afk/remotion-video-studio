@@ -42,7 +42,7 @@ const camAt = (t: number): Cam => {
 };
 
 // ---------------------------------------------------------------- the route to Moscow
-const ROUTE: [number, number][] = [[23.9, 54.9], [27.6, 54.4], [32.05, 54.78], [35.82, 55.52], [37.62, 55.75]];
+export const ROUTE: [number, number][] = [[23.9, 54.9], [27.6, 54.4], [32.05, 54.78], [35.82, 55.52], [37.62, 55.75]];
 const along = (f: number): [number, number] => {
   const seg = ROUTE.slice(1).map((p, i) => Math.hypot(p[0] - ROUTE[i][0], p[1] - ROUTE[i][1]));
   let left = seg.reduce((a, b) => a + b, 0) * clamp01(f);
@@ -54,7 +54,7 @@ const along = (f: number): [number, number] => {
 };
 const routeCut = (f: number) => { const out: [number, number][] = [ROUTE[0]]; const n = 60; for (let i = 1; i <= n; i++) out.push(along((i / n) * f)); return out; };
 const colPos = (t: number) => along(inOut((t - 14.4) / (T.ghusa - 14.4)));
-const spriteH = (mpp: number) => Math.min(330, Math.max(84, 780 * Math.pow(92 / mpp, 0.6)));
+export const spriteH = (mpp: number) => Math.min(330, Math.max(84, 780 * Math.pow(92 / mpp, 0.6)));
 
 const VIOLET = '#7A4FE0', LILAC = '#B9A2F2';
 
@@ -111,7 +111,7 @@ const BoardLayer: React.FC<{ c: Cam; t: number }> = ({ c, t }) => {
 };
 
 // ---------------------------------------------------------------- tokens standing on the board
-const Token: React.FC<{ c: Cam; lon: number; lat: number; src: string; video?: boolean; ax: number; ay: number; o: number; hpx: number; asp: number; startFrom?: number }> = ({ c, lon, lat, src, video, ax, ay, o, hpx, asp, startFrom = 0 }) => {
+export const Token: React.FC<{ c: Cam; lon: number; lat: number; src: string; video?: boolean; ax: number; ay: number; o: number; hpx: number; asp: number; startFrom?: number }> = ({ c, lon, lat, src, video, ax, ay, o, hpx, asp, startFrom = 0 }) => {
   if (o <= 0.001) return null;
   const p = projLL(c, lon, lat);
   if (p.s <= 0) return null;

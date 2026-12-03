@@ -111,6 +111,10 @@ def main() -> None:
     ru = ru.difference(box(36.0, 38.0, 49.5, 44.0))      # North Caucasus: later
     ru = ru.difference(box(19.0, 54.2, 22.95, 55.4))     # Kaliningrad: Prussian
     ru = ru.difference(box(22.0, 47.5, 25.6, 50.6))      # Galicia: Austrian
+    # 1795-1807 the Neman was the border: the land west of it (Suwalki, Marijampole) was Prussian, then the Duchy of Warsaw
+    TRANS_NEMAN = Polygon([(23.83, 53.62), (23.98, 54.0), (24.08, 54.4), (24.0, 54.63), (23.93, 54.9), (23.3, 55.09), (22.6, 55.1),
+                           (22.0, 55.4), (19.0, 55.4), (19.0, 53.4), (23.2, 53.4)])
+    ru = ru.difference(TRANS_NEMAN)
     geo["russia1801"] = rings(ru.buffer(0), 0.02, 0.05)
 
     # East India Company, 1801 (simplified), clipped to the land
@@ -138,7 +142,8 @@ def main() -> None:
     allies = unary_union([C[n] for n in ("Spain", "Germany", "Austria", "Switzerland", "Italy", "Denmark", "Norway",
                                          "Czechia", "Slovakia", "Hungary", "Croatia", "Portugal")]
                          + [cl("Poland", (15.5, 49.9, 23.9, 53.4)),                               # the Duchy of Warsaw
-                            cl("Russia", (19.5, 54.3, 22.95, 55.35))])                             # East Prussia
+                            cl("Russia", (19.5, 54.3, 22.95, 55.35)),                              # East Prussia
+                            C["Lithuania"].intersection(TRANS_NEMAN)])                             # west of the Neman
     allies = allies.difference(fr).difference(C["Portugal"]).buffer(0)
     geo["fr_empire1812"] = rings(fr, 0.01, 0.01)
     geo["fr_allies1812"] = rings(allies, 0.01, 0.01)
@@ -147,7 +152,7 @@ def main() -> None:
     # Russia and Japan in May 1905 (simplified from modern countries; an illustration, noted in the credits)
     ru05 = unary_union([ru12] + [C[n] for n in ("Georgia", "Armenia", "Azerbaijan", "Kazakhstan", "Uzbekistan",
                                                  "Turkmenistan", "Kyrgyzstan", "Tajikistan")]
-                       + [cl("Poland", (17.6, 50.2, 23.95, 54.4)),                                  # Congress Poland
+                       + [cl("Poland", (17.6, 50.2, 23.95, 54.4)), C["Lithuania"].intersection(TRANS_NEMAN),  # Congress Poland
                           cl("Turkey", (40.6, 39.9, 43.8, 41.6))])                                  # Kars and Ardahan
     ru05 = unary_union([ru05, C["Russia"].intersection(box(36.0, 38.0, 49.5, 44.0)),                # the North Caucasus
                         C["Russia"].intersection(box(100.0, 40.0, 180.0, 78.0))])                   # the Far East
@@ -180,13 +185,13 @@ def main() -> None:
                   (88.5, 50.3), (85.5, 49.8), (82.6, 49.9), (80.2, 50.4), (76.9, 52.3), (73.4, 55.0), (69.1, 54.9), (61, 54),
                   (58.6, 51.2), (51.4, 51.2), (50.5, 48.5), (49.5, 45.8), (47.6, 44.0), (46.8, 43.8), (44.0, 44.0), (41.5, 45.0),
                   (39.0, 45.1), (37.0, 45.0), (33.0, 44.0), (30.3, 46.0), (29.9, 46.6), (29.0, 47.6), (27.4, 48.4), (26.6, 48.4),
-                  (26.2, 49.6), (25.8, 50.2), (24.1, 50.9), (23.6, 52.0), (23.9, 53.0), (23.5, 54.0), (22.8, 54.4), (22.9, 55.1),
-                  (21.3, 55.3), (21.0, 56.0), (20.5, 57.6), (21.5, 58.6), (22.0, 59.5), (23.0, 59.6), (27.8, 60.55), (29.5, 61.3),
+                  (26.2, 49.6), (25.8, 50.2), (24.1, 50.9), (23.6, 52.0), (23.9, 53.0), (23.83, 53.62), (23.98, 54.0), (24.08, 54.4),
+                  (24.0, 54.63), (23.93, 54.9), (23.3, 55.09), (22.6, 55.1), (21.3, 55.3), (21.0, 56.0), (20.5, 57.6), (21.5, 58.6), (22.0, 59.5), (23.0, 59.6), (27.8, 60.55), (29.5, 61.3),
                   (30.5, 62.0), (32.0, 63.0), (32.0, 66.0), (30.6, 67.0)])
     era = {y: core.intersection(Polygon(ENV[y]).buffer(0)) for y in (1613, 1700, 1725, 1796)}
     nakh = box(44.7, 38.8, 46.6, 39.8)
     poland_c = cl("Poland", (17.6, 50.2, 23.95, 54.4))
-    era[1815] = unary_union([era[1796], C["Finland"], C["Moldova"], poland_c, C["Georgia"], C["Azerbaijan"].difference(nakh),
+    era[1815] = unary_union([era[1796], core.intersection(TRANS_NEMAN), C["Finland"], C["Moldova"], poland_c, C["Georgia"], C["Azerbaijan"].difference(nakh),
                              C["Ukraine"].intersection(box(28.0, 45.1, 30.3, 46.7)), C["Russia"].intersection(box(45.5, 41.2, 48.6, 44.0))])
     kz_n = C["Kazakhstan"].intersection(Polygon([(45, 56), (90, 56), (90, 42.8), (80, 42.8), (77, 43.0), (74, 44.0), (70, 46.0),
                                                   (65.5, 44.8), (61, 46.5), (50, 46), (45, 46)]))

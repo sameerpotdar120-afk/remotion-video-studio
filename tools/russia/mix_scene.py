@@ -139,6 +139,36 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    42: dict(dur=32.66, vo=(816.96, 849.62), cues=[
+        # down to the Neman; the column crosses
+        ("cloth_whoosh", 0.25, 0.2, 1.3, -29, 0.05, 0.5, 250, None, (0.3, -0.2), None),
+        ("sea_waves", 1.50, 0.0, 3.4, -36, 0.5, 1.0, 150, 2200, -0.2, None),
+        ("steps_loop", 2.00, 0.0, 4.6, -28, 0.4, 0.8, 120, None, (-0.4, 0.3), None),
+        ("army_gear", 2.10, 0.0, 4.4, -30, 0.4, 0.8, 150, None, (-0.3, 0.3), None),
+        ("token_wood", 2.62, 0.0, 0.5, -28, 0.0, 0.2, 200, None, 0.4, None),
+        # the counter runs to 4.5 lakh
+        ("tick", 3.90, 0.0, 1.9, -30, 0.0, 0.2, 400, None, 0.0, None),
+        ("hit", 5.88, 0.0, 0.4, -26, 0.0, 0.2, 150, None, 0.0, None),
+        # from many countries
+        ("cloth_whoosh", 6.30, 0.0, 0.9, -31, 0.05, 0.4, 250, None, -0.5, None),
+        ("cloth_whoosh", 6.75, 0.0, 0.9, -32, 0.05, 0.4, 250, None, 0.0, None),
+        ("cloth_whoosh", 7.20, 0.0, 0.9, -32, 0.05, 0.4, 250, None, 0.4, None),
+        # about half; face to face, defeat
+        ("cloth_whoosh", 11.20, 0.2, 0.9, -30, 0.05, 0.4, 250, None, 0.0, None),
+        ("hit", 13.65, 0.0, 0.4, -27, 0.0, 0.2, 150, None, 0.0, None),
+        ("debris", 15.35, 0.0, 0.7, -29, 0.0, 0.3, 300, None, 0.1, None),
+        ("hammer_wood", 15.68, 0.0, 0.5, -25, 0.0, 0.2, 150, None, 0.0, None),
+        # the retreat, every day, every week
+        ("steps_loop", 16.70, 0.0, 4.6, -31, 0.4, 0.8, 120, None, (0.0, 0.5), None),
+        ("army_gear", 16.80, 0.0, 4.4, -33, 0.4, 0.8, 150, None, (0.0, 0.5), None),
+        # the battle he wanted
+        ("token_wood", 20.95, 0.0, 0.5, -28, 0.0, 0.2, 200, None, -0.2, None),
+        ("cloth_whoosh", 21.90, 0.2, 0.9, -32, 0.05, 0.4, 250, None, 0.3, None),
+        # the long, exhausting road
+        ("steps_loop", 26.00, 0.0, 6.4, -30, 0.5, 1.0, 120, None, (-0.3, 0.3), None),
+        ("wind_gusty", 26.10, 0.0, 6.2, -35, 0.8, 1.2, 150, 6000, (0.3, -0.3), None),
+        ("bell_toll", 31.45, 0.0, 1.2, -31, 0.0, 0.5, 150, None, 0.4, None),
+    ]),
     41: dict(dur=34.31, vo=(782.65, 816.96), cues=[
         # the friendship flips
         ("cloth_whoosh", 1.20, 0.2, 0.9, -30, 0.05, 0.4, 250, None, (-0.2, 0.2), None),
