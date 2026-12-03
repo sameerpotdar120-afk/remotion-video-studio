@@ -41,7 +41,7 @@ const KEYS: CK[] = [
   K(1173.87, 68.8, 34.9, 2750, 30),
 ];
 
-const Knight: React.FC<{ x: number; y: number; col: string; o: number; s?: number; flip?: boolean }> = ({ x, y, col, o, s = 1, flip }) => (o <= 0 ? null : (
+export const Knight: React.FC<{ x: number; y: number; col: string; o: number; s?: number; flip?: boolean }> = ({ x, y, col, o, s = 1, flip }) => (o <= 0 ? null : (
   <svg width={110} height={130} viewBox="0 0 110 130" style={{ position: 'absolute', left: x - 55 * s, top: y - 120 * s, width: 110 * s, height: 130 * s, opacity: o, transform: flip ? 'scaleX(-1)' : undefined, filter: 'drop-shadow(0 8px 10px rgba(0,0,0,0.7))' }}>
     <path d="M22 120 L88 120 L84 104 L26 104 Z" fill={col} stroke="#fff" strokeWidth={3} strokeLinejoin="round" />
     <path d="M32 104 Q30 78 44 62 Q34 60 24 66 Q16 60 20 50 Q34 30 46 22 L44 10 L56 18 Q78 22 84 48 Q90 74 80 104 Z" fill={col} stroke="#fff" strokeWidth={3} strokeLinejoin="round" />

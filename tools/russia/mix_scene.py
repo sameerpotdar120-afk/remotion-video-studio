@@ -139,6 +139,26 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    58: dict(dur=19.33, vo=(1173.87, 1193.2), cues=[
+        # the 1895 agreement: paper and two seals
+        ("page_flip", 0.45, 0.0, 0.8, -29, 0.0, 0.3, 300, None, 0.0, None),
+        ("hit", 2.02, 0.0, 0.4, -28, 0.0, 0.2, 150, None, -0.3, None),
+        ("hit", 2.40, 0.0, 0.4, -28, 0.0, 0.2, 150, None, 0.3, None),
+        # down onto the Pamirs: mountain wind
+        ("cloth_whoosh", 4.05, 0.2, 1.0, -30, 0.05, 0.4, 250, None, (-0.2, 0.2), None),
+        ("wind_arctic", 4.60, 0.0, 8.6, -35, 0.8, 1.2, 200, None, (-0.3, 0.3), None),
+        ("pencil", 6.10, 0.0, 0.9, -30, 0.0, 0.3, 300, None, -0.2, None),
+        ("token_wood", 7.25, 0.0, 0.4, -30, 0.0, 0.2, 200, None, 0.2, None),
+        ("token_wood", 7.85, 0.0, 0.4, -30, 0.0, 0.2, 200, None, -0.2, None),
+        # the two arrows push in and stop short
+        ("cloth_whoosh", 9.35, 0.1, 0.7, -31, 0.05, 0.3, 250, None, (0.0, 0.1), None),
+        ("cloth_whoosh", 10.05, 0.1, 0.7, -31, 0.05, 0.3, 250, None, (0.1, 0.0), None),
+        ("hit", 12.90, 0.0, 0.4, -28, 0.0, 0.2, 150, None, -0.3, None),
+        # today: India's official map
+        ("cloth_whoosh", 14.35, 0.2, 0.9, -31, 0.05, 0.4, 250, None, (-0.2, 0.3), None),
+        ("lowboom", 14.75, 0.0, 1.4, -31, 0.0, 0.7, 40, None, 0.0, None),
+        ("pencil", 18.10, 0.0, 1.0, -30, 0.0, 0.3, 300, None, 0.0, None),
+    ]),
     57: dict(dur=20.38, vo=(1153.49, 1173.87), cues=[
         # every step south: Khiva, Geok Tepe, Merv
         ("steps_loop", 0.35, 0.0, 1.5, -32, 0.2, 0.5, 120, None, (0.2, -0.2), None),
