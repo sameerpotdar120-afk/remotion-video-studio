@@ -139,6 +139,38 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    40: dict(dur=28.05, vo=(754.6, 782.65), cues=[
+        # Paul's order
+        ("cloth_whoosh", 0.10, 0.2, 1.4, -29, 0.05, 0.5, 250, None, (0.3, -0.3), None),
+        ("page_flip", 0.65, 0.0, 0.7, -24, 0.0, 0.2, 200, None, 0.4, None),
+        ("pencil", 2.80, 0.0, 1.0, -25, 0.0, 0.3, 300, None, 0.4, None),
+        # into the Cossacks
+        ("cloth_whoosh", 4.20, 0.2, 1.0, -28, 0.05, 0.4, 250, None, 0.0, None),
+        ("wind_arctic", 4.35, 0.0, 8.4, -31, 0.4, 1.2, 150, 7000, (-0.3, 0.3), None),
+        ("trot", 4.40, 0.0, 5.4, -27, 0.3, 0.5, 120, None, 0.1, None),
+        ("snort_a", 5.90, 0.0, 0.8, -29, 0.0, 0.3, 200, None, -0.3, None),
+        ("snort_b", 8.30, 0.0, 0.8, -29, 0.0, 0.3, 200, None, 0.3, None),
+        # on the board: the column rides on
+        ("trot", 9.75, 2.0, 3.0, -33, 0.3, 0.8, 150, 6000, 0.0, None),
+        ("hit", 12.05, 0.0, 0.4, -29, 0.0, 0.2, 150, None, 0.4, None),
+        # March 1801: the castle at night
+        ("cloth_whoosh", 14.60, 0.2, 1.0, -29, 0.05, 0.4, 250, None, (-0.2, 0.2), None),
+        ("fire_low", 14.80, 0.0, 3.6, -34, 0.4, 0.6, 300, 6000, -0.5, None),
+        ("steps_loop", 14.90, 0.0, 3.3, -28, 0.2, 0.5, 120, None, (-0.4, 0.4), None),
+        ("lowboom", 17.30, 0.0, 1.4, -26, 0.0, 0.7, 40, None, 0.0, None),
+        # the medallion cracks; the crown passes
+        ("debris", 18.30, 0.0, 0.7, -29, 0.0, 0.3, 300, None, -0.2, None),
+        ("hit", 18.32, 0.0, 0.4, -27, 0.0, 0.2, 150, None, -0.2, None),
+        ("cloth_whoosh", 19.95, 0.3, 0.8, -31, 0.05, 0.3, 250, None, (-0.2, 0.2), None),
+        ("bell_toll", 20.30, 0.0, 1.5, -33, 0.0, 0.8, 150, None, 0.2, None),
+        # the recall rides out; the column halts and turns
+        ("gallop_sand", 21.90, 0.0, 2.4, -29, 0.2, 0.6, 150, None, (-0.4, 0.3), None),
+        ("whinny", 24.60, 0.0, 1.4, -29, 0.0, 0.5, 200, None, 0.3, None),
+        ("trot", 25.10, 1.0, 1.6, -33, 0.3, 0.6, 150, 6000, 0.3, None),
+        # the attack that never happened
+        ("hit", 26.55, 0.0, 0.5, -24, 0.0, 0.25, 150, None, 0.2, None),
+        ("lowboom", 26.57, 0.0, 1.4, -28, 0.0, 0.7, 40, None, 0.0, None),
+    ]),
     39: dict(dur=18.9, vo=(735.7, 754.6), cues=[
         # back to the promise: rewind
         ("cloth_whoosh", 0.10, 0.2, 1.5, -29, 0.05, 0.6, 250, None, (0.3, -0.3), None),
