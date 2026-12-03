@@ -39,12 +39,12 @@ const KEYS: CK[] = [
 ];
 
 const ROUTE = curve([[14.55, 53.43], [17.5, 54.6], [21.0, 55.0], [24.1, 56.95], [26.7, 58.4], [28.6, 59.3], [30.32, 59.94]], 8);
-const CAT = { w: 1114, l: -287, tp: -103 };   // R3, three-quarter view at 33
+export const CAT = { w: 1114, l: -287, tp: -103 };   // R3, three-quarter view at 33
 const P3 = { w: 691, l: -252, tp: -47 };      // image 41
 
 const lerp = (a: { x: number; y: number }, b: { x: number; y: number }, k: number) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
 
-const Crown: React.FC<{ x: number; y: number; s: number; o: number }> = ({ x, y, s, o }) => (
+export const Crown: React.FC<{ x: number; y: number; s: number; o: number }> = ({ x, y, s, o }) => (
   <svg width={160} height={130} viewBox="0 0 160 130" style={{ position: 'absolute', left: x - 80, top: y - 65, opacity: o, transform: `scale(${s})`, filter: 'drop-shadow(0 0 16px rgba(255,210,63,0.7))' }}>
     <path d="M16 104 L8 34 L46 68 L80 16 L114 68 L152 34 L144 104 Z" fill={COL.gold} stroke="#7a5a10" strokeWidth={5} strokeLinejoin="round" />
     <rect x={14} y={104} width={132} height={18} rx={4} fill="#c9a227" stroke="#7a5a10" strokeWidth={4} />
@@ -52,7 +52,7 @@ const Crown: React.FC<{ x: number; y: number; s: number; o: number }> = ({ x, y,
   </svg>
 );
 
-const NameBox: React.FC<{ x: number; y: number; hi: string; en: string; o: number }> = ({ x, y, hi, en, o }) =>
+export const NameBox: React.FC<{ x: number; y: number; hi: string; en: string; o: number }> = ({ x, y, hi, en, o }) =>
   o > 0 ? (
     <div style={{ position: 'absolute', left: x - 160, top: y, width: 320, textAlign: 'center', opacity: o }}>
       <div style={{ display: 'inline-block', padding: '6px 18px 4px', borderRadius: 8, background: '#fff', boxShadow: '0 8px 20px rgba(0,0,0,0.6)' }}>

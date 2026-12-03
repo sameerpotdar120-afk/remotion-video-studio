@@ -139,6 +139,33 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    33: dict(dur=22.12, vo=(586.55, 608.67), cues=[
+        # war again: crossed swords
+        ("cloth_whoosh", 0.10, 0.2, 1.3, -29, 0.05, 0.5, 250, None, (-0.2, 0.2), None),
+        ("hit", 1.28, 0.0, 0.5, -24, 0.0, 0.25, 150, None, 0.2, None),
+        ("subdrop", 1.30, 0.0, 1.2, -27, 0.0, 0.5, None, None, 0.2, None),
+        # Rumyantsev; the arrows; three victories on the Danube
+        ("page_flip", 3.00, 0.45, 0.5, -27, 0.0, 0.2, 200, None, 0.5, None),
+        ("army_gear", 4.10, 0.0, 2.0, -30, 0.2, 0.5, 150, None, (0.3, -0.3), None),
+        ("gun_distant", 5.15, 0.0, 1.2, -27, 0.0, 0.6, 80, None, -0.4, None),
+        ("token_wood", 5.20, 0.0, 0.3, -24, 0.0, 0.1, 150, None, -0.4, None),
+        ("gun_distant", 5.55, 0.3, 1.2, -28, 0.0, 0.6, 80, None, 0.0, None),
+        ("token_wood", 5.60, 0.0, 0.3, -24, 0.0, 0.1, 150, None, 0.0, None),
+        ("gun_distant", 5.95, 0.0, 1.3, -27, 0.0, 0.6, 80, None, 0.1, None),
+        ("token_wood", 6.00, 0.0, 0.3, -24, 0.0, 0.1, 150, None, 0.1, None),
+        # the sea; no navy on the Black Sea
+        ("cloth_whoosh", 8.80, 0.3, 1.2, -29, 0.05, 0.5, 250, None, (0.3, -0.3), None),
+        ("sea_waves", 10.30, 2.0, 2.6, -31, 0.4, 0.6, 200, 5000, 0.3, None),
+        ("hit", 12.05, 0.0, 0.4, -25, 0.0, 0.2, 150, None, 0.3, None),
+        # the Baltic fleet sails round Europe
+        ("bell_toll", 13.95, 0.0, 1.3, -31, 0.0, 0.7, 150, None, 0.4, None),
+        ("sea_waves", 14.10, 0.0, 7.6, -27, 0.5, 1.0, 150, 6000, (0.4, -0.3), None),
+        ("wind_gusty", 14.40, 2.0, 7.0, -33, 0.8, 1.0, 200, 5000, (0.3, -0.3), None),
+        ("cloth_whoosh", 16.00, 0.2, 1.0, -31, 0.05, 0.4, 250, None, (0.2, -0.4), None),
+        ("cloth_whoosh", 18.20, 0.2, 1.0, -31, 0.05, 0.4, 250, None, (-0.4, 0.2), None),
+        ("tick", 21.20, 0.0, 0.3, -24, 0.0, 0.1, 200, None, 0.0, None),
+        ("lowboom", 21.25, 0.0, 0.9, -28, 0.0, 0.5, 40, None, 0.2, None),
+    ]),
     32: dict(dur=18.97, vo=(567.58, 586.55), cues=[
         # the door swings open, the lock falls
         ("leather", 0.48, 0.0, 0.8, -24, 0.0, 0.3, 150, None, -0.1, None),

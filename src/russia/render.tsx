@@ -9,6 +9,7 @@ import { S06, S06_DUR } from './S06';
 import { S07, S07_DUR } from './S07';
 import { S08, S08_DUR } from './S08';
 import { S09, S09_DUR } from './S09';
+import { S33, S33_DUR } from './S33';
 import { S32, S32_DUR } from './S32';
 import { S31, S31_DUR } from './S31';
 import { S30, S30_DUR } from './S30';
@@ -38,6 +39,7 @@ const RenderRoot: React.FC = () => (
   <>
     <Composition id="RU01" component={S01} durationInFrames={Math.round(S01_DUR * 30)} fps={30} width={1920} height={1080} />
     <Composition id="RU02" component={S02} durationInFrames={Math.round(S02_DUR * 30)} fps={30} width={1920} height={1080} />
+    <Composition id="RU33" component={S33} durationInFrames={Math.round(S33_DUR * 30)} fps={30} width={1920} height={1080} />
     <Composition id="RU32" component={S32} durationInFrames={Math.round(S32_DUR * 30)} fps={30} width={1920} height={1080} />
     <Composition id="RU31" component={S31} durationInFrames={Math.round(S31_DUR * 30)} fps={30} width={1920} height={1080} />
     <Composition id="RU30" component={S30} durationInFrames={Math.round(S30_DUR * 30)} fps={30} width={1920} height={1080} />
