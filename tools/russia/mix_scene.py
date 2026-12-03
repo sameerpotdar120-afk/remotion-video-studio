@@ -139,6 +139,25 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    56: dict(dur=9.85, vo=(1143.64, 1153.49), cues=[
+        # east across the Caspian
+        ("cloth_whoosh", 0.20, 0.2, 1.0, -30, 0.05, 0.4, 250, None, (-0.4, 0.4), None),
+        # the columns march south, the squad stands up
+        ("steps_loop", 2.00, 0.0, 2.9, -31, 0.3, 0.6, 120, None, (-0.2, 0.2), None),
+        ("army_gear", 2.05, 0.0, 0.8, -31, 0.0, 0.4, 150, None, -0.2, None),
+        ("token_wood", 2.63, 0.0, 0.4, -29, 0.0, 0.2, 200, None, 0.3, None),
+        ("token_wood", 3.38, 0.0, 0.4, -29, 0.0, 0.2, 200, None, -0.2, None),
+        ("token_wood", 4.20, 0.0, 0.4, -30, 0.0, 0.2, 200, None, 0.5, None),
+        # Samarkand pops up: boots in the dust of the Registan
+        ("cloth_whoosh", 4.85, 0.1, 0.8, -31, 0.05, 0.3, 250, None, (0.2, -0.2), None),
+        ("snow_steps", 5.00, 0.0, 2.1, -31, 0.2, 0.5, 150, None, (-0.2, 0.2), None),
+        # cotton, markets, a safe border
+        ("grain_sack", 5.95, 0.0, 0.7, -31, 0.0, 0.3, 150, None, 0.5, None),
+        ("cloth_whoosh", 7.05, 0.1, 0.6, -32, 0.05, 0.3, 250, None, (-0.2, 0.2), None),
+        ("coins", 7.15, 0.0, 0.8, -31, 0.0, 0.3, 200, None, 0.5, None),
+        ("token_wood", 8.52, 0.0, 0.4, -29, 0.0, 0.2, 200, None, 0.5, None),
+        ("pencil", 8.60, 0.0, 1.0, -31, 0.0, 0.3, 300, None, (-0.3, 0.2), None),
+    ]),
     55: dict(dur=22.91, vo=(1120.73, 1143.64), cues=[
         # the lock on the Black Sea
         ("chain", 0.35, 0.0, 0.7, -30, 0.0, 0.3, 150, None, 0.0, None),
