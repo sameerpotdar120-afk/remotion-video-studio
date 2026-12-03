@@ -139,6 +139,30 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    39: dict(dur=18.9, vo=(735.7, 754.6), cues=[
+        # back to the promise: rewind
+        ("cloth_whoosh", 0.10, 0.2, 1.5, -29, 0.05, 0.6, 250, None, (0.3, -0.3), None),
+        ("clock_loop", 1.60, 0.0, 1.9, -30, 0.1, 0.4, 300, None, 0.0, None),
+        ("lowboom", 3.85, 0.0, 1.2, -29, 0.0, 0.6, 40, None, 0.0, None),
+        # Paul, crowned
+        ("cloth_whoosh", 4.70, 0.2, 1.2, -30, 0.05, 0.5, 250, None, (-0.2, 0.3), None),
+        ("token_wood", 5.56, 0.0, 0.3, -25, 0.0, 0.1, 150, None, 0.3, None),
+        ("bell_toll", 7.05, 0.0, 1.4, -33, 0.0, 0.8, 150, None, 0.3, None),
+        # the friendship line, the handshake, Napoleon
+        ("pencil", 8.45, 0.0, 0.9, -26, 0.0, 0.3, 300, None, 0.0, None),
+        ("leather", 8.65, 0.0, 0.6, -24, 0.0, 0.2, 200, None, 0.0, None),
+        ("token_wood", 11.90, 0.0, 0.3, -25, 0.0, 0.1, 150, None, -0.3, None),
+        # one enemy: crossed swords on London
+        ("cloth_whoosh", 13.10, 0.2, 0.9, -30, 0.05, 0.4, 250, None, (0.2, -0.4), None),
+        ("hit", 14.20, 0.0, 0.5, -24, 0.0, 0.25, 150, None, -0.4, None),
+        ("chain", 14.22, 0.5, 0.35, -30, 0.0, 0.15, 300, None, -0.4, None),
+        # London to India by sea; wealth
+        ("cloth_whoosh", 16.00, 0.2, 1.4, -29, 0.05, 0.5, 250, None, (-0.4, 0.4), None),
+        ("sea_waves", 16.10, 3.0, 2.0, -32, 0.4, 0.6, 150, 5000, 0.2, None),
+        ("coins", 17.15, 0.0, 1.0, -27, 0.0, 0.4, 300, None, 0.3, None),
+        ("coin_pouch", 17.60, 0.0, 0.8, -28, 0.0, 0.3, 200, None, 0.3, None),
+        ("lowboom", 17.88, 0.0, 1.0, -30, 0.0, 0.6, 40, None, 0.0, None),
+    ]),
     38: dict(dur=14.5, vo=(721.2, 735.7), cues=[
         # Catherine rises; her bar counts up
         ("cloth_whoosh", 0.10, 0.2, 1.2, -29, 0.05, 0.5, 250, None, (0.4, 0.1), None),
