@@ -139,6 +139,33 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    73: dict(dur=15.86, vo=(1489.87, 1505.73), cues=[
+        # south to Galicia; Brusilov
+        ("cloth_whoosh", 0.10, 0.2, 1.1, -31, 0.05, 0.5, 250, None, (-0.3, 0.3), None),
+        ("leather", 0.40, 0.0, 0.6, -34, 0.0, 0.3, 200, None, 0.3, None),
+        # the offensive pushes west
+        ("army_gear", 1.44, 0.0, 2.0, -32, 0.2, 0.7, 150, None, (0.3, -0.3), None),
+        ("gun_distant", 1.50, 0.0, 1.8, -30, 0.0, 0.8, 80, None, -0.2, None),
+        ("gun_distant", 2.30, 0.0, 1.8, -32, 0.0, 0.8, 80, None, -0.4, None),
+        ("hit", 2.55, 0.0, 0.4, -28, 0.0, 0.2, 120, None, -0.3, None),
+        # one win, the whole front
+        ("token_wood", 4.45, 0.0, 0.4, -33, 0.0, 0.2, 200, None, -0.2, None),
+        ("cloth_whoosh", 5.30, 0.0, 1.0, -31, 0.05, 0.4, 250, None, (0.0, 0.3), None),
+        # the dead
+        ("subdrop", 6.90, 0.0, 2.0, -31, 0.0, 1.0, 30, None, 0.0, None),
+        ("tick", 8.60, 0.0, 0.25, -38, 0.0, 0.1, 400, None, 0.0, None),
+        ("tick", 8.80, 0.0, 0.25, -38, 0.0, 0.1, 400, None, 0.0, None),
+        ("tick", 9.00, 0.0, 0.25, -38, 0.0, 0.1, 400, None, 0.0, None),
+        ("tick", 9.20, 0.0, 0.25, -38, 0.0, 0.1, 400, None, 0.0, None),
+        ("tick", 9.40, 0.0, 0.25, -38, 0.0, 0.1, 400, None, 0.0, None),
+        ("tick", 9.60, 0.0, 0.25, -38, 0.0, 0.1, 400, None, 0.0, None),
+        ("tick", 9.80, 0.0, 0.25, -38, 0.0, 0.1, 400, None, 0.0, None),
+        ("tick", 10.00, 0.0, 0.25, -38, 0.0, 0.1, 400, None, 0.0, None),
+        ("hit", 10.85, 0.0, 0.3, -34, 0.0, 0.2, 200, None, 0.0, None),
+        ("token_wood", 12.90, 0.0, 0.4, -33, 0.0, 0.2, 200, None, -0.3, None),
+        ("token_wood", 13.75, 0.0, 0.4, -33, 0.0, 0.2, 200, None, 0.3, None),
+        ("lowboom", 14.69, 0.0, 1.17, -31, 0.0, 0.6, 40, None, 0.0, None),
+    ]),
     72: dict(dur=25.83, vo=(1464.04, 1489.87), cues=[
         # up to the Eastern Front, down into the trenches
         ("cloth_whoosh", 0.10, 0.2, 1.1, -30, 0.05, 0.5, 250, None, (0.3, -0.3), None),
