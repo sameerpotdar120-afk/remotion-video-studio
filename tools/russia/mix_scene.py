@@ -139,6 +139,35 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    79: dict(dur=17.78, vo=(1614.67, 1632.45), cues=[
+        # "and that was it"; back to Moscow, 1613
+        ("subdrop", 0.45, 0.0, 1.4, -34, 0.0, 0.8, 25, None, 0.0, None),
+        ("cloth_whoosh", 0.95, 0.2, 1.3, -31, 0.05, 0.6, 250, None, (0.3, -0.3), None),
+        ("hit", 2.12, 0.0, 0.3, -31, 0.0, 0.2, 200, None, -0.3, None),
+        ("leather", 2.35, 0.0, 0.6, -35, 0.0, 0.3, 200, None, 0.3, None),
+        # 300 years: the bar fills; 8 days on the flip clock; over
+        ("cloth_whoosh", 5.55, 0.2, 1.3, -31, 0.05, 0.6, 250, None, (-0.3, 0.3), None),
+        ("ratchet", 6.15, 0.0, 1.1, -35, 0.05, 0.4, 300, None, 0.0, None),
+        ("token_wood", 7.35, 0.0, 0.4, -32, 0.0, 0.2, 200, None, 0.4, None),
+        ("tick", 7.62, 0.0, 0.15, -33, 0.0, 0.08, 300, None, 0.4, None),
+        ("tick", 7.71, 0.0, 0.15, -33, 0.0, 0.08, 300, None, 0.4, None),
+        ("tick", 7.79, 0.0, 0.15, -33, 0.0, 0.08, 300, None, 0.4, None),
+        ("tick", 7.88, 0.0, 0.15, -33, 0.0, 0.08, 300, None, 0.4, None),
+        ("tick", 7.96, 0.0, 0.15, -33, 0.0, 0.08, 300, None, 0.4, None),
+        ("tick", 8.04, 0.0, 0.15, -33, 0.0, 0.08, 300, None, 0.4, None),
+        ("tick", 8.13, 0.0, 0.15, -33, 0.0, 0.08, 300, None, 0.4, None),
+        ("hammer_wood", 8.70, 0.0, 0.5, -29, 0.0, 0.3, 200, None, -0.2, None),
+        ("lowboom", 8.80, 0.0, 1.2, -34, 0.0, 0.6, 30, None, 0.0, None),
+        # the empty throne again
+        ("cloth_whoosh", 9.55, 0.0, 0.9, -32, 0.05, 0.4, 250, None, 0.0, None),
+        ("wind_arctic", 9.75, 4.0, 2.2, -41, 0.5, 0.7, 200, 3000, 0.0, None),
+        ("cloth_whoosh", 11.85, 0.0, 0.9, -33, 0.05, 0.4, 250, None, 0.0, None),
+        # the February Revolution; two calendars
+        ("hit", 13.00, 0.0, 0.4, -30, 0.0, 0.2, 120, None, 0.0, None),
+        ("page_flip", 15.00, 0.0, 0.6, -31, 0.0, 0.3, 300, None, -0.3, None),
+        ("page_flip", 15.65, 0.2, 0.6, -32, 0.0, 0.3, 300, None, 0.3, None),
+        ("token_wood", 16.35, 0.0, 0.4, -33, 0.0, 0.2, 200, None, 0.0, None),
+    ]),
     78: dict(dur=8.25, vo=(1606.42, 1614.67), cues=[
         # the carriage: the abdication paper, two ticks, the signature
         ("cloth_whoosh", 0.02, 0.0, 0.9, -32, 0.05, 0.4, 250, None, 0.0, None),
