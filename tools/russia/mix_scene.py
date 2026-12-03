@@ -139,6 +139,55 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    23: dict(dur=12.78, vo=(371.27, 384.05), cues=[
+        # the defeat stamped onto Narva
+        ("hit", 2.15, 0.0, 0.6, -15, 0.0, 0.3, 60, None, -0.2, None),
+        ("token_wood", 2.16, 0.0, 0.5, -19, 0.0, 0.2, 80, 3000, -0.2, None),
+        ("lowboom", 2.18, 0.0, 1.4, -24, 0.0, 0.7, 40, None, 0.0, None),
+        # back to Russia; the red re-wipes from Moscow
+        ("cloth_whoosh", 2.93, 0.3, 1.0, -30, 0.03, 0.4, 250, None, (-0.4, 0.3), None),
+        ("rumble", 4.33, 0.0, 1.4, -29, 0.2, 0.7, None, 400, 0.0, None),
+        # new regiments march in, drilled
+        ("steps_loop", 5.53, 4.0, 3.1, -25, 0.3, 0.5, 120, None, (-0.4, 0.4), None),
+        ("army_gear", 5.73, 0.0, 2.8, -28, 0.3, 0.6, 150, None, (-0.3, 0.3), None),
+        # no guns left; the foundry pops up: the bells, the furnace, the pour
+        ("pencil", 9.11, 0.0, 0.35, -26, 0.0, 0.15, 300, None, 0.3, None),
+        ("bell_toll", 9.33, 0.0, 2.2, -24, 0.0, 1.2, 120, None, 0.0, None),
+        ("page_flip", 9.53, 0.0, 0.8, -24, 0.0, 0.2, 200, None, 0.0, None),
+        ("fire_big", 9.63, 4.0, 2.8, -25, 0.3, 0.4, 60, None, (-0.2, 0.2), None),
+        ("fire_ignite", 10.93, 0.0, 1.4, -24, 0.0, 0.5, 100, None, 0.1, None),
+        ("page_flip", 12.28, 0.45, 0.5, -25, 0.0, 0.2, 200, None, 0.0, None),
+    ]),
+    22: dict(dur=27.76, vo=(343.51, 371.27), cues=[
+        # down to Narva: the first clash
+        ("cloth_whoosh", 0.09, 0.3, 1.0, -30, 0.03, 0.4, 250, None, (0.4, -0.2), None),
+        ("hit", 0.34, 0.0, 0.5, -24, 0.0, 0.25, 300, None, 0.0, None),
+        ("army_gear", 0.39, 2.0, 1.2, -29, 0.05, 0.5, 150, None, 0.0, None),
+        # Charles XII rises; his name
+        ("whinny", 2.09, 0.0, 1.4, -31, 0.05, 0.6, 200, None, -0.5, None),
+        ("token_wood", 3.99, 0.1, 0.25, -24, 0.0, 0.1, 200, None, -0.5, None),
+        # ~10,000 against a wall of men; on paper, Russia's
+        ("steps_loop", 6.79, 0.0, 1.4, -31, 0.1, 0.5, 150, 6000, -0.5, None),
+        ("steps_loop", 8.34, 3.0, 2.4, -28, 0.2, 0.7, 120, 6000, 0.5, None),
+        ("army_gear", 8.59, 0.0, 2.0, -30, 0.2, 0.7, 150, None, 0.5, None),
+        ("pencil", 11.91, 0.0, 0.4, -27, 0.0, 0.15, 300, None, 0.4, None),
+        # the blizzard at Narva: the shot pops up; wind straight into the Russian lines
+        ("page_flip", 12.89, 0.0, 0.8, -23, 0.0, 0.2, 200, None, 0.2, None),
+        ("wind_gusty", 12.99, 10.0, 5.6, -22, 0.4, 0.6, 80, None, (0.6, -0.6), None),
+        ("wind_arctic", 13.09, 20.0, 5.4, -25, 0.5, 0.6, 100, None, (-0.3, 0.3), None),
+        ("page_flip", 18.29, 0.45, 0.6, -25, 0.0, 0.2, 200, None, 0.0, None),
+        # out of the storm: the Swedish charge
+        ("wind_gusty", 18.39, 20.0, 4.0, -28, 0.3, 0.8, 80, None, (-0.4, 0.4), None),
+        ("steps_loop", 18.69, 8.0, 3.6, -25, 0.2, 0.5, 100, None, (-0.5, 0.3), None),
+        ("army_gear", 19.29, 0.0, 2.6, -24, 0.1, 0.6, 120, None, 0.0, None),
+        ("gun_distant", 19.69, 0.0, 1.4, -24, 0.0, 0.5, 60, None, 0.4, None),
+        ("gun_distant", 20.79, 0.8, 1.2, -26, 0.0, 0.5, 60, None, -0.3, None),
+        # the line breaks; the guns are dragged away
+        ("subdrop", 22.99, 0.0, 1.0, -24, 0.01, 0.5, None, 300, 0.0, None),
+        ("steps_loop", 23.09, 12.0, 1.6, -31, 0.1, 0.6, 150, 5000, (0.0, 0.5), None),
+        ("ratchet", 25.29, 23.05, 1.6, -30, 0.1, 0.5, 300, 5000, (0.3, -0.5), None),
+        ("debris", 25.49, 0.0, 1.5, -32, 0.1, 0.5, 200, 5000, (0.2, -0.4), None),
+    ]),
     21: dict(dur=24.04, vo=(319.47, 343.51), cues=[
         # no friends against the Turks: the empty handshake is struck out
         ("pencil", 0.86, 0.0, 0.35, -26, 0.0, 0.15, 300, None, 0.3, None),
