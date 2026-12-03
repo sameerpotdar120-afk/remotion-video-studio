@@ -139,6 +139,32 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    55: dict(dur=22.91, vo=(1120.73, 1143.64), cues=[
+        # the lock on the Black Sea
+        ("chain", 0.35, 0.0, 0.7, -30, 0.0, 0.3, 150, None, 0.0, None),
+        ("hit", 0.52, 0.0, 0.4, -28, 0.0, 0.2, 150, None, 0.0, None),
+        # out wide: south and east
+        ("cloth_whoosh", 1.40, 0.2, 1.0, -30, 0.05, 0.4, 250, None, (-0.3, 0.3), None),
+        ("cloth_whoosh", 3.60, 0.1, 0.7, -32, 0.05, 0.3, 250, None, (-0.1, -0.3), None),
+        ("cloth_whoosh", 4.30, 0.1, 0.7, -32, 0.05, 0.3, 250, None, (0.1, 0.4), None),
+        # the Caucasus: wind and riders in the mountain village
+        ("wind_gusty", 5.20, 0.0, 3.4, -31, 0.4, 0.8, 150, None, (-0.2, 0.2), None),
+        ("trot", 5.50, 0.0, 2.8, -32, 0.3, 0.6, 120, None, (0.3, 0.1), None),
+        ("gun_distant", 7.10, 0.0, 0.9, -33, 0.0, 0.4, 150, None, -0.4, None),
+        # Chechnya, Dagestan, Shamil
+        ("token_wood", 8.18, 0.0, 0.4, -30, 0.0, 0.2, 200, None, -0.2, None),
+        ("token_wood", 9.25, 0.0, 0.4, -30, 0.0, 0.2, 200, None, 0.2, None),
+        ("token_wood", 10.20, 0.0, 0.4, -29, 0.0, 0.2, 200, None, 0.4, None),
+        # captured at Gunib
+        ("chain", 14.55, 0.0, 0.8, -29, 0.0, 0.4, 150, None, 0.0, None),
+        ("lowboom", 14.75, 0.0, 1.2, -30, 0.0, 0.6, 40, None, 0.0, None),
+        # west: the boats across the Black Sea
+        ("cloth_whoosh", 15.30, 0.2, 0.9, -30, 0.05, 0.4, 250, None, (0.4, -0.3), None),
+        ("sea_waves", 17.60, 0.0, 5.3, -31, 0.6, 1.2, 150, 6000, (-0.3, 0.3), None),
+        ("cloth_whoosh", 17.80, 0.1, 0.8, -32, 0.05, 0.3, 250, None, (0.3, -0.3), None),
+        # the question mark
+        ("lowboom", 20.15, 0.0, 1.4, -31, 0.0, 0.8, 40, None, 0.0, None),
+    ]),
     54: dict(dur=17.2, vo=(1103.53, 1120.73), cues=[
         # the reform cards: courts (gavel), councils, military service
         ("hammer_wood", 1.15, 0.0, 0.5, -30, 0.0, 0.2, 200, None, -0.4, None),
