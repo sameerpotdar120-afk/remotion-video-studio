@@ -139,6 +139,33 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    57: dict(dur=20.38, vo=(1153.49, 1173.87), cues=[
+        # every step south: Khiva, Geok Tepe, Merv
+        ("steps_loop", 0.35, 0.0, 1.5, -32, 0.2, 0.5, 120, None, (0.2, -0.2), None),
+        ("token_wood", 0.46, 0.0, 0.4, -30, 0.0, 0.2, 200, None, -0.2, None),
+        ("token_wood", 0.79, 0.0, 0.4, -30, 0.0, 0.2, 200, None, -0.5, None),
+        ("token_wood", 1.12, 0.0, 0.4, -30, 0.0, 0.2, 200, None, -0.1, None),
+        # down to Afghanistan and India
+        ("cloth_whoosh", 2.05, 0.2, 1.0, -30, 0.05, 0.4, 250, None, (-0.2, 0.3), None),
+        ("lowboom", 4.55, 0.0, 1.2, -31, 0.0, 0.6, 40, None, 0.3, None),
+        ("token_wood", 6.50, 0.0, 0.4, -29, 0.0, 0.2, 200, None, 0.4, None),
+        # London's fear gauge
+        ("cloth_whoosh", 7.35, 0.1, 0.7, -31, 0.05, 0.3, 250, None, (-0.6, -0.4), None),
+        ("tick", 8.40, 0.0, 1.3, -32, 0.0, 0.3, 300, None, -0.5, None),
+        # the target on India
+        ("hit", 10.72, 0.0, 0.4, -28, 0.0, 0.2, 150, None, 0.3, None),
+        ("lowboom", 10.75, 0.0, 1.2, -30, 0.0, 0.6, 40, None, 0.3, None),
+        # Paul's 1801 dream comes back
+        ("page_flip", 12.55, 0.0, 0.7, -30, 0.0, 0.3, 300, None, -0.3, None),
+        ("wind_arctic", 12.70, 0.0, 2.6, -36, 0.5, 0.8, 200, None, (-0.4, 0.2), None),
+        ("trot", 13.20, 0.0, 2.0, -36, 0.4, 0.6, 120, None, (-0.3, 0.1), None),
+        # the tug of war; the title
+        ("cloth_whoosh", 15.55, 0.2, 0.8, -31, 0.05, 0.4, 250, None, (0.3, -0.2), None),
+        ("token_wood", 16.20, 0.0, 0.4, -29, 0.0, 0.2, 200, None, -0.1, None),
+        ("token_wood", 16.95, 0.0, 0.4, -29, 0.0, 0.2, 200, None, 0.3, None),
+        ("leather", 17.70, 0.0, 1.6, -30, 0.1, 0.5, 150, None, (-0.1, 0.2), None),
+        ("subdrop", 19.25, 0.0, 1.1, -30, 0.0, 0.5, 30, None, 0.0, None),
+    ]),
     56: dict(dur=9.85, vo=(1143.64, 1153.49), cues=[
         # east across the Caspian
         ("cloth_whoosh", 0.20, 0.2, 1.0, -30, 0.05, 0.4, 250, None, (-0.4, 0.4), None),
