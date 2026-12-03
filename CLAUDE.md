@@ -34,7 +34,8 @@ The creator approved the Junagadh v2 edit and wants the next videos edited the s
   highlight (the creator: "highlighted things can't float"). Flags may fill countries, drawn in code.
 - People (anyone the VO names) rise out of their place on the map (`MapPerson`): head-and-shoulders cut-out, bottom
   fading into the map, dark halo, a white name box (Hindi name, small English line), "AI illustration".
-- Render 4K 30 fps unless the creator asks otherwise.
+- Render 4K 30 fps unless the creator asks otherwise. Deliver the 4K file only, no 1080p copies, and render on this
+  session alone, no helper sessions (creator, Dec 3: "take your time").
 
 Hooks (creator, Nov 17: "still messed up in the visual and narration hook"): every script and edit follows
 `docs/HOOK_PLAYBOOK.md`: the known thing first, the twist inside 2.5 s, one claim, no habitual "कैसे?", frame 0 = the
