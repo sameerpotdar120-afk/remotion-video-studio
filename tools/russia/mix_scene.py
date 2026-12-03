@@ -139,6 +139,33 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    75: dict(dur=22.12, vo=(1529.24, 1551.36), cues=[
+        # down into Petrograd; the Duma's road to the Tsar
+        ("cloth_whoosh", 0.10, 0.2, 1.3, -30, 0.05, 0.6, 250, None, (0.3, -0.3), None),
+        ("snow_steps", 0.30, 0.0, 1.8, -37, 0.3, 0.6, 150, None, 0.0, None),
+        ("leather", 0.75, 0.0, 0.6, -34, 0.0, 0.3, 200, None, 0.4, None),
+        # the demand on paper, refused, torn
+        ("page_flip", 1.95, 0.0, 0.8, -30, 0.0, 0.4, 300, None, -0.4, None),
+        ("pencil", 4.60, 0.0, 0.8, -34, 0.05, 0.3, 400, None, -0.4, None),
+        ("hit", 6.62, 0.0, 0.4, -27, 0.0, 0.2, 120, None, -0.3, None),
+        ("paper_rip", 6.96, 0.0, 0.8, -30, 0.0, 0.4, 200, None, -0.3, None),
+        # the court's standing drains
+        ("cloth_whoosh", 7.80, 0.0, 0.8, -34, 0.05, 0.3, 250, None, -0.3, None),
+        ("ratchet", 8.98, 0.0, 1.2, -36, 0.1, 0.5, 300, None, -0.3, None),
+        ("lowboom", 9.60, 0.0, 1.2, -33, 0.0, 0.6, 40, None, 0.0, None),
+        # December 1916: the Moika, Rasputin
+        ("cloth_whoosh", 10.30, 0.2, 1.2, -30, 0.05, 0.5, 250, None, (-0.3, 0.3), None),
+        ("wind_arctic", 10.60, 2.0, 4.6, -38, 0.8, 1.0, 200, 5000, 0.0, None),
+        ("leather", 14.25, 0.0, 0.6, -34, 0.0, 0.3, 200, None, 0.3, None),
+        ("gun_distant", 15.40, 0.0, 1.4, -29, 0.0, 0.6, 80, None, 0.3, None),
+        ("hit", 15.45, 0.0, 0.4, -29, 0.0, 0.2, 120, None, 0.3, None),
+        # night; one spark
+        ("fire_ignite", 18.20, 0.0, 1.6, -30, 0.0, 0.6, 150, None, 0.0, None),
+        ("fire_low", 18.80, 1.0, 3.3, -37, 0.4, 0.8, 150, None, 0.0, None),
+        # 8 March 1917
+        ("hit", 19.50, 0.0, 0.4, -28, 0.0, 0.2, 120, None, 0.0, None),
+        ("crowd_murmur", 20.30, 0.0, 1.82, -35, 0.6, 0.5, 200, None, (-0.3, 0.3), None),
+    ]),
     74: dict(dur=23.51, vo=(1505.73, 1529.24), cues=[
         # out of the dark onto Russia; a second fight at home
         ("cloth_whoosh", 0.20, 0.2, 1.2, -31, 0.05, 0.5, 250, None, (-0.3, 0.3), None),
