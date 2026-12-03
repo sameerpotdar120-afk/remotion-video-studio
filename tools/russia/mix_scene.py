@@ -139,6 +139,45 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    29: dict(dur=24.67, vo=(507.73, 532.4), cues=[
+        # the treaty paper; two seals
+        ("page_flip", 0.42, 0.0, 0.7, -24, 0.0, 0.2, 200, None, 0.3, None),
+        ("hit", 1.58, 0.0, 0.4, -24, 0.0, 0.2, 200, None, 0.1, None),
+        ("token_wood", 1.60, 0.0, 0.3, -22, 0.0, 0.1, 150, None, 0.1, None),
+        ("token_wood", 1.85, 0.0, 0.3, -22, 0.0, 0.1, 150, None, 0.4, None),
+        # the coast drawn in gold, Vyborg to Riga
+        ("pencil", 3.22, 0.0, 2.0, -28, 0.2, 0.4, 300, None, (0.4, -0.4), None),
+        # 21 years; the tick
+        ("clock_loop", 7.18, 0.0, 1.1, -29, 0.05, 0.3, 200, None, 0.0, None),
+        ("token_wood", 9.81, 0.1, 0.3, -23, 0.0, 0.1, 200, None, 0.5, None),
+        ("subdrop", 9.85, 0.0, 1.0, -28, 0.0, 0.5, None, None, 0.0, None),
+        # St Petersburg: bells and a gun salute for the new Emperor
+        ("cloth_whoosh", 10.27, 0.3, 0.9, -28, 0.03, 0.4, 250, None, 0.0, None),
+        ("sea_waves", 10.40, 3.0, 5.0, -34, 0.5, 0.6, 200, 5000, -0.3, None),
+        ("bell_toll", 10.70, 0.0, 2.4, -29, 0.0, 1.2, 150, None, 0.3, None),
+        ("gun_distant", 11.60, 0.0, 1.3, -29, 0.0, 0.6, 80, None, -0.4, None),
+        ("gun_distant", 12.80, 0.3, 1.3, -30, 0.0, 0.6, 80, None, -0.2, None),
+        ("subdrop", 14.70, 0.0, 1.2, -26, 0.0, 0.6, None, None, 0.0, None),
+        ("bell_toll", 14.72, 0.0, 1.6, -27, 0.0, 0.9, 150, None, 0.0, None),
+        ("page_flip", 15.47, 0.45, 0.5, -25, 0.0, 0.2, 200, None, 0.0, None),
+        # Tsardom struck out; Empire
+        ("token_wood", 15.55, 0.1, 0.25, -25, 0.0, 0.1, 200, None, 0.0, None),
+        ("pencil", 17.10, 0.0, 0.35, -24, 0.0, 0.1, 300, None, 0.0, None),
+        ("hit", 17.85, 0.0, 0.5, -23, 0.0, 0.25, 150, None, 0.0, None),
+        ("cloth_whoosh", 17.40, 0.2, 1.4, -30, 0.05, 0.6, 250, None, (-0.3, 0.5), None),
+        # one crown; many lands, many peoples
+        ("lowboom", 21.32, 0.0, 1.2, -27, 0.0, 0.6, 40, None, -0.4, None),
+        ("token_wood", 21.34, 0.0, 0.3, -24, 0.0, 0.1, 150, None, -0.4, None),
+        ("token_wood", 22.61, 0.1, 0.2, -28, 0.0, 0.08, 300, None, -0.3, None),
+        ("token_wood", 22.73, 0.1, 0.2, -28, 0.0, 0.08, 300, None, 0.0, None),
+        ("token_wood", 22.85, 0.1, 0.2, -29, 0.0, 0.08, 300, None, 0.3, None),
+        ("token_wood", 22.97, 0.1, 0.2, -29, 0.0, 0.08, 300, None, 0.6, None),
+        ("token_wood", 23.35, 0.1, 0.2, -30, 0.0, 0.08, 300, None, -0.5, None),
+        ("token_wood", 23.49, 0.1, 0.2, -30, 0.0, 0.08, 300, None, -0.2, None),
+        ("token_wood", 23.63, 0.1, 0.2, -30, 0.0, 0.08, 300, None, 0.1, None),
+        ("token_wood", 23.77, 0.1, 0.2, -31, 0.0, 0.08, 300, None, 0.4, None),
+        ("token_wood", 23.91, 0.1, 0.2, -31, 0.0, 0.08, 300, None, 0.6, None),
+    ]),
     28: dict(dur=21.33, vo=(486.4, 507.73), cues=[
         # north to the Baltic; the taken coast wipes red
         ("cloth_whoosh", 0.10, 0.2, 1.4, -29, 0.05, 0.6, 250, None, (0.4, -0.4), None),
