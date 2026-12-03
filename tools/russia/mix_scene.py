@@ -39,7 +39,8 @@ def env(n, pts):
 # cues: (source, at, offset, length, level dBFS, fade in, fade out, hp, lp, pan -1..1 or (from, to), env pts)
 # The level is absolute: each cut is measured first, then set to its RMS level (beds, textures) or, for one-off
 # transients (PEAKY), to its peak level. The VO sits at about -18 dBFS RMS.
-PEAKY = {"hit", "subdrop", "lowboom", "snort_a", "snort_b", "ratchet"}
+PEAKY = {"hit", "subdrop", "lowboom", "snort_a", "snort_b", "ratchet", "broadside", "gun_distant", "shell_splash", "shell_hit",
+         "explosion", "sink_splash", "sink_blast", "token_wood"}
 # prettier-ignore
 SCENES = {
     1: dict(dur=11.0, vo=(0.0, 11.0), cues=[
@@ -98,6 +99,44 @@ SCENES = {
         ("fire_big", 8.05, 5.0, 1.95, -24, 0.4, 0.05, 60, None, 0, [(0, 0.6), (0.9, 1.0), (1.95, 1.0)]),
         ("timber_fall", 8.4, 1.6, 1.6, -12, 0.02, 0.4, 80, None, 0.35, None),
         ("debris", 9.2, 0.0, 0.8, -16, 0.01, 0.3, 120, None, -0.4, None),
+    ]),
+    # scene 3 (20.6–29.05)
+    3: dict(dur=8.45, vo=(20.6, 29.05), cues=[
+        # burning Moscow carries on from scene 2, then its smoke lifts us back up onto the board
+        ("fire_big", 0.0, 6.95, 1.0, -24, 0.0, 0.6, 60, None, 0, None),
+        ("wind_arctic", 0.1, 31.0, 1.3, -27, 0.2, 0.5, 120, None, (-0.4, 0.4), None),
+        # "sau saal baad": the year rolls 1812 → 1904
+        ("ratchet", 0.22, 23.05, 0.85, -15, 0.01, 0.15, 300, None, 0.0, None),
+        # "adtees jahaaz": 38 wooden ships set down on the board off Libau, the sea under them
+        ("sea_waves", 2.1, 12.0, 1.9, -40, 0.3, 0.5, 150, None, 0, None),
+        ("token_wood", 2.24, 0.0, 0.85, -19, 0.0, 0.15, 150, None, -0.25, None),
+        ("token_wood", 2.48, 0.08, 0.77, -22, 0.0, 0.15, 150, None, 0.25, None),
+        ("token_wood", 2.72, 0.0, 0.6, -25, 0.0, 0.15, 200, None, 0.05, None),
+        # "aadhi duniya": the fleet sails with a whistle, the board pulls out, the route is drawn round Africa
+        ("whistle", 3.15, 3.0, 1.7, -24, 0.12, 0.6, 60, None, -0.2, None),
+        ("wind_arctic", 3.2, 36.0, 1.4, -29, 0.25, 0.5, 150, None, (0.3, -0.3), None),
+        ("pencil", 3.3, 0.2, 1.95, -31, 0.05, 0.3, 300, None, (-0.5, 0.5), None),
+        ("sea_waves", 3.3, 40.0, 2.3, -39, 0.4, 0.4, 150, 5000, 0, None),
+        # "ek ladaai": the dive into the strait, the Japanese guns flash, the gun smoke takes us into the battle
+        ("wind_arctic", 4.95, 41.0, 0.9, -27, 0.1, 0.3, 150, None, (-0.3, 0.3), None),
+        ("token_wood", 5.0, 0.1, 0.6, -27, 0.0, 0.15, 200, None, 0.1, None),
+        ("gun_distant", 5.25, 0.0, 1.6, -17, 0.0, 0.5, 60, None, 0.45, None),
+        ("broadside", 5.42, 0.0, 2.2, -14, 0.0, 0.8, 40, None, 0.3, None),
+        ("shell_splash", 5.7, 0.0, 1.6, -19, 0.0, 0.5, 80, None, -0.35, None),
+        ("fire_big", 5.55, 12.0, 1.45, -29, 0.2, 0.25, 60, None, 0, None),
+        ("sea_waves", 5.55, 60.0, 1.45, -31, 0.15, 0.25, 80, None, 0, None),
+        ("explosion", 5.98, 0.68, 1.6, -11, 0.0, 0.6, 30, None, 0.0, None),
+        ("shell_hit", 6.25, 0.0, 1.2, -20, 0.0, 0.4, 80, None, 0.35, None),
+        # black smoke back out onto the board
+        ("wind_arctic", 6.6, 45.0, 1.2, -28, 0.2, 0.5, 100, 4000, (0.4, -0.4), None),
+        # "waapas pahunche": 35 ships go under, the counter runs down to 3
+        ("sink_splash", 7.02, 0.0, 1.2, -21, 0.0, 0.4, 120, None, -0.3, None),
+        ("bubbles", 7.05, 0.5, 1.35, -28, 0.1, 0.5, 150, None, 0.1, None),
+        ("sink_splash", 7.3, 0.85, 0.9, -24, 0.0, 0.3, 150, None, 0.35, None),
+        ("sink_blast", 7.08, 0.0, 1.4, -24, 0.0, 0.6, None, 500, 0, None),
+        ("ratchet", 7.05, 23.05, 0.95, -18, 0.01, 0.15, 300, None, 0.0, None),
+        # "sirf teen": three ships steam on north to Vladivostok
+        ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
 }
 

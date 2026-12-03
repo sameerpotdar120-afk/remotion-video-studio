@@ -9,7 +9,7 @@
  },
  "trot": {
   "bundle": "sonniss-gdc-2024-game-audio-bundle-normalized",
-  "path": "UberDuo - Horsin\u2019 Around \u2013 Character Play Set/ANMLHors_Horse, Quarter Horse, Mare, Trot_Uberduo_HORS_Stereo-001.flac"
+  "path": "UberDuo - Horsin’ Around – Character Play Set/ANMLHors_Horse, Quarter Horse, Mare, Trot_Uberduo_HORS_Stereo-001.flac"
  },
  "gallop_sand": {
   "bundle": "sonniss-gdc-2017-game-audio-bundle-normalized",
@@ -21,7 +21,7 @@
  },
  "snort_b": {
   "bundle": "sonniss-gdc-2024-game-audio-bundle-normalized",
-  "path": "UberDuo - Horsin\u2019 Around \u2013 Character Play Set/ANMLHors_Horse, Quarter Horse, Mare, Snort_Uberduo_HORS_Stereo-001.flac"
+  "path": "UberDuo - Horsin’ Around – Character Play Set/ANMLHors_Horse, Quarter Horse, Mare, Snort_Uberduo_HORS_Stereo-001.flac"
  },
  "whinny": {
   "bundle": "sonniss-gdc-2017-game-audio-bundle-normalized",
@@ -89,6 +89,50 @@
  },
  "fire_ignite": {
   "bundle": "sonniss-gdc-2018-game-audio-bundle-normalized",
-  "path": "Gregor Quendel \u2013 Designed Fire/Designed Fire - Impacts - Large, ignition 03.flac"
+  "path": "Gregor Quendel – Designed Fire/Designed Fire - Impacts - Large, ignition 03.flac"
+ },
+ "broadside": {
+  "bundle": "sonniss-gdc-2023-game-audio-bundle-normalized",
+  "path": "Gladestock Studios - Naval Warfare/GS broadside 001.flac"
+ },
+ "shell_splash": {
+  "bundle": "sonniss-gdc-2023-game-audio-bundle-normalized",
+  "path": "Gladestock Studios - Naval Warfare/GS projectile splash 004.flac"
+ },
+ "shell_hit": {
+  "bundle": "sonniss-gdc-2023-game-audio-bundle-normalized",
+  "path": "Gladestock Studios - Naval Warfare/GS cannonball impact 005.flac"
+ },
+ "token_wood": {
+  "bundle": "sonniss-gdc-2023-game-audio-bundle-normalized",
+  "path": "CB Sound Design - Board Games – Gamedesigners Audio Toolkit 01/medium_wooden_pieces_on_cardboard_7.flac"
+ },
+ "sink_splash": {
+  "bundle": "sonniss-gdc-2018-game-audio-bundle-normalized",
+  "path": "Soundrangers - Hydrology Underwater/underwater_splash_large_06.flac"
+ },
+ "sink_blast": {
+  "bundle": "sonniss-gdc-2018-game-audio-bundle-normalized",
+  "path": "Soundrangers - Hydrology Underwater/explosion_underwater_blast_04.flac"
+ },
+ "bubbles": {
+  "bundle": "sonniss-gdc-2018-game-audio-bundle-normalized",
+  "path": "SoundMorph - ELEMENTAL/Elemental - Water Bubbles Big_4.flac"
+ },
+ "whistle": {
+  "bundle": "sonniss-gdc-2024-game-audio-bundle-normalized",
+  "path": "Pole Position - Steam Engine Model/Steam Engine Model - Engine - Whistle Short - CO-100k - Pitched Down 3 Octaves.flac"
+ },
+ "gun_distant": {
+  "bundle": "sonniss-gdc-2019-game-audio-bundle-normalized",
+  "path": "Airborne Sound - Battlefield Howitzers/Howitzer,M101,C1,105 mm,Distant,Right Side,Shot,Pound,Thick.flac"
+ },
+ "explosion": {
+  "bundle": "sonniss-gdc-2024-game-audio-bundle-normalized",
+  "path": "Pole Position - The Warfare 2 Library/Tank Mine - EXPLOSION - Mounted on Metal Beam - DISTANT - AMBEO BLD.flac"
+ },
+ "sea_waves": {
+  "bundle": "sonniss-gdc-2023-game-audio-bundle-normalized",
+  "path": "LukasTvrdon - Boat Ride/Waves Splashing Boat D, Medium, Hitting, Sea, Ocean, Underwater, ASF1.flac"
  }
 }

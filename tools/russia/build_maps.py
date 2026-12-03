@@ -35,6 +35,7 @@ OUT = ROOT / "public" / "russia" / "maps"
 uk.ImageFilter.UnsharpMask = lambda **k: ImageFilter.GaussianBlur(0.5)  # type: ignore[attr-defined]
 
 PLATES = [  # name, satellite zoom, dem zoom, lon0, lon1, lat0, lat1
+    ("world", 5, 3, -50.0, 178.0, -52.0, 74.0),    # the base under everything: Europe, Africa, Asia (the 1904 fleet route)
     ("asia", 6, 4, -15.0, 150.0, -6.0, 70.0),
     ("steppe", 8, 6, 36.0, 64.0, 42.0, 56.0),
     ("india", 7, 5, 60.0, 98.0, 5.0, 38.0),
@@ -135,6 +136,32 @@ def main() -> None:
     geo["fr_allies1812"] = rings(allies, 0.01, 0.01)
     ru12 = unary_union([ru, C["Finland"], C["Moldova"]]).buffer(0.02).buffer(-0.02)
     geo["russia1812"] = rings(ru12, 0.02, 0.05)
+    # Russia and Japan in May 1905 (simplified from modern countries; an illustration, noted in the credits)
+    ru05 = unary_union([ru12] + [C[n] for n in ("Georgia", "Armenia", "Azerbaijan", "Kazakhstan", "Uzbekistan",
+                                                 "Turkmenistan", "Kyrgyzstan", "Tajikistan")]
+                       + [cl("Poland", (17.6, 50.2, 23.95, 54.4)),                                  # Congress Poland
+                          cl("Turkey", (40.6, 39.9, 43.8, 41.6))])                                  # Kars and Ardahan
+    ru05 = unary_union([ru05, C["Russia"].intersection(box(36.0, 38.0, 49.5, 44.0)),                # the North Caucasus
+                        C["Russia"].intersection(box(100.0, 40.0, 180.0, 78.0))])                   # the Far East
+    ru05 = ru05.difference(box(145.0, 43.0, 158.0, 51.5))                                           # the Kurils: Japan's since 1875
+    geo["russia1905"] = rings(ru05.buffer(0.02).buffer(-0.02), 0.02, 0.05)
+    jp = unary_union([C["Japan"], C["Taiwan"], C["Russia"].intersection(box(145.0, 43.0, 158.0, 51.5))])
+    geo["japan1905"] = rings(jp.buffer(0), 0.01, 0.01)
+    # the Second Pacific Squadron, Oct 1904 - May 1905: Libau, the Channel, Tangier, round Africa (Dakar, Gabon,
+    # Great Fish Bay, Angra Pequena, the Cape), Nosy Be, the Malacca Strait, Cam Ranh, then north to Tsushima
+    geo["route_fleet"] = ml([(21.0, 56.5), (18.0, 55.9), (14.6, 55.2), (11.0, 55.6), (11.6, 57.4), (10.6, 58.0),
+                             (6.0, 57.0), (2.2, 54.6), (1.6, 51.1), (-2.5, 50.0), (-6.5, 48.2), (-10.0, 43.5),
+                             (-10.2, 38.5), (-6.2, 35.9), (-14.0, 29.5), (-18.4, 21.0), (-17.9, 14.6), (-14.0, 8.0),
+                             (-6.0, 3.0), (4.5, 1.5), (8.8, 0.4), (10.8, -6.0), (11.5, -16.6), (14.5, -26.6),
+                             (17.0, -33.0), (19.0, -35.3), (25.0, -36.0), (33.0, -32.0), (41.0, -24.0), (44.2, -16.0),
+                             (48.2, -13.3), (60.0, -8.0), (80.0, 2.0), (95.0, 6.0), (98.5, 4.8), (101.5, 2.6),
+                             (104.2, 1.2), (106.0, 4.0), (109.4, 11.8), (113.0, 16.0), (120.8, 21.0), (123.5, 25.0),
+                             (127.0, 31.0), (129.6, 34.1)])
+    geo["route_survivors"] = ml([(129.6, 34.1), (130.6, 36.5), (131.4, 39.5), (131.9, 43.0)])
+    for k, v in {"libau": (21.01, 56.51), "tangier": (-5.81, 35.78), "cape": (18.47, -34.36), "nossibe": (48.27, -13.32),
+                 "camranh": (109.2, 11.9), "tsushima": (129.6, 34.1), "vladivostok": (131.89, 43.12),
+                 "portarthur": (121.25, 38.81)}.items():
+        PLACES[k] = v
     for k, v in {"paris": (2.35, 48.86), "neman": (23.9, 54.9), "smolensk": (32.05, 54.78), "borodino": (35.82, 55.52)}.items():
         PLACES[k] = v
     # the subcontinent's other states, as one soft region for context (the rest of India's official boundary)
