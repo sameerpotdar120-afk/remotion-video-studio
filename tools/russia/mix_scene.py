@@ -139,6 +139,51 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    49: dict(dur=34.64, vo=(966.05, 1000.69), cues=[
+        # 1853: the Ottoman Empire lights up, Russia crosses the Prut
+        ("cloth_whoosh", 1.20, 0.2, 0.9, -30, 0.05, 0.4, 250, None, (-0.3, 0.3), None),
+        ("army_gear", 1.95, 0.0, 2.2, -31, 0.2, 0.6, 150, None, -0.2, None),
+        ("trot", 2.00, 0.4, 2.2, -32, 0.3, 0.6, 120, None, -0.2, None),
+        # Nicholas I and his letter
+        ("cloth_whoosh", 2.80, 0.2, 0.8, -31, 0.05, 0.3, 250, None, 0.3, None),
+        ("page_flip", 5.15, 0.0, 0.7, -25, 0.0, 0.2, 200, None, 0.2, None),
+        ("cloth_whoosh", 5.40, 0.1, 1.2, -33, 0.1, 0.5, 300, None, (0.3, -0.2), None),
+        ("token_wood", 6.17, 0.0, 0.4, -30, 0.0, 0.2, 200, None, 0.2, None),
+        ("token_wood", 7.70, 0.0, 0.4, -29, 0.0, 0.2, 200, None, 0.2, None),
+        # the Sultan refuses
+        ("paper_rip", 10.52, 0.0, 0.8, -24, 0.0, 0.3, 200, None, -0.1, None),
+        ("hit", 10.62, 0.0, 0.4, -27, 0.0, 0.2, 150, None, 0.1, None),
+        # Nakhimov crosses to Sinop
+        ("cloth_whoosh", 11.30, 0.2, 0.9, -30, 0.05, 0.4, 250, None, (-0.3, 0.3), None),
+        ("sea_waves", 11.50, 0.0, 4.4, -31, 0.5, 0.8, 150, 6000, (-0.2, 0.2), None),
+        ("wind_gusty", 11.60, 0.0, 4.2, -35, 0.6, 0.8, 200, 6000, (0.3, -0.3), None),
+        ("cloth_whoosh", 15.20, 0.2, 0.9, -30, 0.05, 0.4, 250, None, (0.3, -0.3), None),
+        # Sinop bay: the Russian line opens fire
+        ("broadside", 16.55, 0.0, 2.0, -27, 0.0, 0.8, 80, None, 0.3, None),
+        ("gun_distant", 16.95, 0.0, 1.6, -30, 0.0, 0.6, 100, None, 0.1, None),
+        ("explosion", 17.25, 0.0, 2.0, -27, 0.0, 0.9, 60, None, -0.2, None),
+        ("fire_big", 17.40, 0.0, 5.0, -31, 0.5, 1.0, 150, None, (-0.2, 0.2), None),
+        # the Veo shot: shells
+        ("broadside", 18.10, 0.0, 2.0, -27, 0.0, 0.8, 80, None, -0.2, None),
+        ("explosion", 19.10, 0.0, 2.0, -28, 0.0, 0.9, 60, None, 0.1, None),
+        ("sink_blast", 20.10, 0.0, 2.2, -25, 0.0, 1.0, 50, None, 0.0, None),
+        ("debris", 20.35, 0.0, 1.5, -29, 0.0, 0.7, 150, None, 0.1, None),
+        # the victory turns upside down
+        ("token_wood", 22.98, 0.0, 0.4, -29, 0.0, 0.2, 200, None, 0.0, None),
+        ("ratchet", 23.40, 0.0, 0.6, -30, 0.0, 0.2, 300, None, 0.0, None),
+        # a London paper
+        ("cloth_whoosh", 24.35, 0.1, 0.8, -30, 0.05, 0.3, 250, None, (0.2, -0.2), None),
+        ("page_flip", 24.50, 0.0, 0.7, -24, 0.0, 0.2, 200, None, 0.0, None),
+        ("lowboom", 26.05, 0.0, 1.4, -29, 0.0, 0.7, 40, None, 0.0, None),
+        # Britain and France
+        ("cloth_whoosh", 25.60, 0.2, 1.0, -31, 0.05, 0.5, 250, None, (-0.3, 0.3), None),
+        ("token_wood", 27.28, 0.0, 0.4, -29, 0.0, 0.2, 200, None, -0.4, None),
+        ("token_wood", 28.26, 0.0, 0.4, -29, 0.0, 0.2, 200, None, -0.2, None),
+        ("cloth_whoosh", 30.85, 0.1, 0.8, -31, 0.05, 0.3, 250, None, 0.3, None),
+        ("sea_waves", 32.55, 0.0, 2.1, -31, 0.3, 0.6, 150, 6000, (-0.4, 0.2), None),
+        ("cloth_whoosh", 32.60, 0.2, 1.0, -30, 0.05, 0.4, 250, None, (-0.4, 0.2), None),
+        ("lowboom", 33.30, 0.0, 1.3, -27, 0.0, 0.6, 40, None, 0.0, None),
+    ]),
     48: dict(dur=20.10, vo=(945.95, 966.05), cues=[
         # the victory party in St Petersburg
         ("bell_toll", 0.95, 0.0, 2.6, -31, 0.0, 1.0, 150, None, 0.2, None),

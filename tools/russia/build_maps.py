@@ -47,9 +47,11 @@ PLATES = [  # name, satellite zoom, dem zoom, lon0, lon1, lat0, lat1
     ("neva", 10, 8, 29.2, 31.4, 59.55, 60.25),     # the Neva mouth: St Petersburg, 1703
     ("chesma", 12, 10, 25.8, 26.6, 38.1, 38.6),    # Chesma bay, 1770
     ("chesmabay", 14, 11, 26.18, 26.36, 38.27, 38.38),  # the bay itself, close
+    ("blacksea", 8, 6, 27.0, 42.5, 40.3, 47.3),    # the Black Sea crossing, Sevastopol to Sinop (1853)
     ("straits", 9, 7, 25.4, 30.2, 39.5, 41.9),     # the Bosporus, Marmara and the Dardanelles
     ("crimea", 9, 7, 29.5, 37.2, 44.2, 47.2),      # Crimea 1783, Sevastopol, Odessa
     ("borodino", 11, 9, 35.4, 36.3, 55.35, 55.75),  # the field of Borodino, 7 September 1812
+    ("sinop", 11, 9, 34.7, 35.5, 41.85, 42.2),     # Sinop bay, 30 November 1853
     ("sevastopol", 13, 10, 33.42, 33.66, 44.56, 44.66),  # Sevastopol bay, close
 ]
 PLACES = {  # lon, lat
@@ -235,6 +237,14 @@ def main() -> None:
                                      "Kosovo", "Romania", "Moldova", "Syria", "Lebanon", "Israel", "Palestine", "Jordan", "Iraq", "Egypt", "Cyprus") if n in C]
                       + [C["Ukraine"].intersection(box(28.0, 45.2, 31.9, 47.3)), C["Georgia"].intersection(box(40.0, 41.3, 42.3, 43.0))]).difference(crim)
     geo["ottoman1700"] = rings(ott.buffer(0.02).buffer(-0.02), 0.01, 0.05)
+    # the Ottoman Empire in 1853 (scene 49, simplified): independent Greece (1832 border) out, Bessarabia/Budjak Russian since
+    # 1812, Guria Russian since 1829 (Adjara stays Ottoman); Wallachia and Moldavia stay in as Ottoman vassals
+    greece1832 = Polygon([(19.8, 39.15), (23.0, 39.25), (24.4, 38.95), (25.2, 38.0), (26.1, 37.2), (26.1, 36.3), (22.5, 35.95), (19.8, 36.0)])
+    ott53 = ott.difference(greece1832).difference(C["Moldova"]).difference(box(28.0, 45.2, 31.9, 47.3)).difference(box(41.6, 41.95, 42.3, 43.0))
+    geo["ottoman1853"] = rings(ott53.buffer(0.02).buffer(-0.02), 0.01, 0.05)
+    # Britain (with Ireland, part of the United Kingdom in 1853) and France for the Crimean War (scene 49, simplified)
+    geo["uk1853"] = rings(unary_union([C["United Kingdom"], C["Ireland"]]).buffer(0.02).buffer(-0.02), 0.01, 0.05)
+    geo["france1853"] = rings(C["France"].intersection(box(-5.5, 41.0, 10.0, 51.5)).buffer(0.02).buffer(-0.02), 0.01, 0.05)
     # Sweden's enemies in 1700 (scene 21, simplified): Denmark-Norway with Schleswig-Holstein, and the Polish-Lithuanian
     # Commonwealth (Courland as its vassal, right-bank Ukraine; Silesia, Pomerania and Ducal Prussia left out)
     dk = unary_union([C["Denmark"], C["Norway"].intersection(box(4.0, 57.8, 32.0, 71.5)), C["Germany"].intersection(box(8.0, 53.9, 11.3, 55.1))])
