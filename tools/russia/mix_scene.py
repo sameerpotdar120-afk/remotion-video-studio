@@ -139,6 +139,31 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    65: dict(dur=20.15, vo=(1324.4, 1344.55), cues=[
+        # down onto Port Arthur at night: torpedo boats run in, the ships are hit
+        ("cloth_whoosh", 0.20, 0.3, 1.3, -30, 0.05, 0.5, 250, None, (-0.3, 0.3), None),
+        ("sea_waves", 1.20, 0.0, 5.0, -33, 0.6, 1.0, 150, 6000, (-0.3, 0.3), None),
+        ("bubbles", 3.00, 0.0, 1.2, -34, 0.1, 0.5, 200, None, 0.3, None),
+        ("explosion", 4.11, 0.0, 1.6, -27, 0.0, 0.9, 60, None, -0.2, None),
+        ("sink_blast", 4.40, 0.0, 1.4, -29, 0.0, 0.8, 60, None, 0.2, None),
+        ("fire_low", 4.60, 0.0, 2.0, -35, 0.3, 0.8, 200, None, 0.0, None),
+        # the siege
+        ("gun_distant", 5.30, 0.0, 2.4, -33, 0.2, 0.8, 80, None, (-0.4, 0.4), None),
+        ("army_gear", 5.70, 0.0, 2.2, -36, 0.3, 0.8, 150, None, (-0.3, 0.3), None),
+        # December: the hill taken
+        ("cloth_whoosh", 7.30, 0.2, 1.0, -31, 0.05, 0.4, 250, None, (0.2, -0.2), None),
+        ("cloth_whoosh", 11.70, 0.0, 0.8, -32, 0.05, 0.3, 300, None, -0.3, None),
+        # the guns (Veo) and the fire onto the harbour
+        ("broadside", 13.20, 0.0, 1.2, -28, 0.0, 0.6, 60, None, -0.3, None),
+        ("broadside", 14.20, 0.0, 1.2, -29, 0.0, 0.6, 60, None, 0.2, None),
+        ("shell_hit", 15.25, 0.0, 0.9, -28, 0.0, 0.5, 80, None, -0.2, None),
+        ("shell_hit", 15.50, 0.0, 0.9, -29, 0.0, 0.5, 80, None, 0.1, None),
+        ("shell_hit", 15.75, 0.0, 0.9, -29, 0.0, 0.5, 80, None, 0.3, None),
+        ("fire_big", 15.90, 0.0, 1.6, -34, 0.2, 0.8, 150, None, 0.0, None),
+        # January 1905: the fortress surrenders
+        ("cloth_whoosh", 18.95, 0.0, 0.9, -33, 0.05, 0.4, 300, None, 0.0, None),
+        ("hit", 19.55, 0.0, 0.4, -28, 0.0, 0.2, 150, None, 0.2, None),
+    ]),
     64: dict(dur=27.98, vo=(1296.42, 1324.4), cues=[
         # the lease stamp lands; the harbour pops up
         ("hit", 0.05, 0.0, 0.3, -31, 0.0, 0.15, 150, None, 0.2, None),
