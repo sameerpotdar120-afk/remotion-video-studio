@@ -139,6 +139,34 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    52: dict(dur=18.86, vo=(1060.65, 1079.51), cues=[
+        # Paris: the treaty page slides up, one clause turns red
+        ("page_flip", 0.12, 0.0, 0.8, -29, 0.0, 0.3, 300, None, 0.1, None),
+        ("pencil", 2.45, 0.0, 0.6, -29, 0.0, 0.2, 300, None, 0.0, None),
+        # out to the Black Sea, both fleets appear and go
+        ("cloth_whoosh", 4.70, 0.2, 0.9, -30, 0.05, 0.4, 250, None, (-0.3, 0.3), None),
+        ("sea_waves", 4.90, 0.0, 4.2, -32, 0.4, 0.8, 150, 6000, (-0.2, 0.2), None),
+        ("token_wood", 4.82, 0.0, 0.4, -30, 0.0, 0.2, 200, None, -0.2, None),
+        ("token_wood", 5.82, 0.0, 0.4, -30, 0.0, 0.2, 200, None, 0.2, None),
+        ("sink_splash", 8.00, 0.0, 1.8, -28, 0.1, 0.7, 80, None, 0.0, None),
+        ("bubbles", 8.50, 0.0, 1.4, -31, 0.1, 0.6, 150, None, 0.1, None),
+        # eighty years of wars light up along the coast
+        ("gun_distant", 9.35, 0.0, 0.8, -32, 0.0, 0.4, 150, None, 0.4, None),
+        ("gun_distant", 9.70, 0.0, 0.8, -33, 0.0, 0.4, 150, None, 0.0, None),
+        ("gun_distant", 10.05, 0.0, 0.8, -32, 0.0, 0.4, 150, None, -0.3, None),
+        ("gun_distant", 10.40, 0.0, 0.8, -33, 0.0, 0.4, 150, None, -0.5, None),
+        ("gun_distant", 10.75, 0.0, 0.8, -32, 0.0, 0.4, 150, None, 0.5, None),
+        ("token_wood", 10.60, 0.0, 0.4, -29, 0.0, 0.2, 200, None, 0.5, None),
+        # the lock snaps shut; fifteen years; it opens
+        ("chain", 13.15, 0.0, 0.9, -29, 0.0, 0.4, 150, None, 0.0, None),
+        ("hit", 13.40, 0.0, 0.4, -27, 0.0, 0.2, 150, None, 0.0, None),
+        ("lowboom", 13.42, 0.0, 1.2, -30, 0.0, 0.6, 40, None, 0.0, None),
+        ("clock_loop", 15.00, 0.0, 1.5, -32, 0.1, 0.4, 300, None, (-0.3, 0.3), None),
+        ("ratchet", 16.40, 0.0, 0.6, -29, 0.0, 0.3, 200, None, 0.0, None),
+        # north to St Petersburg: the new emperor
+        ("cloth_whoosh", 16.75, 0.2, 0.9, -30, 0.05, 0.4, 250, None, (0.2, -0.3), None),
+        ("token_wood", 17.62, 0.0, 0.4, -28, 0.0, 0.2, 200, None, 0.3, None),
+    ]),
     51: dict(dur=21.09, vo=(1039.56, 1060.65), cues=[
         # down onto the harbour mouth; the allied fleet waits outside
         ("cloth_whoosh", 0.10, 0.2, 1.0, -30, 0.05, 0.4, 250, None, (0.3, -0.3), None),
