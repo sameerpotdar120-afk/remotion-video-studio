@@ -139,6 +139,50 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    77: dict(dur=30.98, vo=(1575.44, 1606.42), cues=[
+        # 12 March; the crown cracks
+        ("cloth_whoosh", 0.05, 0.2, 1.3, -31, 0.05, 0.6, 250, None, (0.3, -0.3), None),
+        ("token_wood", 0.25, 0.0, 0.4, -32, 0.0, 0.2, 200, None, -0.3, None),
+        ("hit", 2.90, 0.0, 0.3, -33, 0.0, 0.2, 200, None, 0.3, None),
+        ("debris", 4.15, 0.0, 0.7, -33, 0.0, 0.4, 400, 7000, 0.3, None),
+        # soldiers face the crowd, turn and join it; the march
+        ("crowd_murmur", 5.40, 2.0, 5.9, -33, 0.6, 0.6, 200, 6000, (-0.3, 0.3), None),
+        ("snow_steps", 5.60, 0.0, 3.0, -36, 0.4, 0.6, 150, None, 0.2, None),
+        ("army_gear", 7.95, 0.0, 1.0, -31, 0.05, 0.5, 150, None, 0.2, None),
+        ("cloth_whoosh", 8.45, 0.0, 0.9, -32, 0.05, 0.4, 250, None, 0.0, None),
+        ("steps_loop", 8.66, 0.0, 2.6, -32, 0.3, 0.5, 120, None, (-0.3, 0.3), None),
+        ("crowd_murmur", 8.66, 8.0, 2.8, -28, 0.3, 0.6, 200, None, (-0.3, 0.3), None),
+        ("cloth_whoosh", 10.95, 0.0, 0.9, -32, 0.05, 0.4, 250, None, 0.0, None),
+        # the Duma's committee; the seal of power
+        ("page_flip", 12.15, 0.0, 0.7, -31, 0.0, 0.3, 300, None, 0.3, None),
+        ("token_wood", 13.85, 0.0, 0.4, -32, 0.0, 0.2, 200, None, -0.2, None),
+        ("coin_pouch", 14.85, 0.0, 0.6, -33, 0.0, 0.3, 200, None, 0.3, None),
+        # out to the railways: the train leaves, stops, turns back
+        ("cloth_whoosh", 15.55, 0.2, 1.3, -30, 0.05, 0.6, 250, None, (0.3, -0.3), None),
+        ("whistle", 16.55, 12.0, 0.9, -34, 0.15, 0.4, 150, None, -0.2, None),
+        ("train_brake", 18.90, 3.0, 1.8, -32, 0.2, 0.5, 100, None, 0.2, None),
+        ("cloth_whoosh", 19.85, 0.0, 0.5, -35, 0.02, 0.3, 300, None, 0.3, None),
+        ("cloth_whoosh", 20.05, 0.0, 0.5, -35, 0.02, 0.3, 300, None, 0.0, None),
+        ("cloth_whoosh", 20.25, 0.0, 0.5, -35, 0.02, 0.3, 300, None, -0.3, None),
+        ("hit", 20.68, 0.0, 0.3, -30, 0.0, 0.2, 200, None, 0.2, None),
+        ("whistle", 21.65, 12.0, 0.9, -35, 0.15, 0.4, 150, None, -0.2, None),
+        # the royal train at night at Pskov
+        ("cloth_whoosh", 22.70, 0.0, 0.9, -32, 0.05, 0.4, 250, None, 0.0, None),
+        ("wind_arctic", 22.90, 1.0, 2.7, -35, 0.4, 0.6, 200, 5000, 0.0, None),
+        ("train_brake", 22.95, 4.0, 2.4, -37, 0.4, 0.6, 100, None, (-0.2, 0.2), None),
+        # inside the carriage: the front commanders' telegrams
+        ("cloth_whoosh", 25.45, 0.0, 0.9, -32, 0.05, 0.4, 250, None, 0.0, None),
+        ("clock_loop", 25.75, 0.0, 3.1, -38, 0.4, 0.5, 300, None, 0.3, None),
+        ("page_flip", 26.13, 0.0, 0.5, -32, 0.0, 0.2, 300, None, -0.3, None),
+        ("page_flip", 26.35, 0.1, 0.5, -33, 0.0, 0.2, 300, None, -0.1, None),
+        ("page_flip", 26.57, 0.2, 0.5, -33, 0.0, 0.2, 300, None, 0.1, None),
+        ("page_flip", 26.79, 0.0, 0.5, -34, 0.0, 0.2, 300, None, 0.3, None),
+        ("hit", 27.40, 0.0, 0.4, -29, 0.0, 0.2, 120, None, 0.0, None),
+        # 15 March
+        ("cloth_whoosh", 28.85, 0.0, 0.9, -32, 0.05, 0.4, 250, None, 0.0, None),
+        ("token_wood", 29.10, 0.0, 0.4, -31, 0.0, 0.2, 200, None, -0.3, None),
+        ("lowboom", 29.20, 0.0, 1.8, -34, 0.0, 0.8, 30, None, 0.0, None),
+    ]),
     76: dict(dur=24.08, vo=(1551.36, 1575.44), cues=[
         # Petrograd; the bread queue pops up out of the street
         ("wind_arctic", 0.00, 1.0, 2.4, -37, 0.4, 0.8, 200, 5000, 0.0, None),
