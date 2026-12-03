@@ -139,6 +139,24 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    85: dict(dur=13.2, vo=(1717.0, 1730.2), cues=[
+        # one last thing; the prize fills gold, then drains
+        ("token_wood", 0.70, 0.0, 0.4, -32, 0.0, 0.2, 200, None, 0.0, None),
+        ("cloth_whoosh", 0.90, 0.2, 1.2, -34, 0.05, 0.6, 250, None, (0.3, -0.3), None),
+        ("coins", 2.45, 0.0, 0.8, -36, 0.0, 0.4, 300, None, -0.1, None),
+        ("hammer_wood", 4.45, 0.0, 0.5, -28, 0.0, 0.3, 200, None, 0.0, None),
+        # the 1915 agreement comes back, stamped
+        ("page_flip", 5.05, 0.0, 0.6, -32, 0.0, 0.3, 300, None, 0.4, None),
+        ("hammer_wood", 5.95, 0.0, 0.5, -29, 0.0, 0.3, 200, None, 0.4, None),
+        # the search for the sea; the southern sea road, cut
+        ("sea_waves", 7.50, 0.5, 2.8, -37, 0.4, 0.9, 150, None, (-0.2, 0.2), None),
+        ("cloth_whoosh", 7.60, 0.2, 1.0, -35, 0.05, 0.5, 300, None, (0.0, 0.3), None),
+        ("pencil", 10.05, 0.0, 1.2, -36, 0.1, 0.5, 400, None, (0.0, -0.4), None),
+        ("hit", 11.95, 0.0, 0.3, -30, 0.0, 0.2, 200, None, -0.2, None),
+        ("chain", 12.00, 0.0, 0.8, -36, 0.0, 0.4, 250, None, -0.2, None),
+        # it was over
+        ("lowboom", 12.30, 0.0, 0.9, -33, 0.0, 0.5, 30, None, 0.0, None),
+    ]),
     84: dict(dur=17.36, vo=(1699.64, 1717.0), cues=[
         # reason 3; the empire and its thin rails
         ("page_flip", 0.05, 0.0, 0.6, -32, 0.0, 0.3, 300, None, -0.4, None),
