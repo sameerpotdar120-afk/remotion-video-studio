@@ -139,6 +139,34 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    28: dict(dur=21.33, vo=(486.4, 507.73), cues=[
+        # north to the Baltic; the taken coast wipes red
+        ("cloth_whoosh", 0.10, 0.2, 1.4, -29, 0.05, 0.6, 250, None, (0.4, -0.4), None),
+        ("rumble", 1.90, 0.0, 1.6, -30, 0.2, 0.7, None, 400, 0.0, None),
+        # 1714, Gangut: fog on a calm sea, a galley rowing
+        ("tick", 3.70, 0.0, 0.3, -25, 0.0, 0.1, 300, None, 0.0, None),
+        ("cloth_whoosh", 4.60, 0.3, 0.9, -30, 0.03, 0.4, 250, None, 0.0, None),
+        ("sea_waves", 5.00, 1.0, 5.6, -29, 0.5, 0.8, 150, 5000, (-0.2, 0.2), None),
+        ("wind_arctic", 5.90, 2.0, 3.4, -34, 0.5, 0.6, 200, 4000, 0.0, None),
+        ("cloth_whoosh", 5.85, 0.3, 0.8, -28, 0.03, 0.3, 250, None, 0.0, None),
+        ("shell_splash", 6.60, 0.0, 0.5, -33, 0.0, 0.3, 300, 5000, -0.3, None),
+        ("shell_splash", 7.40, 0.1, 0.5, -33, 0.0, 0.3, 300, 5000, 0.3, None),
+        # the swarm closes; the ships are taken
+        ("army_gear", 8.90, 0.0, 1.0, -30, 0.2, 0.4, 150, None, (-0.4, 0.4), None),
+        ("broadside", 9.30, 0.0, 1.6, -28, 0.0, 0.8, 60, None, 0.1, None),
+        ("hit", 9.71, 0.0, 0.5, -22, 0.0, 0.25, 100, None, 0.0, None),
+        ("token_wood", 9.75, 0.1, 0.25, -24, 0.0, 0.1, 200, None, 0.0, None),
+        # back to the river where it began; a line from the river to the sea
+        ("cloth_whoosh", 10.90, 0.2, 1.2, -29, 0.05, 0.5, 250, None, (-0.3, 0.5), None),
+        ("token_wood", 12.90, 0.1, 0.25, -25, 0.0, 0.1, 200, None, 0.5, None),
+        ("pencil", 14.10, 0.0, 2.0, -28, 0.2, 0.4, 300, None, (0.5, -0.4), None),
+        # the medal
+        ("bell_toll", 18.45, 0.0, 0.9, -31, 0.0, 0.5, 800, None, 0.4, None),
+        ("token_wood", 18.47, 0.0, 0.3, -24, 0.0, 0.1, 200, None, 0.4, None),
+        ("subdrop", 18.60, 0.0, 1.2, -29, 0.0, 0.6, None, None, 0.0, None),
+        # 1721
+        ("tick", 20.64, 0.0, 0.3, -24, 0.0, 0.1, 300, None, 0.0, None),
+    ]),
     27: dict(dur=22.11, vo=(464.29, 486.4), cues=[
         # south to the Ottoman lands
         ("cloth_whoosh", 0.10, 0.3, 1.0, -30, 0.03, 0.4, 250, None, (-0.4, 0.3), None),

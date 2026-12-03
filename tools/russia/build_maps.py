@@ -207,6 +207,10 @@ def main() -> None:
     swe17 = unary_union([swe, C["Estonia"], C["Latvia"].intersection(box(20.0, 56.65, 28.5, 58.2)), ingria.intersection(unary_union([C["Russia"], C["Estonia"]])),
                          C["Russia"].intersection(box(28.0, 60.0, 31.0, 61.7)), C["Germany"].intersection(box(12.4, 53.6, 14.4, 54.7))])
     geo["sweden1700"] = rings(swe17.buffer(0.02).buffer(-0.02), 0.01, 0.05)
+    # what Peter had taken from Sweden by 1710 (scene 28): Livonia, Estonia, Ingria and Vyborg
+    gains = unary_union([C["Estonia"], C["Latvia"].intersection(box(20.0, 56.65, 28.5, 58.2)), ingria.intersection(unary_union([C["Russia"], C["Estonia"]])),
+                         C["Russia"].intersection(box(28.0, 60.0, 31.0, 61.7))])
+    geo["baltic1710"] = rings(gains.buffer(0.02).buffer(-0.02), 0.01, 0.05)
     crim = Polygon([(30.5, 46.55), (31.8, 47.2), (33.2, 47.7), (35.4, 47.75), (37.4, 47.4), (38.6, 47.15), (38.9, 46.75), (37.9, 46.05), (36.6, 45.2), (35.2, 44.55), (33.6, 44.35), (32.4, 45.35), (33.5, 45.95), (31.6, 46.4)])
     land = unary_union([C["Ukraine"], C["Russia"]])
     geo["crimea1700"] = rings(land.intersection(crim).buffer(0.02).buffer(-0.02), 0.01, 0.05)
