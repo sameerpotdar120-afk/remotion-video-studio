@@ -139,6 +139,40 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    74: dict(dur=23.51, vo=(1505.73, 1529.24), cues=[
+        # out of the dark onto Russia; a second fight at home
+        ("cloth_whoosh", 0.20, 0.2, 1.2, -31, 0.05, 0.5, 250, None, (-0.3, 0.3), None),
+        ("crowd_murmur", 1.70, 2.0, 2.6, -37, 0.5, 0.8, 200, 5000, 0.2, None),
+        # Petrograd prints money
+        ("cloth_whoosh", 3.10, 0.0, 1.0, -32, 0.05, 0.4, 250, None, -0.2, None),
+        ("page_flip", 5.02, 0.0, 0.35, -37, 0.0, 0.2, 400, None, 0.05, None),
+        ("page_flip", 5.38, 0.0, 0.35, -37, 0.0, 0.2, 400, None, 0.20, None),
+        ("page_flip", 5.74, 0.0, 0.35, -37, 0.0, 0.2, 400, None, 0.35, None),
+        ("page_flip", 6.10, 0.0, 0.35, -37, 0.0, 0.2, 400, None, 0.05, None),
+        ("page_flip", 6.46, 0.0, 0.35, -37, 0.0, 0.2, 400, None, 0.20, None),
+        ("page_flip", 6.82, 0.0, 0.35, -37, 0.0, 0.2, 400, None, 0.35, None),
+        ("page_flip", 7.18, 0.0, 0.35, -37, 0.0, 0.2, 400, None, 0.05, None),
+        ("page_flip", 7.54, 0.0, 0.35, -37, 0.0, 0.2, 400, None, 0.20, None),
+        ("coin_pouch", 5.60, 0.0, 0.8, -35, 0.0, 0.4, 200, None, 0.2, None),
+        # prices x4
+        ("tick", 8.51, 0.0, 0.3, -34, 0.0, 0.1, 400, None, 0.0, None),
+        ("ratchet", 8.55, 0.0, 1.1, -35, 0.0, 0.4, 300, None, 0.4, None),
+        ("hit", 9.70, 0.0, 0.3, -31, 0.0, 0.2, 200, None, 0.4, None),
+        # the farmland: worthless money, an empty market
+        ("cloth_whoosh", 10.20, 0.2, 1.2, -31, 0.05, 0.5, 250, None, (0.3, -0.3), None),
+        ("paper_rip", 12.40, 0.0, 0.6, -36, 0.0, 0.3, 300, None, 0.4, None),
+        ("token_wood", 14.42, 0.0, 0.4, -34, 0.0, 0.2, 200, None, 0.4, None),
+        ("wind_gusty", 14.60, 1.0, 2.0, -38, 0.5, 0.8, 200, 4000, 0.3, None),
+        # the grain carts stop
+        ("grain_sack", 16.60, 0.0, 1.0, -32, 0.0, 0.4, 150, None, 0.0, None),
+        ("hit", 18.31, 0.0, 0.4, -28, 0.0, 0.2, 120, None, 0.0, None),
+        # grain routes break off before the cities
+        ("pencil", 20.60, 0.0, 1.4, -33, 0.05, 0.4, 400, None, (-0.2, 0.3), None),
+        ("hit", 21.92, 0.0, 0.25, -36, 0.0, 0.15, 300, 3000, -0.3, None),
+        ("hit", 22.02, 0.0, 0.25, -36, 0.0, 0.15, 300, 3000, 0.0, None),
+        ("hit", 22.12, 0.0, 0.25, -36, 0.0, 0.15, 300, 3000, 0.3, None),
+        ("lowboom", 22.10, 0.0, 1.4, -32, 0.0, 0.7, 40, None, 0.0, None),
+    ]),
     73: dict(dur=15.86, vo=(1489.87, 1505.73), cues=[
         # south to Galicia; Brusilov
         ("cloth_whoosh", 0.10, 0.2, 1.1, -31, 0.05, 0.5, 250, None, (-0.3, 0.3), None),
