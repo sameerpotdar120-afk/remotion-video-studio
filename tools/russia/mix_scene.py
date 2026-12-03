@@ -139,6 +139,24 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    44: dict(dur=15.51, vo=(859.4, 874.91), cues=[
+        # the armies fall back to Fili
+        ("steps_loop", 0.40, 0.0, 1.9, -31, 0.3, 0.6, 120, None, (-0.4, 0.3), None),
+        ("token_wood", 1.00, 0.0, 0.5, -29, 0.0, 0.2, 200, None, 0.3, None),
+        # the hut stands up
+        ("page_flip", 1.95, 0.0, 0.7, -25, 0.0, 0.2, 200, None, 0.0, None),
+        ("fire_low", 2.10, 0.0, 8.6, -35, 0.6, 0.8, 300, 5000, -0.5, None),
+        ("leather", 3.40, 0.0, 0.8, -31, 0.05, 0.3, 200, None, -0.3, None),
+        ("token_wood", 6.00, 0.0, 0.5, -29, 0.0, 0.2, 200, None, -0.3, None),
+        ("token_wood", 7.20, 0.0, 0.5, -29, 0.0, 0.2, 200, None, 0.3, None),
+        ("leather", 8.30, 0.2, 0.8, -31, 0.05, 0.3, 200, None, 0.4, None),
+        ("lowboom", 10.00, 0.0, 1.3, -29, 0.0, 0.6, 40, None, 0.0, None),
+        # folds down over Moscow; the city is let go; the army marches out
+        ("cloth_whoosh", 10.70, 0.2, 0.9, -30, 0.05, 0.4, 250, None, (0.2, -0.2), None),
+        ("hammer_wood", 13.35, 0.0, 0.5, -26, 0.0, 0.2, 150, None, -0.1, None),
+        ("steps_loop", 13.80, 0.0, 1.7, -29, 0.2, 0.5, 120, None, (0.0, 0.6), None),
+        ("army_gear", 13.85, 0.0, 1.6, -31, 0.2, 0.5, 150, None, (0.0, 0.6), None),
+    ]),
     43: dict(dur=9.78, vo=(849.62, 859.4), cues=[
         # down onto the field
         ("token_wood", 0.65, 0.0, 0.5, -29, 0.0, 0.2, 200, None, -0.2, None),
