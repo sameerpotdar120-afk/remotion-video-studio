@@ -139,6 +139,33 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    53: dict(dur=24.02, vo=(1079.51, 1103.53), cues=[
+        # out to Europe: factories, then carts in Russia
+        ("cloth_whoosh", 1.35, 0.2, 0.9, -30, 0.05, 0.4, 250, None, (0.4, -0.3), None),
+        ("hammer_wood", 1.80, 0.0, 0.8, -32, 0.0, 0.3, 200, None, -0.4, None),
+        ("trot", 2.05, 0.0, 1.4, -33, 0.2, 0.5, 150, None, (0.2, 0.4), None),
+        # the chain across Russia, the 1649 scroll
+        ("chain", 4.10, 0.0, 1.0, -28, 0.0, 0.4, 150, None, (-0.3, 0.3), None),
+        ("page_flip", 5.80, 0.0, 0.7, -30, 0.0, 0.3, 300, None, 0.1, None),
+        ("token_wood", 6.62, 0.0, 0.4, -29, 0.0, 0.2, 200, None, 0.3, None),
+        # Alexander at Moscow, the manors
+        ("token_wood", 8.05, 0.0, 0.4, -29, 0.0, 0.2, 200, None, 0.0, None),
+        ("token_wood", 9.42, 0.0, 0.4, -31, 0.0, 0.2, 200, None, -0.3, None),
+        ("token_wood", 9.62, 0.0, 0.4, -31, 0.0, 0.2, 200, None, 0.3, None),
+        # his words on the card: from above, from below
+        ("page_flip", 10.10, 0.0, 0.8, -29, 0.0, 0.3, 300, None, 0.0, None),
+        ("lowboom", 11.50, 0.0, 1.0, -32, 0.0, 0.5, 40, None, 0.0, None),
+        ("rumble", 15.25, 0.0, 1.0, -32, 0.1, 0.5, 60, None, 0.0, None),
+        # 1861: the manifesto in the village, the chain snaps
+        ("cloth_whoosh", 16.15, 0.2, 0.8, -30, 0.05, 0.4, 250, None, (0.2, -0.2), None),
+        ("wind_arctic", 16.30, 0.0, 3.3, -36, 0.5, 0.8, 200, None, (-0.2, 0.2), None),
+        ("chain", 18.55, 0.0, 0.8, -26, 0.0, 0.4, 150, None, 0.0, None),
+        ("hit", 18.64, 0.0, 0.4, -27, 0.0, 0.2, 150, None, 0.0, None),
+        # back to the map: 230 dots of people, the bell on "aazaad"
+        ("cloth_whoosh", 19.70, 0.2, 0.7, -31, 0.05, 0.3, 250, None, (-0.2, 0.3), None),
+        ("steps_loop", 19.85, 0.0, 3.2, -33, 0.4, 0.8, 120, None, (-0.3, 0.3), None),
+        ("bell_toll", 23.35, 0.0, 0.7, -30, 0.0, 0.3, 150, None, 0.0, None),
+    ]),
     52: dict(dur=18.86, vo=(1060.65, 1079.51), cues=[
         # Paris: the treaty page slides up, one clause turns red
         ("page_flip", 0.12, 0.0, 0.8, -29, 0.0, 0.3, 300, None, 0.1, None),

@@ -49,7 +49,7 @@ const KEYS: CK[] = [
   K(966.05, 33.6, 45.6, 3600, 31),    // the Black Sea, 1853
 ];
 
-const Factory: React.FC<{ x: number; y: number; k: number; t: number; i: number }> = ({ x, y, k, t, i }) => (k <= 0 ? null : (
+export const Factory: React.FC<{ x: number; y: number; k: number; t: number; i: number }> = ({ x, y, k, t, i }) => (k <= 0 ? null : (
   <svg width={110} height={130} viewBox="0 0 110 130" style={{ position: 'absolute', left: x - 55, top: y - 120, transform: `scale(${back(k)})`, transformOrigin: '55px 120px', filter: 'drop-shadow(0 5px 6px rgba(0,0,0,0.7))' }}>
     {[0, 1, 2].map((j) => { const u = ((t * 0.55 + j / 3 + rnd(i) ) % 1); return <circle key={j} cx={84 + 10 * u} cy={44 - 46 * u} r={7 + 12 * u} fill={SMOKE} opacity={(1 - u) * 0.85 * k} />; })}
     <rect x={76} y={40} width={14} height={60} fill="#5a3a2a" stroke="#fff" strokeWidth={2} />
@@ -66,7 +66,7 @@ export const Steamer: React.FC<{ x: number; y: number; o: number; flip: boolean;
     <circle cx={30} cy={52} r={11} fill="#5a3a20" stroke="#fff" strokeWidth={2} />
   </svg>
 ));
-const Cart: React.FC<{ x: number; y: number; o: number; flip: boolean; ph: number }> = ({ x, y, o, flip, ph }) => (o <= 0 ? null : (
+export const Cart: React.FC<{ x: number; y: number; o: number; flip: boolean; ph: number }> = ({ x, y, o, flip, ph }) => (o <= 0 ? null : (
   <svg width={110} height={60} viewBox="0 0 110 60" style={{ position: 'absolute', left: x - 55, top: y - 54, opacity: o, transform: `scale(1.7)${flip ? ' scaleX(-1)' : ''}`, transformOrigin: '55px 54px', filter: 'drop-shadow(0 3px 3px rgba(0,0,0,0.8))' }}>
     <g fill="#3a2a1c" stroke="#f3e6c8" strokeWidth={1.8} strokeLinejoin="round">
       <rect x={4} y={20} width={44} height={16} />
