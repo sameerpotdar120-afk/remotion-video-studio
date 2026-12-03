@@ -195,6 +195,10 @@ def main() -> None:
     swe = unary_union([C["Sweden"], C["Finland"], cl("Estonia", (21.5, 58.3, 28.3, 59.8))]).buffer(0.02).buffer(-0.02)
     geo["plc1610"] = rings(plc, 0.01, 0.05)
     geo["sweden1610"] = rings(swe, 0.01, 0.05)
+    # Siberia as the Cossacks took it by about 1640: the 1700 envelope east of the Urals, minus the 1613 Tsardom
+    sib = era[1700].intersection(box(57.0, 40.0, 180.0, 82.0)).difference(era[1613]).buffer(0.02).buffer(-0.02)
+    geo["sib1640"] = rings(sib, 0.01, 0.05)
+    geo["ru1640"] = rings(unary_union([era[1613], sib]).buffer(0.02).buffer(-0.02), 0.01, 0.05)
     # 1914: South Sakhalin went to Japan in 1905 (Portsmouth); Tuva (a protectorate from 1914) is left out
     geo["russia1914"] = rings(ru05.difference(box(141.0, 45.5, 145.5, 50.0)).buffer(0.02).buffer(-0.02), 0.02, 0.05)
     jp = unary_union([C["Japan"], C["Taiwan"], C["Russia"].intersection(box(145.0, 43.0, 158.0, 51.5))])
@@ -230,6 +234,14 @@ def main() -> None:
         if n in want:
             lines.setdefault(n, []).extend([LineString(s.points[a:b]) for a, b in zip(list(s.parts), list(s.parts[1:]) + [len(s.points)])])
     geo["rivers"] = {n: [ml(l.simplify(0.01).coords) for l in ls if l.length > 0.3] for n, ls in lines.items()}
+    # Siberian rivers: the Cossacks' road east (scene 13)
+    sib = {"Tura", "Tobol", "Irtysh", "Ertis", "Ob", "Ket", "Yenisey", "Angara", "Lower Tunguska", "Podkamennaya Tunguska", "Lena", "Vilyuy", "Aldan", "Vitim", "Olëkma", "Maya", "Ulya", "Amur", "Kolyma", "Indigirka"}
+    slines = {}
+    for r, s in zip(rv.records(), rv.shapes()):
+        n = str(r["name"])
+        if n in sib:
+            slines.setdefault(n, []).extend([LineString(s.points[a:b]) for a, b in zip(list(s.parts), list(s.parts[1:]) + [len(s.points)])])
+    geo["sib_rivers"] = {n: [ml(l.simplify(0.02).coords) for l in ls if l.length > 0.2] for n, ls in slines.items()}
     geo["places"] = {k: [round(mx(a)), round(my(b))] for k, (a, b) in PLACES.items()}
     gj.parent.mkdir(parents=True, exist_ok=True)
     gj.write_text(json.dumps(geo, separators=(",", ":")))

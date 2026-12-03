@@ -11,6 +11,9 @@ const [id, out, t0s, ...ts] = process.argv.slice(2);
 const T0 = parseFloat(t0s);
 const tmp = fs.mkdtempSync(path.join(path.dirname(out), 'st_'));
 const serveUrl = await bundle({ entryPoint: path.resolve('src/russia/render.tsx'), publicDir: path.resolve('public') });
+const cleanup = () => { if (serveUrl.startsWith(os.tmpdir())) fs.rmSync(serveUrl, { recursive: true, force: true }); };   // each bundle copies public/ (GBs)
+process.on('exit', cleanup);
+process.on('uncaughtException', (e) => { console.error(String(e).slice(0, 600)); process.exit(1); });
 const comp = await selectComposition({ serveUrl, id });
 const files = [];
 for (const [i, s] of ts.entries()) {
@@ -23,5 +26,4 @@ for (const [i, s] of ts.entries()) {
 const cols = 4, rows = Math.ceil(files.length / cols);
 execFileSync('ffmpeg', ['-v', 'error', '-y', '-pattern_type', 'glob', '-i', path.join(tmp, '*.l.jpg'), '-vf', `scale=480:-1,tile=${cols}x${rows}`, '-frames:v', '1', out]);
 fs.rmSync(tmp, { recursive: true });
-if (serveUrl.startsWith(os.tmpdir())) fs.rmSync(serveUrl, { recursive: true, force: true });   // each bundle copies public/ (GBs)
 console.log('sheet', out);

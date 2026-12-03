@@ -9,6 +9,9 @@ import { S06, S06_DUR } from './S06';
 import { S07, S07_DUR } from './S07';
 import { S08, S08_DUR } from './S08';
 import { S09, S09_DUR } from './S09';
+import { S13, S13_DUR } from './S13';
+import { S12, S12_DUR } from './S12';
+import { S11, S11_DUR } from './S11';
 import { S10, S10_DUR } from './S10';
 
 /** Render-only entry for the Russian Empire long-form, scene by scene (16:9, 1920x1080 design px; --scale=2 for 4K). */
@@ -16,6 +19,9 @@ const RenderRoot: React.FC = () => (
   <>
     <Composition id="RU01" component={S01} durationInFrames={Math.round(S01_DUR * 30)} fps={30} width={1920} height={1080} />
     <Composition id="RU02" component={S02} durationInFrames={Math.round(S02_DUR * 30)} fps={30} width={1920} height={1080} />
+    <Composition id="RU13" component={S13} durationInFrames={Math.round(S13_DUR * 30)} fps={30} width={1920} height={1080} />
+    <Composition id="RU12" component={S12} durationInFrames={Math.round(S12_DUR * 30)} fps={30} width={1920} height={1080} />
+    <Composition id="RU11" component={S11} durationInFrames={Math.round(S11_DUR * 30)} fps={30} width={1920} height={1080} />
     <Composition id="RU10" component={S10} durationInFrames={Math.round(S10_DUR * 30)} fps={30} width={1920} height={1080} />
     <Composition id="RU09" component={S09} durationInFrames={Math.round(S09_DUR * 30)} fps={30} width={1920} height={1080} />
     <Composition id="RU08" component={S08} durationInFrames={Math.round(S08_DUR * 30)} fps={30} width={1920} height={1080} />

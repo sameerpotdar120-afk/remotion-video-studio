@@ -139,6 +139,126 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    13: dict(dur=21.95, vo=(158.05, 180.0), cues=[
+        # the Baltic barrier, one last knock; the board swings east
+        ("hit", 0.76, 0.45, 1.0, -27, 0.0, 0.5, 40, None, -0.3, None),
+        ("wind_arctic", 1.3, 40.0, 2.2, -30, 0.2, 0.6, 150, None, (-0.5, 0.5), None),
+        # Siberia, wind in the taiga
+        ("wind_gusty", 4.2, 12.0, 2.4, -35, 0.4, 0.7, 120, 6000, 0.2, None),
+        # the Cossack boat on the rivers
+        ("token_wood", 6.5, 0.1, 0.25, -24, 0.0, 0.1, 200, None, -0.4, None),
+        ("sea_waves", 7.9, 12.0, 4.3, -34, 0.4, 0.6, 150, 2500, (-0.5, 0.4), None),
+        # wooden forts, where they stopped
+        ("token_wood", 10.57, 0.1, 0.25, -24, 0.0, 0.1, 150, None, -0.50, None),
+        ("token_wood", 10.73, 0.1, 0.25, -24, 0.0, 0.1, 150, None, -0.35, None),
+        ("token_wood", 10.90, 0.1, 0.25, -24, 0.0, 0.1, 150, None, -0.20, None),
+        ("token_wood", 11.15, 0.1, 0.25, -24, 0.0, 0.1, 150, None, -0.05, None),
+        ("token_wood", 11.40, 0.1, 0.25, -24, 0.0, 0.1, 150, None, 0.10, None),
+        ("token_wood", 11.57, 0.1, 0.25, -24, 0.0, 0.1, 150, None, 0.25, None),
+        ("token_wood", 11.90, 0.1, 0.25, -24, 0.0, 0.1, 150, None, 0.40, None),
+        # dive through the snow into a fort on a frozen river; out again
+        ("wind_arctic", 12.35, 22.3, 1.0, -26, 0.15, 0.4, 100, None, (0.5, -0.5), None),
+        ("snow_steps", 12.7, 3.0, 1.8, -30, 0.2, 0.4, 200, 6000, -0.2, None),
+        ("wind_gusty", 12.6, 8.0, 1.9, -36, 0.3, 0.4, 80, None, 0, None),
+        ("wind_arctic", 14.35, 50.0, 1.3, -28, 0.15, 0.5, 120, None, (-0.5, 0.5), None),
+        ("tick", 14.17, 0.0, 0.3, -25, 0.0, 0.1, 400, None, 0.0, None),
+        # on to the Pacific; the ruler from Moscow counts the distance
+        ("sea_waves", 14.6, 20.0, 1.7, -34, 0.3, 0.4, 150, 2500, 0.4, None),
+        ("pencil", 15.7, 1.75, 1.0, -27, 0.02, 0.3, 300, None, (-0.6, 0.6), None),
+        ("ratchet", 16.4, 23.05, 1.0, -28, 0.01, 0.2, 300, None, 0.0, None),
+        # the Pacific coast
+        ("sea_waves", 18.9, 30.0, 3.05, -27, 0.6, 0.6, 80, None, 0.4, None),
+    ]),
+    12: dict(dur=14.74, vo=(143.31, 158.05), cues=[
+        # back from 1917 to 1613: the board swings west
+        ("wind_arctic", 0.0, 40.0, 1.6, -31, 0.1, 0.6, 150, None, (0.5, -0.3), None),
+        # two wars on the borders, gone on "shaanti"
+        ("token_wood", 0.74, 0.1, 0.25, -23, 0.0, 0.1, 200, None, -0.4, None),
+        ("token_wood", 0.86, 0.1, 0.25, -24, 0.0, 0.1, 200, None, -0.3, None),
+        ("cloth_whoosh", 1.25, 0.3, 0.8, -33, 0.05, 0.3, 300, None, 0.0, None),
+        # the treaty stands up out of the board, is written and sealed, folds back
+        ("page_flip", 1.8, 0.0, 1.0, -21, 0.0, 0.2, 200, None, 0.0, None),
+        ("pencil", 2.7, 1.75, 1.6, -26, 0.02, 0.3, 300, None, (-0.2, 0.2), None),
+        ("token_wood", 4.44, 0.0, 0.85, -20, 0.0, 0.2, 100, 3000, 0.2, None),
+        ("tick", 4.91, 0.0, 0.3, -25, 0.0, 0.1, 400, None, 0.0, None),
+        ("page_flip", 5.8, 0.45, 0.6, -24, 0.0, 0.15, 200, None, 0.0, None),
+        # the coast of the Gulf of Finland goes to Sweden
+        ("sea_waves", 7.0, 5.0, 3.0, -34, 0.6, 0.8, 120, None, -0.3, None),
+        ("cloth_whoosh", 8.2, 0.3, 0.8, -31, 0.03, 0.3, 250, None, (-0.4, 0.0), None),
+        # the road from Moscow towards the sea, shut by a barrier
+        ("pencil", 10.95, 1.75, 1.4, -27, 0.02, 0.3, 300, None, (0.3, -0.3), None),
+        ("hit", 13.49, 0.45, 1.25, -21, 0.0, 0.7, 40, None, -0.2, None),
+        ("lowboom", 13.64, 0.0, 1.1, -25, 0.0, 0.5, 40, None, 0, None),
+    ]),
+    11: dict(dur=20.26, vo=(123.05, 143.31), cues=[
+        # delegates ride in from every town to Moscow
+        ("trot", 1.0, 4.2, 1.6, -32, 0.2, 0.4, 70, None, (0.6, -0.2), None),
+        ("snow_steps", 1.1, 6.0, 1.4, -36, 0.2, 0.4, 150, None, (0.4, -0.3), None),
+        ("token_wood", 2.45, 0.1, 0.25, -23, 0.0, 0.1, 150, None, -0.2, None),
+        # the empty "?" frame comes back; on "chunte" it turns gold
+        ("token_wood", 3.05, 0.1, 0.25, -23, 0.0, 0.1, 200, None, 0.1, None),
+        ("tick", 4.1, 0.0, 0.3, -24, 0.0, 0.1, 400, None, 0.1, None),
+        # dive through candle smoke into the cathedral: bells for the coronation, candles, robes
+        ("cloth_whoosh", 4.0, 0.3, 0.9, -29, 0.03, 0.4, 250, None, (0.4, -0.4), None),
+        ("bell_toll", 4.5, 0.0, 3.0, -25, 0.0, 1.0, 80, 6000, -0.3, None),
+        ("bell_toll", 6.6, 0.0, 3.0, -27, 0.0, 1.0, 80, 6000, 0.3, None),
+        ("fire_low", 4.4, 3.0, 5.9, -41, 0.5, 0.5, 200, 5000, 0.3, None),
+        ("leather", 5.0, 0.0, 1.5, -36, 0.2, 0.5, 200, None, -0.4, None),
+        ("token_wood", 4.84, 0.1, 0.25, -23, 0.0, 0.1, 200, None, 0.5, None),
+        # back out through the smoke to the whole map
+        ("cloth_whoosh", 10.0, 0.3, 0.9, -29, 0.03, 0.4, 250, None, (-0.4, 0.4), None),
+        # the Romanov bar fills while the empire grows, era by era
+        ("ratchet", 11.3, 23.05, 1.4, -27, 0.01, 0.25, 300, None, (-0.4, 0.4), None),
+        ("tick", 11.55, 0.0, 0.3, -27, 0.0, 0.1, 400, None, -0.3, None),
+        ("tick", 12.05, 0.0, 0.3, -27, 0.0, 0.1, 400, None, -0.2, None),
+        ("tick", 12.55, 0.0, 0.3, -27, 0.0, 0.1, 400, None, -0.1, None),
+        ("tick", 13.05, 0.0, 0.3, -27, 0.0, 0.1, 400, None, 0.0, None),
+        ("tick", 13.55, 0.0, 0.3, -27, 0.0, 0.1, 400, None, 0.1, None),
+        ("tick", 14.05, 0.0, 0.3, -27, 0.0, 0.1, 400, None, 0.2, None),
+        ("tick", 14.55, 0.0, 0.3, -27, 0.0, 0.1, 400, None, 0.3, None),
+        ("lowboom", 13.42, 0.0, 1.2, -24, 0.0, 0.5, 40, None, 0, None),
+        # March 1917
+        ("hit", 15.62, 0.45, 1.6, -23, 0.0, 0.8, 40, None, 0, None),
+        # "aath din": the flip clock counts the days, then it all falls
+        ("token_wood", 17.95, 0.1, 0.25, -23, 0.0, 0.1, 200, None, 0.2, None),
+        ("clock_loop", 18.1, 0.0, 1.2, -36, 0.2, 0.4, 300, None, 0.1, None),
+        ("page_flip", 18.300, 0.62, 0.3, -23, 0.0, 0.08, 300, None, -0.15, None),
+        ("tick", 18.320, 0.0, 0.3, -24, 0.0, 0.1, 400, None, 0.0, None),
+        ("page_flip", 18.414, 0.62, 0.3, -24, 0.0, 0.08, 300, None, 0.15, None),
+        ("tick", 18.434, 0.0, 0.3, -24, 0.0, 0.1, 400, None, 0.0, None),
+        ("page_flip", 18.528, 0.62, 0.3, -23, 0.0, 0.08, 300, None, -0.15, None),
+        ("tick", 18.548, 0.0, 0.3, -24, 0.0, 0.1, 400, None, 0.0, None),
+        ("page_flip", 18.642, 0.62, 0.3, -24, 0.0, 0.08, 300, None, 0.15, None),
+        ("tick", 18.662, 0.0, 0.3, -24, 0.0, 0.1, 400, None, 0.0, None),
+        ("page_flip", 18.756, 0.62, 0.3, -23, 0.0, 0.08, 300, None, -0.15, None),
+        ("tick", 18.776, 0.0, 0.3, -24, 0.0, 0.1, 400, None, 0.0, None),
+        ("page_flip", 18.870, 0.62, 0.3, -24, 0.0, 0.08, 300, None, 0.15, None),
+        ("tick", 18.890, 0.0, 0.3, -24, 0.0, 0.1, 400, None, 0.0, None),
+        ("page_flip", 18.984, 0.62, 0.3, -23, 0.0, 0.08, 300, None, -0.15, None),
+        ("tick", 19.004, 0.0, 0.3, -24, 0.0, 0.1, 400, None, 0.0, None),
+        ("subdrop", 19.26, 0.0, 1.0, -16, 0.01, 0.5, None, 300, 0, None),
+        ("rumble", 19.26, 2.0, 1.0, -27, 0.05, 0.5, None, 220, 0, None),
+    ]),
+    10: dict(dur=12.74, vo=(110.31, 123.05), cues=[
+        # one spark of hope at Nizhny Novgorod
+        ("fire_ignite", 2.15, 0.0, 0.9, -31, 0.05, 0.5, 300, None, 0.3, None),
+        # "aam log": ordinary people light up and gather
+        ("steps_loop", 5.35, 3.0, 1.9, -31, 0.2, 0.5, 120, None, (0.6, 0.2), None),
+        ("cloth_whoosh", 5.6, 0.3, 0.7, -33, 0.03, 0.3, 300, None, 0.3, None),
+        # the militia stands up out of the board, marches in the mud, folds back
+        ("page_flip", 6.45, 0.0, 0.9, -21, 0.0, 0.2, 200, None, 0.0, None),
+        ("snow_steps", 7.2, 4.0, 1.7, -29, 0.15, 0.4, 120, None, 0.0, None),
+        ("army_gear", 7.2, 3.0, 1.7, -32, 0.15, 0.4, 150, None, 0.2, None),
+        ("page_flip", 8.7, 0.45, 0.6, -24, 0.0, 0.15, 200, None, 0.0, None),
+        # the road to Moscow
+        ("steps_loop", 9.0, 8.0, 1.6, -30, 0.15, 0.5, 120, None, (0.4, -0.2), None),
+        # the Poles ride back out west
+        ("gallop_sand", 10.65, 45.5, 1.3, -28, 0.1, 0.4, 120, 7000, (-0.1, -0.7), None),
+        ("trot", 10.65, 4.2, 1.3, -32, 0.1, 0.4, 70, None, (-0.1, -0.7), None),
+        # the red comes back; 1613
+        ("hit", 11.1, 0.45, 1.6, -23, 0.0, 0.8, 40, None, 0, None),
+        ("tick", 12.05, 0.0, 0.3, -25, 0.0, 0.1, 400, None, 0.0, None),
+    ]),
     9: dict(dur=14.33, vo=(95.98, 110.31), cues=[
         # "ghar mein aag": the Tsardom smoulders
         ("fire_ignite", 0.25, 0.0, 2.2, -30, 0.3, 0.8, 120, None, 0.0, None),

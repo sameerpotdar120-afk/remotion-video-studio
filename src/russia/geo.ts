@@ -26,6 +26,9 @@ export const GEO = GEOJ as unknown as {
   route_march: Ring;
   route_plan: Ring;
   rivers: Record<string, Ring[]>;
+  sib_rivers: Record<string, Ring[]>;
+  sib1640: Ring[];
+  ru1640: Ring[];
 };
 
 export const W = 1920, H = 1080;          // design frame (rendered at --scale=2 for 4K)

@@ -72,17 +72,17 @@ export const S10: React.FC = () => {
       <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
         {people.map((p, i) => p.o > 0 && <circle key={i} cx={p.x} cy={p.y} r={4 + 2 * rnd(i + 3)} fill="#fff4d6" opacity={p.o} style={{ filter: 'drop-shadow(0 0 4px rgba(255,210,63,0.9))' }} />)}
       </svg>
-      <Pin c={c} lon={NN[0]} lat={NN[1]} o={win(t, T.ummeed, NEVER, 0.3, 0.1)} hi="निज़नी नोवगोरोद" en="NIZHNY NOVGOROD" size={34} side="r" />
-      <Pin c={c} lon={MOS[0]} lat={MOS[1]} o={win(t, T.poles - 0.3, NEVER, 0.3, 0.1)} hi="मॉस्को" en="MOSCOW" size={34} side="l" />
+      <Pin c={c} lon={NN[0]} lat={NN[1]} o={win(t, T.ummeed, T.log - 0.2, 0.3, 0.2) + win(t, CLIP1, NEVER, 0.3, 0.1)} hi="निज़नी नोवगोरोद" en="NIZHNY NOVGOROD" size={34} side="r" />
+      <Pin c={c} lon={MOS[0]} lat={MOS[1]} o={win(t, T.poles - 0.3, NEVER, 0.3, 0.1)} hi="मॉस्को" en="MOSCOW" size={34} side="c" />
 
-      <Words t={t} words={[['न', T.na], ['कोई', T.na + 0.1], ['राजा', T.raja]]} y={70} size={96} hl={[2]} out={T.aam - 0.1} en="NO TSAR TO LEAD THEM" enAt={T.raja + 0.2} />
+      <Words t={t} words={[['न', T.na], ['कोई', T.na + 0.1], ['राजा', T.raja]]} y={70} size={96} hl={[2]} out={T.aam - 0.45} en="NO TSAR TO LEAD THEM" enAt={T.raja + 0.2} />
       <Words t={t} words={[['आम', T.aam], ['लोग', T.log]]} y={70} size={96} out={CLIP0 - 0.05} en="ORDINARY PEOPLE" enAt={T.log + 0.1} />
 
       {/* the men who raised the militia */}
-      <MapCard src={IMG('10')} asp={ASP('10')} t={t} t0={T.log - 0.1} t1={CLIP0 - 0.15} x={nn.x + 40} bottom={nn.y - 40} h={300} wmul={1.75} hi="मिनिन और पोझार्स्की" en="KUZMA MININ & PRINCE DMITRY POZHARSKY" />
+      <MapCard src={IMG('10')} asp={ASP('10')} t={t} t0={T.log - 0.1} t1={CLIP0 - 0.15} x={nn.x + 140} bottom={nn.y - 70} h={300} wmul={1.75} hi="मिनिन और पोझार्स्की" en="KUZMA MININ & PRINCE DMITRY POZHARSKY" />
 
       {/* the Poles in Moscow: the hussar holds the city, then rides back out west */}
-      <RouteTok c={c} ring={OUT} f={inOut((t - T.baahar) / 1.1) * 0.96} src={IMG('09')} asp={ASP('09')} h={120} o={poleO} />
+      <RouteTok c={c} ring={OUT} f={0.27 + inOut((t - T.baahar) / 1.1) * 0.69} src={IMG('09')} asp={ASP('09')} h={120} o={poleO} />
 
       {/* the militia (Veo) stands up out of Nizhny Novgorod and folds back */}
       <Clip T0={S10_T0} t={t} t0={CLIP0} t1={CLIP1} src="russia/veo/V03.mp4" from={0.5} enter="popup" exit="fold" ax={nn.x} ay={nn.y} tilt={c.tilt} grade="contrast(1.04) saturate(0.9)" />
