@@ -139,6 +139,29 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    80: dict(dur=18.51, vo=(1632.45, 1650.96), cues=[
+        # three questions become three answers
+        ("cloth_whoosh", 0.10, 0.2, 1.3, -31, 0.05, 0.6, 250, None, (0.3, -0.3), None),
+        ("hit", 1.05, 0.0, 0.4, -30, 0.0, 0.2, 120, None, 0.0, None),
+        ("pencil", 1.95, 0.6, 0.45, -32, 0.02, 0.2, 400, None, 0.0, None),
+        ("token_wood", 2.40, 0.0, 0.4, -32, 0.0, 0.2, 200, None, 0.2, None),
+        # question 1 on its card; three directions out of Moscow
+        ("page_flip", 2.40, 0.0, 0.6, -33, 0.0, 0.3, 300, None, -0.4, None),
+        ("cloth_whoosh", 4.30, 0.2, 1.2, -33, 0.1, 0.6, 250, None, (-0.3, 0.3), None),
+        ("token_wood", 5.55, 0.0, 0.4, -33, 0.0, 0.2, 200, None, -0.3, None),
+        # north and south: the seas
+        ("sea_waves", 6.70, 2.0, 2.6, -34, 0.4, 0.8, 200, 6000, (-0.3, 0.0), None),
+        ("cloth_whoosh", 6.65, 0.0, 0.8, -34, 0.05, 0.4, 250, None, 0.0, None),
+        ("cloth_whoosh", 7.65, 0.1, 0.8, -34, 0.05, 0.4, 250, None, 0.0, None),
+        # west: Europe
+        ("cloth_whoosh", 9.65, 0.0, 0.9, -33, 0.05, 0.4, 250, None, -0.4, None),
+        ("steps_loop", 10.60, 0.0, 2.2, -37, 0.4, 0.6, 120, None, -0.4, None),
+        # east: Siberia, the steppe, the Pacific
+        ("cloth_whoosh", 13.25, 0.2, 1.3, -31, 0.05, 0.6, 250, None, (-0.4, 0.4), None),
+        ("wind_arctic", 13.70, 2.0, 2.8, -36, 0.5, 0.8, 200, 5000, (-0.2, 0.4), None),
+        ("gallop_sand", 15.50, 0.0, 1.6, -37, 0.3, 0.6, 150, None, 0.1, None),
+        ("sea_waves", 16.80, 6.0, 1.7, -33, 0.3, 0.6, 200, 6000, 0.5, None),
+    ]),
     79: dict(dur=17.78, vo=(1614.67, 1632.45), cues=[
         # "and that was it"; back to Moscow, 1613
         ("subdrop", 0.45, 0.0, 1.4, -34, 0.0, 0.8, 25, None, 0.0, None),
