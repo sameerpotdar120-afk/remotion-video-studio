@@ -139,6 +139,25 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    82: dict(dur=15.09, vo=(1671.2, 1686.29), cues=[
+        # question 3; reason 1
+        ("page_flip", 0.05, 0.0, 0.6, -32, 0.0, 0.3, 300, None, 0.0, None),
+        ("cloth_whoosh", 0.30, 0.2, 1.3, -32, 0.05, 0.6, 250, None, (0.3, -0.3), None),
+        ("token_wood", 2.40, 0.0, 0.4, -32, 0.0, 0.2, 200, None, -0.4, None),
+        # the four defeats
+        ("gun_distant", 5.85, 0.0, 1.0, -33, 0.0, 0.5, 120, None, -0.3, None),
+        ("hit", 5.95, 0.0, 0.3, -30, 0.0, 0.2, 200, None, -0.3, None),
+        ("shell_hit", 7.00, 0.0, 0.8, -33, 0.0, 0.4, 120, None, -0.2, None),
+        ("hit", 7.10, 0.0, 0.3, -30, 0.0, 0.2, 200, None, -0.2, None),
+        ("broadside", 7.85, 0.0, 1.0, -34, 0.0, 0.5, 100, None, 0.5, None),
+        ("hit", 7.95, 0.0, 0.3, -30, 0.0, 0.2, 200, None, 0.5, None),
+        ("hit", 10.40, 0.0, 0.3, -30, 0.0, 0.2, 200, None, -0.2, None),
+        # reforms, each after its defeat; "not before"
+        ("pencil", 12.85, 0.0, 0.4, -34, 0.02, 0.2, 400, None, -0.5, None),
+        ("pencil", 13.07, 0.3, 0.4, -34, 0.02, 0.2, 400, None, 0.2, None),
+        ("pencil", 13.29, 0.6, 0.4, -34, 0.02, 0.2, 400, None, 0.5, None),
+        ("hammer_wood", 14.12, 0.0, 0.5, -29, 0.0, 0.3, 200, None, 0.4, None),
+    ]),
     81: dict(dur=20.24, vo=(1650.96, 1671.2), cues=[
         # question 2; the neighbours
         ("page_flip", 0.00, 0.0, 0.6, -32, 0.0, 0.3, 300, None, 0.0, None),
