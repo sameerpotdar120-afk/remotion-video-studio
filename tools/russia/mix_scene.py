@@ -139,6 +139,43 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    41: dict(dur=34.31, vo=(782.65, 816.96), cues=[
+        # the friendship flips
+        ("cloth_whoosh", 1.20, 0.2, 0.9, -30, 0.05, 0.4, 250, None, (-0.2, 0.2), None),
+        ("token_wood", 1.45, 0.0, 0.5, -27, 0.0, 0.2, 200, None, 0.0, None),
+        ("token_wood", 2.35, 0.0, 0.5, -28, 0.0, 0.2, 200, None, -0.3, None),
+        # Napoleon's Europe spreads
+        ("rumble", 4.50, 0.0, 2.6, -33, 0.4, 1.0, 40, 3000, (-0.4, 0.2), None),
+        ("cloth_whoosh", 4.60, 0.0, 1.6, -31, 0.1, 0.6, 250, None, (-0.3, 0.3), None),
+        ("token_wood", 8.00, 0.0, 0.5, -28, 0.0, 0.2, 200, None, 0.4, None),
+        # Britain; ships turned away as the ports lock
+        ("token_wood", 11.40, 0.0, 0.5, -29, 0.0, 0.2, 200, None, -0.4, None),
+        ("sea_waves", 14.40, 0.0, 4.2, -32, 0.6, 1.0, 150, 7000, (-0.5, 0.2), None),
+        ("ratchet", 15.96, 0.0, 0.3, -30, 0.0, 0.1, 400, None, -0.6, None),
+        ("ratchet", 16.13, 0.0, 0.3, -30, 0.0, 0.1, 400, None, -0.4, None),
+        ("ratchet", 16.30, 0.0, 0.3, -30, 0.0, 0.1, 400, None, -0.2, None),
+        ("ratchet", 16.47, 0.0, 0.3, -30, 0.0, 0.1, 400, None, 0.0, None),
+        ("ratchet", 16.64, 0.0, 0.3, -30, 0.0, 0.1, 400, None, 0.2, None),
+        ("ratchet", 16.81, 0.0, 0.3, -30, 0.0, 0.1, 400, None, 0.4, None),
+        ("ratchet", 16.98, 0.0, 0.3, -30, 0.0, 0.1, 400, None, 0.6, None),
+        # Russia's ports lock; its trade sinks
+        ("ratchet", 18.02, 0.0, 0.3, -28, 0.0, 0.1, 400, None, 0.2, None),
+        ("chain", 18.05, 0.0, 0.8, -31, 0.0, 0.3, 300, None, 0.2, None),
+        ("ratchet", 18.22, 0.0, 0.3, -28, 0.0, 0.1, 400, None, 0.4, None),
+        ("subdrop", 20.48, 0.0, 1.4, -27, 0.0, 0.6, 30, None, 0.0, None),
+        # Alexander breaks the locks; ships sail in
+        ("chain", 25.40, 0.0, 1.0, -27, 0.0, 0.4, 300, None, 0.3, None),
+        ("hit", 25.45, 0.0, 0.4, -27, 0.0, 0.2, 150, None, 0.3, None),
+        ("sea_waves", 25.70, 1.0, 3.2, -31, 0.4, 0.9, 150, 7000, (0.0, 0.4), None),
+        # an open challenge
+        ("lowboom", 28.13, 0.0, 1.4, -27, 0.0, 0.7, 40, None, 0.0, None),
+        ("bell_toll", 28.35, 0.0, 1.8, -32, 0.0, 0.9, 150, None, 0.3, None),
+        # toward Russia, 1812
+        ("army_gear", 30.60, 0.0, 3.4, -30, 0.4, 0.8, 120, None, (-0.4, 0.3), None),
+        ("rumble", 30.70, 0.0, 3.0, -32, 0.5, 0.8, 40, 3000, 0.0, None),
+        ("hit", 33.00, 0.0, 0.5, -24, 0.0, 0.25, 150, None, 0.0, None),
+        ("lowboom", 33.02, 0.0, 1.3, -27, 0.0, 0.7, 40, None, 0.0, None),
+    ]),
     40: dict(dur=28.05, vo=(754.6, 782.65), cues=[
         # Paul's order
         ("cloth_whoosh", 0.10, 0.2, 1.4, -29, 0.05, 0.5, 250, None, (0.3, -0.3), None),
