@@ -35,7 +35,7 @@ OUT = ROOT / "public" / "russia" / "maps"
 uk.ImageFilter.UnsharpMask = lambda **k: ImageFilter.GaussianBlur(0.5)  # type: ignore[attr-defined]
 
 PLATES = [  # name, satellite zoom, dem zoom, lon0, lon1, lat0, lat1
-    ("world", 5, 3, -50.0, 178.0, -52.0, 74.0),    # the base under everything: Europe, Africa, Asia (the 1904 fleet route)
+    ("world", 5, 3, -50.0, 178.0, -52.0, 82.0),    # the base under everything: Europe, Africa, Asia (the 1904 fleet route)
     ("asia", 6, 4, -15.0, 150.0, -6.0, 70.0),
     ("steppe", 8, 6, 36.0, 64.0, 42.0, 56.0),
     ("india", 7, 5, 60.0, 98.0, 5.0, 38.0),
@@ -145,6 +145,51 @@ def main() -> None:
                         C["Russia"].intersection(box(100.0, 40.0, 180.0, 78.0))])                   # the Far East
     ru05 = ru05.difference(box(145.0, 43.0, 158.0, 51.5))                                           # the Kurils: Japan's since 1875
     geo["russia1905"] = rings(ru05.buffer(0.02).buffer(-0.02), 0.02, 0.05)
+    # Russia's growth, 1613 → 1914 (simplified illustrations; noted in the credits). Each era is an envelope drawn
+    # by hand along the historical frontiers (lon, lat), cut to the lands that were ever Russian (so modern coasts and
+    # outer borders do the detail), plus whole pieces added treaty by treaty.
+    core = unary_union([C[n] for n in ("Russia", "Ukraine", "Belarus", "Estonia", "Latvia", "Lithuania")])
+    core = core.difference(box(19.0, 54.2, 22.95, 55.4))                                            # Kaliningrad: Prussian
+    ENV = {
+        1613: [(30.6, 76), (88, 80), (88, 62), (86, 56), (84, 55), (78, 54.8), (72, 55.2), (66, 54.5), (61, 53.0), (57, 52.3),
+               (53.5, 51.5), (50.5, 51.0), (49.0, 49.0), (49.5, 46.6), (47.5, 45.6), (46.5, 46.5), (45.5, 48.0), (44.0, 49.0),
+               (42.0, 50.5), (40.0, 51.0), (38.0, 51.0), (36.5, 50.5), (35.5, 51.5), (34.5, 52.5), (34.0, 53.3), (34.6, 54.2),
+               (34.0, 55.2), (33.0, 55.9), (31.0, 56.0), (30.0, 56.5), (28.3, 57.2), (27.6, 58.0), (28.0, 58.6), (30.5, 58.7),
+               (32.3, 59.6), (33.0, 60.5), (32.5, 61.3), (32.0, 62.0), (32.0, 66.0), (30.6, 67.0)],
+        1700: [(30.6, 76), (179.9, 76), (179.9, 50), (170, 50), (157, 50.5), (145, 56), (143, 55), (137, 54.5), (135, 55), (127, 55.6),
+               (121.5, 53.3), (119.7, 52.5), (117.8, 49.6), (116, 49.8), (108, 49.6), (100, 51.8), (95, 53.2), (89, 51.8),
+               (84, 53), (78, 55.0), (73, 55.6), (68, 55.2), (63, 54.8), (60, 53.8), (56, 52.8), (53, 52.0), (51.5, 50.8),
+               (49.3, 48.6), (49.5, 46.6), (47.5, 45.6), (46.5, 46.5), (44.5, 47.3), (41.5, 47.0), (39.6, 46.9), (38.2, 47.6),
+               (37.0, 48.4), (35.0, 47.8), (34.0, 47.6), (32.5, 48.4), (31.5, 49.2), (30.6, 50.2), (30.3, 50.6), (31.3, 51.4),
+               (31.4, 52.3), (31.0, 53.5), (31.0, 54.3), (31.2, 55.4), (30.2, 56.3), (28.5, 56.3), (27.6, 57.3), (27.6, 58.0),
+               (28.0, 58.6), (30.5, 58.7), (32.3, 59.6), (33.0, 60.5), (32.5, 61.3), (32.0, 62.0), (32.0, 66.0), (30.6, 67.0)],
+    }
+    ENV[1725] = ENV[1700][:-11] + [(28.5, 56.3), (27.4, 57.4), (26.6, 56.9), (25.5, 56.6), (24.4, 56.85), (24.1, 57.0), (22.4, 57.9),
+                                    (21.5, 58.6), (22.0, 59.5), (23.0, 59.6), (27.8, 60.55), (29.5, 61.3), (30.5, 62.0), (32.0, 63.0),
+                                    (32.0, 66.0), (30.6, 67.0)]
+    ENV[1796] = ([(30.6, 76), (179.9, 76), (179.9, 50), (157, 50.5), (145, 56), (143, 55), (137, 54.5), (135, 55), (127, 55.6),
+                  (121.5, 53.3), (119.7, 52.5), (117.8, 49.6), (116, 49.8), (108, 49.6), (100, 51.8), (95, 53.2), (89.0, 52.5),
+                  (88.5, 50.3), (85.5, 49.8), (82.6, 49.9), (80.2, 50.4), (76.9, 52.3), (73.4, 55.0), (69.1, 54.9), (61, 54),
+                  (58.6, 51.2), (51.4, 51.2), (50.5, 48.5), (49.5, 45.8), (47.6, 44.0), (46.8, 43.8), (44.0, 44.0), (41.5, 45.0),
+                  (39.0, 45.1), (37.0, 45.0), (33.0, 44.0), (30.3, 46.0), (29.9, 46.6), (29.0, 47.6), (27.4, 48.4), (26.6, 48.4),
+                  (26.2, 49.6), (25.8, 50.2), (24.1, 50.9), (23.6, 52.0), (23.9, 53.0), (23.5, 54.0), (22.8, 54.4), (22.9, 55.1),
+                  (21.3, 55.3), (21.0, 56.0), (20.5, 57.6), (21.5, 58.6), (22.0, 59.5), (23.0, 59.6), (27.8, 60.55), (29.5, 61.3),
+                  (30.5, 62.0), (32.0, 63.0), (32.0, 66.0), (30.6, 67.0)])
+    era = {y: core.intersection(Polygon(ENV[y]).buffer(0)) for y in (1613, 1700, 1725, 1796)}
+    nakh = box(44.7, 38.8, 46.6, 39.8)
+    poland_c = cl("Poland", (17.6, 50.2, 23.95, 54.4))
+    era[1815] = unary_union([era[1796], C["Finland"], C["Moldova"], poland_c, C["Georgia"], C["Azerbaijan"].difference(nakh),
+                             C["Ukraine"].intersection(box(28.0, 45.1, 30.3, 46.7)), C["Russia"].intersection(box(45.5, 41.2, 48.6, 44.0))])
+    kz_n = C["Kazakhstan"].intersection(Polygon([(45, 56), (90, 56), (90, 42.8), (80, 42.8), (77, 43.0), (74, 44.0), (70, 46.0),
+                                                  (65.5, 44.8), (61, 46.5), (50, 46), (45, 46)]))
+    era[1856] = unary_union([era[1815], C["Armenia"], C["Azerbaijan"], C["Russia"].intersection(box(36.0, 41.0, 49.5, 45.2)), kz_n])
+    far_east = C["Russia"].intersection(box(120.0, 40.0, 150.0, 56.0))
+    central = unary_union([C["Kazakhstan"], C["Uzbekistan"], C["Kyrgyzstan"], C["Tajikistan"].difference(box(70.5, 36.5, 75.5, 39.6)),
+                           C["Turkmenistan"].intersection(box(52.0, 35.0, 60.0, 43.0))])
+    era[1881] = unary_union([era[1856], far_east, central, cl("Turkey", (40.6, 39.9, 43.8, 41.6))]).difference(box(145.0, 43.0, 158.0, 51.5))
+    geo["era"] = {str(y): rings(g.buffer(0.02).buffer(-0.02), 0.02, 0.05) for y, g in era.items()}
+    # 1914: South Sakhalin went to Japan in 1905 (Portsmouth); Tuva (a protectorate from 1914) is left out
+    geo["russia1914"] = rings(ru05.difference(box(141.0, 45.5, 145.5, 50.0)).buffer(0.02).buffer(-0.02), 0.02, 0.05)
     jp = unary_union([C["Japan"], C["Taiwan"], C["Russia"].intersection(box(145.0, 43.0, 158.0, 51.5))])
     geo["japan1905"] = rings(jp.buffer(0), 0.01, 0.01)
     # the Second Pacific Squadron, Oct 1904 - May 1905: Libau, the Channel, Tangier, round Africa (Dakar, Gabon,

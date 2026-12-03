@@ -15,6 +15,8 @@ export const GEO = GEOJ as unknown as {
   fr_allies1812: Ring[];
   russia1812: Ring[];
   russia1905: Ring[];
+  russia1914: Ring[];
+  era: Record<string, Ring[]>;
   japan1905: Ring[];
   route_fleet: Ring;
   route_survivors: Ring;

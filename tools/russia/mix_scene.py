@@ -40,7 +40,7 @@ def env(n, pts):
 # The level is absolute: each cut is measured first, then set to its RMS level (beds, textures) or, for one-off
 # transients (PEAKY), to its peak level. The VO sits at about -18 dBFS RMS.
 PEAKY = {"hit", "subdrop", "lowboom", "snort_a", "snort_b", "ratchet", "broadside", "gun_distant", "shell_splash", "shell_hit",
-         "explosion", "sink_splash", "sink_blast", "token_wood"}
+         "explosion", "sink_splash", "sink_blast", "token_wood", "tick", "page_flip"}
 # prettier-ignore
 SCENES = {
     1: dict(dur=11.0, vo=(0.0, 11.0), cues=[
@@ -137,6 +137,35 @@ SCENES = {
         ("ratchet", 7.05, 23.05, 0.95, -18, 0.01, 0.15, 300, None, 0.0, None),
         # "sirf teen": three ships steam on north to Vladivostok
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
+    ]),
+    # scene 4 (29.05–36.16)
+    4: dict(dur=7.11, vo=(29.05, 36.16), cues=[
+        # the board pulls out to the whole empire
+        ("wind_arctic", 0.0, 50.0, 1.4, -28, 0.1, 0.6, 150, None, (0.5, -0.3), None),
+        # "raajvansh": Nicholas II rises out of St Petersburg
+        ("cloth_whoosh", 0.5, 0.3, 1.0, -31, 0.05, 0.4, 200, None, -0.5, None),
+        # "teen sau saal": the Romanov bar fills 1613 → 1917
+        ("ratchet", 1.19, 23.05, 1.0, -19, 0.01, 0.2, 300, None, (-0.4, 0.4), None),
+        # "aath din": the flip clock counts the days
+        ("clock_loop", 4.9, 0.0, 2.2, -36, 0.2, 0.5, 300, None, 0.1, None),
+        ("page_flip", 5.07, 0.62, 0.3, -22, 0.0, 0.08, 300, None, 0.0, None),
+        ("page_flip", 5.201, 0.62, 0.3, -24, 0.0, 0.08, 300, None, -0.15, None),
+        ("tick", 5.221, 0.0, 0.3, -24, 0.0, 0.1, 400, None, 0.0, None),
+        ("page_flip", 5.323, 0.62, 0.3, -23, 0.0, 0.08, 300, None, 0.15, None),
+        ("tick", 5.343, 0.0, 0.3, -24, 0.0, 0.1, 400, None, 0.0, None),
+        ("page_flip", 5.444, 0.62, 0.3, -24, 0.0, 0.08, 300, None, -0.15, None),
+        ("tick", 5.464, 0.0, 0.3, -24, 0.0, 0.1, 400, None, 0.0, None),
+        ("page_flip", 5.566, 0.62, 0.3, -23, 0.0, 0.08, 300, None, 0.15, None),
+        ("tick", 5.586, 0.0, 0.3, -24, 0.0, 0.1, 400, None, 0.0, None),
+        ("page_flip", 5.687, 0.62, 0.3, -24, 0.0, 0.08, 300, None, -0.15, None),
+        ("tick", 5.707, 0.0, 0.3, -24, 0.0, 0.1, 400, None, 0.0, None),
+        ("page_flip", 5.809, 0.62, 0.3, -23, 0.0, 0.08, 300, None, 0.15, None),
+        ("tick", 5.829, 0.0, 0.3, -24, 0.0, 0.1, 400, None, 0.0, None),
+        ("page_flip", 5.93, 0.62, 0.3, -24, 0.0, 0.08, 300, None, -0.15, None),
+        ("tick", 5.95, 0.0, 0.3, -24, 0.0, 0.1, 400, None, 0.0, None),
+        # "khatm ho gaya": the red drains off the map
+        ("subdrop", 6.02, 0.0, 1.1, -14, 0.01, 0.5, None, 300, 0, None),
+        ("rumble", 6.02, 2.0, 1.09, -25, 0.05, 0.5, None, 220, 0, None),
     ]),
 }
 

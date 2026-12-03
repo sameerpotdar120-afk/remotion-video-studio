@@ -134,5 +134,21 @@
  "sea_waves": {
   "bundle": "sonniss-gdc-2023-game-audio-bundle-normalized",
   "path": "LukasTvrdon - Boat Ride/Waves Splashing Boat D, Medium, Hitting, Sea, Ocean, Underwater, ASF1.flac"
+ },
+ "page_flip": {
+  "bundle": "sonniss-gdc-2017-game-audio-bundle-normalized",
+  "path": "The Soundcatcher - Paperlife/Paper_Pergament_Pages_Turn_Flip_20.flac"
+ },
+ "tick": {
+  "bundle": "sonniss-gdc-2023-game-audio-bundle-normalized",
+  "path": "InspectorJ - Essentials 02 Clocks/CLOCKTick_InsJ_Clock-07_Ticking_Single-01.flac"
+ },
+ "cloth_whoosh": {
+  "bundle": "sonniss-gdc-2020-game-audio-bundle-normalized",
+  "path": "Systematic-Sound - Sound Themes - Modern Cloth Foley 01/SFX CLOTH Foley Jacket Synthetic Soft Shell Whoosh Flutter.flac"
+ },
+ "clock_loop": {
+  "bundle": "sonniss-gdc-2023-game-audio-bundle-normalized",
+  "path": "InspectorJ - Essentials 02 Clocks/CLOCKTick_InsJ_Clock-12_Ticking_Multi_LOOP.flac"
  }
 }
