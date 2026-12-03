@@ -139,6 +139,38 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    48: dict(dur=20.10, vo=(945.95, 966.05), cues=[
+        # the victory party in St Petersburg
+        ("bell_toll", 0.95, 0.0, 2.6, -31, 0.0, 1.0, 150, None, 0.2, None),
+        ("fire_ignite", 1.00, 0.0, 0.8, -32, 0.0, 0.3, 300, None, 0.2, None),
+        ("fire_ignite", 1.40, 0.0, 0.8, -33, 0.0, 0.3, 300, None, 0.3, None),
+        ("cloth_whoosh", 2.30, 0.2, 0.9, -30, 0.05, 0.4, 250, None, (0.3, -0.3), None),
+        # into the industrial town
+        ("rumble", 2.70, 0.0, 3.0, -33, 0.3, 0.6, 60, 4000, 0.0, None),
+        ("ratchet", 3.40, 0.0, 1.2, -34, 0.1, 0.4, 300, None, -0.2, None),
+        ("cloth_whoosh", 5.40, 0.2, 0.8, -31, 0.05, 0.3, 250, None, (-0.2, 0.2), None),
+        # railways, steamships, factories
+        ("hammer_wood", 6.40, 0.0, 0.4, -29, 0.0, 0.2, 150, None, -0.3, None),
+        ("hammer_wood", 6.75, 0.0, 0.4, -30, 0.0, 0.2, 150, None, 0.0, None),
+        ("hammer_wood", 7.10, 0.0, 0.4, -29, 0.0, 0.2, 150, None, 0.3, None),
+        ("sea_waves", 7.40, 0.0, 2.6, -34, 0.3, 0.6, 150, 6000, (-0.3, 0.3), None),
+        ("whistle", 8.35, 0.0, 1.0, -33, 0.0, 0.4, 400, None, 0.2, None),
+        ("token_wood", 9.36, 0.0, 0.4, -29, 0.0, 0.2, 200, None, -0.2, None),
+        ("token_wood", 9.62, 0.0, 0.4, -30, 0.0, 0.2, 200, None, 0.0, None),
+        ("token_wood", 9.88, 0.0, 0.4, -29, 0.0, 0.2, 200, None, 0.2, None),
+        ("hammer_wood", 10.20, 0.0, 0.5, -29, 0.0, 0.2, 150, None, 0.1, None),
+        # Russia: horses and sails
+        ("cloth_whoosh", 11.00, 0.2, 0.9, -30, 0.05, 0.4, 250, None, (-0.3, 0.3), None),
+        ("trot", 12.20, 0.0, 3.6, -30, 0.3, 0.8, 120, None, (0.3, -0.3), None),
+        ("snort_a", 13.00, 0.0, 0.8, -32, 0.0, 0.3, 200, None, 0.2, None),
+        ("sea_waves", 13.60, 0.0, 3.0, -33, 0.4, 0.8, 150, 6000, (0.2, -0.2), None),
+        ("leather", 13.70, 0.0, 1.0, -32, 0.1, 0.4, 200, None, -0.1, None),
+        # how far behind? 1853
+        ("tick", 15.40, 0.0, 0.3, -29, 0.0, 0.1, 300, None, -0.2, None),
+        ("tick", 16.10, 0.0, 0.3, -29, 0.0, 0.1, 300, None, 0.2, None),
+        ("clock_loop", 16.40, 0.0, 2.1, -33, 0.2, 0.4, 200, None, 0.0, None),
+        ("lowboom", 18.50, 0.0, 1.6, -27, 0.0, 0.8, 40, None, 0.0, None),
+    ]),
     47: dict(dur=22.06, vo=(923.89, 945.95), cues=[
         # Russia turns and gives chase across Europe
         ("cloth_whoosh", 0.60, 0.2, 1.0, -30, 0.05, 0.4, 250, None, (0.3, -0.3), None),
