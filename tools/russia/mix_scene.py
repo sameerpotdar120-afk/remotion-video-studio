@@ -139,6 +139,27 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    54: dict(dur=17.2, vo=(1103.53, 1120.73), cues=[
+        # the reform cards: courts (gavel), councils, military service
+        ("hammer_wood", 1.15, 0.0, 0.5, -30, 0.0, 0.2, 200, None, -0.4, None),
+        ("token_wood", 2.45, 0.0, 0.4, -30, 0.0, 0.2, 200, None, 0.0, None),
+        ("army_gear", 4.50, 0.0, 0.9, -31, 0.0, 0.4, 150, None, 0.4, None),
+        # out west: Europe ahead, Russia's arrow
+        ("cloth_whoosh", 5.55, 0.2, 0.9, -30, 0.05, 0.4, 250, None, (0.3, -0.4), None),
+        ("cloth_whoosh", 6.85, 0.1, 0.7, -32, 0.05, 0.3, 250, None, (0.3, -0.3), None),
+        # back to the village: the screw turns in
+        ("cloth_whoosh", 8.70, 0.2, 0.8, -31, 0.05, 0.4, 250, None, (-0.3, 0.2), None),
+        ("ratchet", 10.10, 0.0, 0.9, -28, 0.0, 0.3, 200, None, -0.2, None),
+        # the fields, the coins, 49 years
+        ("grain_sack", 11.45, 0.0, 0.8, -32, 0.0, 0.4, 150, None, 0.1, None),
+        ("coins", 12.65, 0.0, 3.0, -31, 0.1, 0.8, 200, None, (0.0, -0.3), None),
+        ("tick", 12.90, 0.0, 2.6, -35, 0.1, 0.4, 300, None, (-0.3, 0.3), None),
+        ("hit", 13.78, 0.0, 0.4, -29, 0.0, 0.2, 150, None, -0.4, None),
+        ("coin_pouch", 15.10, 0.0, 0.7, -30, 0.0, 0.3, 200, None, 0.0, None),
+        # south to the Black Sea
+        ("cloth_whoosh", 15.95, 0.2, 0.9, -30, 0.05, 0.4, 250, None, (0.2, -0.2), None),
+        ("sea_waves", 16.55, 0.0, 0.65, -33, 0.3, 0.2, 150, 6000, 0.0, None),
+    ]),
     53: dict(dur=24.02, vo=(1079.51, 1103.53), cues=[
         # out to Europe: factories, then carts in Russia
         ("cloth_whoosh", 1.35, 0.2, 0.9, -30, 0.05, 0.4, 250, None, (0.4, -0.3), None),

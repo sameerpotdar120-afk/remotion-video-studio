@@ -37,7 +37,7 @@ const MANORS: [number, number][] = [[-250, -150], [230, -170], [-300, 110], [300
 
 // one dot per lakh (100,000) of serfs: 230 dots over European Russia, spread from Moscow outward
 const rnd = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-const DOTS = (() => {
+export const DOTS = (() => {
   const out: [number, number, number][] = [];
   for (let i = 0; out.length < 230 && i < 4000; i++) {
     const lo = 26 + 30 * rnd(i), la = 49.5 + 11 * rnd(i + 999);
