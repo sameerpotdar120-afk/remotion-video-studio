@@ -139,6 +139,37 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    32: dict(dur=18.97, vo=(567.58, 586.55), cues=[
+        # the door swings open, the lock falls
+        ("leather", 0.48, 0.0, 0.8, -24, 0.0, 0.3, 150, None, -0.1, None),
+        ("ratchet", 0.50, 0.0, 0.4, -27, 0.0, 0.2, 300, None, -0.1, None),
+        ("chain", 0.72, 0.4, 0.6, -28, 0.0, 0.3, 150, None, -0.1, None),
+        # the "?" portrait flies to Germany; NOT RUSSIAN
+        ("cloth_whoosh", 1.45, 0.2, 1.3, -28, 0.05, 0.5, 250, None, (0.2, -0.5), None),
+        ("hit", 3.12, 0.0, 0.4, -26, 0.0, 0.2, 150, None, -0.4, None),
+        ("token_wood", 3.98, 0.0, 0.3, -24, 0.0, 0.1, 150, None, -0.4, None),
+        # the journey to St Petersburg; the wedding
+        ("trot", 6.10, 0.0, 1.7, -31, 0.2, 0.5, 150, None, (-0.5, 0.4), None),
+        ("bell_toll", 6.55, 0.0, 1.8, -30, 0.0, 1.0, 150, None, 0.3, None),
+        ("token_wood", 7.85, 0.0, 0.3, -25, 0.0, 0.1, 150, None, 0.4, None),
+        # 1762: the crown on Peter
+        ("clock_loop", 8.90, 0.0, 0.9, -31, 0.05, 0.3, 200, None, 0.0, None),
+        ("token_wood", 10.80, 0.0, 0.3, -23, 0.0, 0.1, 150, None, 0.4, None),
+        ("bell_toll", 10.82, 0.0, 1.2, -31, 0.0, 0.7, 150, None, 0.4, None),
+        # the crown jumps to Catherine; Peter drops off the board
+        ("cloth_whoosh", 13.25, 0.3, 0.7, -28, 0.03, 0.3, 250, None, (0.4, -0.2), None),
+        ("token_wood", 13.80, 0.0, 0.3, -23, 0.0, 0.1, 150, None, -0.1, None),
+        ("debris", 14.45, 0.0, 0.7, -29, 0.0, 0.4, 150, None, 0.4, None),
+        # the coup: the Guard cheering, the horse
+        ("cloth_whoosh", 15.10, 0.3, 0.8, -28, 0.03, 0.4, 250, None, 0.0, None),
+        ("army_gear", 15.20, 0.0, 2.6, -29, 0.2, 0.6, 150, None, 0.3, None),
+        ("trot", 15.30, 0.5, 2.5, -27, 0.2, 0.6, 120, None, -0.3, None),
+        ("snort_a", 16.10, 0.0, 0.8, -28, 0.0, 0.3, 150, None, -0.4, None),
+        ("lowboom", 16.40, 0.0, 1.4, -26, 0.0, 0.7, 40, None, 0.0, None),
+        ("bell_toll", 16.45, 0.0, 1.5, -30, 0.0, 0.9, 150, None, 0.2, None),
+        ("page_flip", 17.90, 0.45, 0.5, -26, 0.0, 0.2, 200, None, 0.0, None),
+        ("tick", 18.05, 0.0, 0.3, -24, 0.0, 0.1, 200, None, 0.0, None),
+    ]),
     31: dict(dur=14.13, vo=(553.45, 567.58), cues=[
         # the door south, locked
         ("cloth_whoosh", 0.05, 0.2, 1.2, -29, 0.05, 0.5, 250, None, (0.0, -0.3), None),
