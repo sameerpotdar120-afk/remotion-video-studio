@@ -55,7 +55,7 @@ const GalleyIcon: React.FC<{ x: number; y: number; col: string; o: number; s?: n
     </svg>
   );
 };
-const ShipIcon: React.FC<{ x: number; y: number; col: string; o: number; s?: number }> = ({ x, y, col, o, s = 1 }) => (
+export const ShipIcon: React.FC<{ x: number; y: number; col: string; o: number; s?: number }> = ({ x, y, col, o, s = 1 }) => (
   <svg width={72 * s} height={72 * s} viewBox="0 0 72 72" style={{ position: 'absolute', left: x - 36 * s, top: y - 60 * s, opacity: o, filter: 'drop-shadow(0 3px 4px rgba(0,0,0,0.8))' }}>
     <path d="M8 50 L64 50 L56 62 L16 62 Z" fill="#5a3a20" stroke="#fff" strokeWidth={2} />
     <path d="M24 48 L24 10 M44 48 L44 6" stroke="#fff" strokeWidth={2} />

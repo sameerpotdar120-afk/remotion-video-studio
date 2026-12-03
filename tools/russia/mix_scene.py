@@ -139,6 +139,30 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    31: dict(dur=14.13, vo=(553.45, 567.58), cues=[
+        # the door south, locked
+        ("cloth_whoosh", 0.05, 0.2, 1.2, -29, 0.05, 0.5, 250, None, (0.0, -0.3), None),
+        ("timber_fall", 0.72, 1.6, 0.8, -28, 0.0, 0.4, 120, 5000, -0.2, None),
+        ("token_wood", 0.75, 0.0, 0.3, -24, 0.0, 0.1, 150, None, -0.2, None),
+        ("ratchet", 2.80, 0.0, 0.5, -26, 0.0, 0.2, 300, None, -0.2, None),
+        # 50 years go by
+        ("clock_loop", 1.70, 0.0, 1.6, -30, 0.05, 0.4, 200, None, 0.0, None),
+        # 1739: Azov taken again
+        ("gun_distant", 5.20, 0.0, 1.3, -29, 0.0, 0.6, 80, None, 0.4, None),
+        ("token_wood", 5.25, 0.0, 0.3, -24, 0.0, 0.1, 150, None, 0.4, None),
+        ("gun_distant", 6.90, 0.3, 1.3, -31, 0.0, 0.6, 80, None, 0.5, None),
+        # the treaty; no navy
+        ("page_flip", 7.85, 0.0, 0.7, -24, 0.0, 0.2, 200, None, 0.5, None),
+        ("sea_waves", 8.30, 3.0, 3.0, -34, 0.4, 0.6, 200, 5000, -0.1, None),
+        ("pencil", 9.55, 0.0, 0.6, -27, 0.0, 0.2, 300, None, 0.5, None),
+        ("hit", 9.85, 0.0, 0.5, -24, 0.0, 0.25, 150, None, 0.5, None),
+        ("pencil", 9.95, 0.3, 0.5, -27, 0.0, 0.2, 300, None, -0.1, None),
+        # the shore yes, the sea no
+        ("token_wood", 11.55, 0.1, 0.3, -24, 0.0, 0.1, 200, None, -0.3, None),
+        ("pencil", 11.60, 0.0, 0.6, -28, 0.0, 0.2, 300, None, 0.3, None),
+        ("hit", 12.90, 0.0, 0.6, -23, 0.0, 0.3, 150, None, 0.1, None),
+        ("subdrop", 12.92, 0.0, 1.2, -27, 0.0, 0.5, None, None, 0.0, None),
+    ]),
     30: dict(dur=21.05, vo=(532.4, 553.45), cues=[
         # down from the empire onto the heartland; villages pop up
         ("cloth_whoosh", 0.10, 0.2, 1.4, -30, 0.1, 0.6, 250, None, (0.4, -0.2), None),
