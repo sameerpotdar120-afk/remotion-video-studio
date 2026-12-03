@@ -139,6 +139,85 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    17: dict(dur=10.61, vo=(235.69, 246.3), cues=[
+        # Sweden's army: crossed swords, kit and boots
+        ("army_gear", 0.5, 2.0, 1.9, -27, 0.1, 0.6, 150, None, -0.4, None),
+        ("hit", 0.58, 0.0, 0.5, -26, 0.0, 0.2, 300, None, -0.4, None),
+        # the board swings south to the Black Sea
+        ("cloth_whoosh", 3.1, 0.3, 0.9, -29, 0.03, 0.4, 250, None, (-0.5, 0.4), None),
+        ("sea_waves", 3.6, 20.0, 7.0, -31, 0.5, 0.8, 150, None, (-0.2, 0.2), None),
+        ("token_wood", 4.98, 0.1, 0.25, -24, 0.0, 0.1, 200, None, -0.3, None),
+        # the way down the Don stops: the barrier drops in at Kerch
+        ("hit", 5.96, 0.0, 0.6, -20, 0.0, 0.3, 120, None, 0.2, None),
+        ("token_wood", 5.97, 0.0, 0.4, -22, 0.0, 0.15, 150, None, 0.2, None),
+        # the Crimean Khanate; "Sultan ka saathi"
+        ("page_flip", 8.3, 0.0, 0.7, -27, 0.0, 0.2, 200, None, 0.1, None),
+        ("pencil", 9.42, 0.0, 0.6, -28, 0.0, 0.2, 300, None, -0.2, None),
+        ("token_wood", 10.0, 0.1, 0.25, -24, 0.0, 0.1, 200, None, -0.3, None),
+    ]),
+    16: dict(dur=19.29, vo=(216.4, 235.69), cues=[
+        # along the empty northern coast; "samundar"
+        ("wind_arctic", 0.2, 30.0, 2.8, -32, 0.4, 0.6, 150, None, (-0.3, 0.3), None),
+        ("sea_waves", 2.6, 10.0, 2.4, -28, 0.5, 0.6, 100, None, 0.0, None),
+        # one ship, the long way round Norway, to the only port
+        ("cloth_whoosh", 4.6, 0.3, 0.9, -31, 0.03, 0.4, 250, None, -0.5, None),
+        ("sea_waves", 4.8, 40.0, 3.0, -33, 0.4, 0.6, 150, 4000, (-0.5, 0.4), None),
+        ("token_wood", 7.76, 0.1, 0.25, -24, 0.0, 0.1, 200, None, 0.3, None),
+        # the White Sea freezes; the frozen port stands up out of the board
+        ("snow_steps", 11.5, 1.0, 0.6, -28, 0.0, 0.3, 200, None, 0.2, None),
+        ("wind_arctic", 11.4, 22.3, 1.0, -29, 0.1, 0.4, 100, None, (0.4, -0.2), None),
+        ("page_flip", 11.6, 0.0, 1.0, -21, 0.0, 0.2, 200, None, 0.0, None),
+        ("snow_steps", 12.6, 3.0, 2.0, -30, 0.2, 0.4, 200, 6000, 0.3, None),
+        ("debris", 13.2, 0.0, 0.8, -32, 0.02, 0.4, 300, 6000, 0.3, None),
+        ("wind_gusty", 12.5, 30.0, 2.1, -36, 0.3, 0.4, 80, None, 0, None),
+        ("page_flip", 14.4, 0.45, 0.6, -24, 0.0, 0.15, 200, None, 0.0, None),
+        # the Baltic, close by; its shore Swedish
+        ("sea_waves", 14.8, 60.0, 2.6, -32, 0.4, 0.6, 150, None, -0.3, None),
+        ("cloth_whoosh", 16.6, 0.3, 0.9, -29, 0.03, 0.4, 250, None, (-0.6, -0.1), None),
+        ("token_wood", 17.26, 0.1, 0.25, -24, 0.0, 0.1, 200, None, -0.4, None),
+    ]),
+    15: dict(dur=16.44, vo=(199.96, 216.4), cues=[
+        # the board pulls out; the empire of 1700 wipes out from Moscow
+        ("wind_arctic", 0.1, 40.0, 2.2, -30, 0.2, 0.7, 150, None, (-0.4, 0.4), None),
+        ("cloth_whoosh", 0.5, 0.3, 0.9, -30, 0.03, 0.4, 250, None, (-0.3, 0.5), None),
+        ("lowboom", 2.09, 0.0, 1.3, -26, 0.0, 0.6, 40, None, 0, None),
+        # "dhokha": the red thins to a mirage
+        ("subdrop", 4.09, 0.0, 1.0, -22, 0.01, 0.5, None, 300, 0, None),
+        # life in the west: people light up round Moscow
+        ("steps_loop", 6.3, 6.0, 3.2, -36, 0.5, 0.8, 150, 6000, (-0.2, 0.2), None),
+        ("token_wood", 7.84, 0.1, 0.25, -24, 0.0, 0.1, 200, None, -0.3, None),
+        # about 1.5 crore, an estimate; no census then
+        ("token_wood", 10.13, 0.0, 0.85, -21, 0.0, 0.2, 100, 3000, 0.4, None),
+        ("tick", 11.44, 0.0, 0.3, -25, 0.0, 0.1, 400, None, 0.4, None),
+        ("pencil", 12.4, 1.75, 0.8, -26, 0.02, 0.25, 300, None, 0.5, None),
+        ("pencil", 14.5, 1.75, 1.0, -28, 0.02, 0.3, 300, None, 0.5, None),
+    ]),
+    14: dict(dur=19.96, vo=(180.0, 199.96), cues=[
+        # the empire pushes outward past its edges
+        ("cloth_whoosh", 0.86, 0.3, 0.7, -31, 0.03, 0.3, 250, None, -0.6, None),
+        ("cloth_whoosh", 1.02, 0.3, 0.7, -32, 0.03, 0.3, 250, None, 0.0, None),
+        ("cloth_whoosh", 1.18, 0.3, 0.7, -31, 0.03, 0.3, 250, None, 0.6, None),
+        # inward: the board darkens over Moscow
+        ("lowboom", 2.64, 0.0, 1.3, -26, 0.0, 0.6, 40, None, 0, None),
+        ("tick", 4.73, 0.0, 0.3, -25, 0.0, 0.1, 400, None, 0.0, None),
+        # the law scroll stands up out of Moscow; the village pops up out of the board
+        ("cloth_whoosh", 5.4, 0.3, 0.7, -29, 0.03, 0.3, 300, None, 0.2, None),
+        ("page_flip", 5.95, 0.0, 1.0, -21, 0.0, 0.2, 200, None, 0.0, None),
+        ("wind_gusty", 6.6, 25.0, 8.0, -39, 0.6, 0.6, 150, 5000, 0, None),
+        ("snort_a", 8.2, 0.0, 1.0, -35, 0.05, 0.4, 200, None, 0.4, None),
+        # "baandh diya": the chain runs to the manor and locks
+        ("ratchet", 8.95, 23.05, 0.6, -24, 0.0, 0.2, 400, None, (-0.4, 0.5), None),
+        ("hit", 9.05, 0.45, 1.0, -25, 0.0, 0.5, 40, None, 0.0, None),
+        ("tick", 9.45, 0.0, 0.3, -20, 0.0, 0.1, 400, None, -0.3, None),
+        # "Serfdom"; the village folds back down
+        ("lowboom", 13.96, 0.0, 1.3, -22, 0.0, 0.6, 40, None, 0, None),
+        ("page_flip", 14.45, 0.45, 0.6, -24, 0.0, 0.15, 200, None, 0.0, None),
+        # "yaad rakhna"; 200 years ahead to a "?"; 1700
+        ("token_wood", 15.55, 0.0, 0.85, -22, 0.0, 0.2, 100, 3000, 0.2, None),
+        ("pencil", 17.2, 1.75, 1.0, -27, 0.02, 0.3, 300, None, (-0.4, 0.4), None),
+        ("tick", 18.42, 0.0, 0.3, -25, 0.0, 0.1, 400, None, 0.4, None),
+        ("tick", 19.4, 0.0, 0.3, -24, 0.0, 0.1, 400, None, 0.0, None),
+    ]),
     13: dict(dur=21.95, vo=(158.05, 180.0), cues=[
         # the Baltic barrier, one last knock; the board swings east
         ("hit", 0.76, 0.45, 1.0, -27, 0.0, 0.5, 40, None, -0.3, None),

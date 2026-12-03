@@ -29,6 +29,9 @@ export const GEO = GEOJ as unknown as {
   sib_rivers: Record<string, Ring[]>;
   sib1640: Ring[];
   ru1640: Ring[];
+  sweden1700: Ring[];
+  crimea1700: Ring[];
+  ottoman1700: Ring[];
 };
 
 export const W = 1920, H = 1080;          // design frame (rendered at --scale=2 for 4K)

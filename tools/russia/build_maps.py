@@ -199,6 +199,18 @@ def main() -> None:
     sib = era[1700].intersection(box(57.0, 40.0, 180.0, 82.0)).difference(era[1613]).buffer(0.02).buffer(-0.02)
     geo["sib1640"] = rings(sib, 0.01, 0.05)
     geo["ru1640"] = rings(unary_union([era[1613], sib]).buffer(0.02).buffer(-0.02), 0.01, 0.05)
+    # around 1700 (scenes 16-18, simplified): Sweden's Baltic empire, the Ottoman Empire round the Black Sea, the Crimean Khanate
+    ingria = Polygon([(27.8, 59.35), (28.1, 59.75), (29.1, 59.95), (30.2, 59.9), (30.55, 60.05), (31.1, 60.2), (32.3, 60.1), (32.4, 59.7), (31.5, 59.3), (30.2, 59.05), (28.9, 58.95), (28.0, 59.0)])
+    swe17 = unary_union([swe, C["Estonia"], C["Latvia"].intersection(box(20.0, 56.65, 28.5, 58.2)), ingria.intersection(unary_union([C["Russia"], C["Estonia"]])),
+                         C["Russia"].intersection(box(28.0, 60.0, 31.0, 61.7)), C["Germany"].intersection(box(12.4, 53.6, 14.4, 54.7))])
+    geo["sweden1700"] = rings(swe17.buffer(0.02).buffer(-0.02), 0.01, 0.05)
+    crim = Polygon([(30.5, 46.55), (31.8, 47.2), (33.2, 47.7), (35.4, 47.75), (37.4, 47.4), (38.6, 47.15), (38.9, 46.75), (37.9, 46.05), (36.6, 45.2), (35.2, 44.55), (33.6, 44.35), (32.4, 45.35), (33.5, 45.95), (31.6, 46.4)])
+    land = unary_union([C["Ukraine"], C["Russia"]])
+    geo["crimea1700"] = rings(land.intersection(crim).buffer(0.02).buffer(-0.02), 0.01, 0.05)
+    ott = unary_union([C[n] for n in ("Turkey", "Greece", "Bulgaria", "North Macedonia", "Albania", "Republic of Serbia", "Montenegro", "Bosnia and Herzegovina",
+                                     "Kosovo", "Romania", "Moldova", "Syria", "Lebanon", "Israel", "Palestine", "Jordan", "Iraq", "Egypt", "Cyprus") if n in C]
+                      + [C["Ukraine"].intersection(box(28.0, 45.2, 31.9, 47.3)), C["Georgia"].intersection(box(40.0, 41.3, 42.3, 43.0))]).difference(crim)
+    geo["ottoman1700"] = rings(ott.buffer(0.02).buffer(-0.02), 0.01, 0.05)
     # 1914: South Sakhalin went to Japan in 1905 (Portsmouth); Tuva (a protectorate from 1914) is left out
     geo["russia1914"] = rings(ru05.difference(box(141.0, 45.5, 145.5, 50.0)).buffer(0.02).buffer(-0.02), 0.02, 0.05)
     jp = unary_union([C["Japan"], C["Taiwan"], C["Russia"].intersection(box(145.0, 43.0, 158.0, 51.5))])
