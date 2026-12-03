@@ -139,6 +139,41 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    25: dict(dur=24.02, vo=(414.38, 438.4), cues=[
+        # Charles marches back out of Poland, then into Russia
+        ("steps_loop", 0.70, 1.0, 2.6, -27, 0.3, 0.6, 120, None, (-0.5, 0.2), None),
+        ("army_gear", 0.80, 0.5, 2.4, -29, 0.3, 0.6, 150, None, (-0.5, 0.2), None),
+        ("lowboom", 3.64, 0.0, 1.3, -27, 0.0, 0.6, 40, None, 0.2, None),
+        ("steps_loop", 3.60, 5.0, 2.0, -28, 0.2, 0.6, 120, None, (0.2, 0.4), None),
+        # the Cossack Hetmanate; Mazepa between Peter and Charles
+        ("gallop_sand", 6.45, 0.0, 1.6, -31, 0.3, 0.6, 150, None, 0.4, None),
+        ("token_wood", 7.82, 0.1, 0.3, -23, 0.0, 0.12, 200, None, 0.0, None),
+        ("token_wood", 8.30, 0.2, 0.25, -26, 0.0, 0.1, 200, None, -0.5, None),
+        ("hit", 9.55, 0.0, 0.4, -24, 0.0, 0.2, 400, None, -0.3, None),
+        ("token_wood", 9.82, 0.1, 0.25, -26, 0.0, 0.1, 200, None, 0.5, None),
+        ("pencil", 9.97, 0.0, 0.45, -27, 0.0, 0.15, 300, None, 0.3, None),
+        ("subdrop", 10.69, 0.0, 1.2, -28, 0.0, 0.6, None, None, 0.0, None),
+        # the convoy rolls down from Riga
+        ("trot", 13.45, 0.0, 3.6, -29, 0.4, 0.5, 150, None, (-0.6, 0.0), None),
+        ("army_gear", 13.60, 1.0, 3.4, -31, 0.4, 0.5, 150, 7000, (-0.6, 0.0), None),
+        # the Russian strike at Lesnaya; the wagons scattered
+        ("gallop_sand", 16.95, 0.5, 0.8, -26, 0.05, 0.3, 150, None, (0.6, 0.1), None),
+        ("hit", 17.26, 0.0, 0.6, -18, 0.0, 0.3, 60, None, 0.0, None),
+        ("gun_distant", 17.22, 0.0, 1.4, -26, 0.0, 0.7, 80, None, 0.2, None),
+        ("debris", 17.35, 0.0, 1.0, -25, 0.0, 0.5, 120, None, -0.1, None),
+        ("timber_fall", 17.72, 0.0, 1.0, -28, 0.0, 0.5, 150, None, -0.2, None),
+        ("token_wood", 17.80, 0.0, 0.3, -26, 0.0, 0.1, 200, None, 0.3, None),
+        # alone in enemy country: no bread, no powder
+        ("rumble", 19.80, 0.0, 3.3, -30, 0.3, 1.0, None, 400, 0.0, None),
+        ("token_wood", 21.35, 0.1, 0.25, -25, 0.0, 0.1, 200, None, 0.5, None),
+        ("pencil", 21.50, 0.0, 0.25, -25, 0.0, 0.1, 300, None, 0.5, None),
+        ("pencil", 21.65, 0.1, 0.25, -25, 0.0, 0.1, 300, None, 0.5, None),
+        ("token_wood", 22.06, 0.2, 0.25, -25, 0.0, 0.1, 200, None, 0.5, None),
+        ("pencil", 22.21, 0.0, 0.25, -25, 0.0, 0.1, 300, None, 0.5, None),
+        ("pencil", 22.36, 0.1, 0.25, -25, 0.0, 0.1, 300, None, 0.5, None),
+        # 1709
+        ("tick", 23.37, 0.0, 0.3, -24, 0.0, 0.1, 300, None, 0.0, None),
+    ]),
     24: dict(dur=30.33, vo=(384.05, 414.38), cues=[
         # pull out; Charles's portrait, his mistake
         ("cloth_whoosh", 0.1, 0.3, 1.0, -30, 0.03, 0.4, 250, None, (0.3, -0.3), None),
