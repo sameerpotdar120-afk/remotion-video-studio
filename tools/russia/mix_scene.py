@@ -139,6 +139,30 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    84: dict(dur=17.36, vo=(1699.64, 1717.0), cues=[
+        # reason 3; the empire and its thin rails
+        ("page_flip", 0.05, 0.0, 0.6, -32, 0.0, 0.3, 300, None, -0.4, None),
+        ("cloth_whoosh", 1.25, 0.2, 1.3, -33, 0.05, 0.6, 250, None, (-0.3, 0.3), None),
+        ("tick", 1.95, 0.0, 0.3, -32, 0.0, 0.2, 300, None, 0.0, None),
+        # grain stops short of the cities
+        ("grain_sack", 4.50, 0.0, 1.0, -31, 0.0, 0.5, 150, None, 0.2, None),
+        ("train_brake", 5.55, 0.0, 1.3, -34, 0.05, 0.6, 150, None, 0.1, None),
+        ("hit", 5.70, 0.0, 0.3, -32, 0.0, 0.2, 200, None, 0.0, None),
+        # the Allies' arms stop at the closed Straits
+        ("sea_waves", 6.20, 1.0, 2.6, -38, 0.4, 0.8, 150, None, (-0.4, 0.0), None),
+        ("hit", 7.30, 0.0, 0.3, -30, 0.0, 0.2, 200, None, -0.1, None),
+        ("chain", 7.40, 0.0, 0.9, -35, 0.0, 0.4, 250, None, -0.1, None),
+        # the three weaknesses become the biggest
+        ("cloth_whoosh", 10.60, 0.2, 0.9, -34, 0.05, 0.4, 300, None, (0.3, 0.0), None),
+        ("hammer_wood", 11.43, 0.0, 0.5, -28, 0.0, 0.3, 200, None, 0.0, None),
+        ("lowboom", 11.50, 0.0, 0.9, -34, 0.0, 0.5, 30, None, 0.0, None),
+        # which one? historians argue
+        ("page_flip", 13.10, 0.0, 0.5, -33, 0.0, 0.3, 300, None, -0.4, None),
+        ("page_flip", 13.25, 0.2, 0.5, -33, 0.0, 0.3, 300, None, 0.0, None),
+        ("page_flip", 13.40, 0.4, 0.5, -33, 0.0, 0.3, 300, None, 0.4, None),
+        ("tick", 14.18, 0.0, 0.3, -32, 0.0, 0.2, 300, None, 0.0, None),
+        ("crowd_murmur", 15.30, 2.0, 2.06, -41, 0.4, 0.5, 250, 5000, (-0.3, 0.3), None),
+    ]),
     83: dict(dur=13.35, vo=(1686.29, 1699.64), cues=[
         # reason 2: one man; the threads run into him
         ("cloth_whoosh", 0.05, 0.2, 1.3, -32, 0.05, 0.6, 250, None, (0.3, -0.3), None),
