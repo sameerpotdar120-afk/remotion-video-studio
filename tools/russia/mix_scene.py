@@ -139,6 +139,35 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    81: dict(dur=20.24, vo=(1650.96, 1671.2), cues=[
+        # question 2; the neighbours
+        ("page_flip", 0.00, 0.0, 0.6, -32, 0.0, 0.3, 300, None, 0.0, None),
+        ("cloth_whoosh", 1.60, 0.2, 1.3, -32, 0.05, 0.6, 250, None, (0.3, -0.3), None),
+        ("token_wood", 2.95, 0.0, 0.4, -34, 0.0, 0.2, 200, None, -0.4, None),
+        ("token_wood", 3.15, 0.1, 0.4, -34, 0.0, 0.2, 200, None, -0.2, None),
+        ("token_wood", 3.35, 0.0, 0.4, -34, 0.0, 0.2, 200, None, 0.0, None),
+        ("token_wood", 3.55, 0.1, 0.4, -34, 0.0, 0.2, 200, None, 0.4, None),
+        # Poltava: Sweden broken
+        ("cloth_whoosh", 5.10, 0.0, 0.9, -33, 0.05, 0.4, 250, None, -0.3, None),
+        ("gun_distant", 6.10, 0.0, 1.4, -32, 0.0, 0.7, 120, None, -0.2, None),
+        ("hit", 6.90, 0.0, 0.3, -30, 0.0, 0.2, 200, None, 0.0, None),
+        # Chesma: the Ottoman fleet burns
+        ("broadside", 7.75, 0.0, 1.2, -34, 0.0, 0.6, 100, None, 0.2, None),
+        ("fire_ignite", 8.50, 0.0, 1.0, -31, 0.0, 0.4, 150, None, 0.0, None),
+        ("fire_low", 8.80, 0.0, 1.6, -35, 0.2, 0.6, 150, None, 0.0, None),
+        # China worn down; Poland falls apart
+        ("cloth_whoosh", 8.85, 0.2, 1.2, -33, 0.05, 0.5, 250, None, (-0.3, 0.3), None),
+        ("cloth_whoosh", 11.30, 0.2, 1.2, -33, 0.05, 0.5, 250, None, (0.3, -0.3), None),
+        ("paper_rip", 12.60, 0.0, 0.9, -31, 0.0, 0.4, 200, None, 0.0, None),
+        # the army and navy learn from Europe
+        ("army_gear", 13.95, 0.0, 1.2, -33, 0.05, 0.5, 150, None, -0.2, None),
+        ("sea_waves", 14.60, 3.0, 2.0, -35, 0.4, 0.6, 200, 6000, 0.3, None),
+        ("pencil", 15.40, 0.0, 0.8, -35, 0.05, 0.3, 400, None, 0.0, None),
+        # 1812: Russia holds
+        ("cloth_whoosh", 16.30, 0.2, 1.3, -31, 0.05, 0.6, 250, None, (-0.3, 0.3), None),
+        ("snow_steps", 17.20, 0.0, 2.2, -36, 0.4, 0.6, 150, None, (-0.3, 0.3), None),
+        ("hammer_wood", 19.55, 0.0, 0.5, -29, 0.0, 0.3, 200, None, 0.2, None),
+    ]),
     80: dict(dur=18.51, vo=(1632.45, 1650.96), cues=[
         # three questions become three answers
         ("cloth_whoosh", 0.10, 0.2, 1.3, -31, 0.05, 0.6, 250, None, (0.3, -0.3), None),
