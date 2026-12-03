@@ -139,6 +139,30 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    70: dict(dur=23.57, vo=(1425.85, 1449.42), cues=[
+        # out onto Europe; the year rolls to 1914; war
+        ("cloth_whoosh", 0.30, 0.3, 1.2, -31, 0.05, 0.5, 250, None, (0.3, -0.3), None),
+        ("tick", 1.60, 0.0, 0.3, -34, 0.0, 0.1, 400, None, 0.3, None),
+        ("tick", 1.85, 0.0, 0.3, -34, 0.0, 0.1, 400, None, 0.3, None),
+        ("tick", 2.10, 0.0, 0.3, -34, 0.0, 0.1, 400, None, 0.3, None),
+        ("gun_distant", 3.30, 0.0, 1.8, -31, 0.0, 0.8, 80, None, -0.2, None),
+        # the two sides fill in
+        ("cloth_whoosh", 5.70, 0.0, 0.7, -35, 0.05, 0.3, 300, None, -0.4, None),
+        ("cloth_whoosh", 7.60, 0.0, 0.7, -35, 0.05, 0.3, 300, None, 0.0, None),
+        ("cloth_whoosh", 9.70, 0.0, 0.7, -35, 0.05, 0.3, 300, None, 0.3, None),
+        ("army_gear", 10.60, 0.0, 1.4, -32, 0.1, 0.5, 150, None, (-0.3, 0.3), None),
+        ("gun_distant", 10.90, 0.0, 1.6, -33, 0.0, 0.7, 80, None, 0.3, None),
+        # the Straits come back, and close
+        ("cloth_whoosh", 11.60, 0.0, 1.0, -30, 0.05, 0.4, 250, None, 0.0, None),
+        ("hit", 13.95, 0.0, 0.4, -30, 0.0, 0.2, 120, None, 0.0, None),
+        ("chain", 16.45, 0.0, 1.2, -29, 0.0, 0.5, 150, None, 0.0, None),
+        ("hit", 16.52, 0.0, 0.4, -28, 0.0, 0.2, 120, None, 0.3, None),
+        # the sea road, blocked
+        ("cloth_whoosh", 17.70, 0.2, 1.1, -31, 0.05, 0.5, 250, None, (0.3, -0.3), None),
+        ("sea_waves", 18.20, 3.0, 4.4, -33, 0.6, 0.8, 150, 6000, (-0.3, 0.3), None),
+        ("whistle", 18.60, 0.0, 1.2, -35, 0.05, 0.5, 200, None, -0.3, None),
+        ("hit", 21.65, 0.0, 0.4, -27, 0.0, 0.2, 120, None, 0.2, None),
+    ]),
     69: dict(dur=15.03, vo=(1410.82, 1425.85), cues=[
         # the October Manifesto lands and its freedoms are written
         ("page_flip", 0.50, 0.0, 0.8, -31, 0.0, 0.3, 300, None, 0.4, None),

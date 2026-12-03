@@ -42,6 +42,11 @@ export const GEO = GEOJ as unknown as {
   kwantung: Ring[];
   sakhalin: Ring[];
   sakhalin_s: Ring[];
+  germany1914: Ring[];
+  austria1914: Ring[];
+  ottoman1914: Ring[];
+  uk1914: Ring[];
+  france1914: Ring[];
   korea: Ring[];
   manchuria: Ring[];
 };
