@@ -178,5 +178,15 @@
  "rain": {
   "bundle": "sonniss-gdc-2019-game-audio-bundle-normalized",
   "path": "Invisible - Storm, gale and thunderstorm/rain_shower of rain_steady rain_forest_leaves.flac"
+ },
+ "paper_rip": {
+  "bundle": "sonniss-gdc-2015-game-audio-bundle-normalized",
+  "path": "Robert Cordova - Base/Paper Rip 02.flac",
+  "trim": "0.05 s, 1.1 s"
+ },
+ "grain_sack": {
+  "bundle": "sonniss-gdc-2015-game-audio-bundle-normalized",
+  "path": "Eiravaein Works - Vaeyan II/BuckwheatHulls,grains,course,sack,pounded,meaty.M.flac",
+  "trim": "0 s, 1.35 s"
  }
 }

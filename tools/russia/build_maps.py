@@ -47,6 +47,8 @@ PLATES = [  # name, satellite zoom, dem zoom, lon0, lon1, lat0, lat1
     ("chesma", 12, 10, 25.8, 26.6, 38.1, 38.6),    # Chesma bay, 1770
     ("chesmabay", 14, 11, 26.18, 26.36, 38.27, 38.38),  # the bay itself, close
     ("straits", 9, 7, 25.4, 30.2, 39.5, 41.9),     # the Bosporus, Marmara and the Dardanelles
+    ("crimea", 9, 7, 29.5, 37.2, 44.2, 47.2),      # Crimea 1783, Sevastopol, Odessa
+    ("sevastopol", 13, 10, 33.42, 33.66, 44.56, 44.66),  # Sevastopol bay, close
 ]
 PLACES = {  # lon, lat
     "don": (40.10, 47.42), "volga": (46.0, 51.5), "orenburg": (55.10, 51.77), "khiva": (60.36, 41.38),

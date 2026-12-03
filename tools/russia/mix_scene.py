@@ -139,6 +139,44 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    36: dict(dur=34.98, vo=(655.53, 690.51), cues=[
+        # the string to the Sultan snaps
+        ("cloth_whoosh", 0.10, 0.2, 1.3, -29, 0.05, 0.5, 250, None, (0.3, -0.2), None),
+        ("chain", 1.50, 0.2, 0.9, -30, 0.1, 0.3, 150, None, -0.2, None),
+        ("chain", 3.15, 0.5, 0.5, -26, 0.0, 0.25, 150, None, -0.1, None),
+        ("hit", 3.20, 0.0, 0.4, -28, 0.0, 0.2, 150, None, -0.1, None),
+        # freedom on paper, torn
+        ("page_flip", 5.45, 0.0, 0.7, -24, 0.0, 0.2, 200, None, 0.0, None),
+        ("paper_rip", 8.20, 0.0, 1.0, -22, 0.0, 0.2, 200, None, 0.0, None),
+        # 1783: annexed
+        ("cloth_whoosh", 8.05, 0.3, 0.8, -30, 0.05, 0.3, 250, None, -0.4, None),
+        ("hit", 10.55, 0.0, 0.5, -23, 0.0, 0.25, 150, None, 0.0, None),
+        ("token_wood", 10.57, 0.0, 0.3, -23, 0.0, 0.1, 150, None, 0.0, None),
+        # the dive into the bay; Sevastopol
+        ("cloth_whoosh", 11.70, 0.2, 1.6, -28, 0.05, 0.6, 250, None, (-0.2, 0.3), None),
+        ("sea_waves", 12.80, 2.0, 6.5, -30, 0.8, 1.0, 150, 5000, 0.2, None),
+        ("hammer_wood", 14.60, 0.0, 1.6, -31, 0.1, 0.5, 300, None, -0.3, None),
+        ("chain", 15.60, 0.0, 1.2, -32, 0.1, 0.4, 150, None, 0.4, None),
+        ("bell_toll", 17.95, 0.0, 1.6, -32, 0.0, 0.9, 150, None, 0.1, None),
+        # a Turkish fort, then the port of Odessa
+        ("cloth_whoosh", 18.70, 0.2, 1.3, -29, 0.05, 0.5, 250, None, (0.2, -0.3), None),
+        ("token_wood", 20.30, 0.0, 0.3, -25, 0.0, 0.1, 150, None, -0.2, None),
+        ("hammer_wood", 22.40, 0.2, 1.0, -30, 0.1, 0.4, 300, None, -0.2, None),
+        ("token_wood", 22.55, 0.0, 0.3, -24, 0.0, 0.1, 150, None, -0.2, None),
+        # wheat into ships, out to Europe
+        ("grain_sack", 25.05, 0.0, 1.35, -27, 0.0, 0.3, 120, None, -0.1, None),
+        ("grain_sack", 25.80, 0.0, 1.35, -29, 0.0, 0.3, 120, None, 0.1, None),
+        ("sea_waves", 25.90, 5.0, 3.3, -31, 0.4, 0.8, 150, 5000, (-0.2, -0.5), None),
+        ("cloth_whoosh", 26.80, 0.3, 1.0, -31, 0.05, 0.4, 250, None, (0.0, -0.4), None),
+        # job 1 returns: Peter, Catherine, the tick
+        ("cloth_whoosh", 27.65, 0.2, 0.8, -29, 0.03, 0.3, 250, None, 0.0, None),
+        ("tick", 29.05, 0.0, 0.3, -27, 0.0, 0.1, 300, None, 0.0, None),
+        ("pencil", 31.10, 0.0, 0.5, -24, 0.0, 0.2, 300, None, 0.0, None),
+        ("bell_toll", 31.15, 0.0, 1.5, -32, 0.0, 0.8, 150, None, 0.2, None),
+        # a road to the warm sea
+        ("cloth_whoosh", 31.90, 0.2, 1.4, -29, 0.05, 0.5, 250, None, (-0.2, 0.2), None),
+        ("sea_waves", 33.00, 7.0, 1.98, -31, 0.5, 0.6, 150, 6000, 0.0, None),
+    ]),
     35: dict(dur=25.37, vo=(630.16, 655.53), cues=[
         # the treaty
         ("cloth_whoosh", 0.10, 0.2, 1.3, -29, 0.05, 0.5, 250, None, (-0.3, 0.3), None),

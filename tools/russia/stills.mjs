@@ -1,5 +1,6 @@
 // Quick look at a Russia scene: bundle once, render chosen moments at half size, tile them into one sheet.
 //   node tools/russia/stills.mjs RU04 <out.jpg> <t0> <t1> <t2> ...   (absolute VO times; the scene's T0 is the first arg after out)
+//   STILL_W=960 STILL_COLS=2 for a closer look
 import { bundle } from '@remotion/bundler';
 import { renderStill, selectComposition } from '@remotion/renderer';
 import { execFileSync } from 'node:child_process';
@@ -23,7 +24,7 @@ for (const [i, s] of ts.entries()) {
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', f, '-vf', `drawtext=text='${s}':x=10:y=10:fontsize=28:fontcolor=yellow:box=1:boxcolor=black`, f + '.l.jpg']);
   files.push(f + '.l.jpg');
 }
-const cols = 4, rows = Math.ceil(files.length / cols);
-execFileSync('ffmpeg', ['-v', 'error', '-y', '-pattern_type', 'glob', '-i', path.join(tmp, '*.l.jpg'), '-vf', `scale=480:-1,tile=${cols}x${rows}`, '-frames:v', '1', out]);
+const cols = +(process.env.STILL_COLS || 4), rows = Math.ceil(files.length / cols);
+execFileSync('ffmpeg', ['-v', 'error', '-y', '-pattern_type', 'glob', '-i', path.join(tmp, '*.l.jpg'), '-vf', `scale=${process.env.STILL_W || 480}:-1,tile=${cols}x${rows}`, '-frames:v', '1', out]);
 fs.rmSync(tmp, { recursive: true });
 console.log('sheet', out);
