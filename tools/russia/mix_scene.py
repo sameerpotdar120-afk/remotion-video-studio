@@ -139,6 +139,26 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    61: dict(dur=21.8, vo=(1233.49, 1255.29), cues=[
+        # out from Alaska over the whole empire; the area counts up
+        ("cloth_whoosh", 0.15, 0.3, 1.3, -29, 0.05, 0.5, 250, None, (-0.4, 0.3), None),
+        ("ratchet", 2.50, 0.0, 2.2, -35, 0.1, 0.5, 300, None, 0.0, None),
+        ("token_wood", 4.70, 0.0, 0.4, -28, 0.0, 0.2, 200, None, 0.0, None),
+        # out to the world; one slice in six
+        ("cloth_whoosh", 6.30, 0.2, 1.2, -30, 0.05, 0.4, 250, None, (0.3, -0.3), None),
+        ("token_wood", 7.97, 0.0, 0.4, -28, 0.0, 0.2, 200, None, -0.2, None),
+        # the largest country, in one piece
+        ("lowboom", 11.70, 0.0, 1.6, -31, 0.0, 0.8, None, 2000, 0.0, None),
+        # the British Empire spreads from London, lines to the colonies across the sea
+        ("cloth_whoosh", 12.95, 0.2, 1.1, -31, 0.05, 0.4, 250, None, (-0.4, 0.2), None),
+        ("sea_waves", 15.80, 0.0, 2.2, -34, 0.4, 0.8, 150, 6000, (-0.4, 0.4), None),
+        ("pencil", 16.00, 0.0, 1.3, -31, 0.0, 0.4, 300, None, (-0.4, 0.4), None),
+        # Russia: one land, one map
+        ("lowboom", 17.45, 0.0, 1.6, -31, 0.0, 0.8, None, 2000, 0.0, None),
+        # 1877
+        ("hit", 20.58, 0.0, 0.45, -27, 0.0, 0.2, 150, None, 0.0, None),
+        ("rumble", 20.60, 0.0, 1.2, -32, 0.1, 0.6, None, 3000, (-0.2, 0.2), None),
+    ]),
     60: dict(dur=16.89, vo=(1216.6, 1233.49), cues=[
         # out over the whole empire; the long line St Petersburg -> Alaska
         ("cloth_whoosh", 0.25, 0.3, 1.3, -29, 0.05, 0.5, 250, None, (0.4, -0.4), None),
