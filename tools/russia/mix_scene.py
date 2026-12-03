@@ -139,6 +139,20 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    38: dict(dur=14.5, vo=(721.2, 735.7), cues=[
+        # Catherine rises; her bar counts up
+        ("cloth_whoosh", 0.10, 0.2, 1.2, -29, 0.05, 0.5, 250, None, (0.4, 0.1), None),
+        ("clock_loop", 2.30, 0.0, 1.7, -32, 0.1, 0.4, 300, None, -0.3, None),
+        ("coins", 3.90, 0.0, 0.9, -32, 0.05, 0.4, 300, None, -0.3, None),
+        # Peter's bar, the 2x mark
+        ("token_wood", 4.95, 0.0, 0.3, -25, 0.0, 0.1, 150, None, -0.4, None),
+        ("pencil", 6.05, 0.0, 0.5, -25, 0.0, 0.2, 300, None, -0.3, None),
+        # 1613, then a great power
+        ("cloth_whoosh", 7.60, 0.2, 1.3, -29, 0.05, 0.5, 250, None, (-0.3, 0.3), None),
+        ("bell_toll", 8.25, 0.0, 1.8, -32, 0.0, 1.0, 150, None, 0.1, None),
+        ("lowboom", 10.50, 0.0, 1.6, -27, 0.0, 0.8, 40, None, 0.0, None),
+        ("rumble", 10.60, 0.3, 3.5, -33, 0.4, 1.0, 40, 3000, 0.0, None),
+    ]),
     37: dict(dur=30.69, vo=(690.51, 721.2), cues=[
         # Catherine's gaze swings west
         ("cloth_whoosh", 0.10, 0.2, 1.4, -29, 0.05, 0.5, 250, None, (0.4, -0.2), None),
