@@ -139,6 +139,25 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    86: dict(dur=10.49, vo=(1730.2, 1740.69), cues=[
+        # what came next: another story
+        ("cloth_whoosh", 1.20, 0.2, 1.0, -35, 0.05, 0.5, 300, None, (-0.2, 0.2), None),
+        ("page_flip", 3.70, 0.0, 0.6, -33, 0.0, 0.3, 300, None, 0.0, None),
+        # the three reasons; your pick
+        ("page_flip", 4.85, 0.0, 0.5, -33, 0.0, 0.3, 300, None, -0.4, None),
+        ("page_flip", 5.00, 0.2, 0.5, -33, 0.0, 0.3, 300, None, 0.0, None),
+        ("page_flip", 5.15, 0.4, 0.5, -33, 0.0, 0.3, 300, None, 0.4, None),
+        ("tick", 7.72, 0.0, 0.3, -30, 0.0, 0.2, 300, None, -0.4, None),
+        ("tick", 8.30, 0.0, 0.3, -30, 0.0, 0.2, 300, None, 0.0, None),
+        ("tick", 9.04, 0.0, 0.3, -30, 0.0, 0.2, 300, None, 0.4, None),
+        # typing the comment
+        ("tick", 9.70, 0.0, 0.2, -38, 0.0, 0.1, 1500, None, 0.0, None),
+        ("tick", 9.82, 0.0, 0.2, -38, 0.0, 0.1, 1500, None, 0.0, None),
+        ("tick", 9.95, 0.0, 0.2, -38, 0.0, 0.1, 1500, None, 0.0, None),
+        ("tick", 10.06, 0.0, 0.2, -38, 0.0, 0.1, 1500, None, 0.0, None),
+        # loop: the steppe wind of scene 1 comes in
+        ("wind_arctic", 10.00, 0.0, 0.49, -34, 0.45, 0.0, 150, None, (0.0, 0.0), None),
+    ]),
     85: dict(dur=13.2, vo=(1717.0, 1730.2), cues=[
         # one last thing; the prize fills gold, then drains
         ("token_wood", 0.70, 0.0, 0.4, -32, 0.0, 0.2, 200, None, 0.0, None),
