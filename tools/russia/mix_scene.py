@@ -139,6 +139,58 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    24: dict(dur=30.33, vo=(384.05, 414.38), cues=[
+        # pull out; Charles's portrait, his mistake
+        ("cloth_whoosh", 0.1, 0.3, 1.0, -30, 0.03, 0.4, 250, None, (0.3, -0.3), None),
+        ("token_wood", 0.33, 0.1, 0.25, -23, 0.0, 0.1, 200, None, -0.6, None),
+        ("hit", 1.40, 0.0, 0.5, -25, 0.0, 0.25, 200, None, 0.0, None),
+        # the dashed arrow at Moscow, crossed out
+        ("pencil", 2.79, 0.0, 0.7, -26, 0.0, 0.2, 300, None, 0.2, None),
+        ("pencil", 3.95, 0.0, 0.25, -24, 0.0, 0.1, 300, None, 0.3, None),
+        ("pencil", 4.08, 0.1, 0.25, -24, 0.0, 0.1, 300, None, 0.3, None),
+        # Charles marches into Poland; swords against Augustus
+        ("steps_loop", 4.30, 2.0, 2.2, -27, 0.2, 0.5, 120, None, (0.1, -0.5), None),
+        ("army_gear", 4.40, 0.0, 2.0, -29, 0.2, 0.5, 150, None, (0.1, -0.5), None),
+        ("hit", 7.69, 0.0, 0.5, -21, 0.0, 0.25, 150, None, -0.5, None),
+        ("hit", 7.83, 0.1, 0.4, -25, 0.0, 0.2, 300, None, -0.4, None),
+        # the calendar: pages torn off, faster and faster
+        ("page_flip", 9.04, 0.0, 0.35, -28, 0.0, 0.12, 300, None, 0.35, None),
+        ("page_flip", 9.29, 0.0, 0.35, -28, 0.0, 0.12, 300, None, 0.35, None),
+        ("page_flip", 9.56, 0.0, 0.35, -27, 0.0, 0.12, 300, None, 0.35, None),
+        ("page_flip", 9.86, 0.0, 0.35, -27, 0.0, 0.12, 300, None, 0.35, None),
+        ("page_flip", 10.17, 0.0, 0.35, -28, 0.0, 0.12, 300, None, 0.35, None),
+        ("page_flip", 10.50, 0.0, 0.35, -28, 0.0, 0.12, 300, None, 0.35, None),
+        ("page_flip", 10.83, 0.0, 0.35, -27, 0.0, 0.12, 300, None, 0.35, None),
+        ("page_flip", 11.18, 0.0, 0.35, -27, 0.0, 0.12, 300, None, 0.35, None),
+        ("page_flip", 11.54, 0.0, 0.35, -28, 0.0, 0.12, 300, None, 0.35, None),
+        # 1703: the Neva lights; the army runs down it to the sea
+        ("subdrop", 12.10, 0.0, 1.2, -28, 0.0, 0.6, None, None, 0.0, None),
+        ("sea_waves", 13.60, 2.0, 3.6, -31, 0.4, 0.8, 150, 5000, (0.4, -0.3), None),
+        ("steps_loop", 13.44, 6.0, 1.8, -29, 0.2, 0.5, 120, None, (0.4, -0.2), None),
+        ("lowboom", 15.03, 0.0, 1.2, -26, 0.0, 0.6, 40, None, -0.2, None),
+        ("cloth_whoosh", 15.70, 0.4, 0.9, -31, 0.05, 0.4, 250, None, (0.0, -0.6), None),
+        # into the marsh: piles driven in
+        ("cloth_whoosh", 17.00, 0.3, 0.8, -28, 0.03, 0.3, 250, None, 0.0, None),
+        ("sea_waves", 17.10, 6.0, 2.4, -30, 0.2, 0.4, 200, 4000, 0.0, None),
+        ("token_wood", 17.85, 0.0, 0.3, -25, 0.0, 0.12, 150, None, 0.3, None),
+        ("hit", 18.70, 0.0, 0.5, -20, 0.0, 0.25, 60, None, 0.2, None),
+        ("shell_splash", 18.72, 0.0, 0.8, -27, 0.0, 0.4, 150, 6000, 0.2, None),
+        # the fort lands on Hare Island
+        ("token_wood", 19.43, 0.0, 0.4, -19, 0.0, 0.2, 80, 3000, 0.0, None),
+        ("lowboom", 19.45, 0.0, 1.3, -25, 0.0, 0.6, 40, None, 0.0, None),
+        # pop-up: the marsh, the workers, Peter; St Petersburg
+        ("cloth_whoosh", 20.40, 0.3, 0.9, -28, 0.03, 0.4, 250, None, 0.0, None),
+        ("wind_gusty", 20.55, 3.0, 5.1, -31, 0.4, 0.6, 150, None, (-0.3, 0.3), None),
+        ("steps_loop", 20.65, 9.0, 4.9, -31, 0.4, 0.6, 150, 6000, (0.5, 0.2), None),
+        ("subdrop", 22.55, 0.0, 1.4, -27, 0.0, 0.7, None, None, 0.0, None),
+        ("page_flip", 25.62, 0.45, 0.5, -25, 0.0, 0.2, 200, None, 0.0, None),
+        # a window opens on the Baltic
+        ("token_wood", 25.80, 0.1, 0.3, -25, 0.0, 0.12, 200, None, 0.1, None),
+        ("leather", 28.50, 0.0, 0.9, -22, 0.0, 0.3, 150, None, -0.1, None),
+        ("wind_gusty", 28.65, 6.0, 1.7, -30, 0.2, 0.8, 200, None, (0.0, -0.6), None),
+        # 1708
+        ("tick", 29.73, 0.0, 0.3, -24, 0.0, 0.1, 300, None, 0.0, None),
+    ]),
     23: dict(dur=12.78, vo=(371.27, 384.05), cues=[
         # the defeat stamped onto Narva
         ("hit", 2.15, 0.0, 0.6, -15, 0.0, 0.3, 60, None, -0.2, None),

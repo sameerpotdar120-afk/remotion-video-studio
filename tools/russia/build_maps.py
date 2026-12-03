@@ -41,6 +41,9 @@ PLATES = [  # name, satellite zoom, dem zoom, lon0, lon1, lat0, lat1
     ("india", 7, 5, 60.0, 98.0, 5.0, 38.0),
     ("paris", 8, 6, -2.0, 7.0, 46.0, 51.5),
     ("moscow", 10, 8, 36.6, 38.7, 55.25, 56.25),
+    ("baltic", 8, 6, 17.0, 33.0, 53.0, 61.5),      # the Great Northern War: Narva, Riga, the Gulf of Finland
+    ("ukraine", 8, 6, 22.0, 36.5, 46.0, 54.0),     # Charles into Ukraine, Lesnaya, Poltava
+    ("neva", 10, 8, 29.2, 31.4, 59.55, 60.25),     # the Neva mouth: St Petersburg, 1703
 ]
 PLACES = {  # lon, lat
     "don": (40.10, 47.42), "volga": (46.0, 51.5), "orenburg": (55.10, 51.77), "khiva": (60.36, 41.38),
