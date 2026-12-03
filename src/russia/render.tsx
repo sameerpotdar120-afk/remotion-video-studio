@@ -9,6 +9,7 @@ import { S06, S06_DUR } from './S06';
 import { S07, S07_DUR } from './S07';
 import { S08, S08_DUR } from './S08';
 import { S09, S09_DUR } from './S09';
+import { S66, S66_DUR } from './S66';
 import { S65, S65_DUR } from './S65';
 import { S64, S64_DUR } from './S64';
 import { S63, S63_DUR } from './S63';
@@ -71,7 +72,8 @@ const RenderRoot: React.FC = () => (
   <>
     <Composition id="RU01" component={S01} durationInFrames={Math.round(S01_DUR * 30)} fps={30} width={1920} height={1080} />
     <Composition id="RU02" component={S02} durationInFrames={Math.round(S02_DUR * 30)} fps={30} width={1920} height={1080} />
-    <Composition id="RU65" component={S65} durationInFrames={Math.round(S65_DUR * 30)} fps={30} width={1920} height={1080} />
+    <Composition id="RU66" component={S66} durationInFrames={Math.round(S66_DUR * 30)} fps={30} width={1920} height={1080} />
+      <Composition id="RU65" component={S65} durationInFrames={Math.round(S65_DUR * 30)} fps={30} width={1920} height={1080} />
       <Composition id="RU64" component={S64} durationInFrames={Math.round(S64_DUR * 30)} fps={30} width={1920} height={1080} />
       <Composition id="RU63" component={S63} durationInFrames={Math.round(S63_DUR * 30)} fps={30} width={1920} height={1080} />
       <Composition id="RU62" component={S62} durationInFrames={Math.round(S62_DUR * 30)} fps={30} width={1920} height={1080} />

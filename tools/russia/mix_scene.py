@@ -139,6 +139,34 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    66: dict(dur=19.14, vo=(1344.55, 1363.69), cues=[
+        # out of Port Arthur to the empire's heart; the wound
+        ("cloth_whoosh", 0.20, 0.3, 1.3, -30, 0.05, 0.5, 250, None, (-0.3, 0.3), None),
+        ("hit", 3.20, 0.0, 0.4, -29, 0.0, 0.2, 120, None, 0.0, None),
+        ("cloth_whoosh", 3.90, 0.2, 1.0, -31, 0.05, 0.4, 250, None, (0.3, -0.2), None),
+        # the columns walk in through the snow
+        ("snow_steps", 5.40, 0.0, 3.6, -31, 0.5, 0.6, 150, None, (-0.3, 0.3), None),
+        ("crowd_murmur", 5.60, 2.0, 3.3, -34, 0.8, 0.5, 200, 7000, (0.2, -0.2), None),
+        # the square stands up: the crowd, the petition
+        ("cloth_whoosh", 8.70, 0.2, 1.0, -30, 0.05, 0.4, 250, None, 0.0, None),
+        ("crowd_murmur", 8.85, 8.0, 2.3, -31, 0.3, 0.5, 150, None, (-0.2, 0.2), None),
+        ("page_flip", 9.85, 0.0, 0.8, -31, 0.0, 0.3, 300, None, 0.4, None),
+        # the soldiers, the volley
+        ("army_gear", 10.90, 0.0, 1.4, -31, 0.1, 0.4, 150, None, -0.3, None),
+        ("rifle_volley", 12.24, 8.60, 1.4, -24, 0.0, 0.8, 80, None, -0.3, None),
+        ("rifle_volley", 12.27, 15.60, 1.4, -25, 0.0, 0.8, 80, None, 0.0, None),
+        ("rifle_volley", 12.31, 21.00, 1.4, -26, 0.0, 0.8, 80, None, 0.3, None),
+        ("crowd_scream", 12.60, 0.0, 1.8, -37, 0.1, 0.9, 250, 6000, 0.3, None),
+        ("cloth_whoosh", 13.35, 0.0, 0.9, -32, 0.05, 0.4, 250, None, 0.0, None),
+        # Bloody Sunday
+        ("hit", 14.62, 0.0, 0.4, -27, 0.0, 0.2, 120, None, 0.0, None),
+        # the whole country catches fire
+        ("cloth_whoosh", 15.70, 0.0, 1.0, -32, 0.05, 0.4, 250, None, (-0.2, 0.2), None),
+        ("fire_ignite", 16.42, 0.0, 1.6, -30, 0.0, 0.8, 100, None, -0.2, None),
+        ("fire_low", 16.80, 0.0, 2.3, -33, 0.4, 0.6, 150, None, (-0.3, 0.3), None),
+        ("fire_ignite", 17.30, 0.0, 1.4, -33, 0.0, 0.7, 100, None, 0.3, None),
+        ("hit", 18.02, 0.0, 0.4, -28, 0.0, 0.2, 120, None, 0.2, None),
+    ]),
     65: dict(dur=20.15, vo=(1324.4, 1344.55), cues=[
         # down onto Port Arthur at night: torpedo boats run in, the ships are hit
         ("cloth_whoosh", 0.20, 0.3, 1.3, -30, 0.05, 0.5, 250, None, (-0.3, 0.3), None),
