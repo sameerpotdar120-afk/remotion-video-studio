@@ -139,6 +139,24 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    43: dict(dur=9.78, vo=(849.62, 859.4), cues=[
+        # down onto the field
+        ("token_wood", 0.65, 0.0, 0.5, -29, 0.0, 0.2, 200, None, -0.2, None),
+        ("cloth_whoosh", 1.00, 0.2, 1.2, -29, 0.05, 0.5, 250, None, (0.3, -0.2), None),
+        ("gun_distant", 2.00, 0.0, 0.8, -31, 0.1, 0.4, 150, 5000, -0.3, None),
+        # the guns of Borodino
+        ("broadside", 2.43, 0.0, 1.6, -24, 0.0, 0.8, 60, None, -0.4, None),
+        ("gun_distant", 2.60, 0.0, 4.5, -29, 0.3, 0.6, 100, None, (0.4, -0.4), None),
+        ("broadside", 3.63, 0.2, 1.4, -27, 0.0, 0.7, 60, None, 0.3, None),
+        ("broadside", 4.93, 0.0, 1.5, -26, 0.0, 0.7, 60, None, -0.1, None),
+        ("rumble", 4.00, 0.0, 3.2, -31, 0.4, 0.8, 40, 3000, 0.0, None),
+        ("broadside", 6.53, 0.0, 1.6, -23, 0.0, 0.8, 60, None, 0.1, None),
+        # out onto the smoking map: who won?
+        ("cloth_whoosh", 7.05, 0.2, 0.9, -30, 0.05, 0.4, 250, None, (-0.2, 0.2), None),
+        ("wind_gusty", 7.10, 0.0, 2.68, -35, 0.4, 0.8, 150, 6000, (0.3, -0.3), None),
+        ("token_wood", 7.62, 0.0, 0.5, -28, 0.0, 0.2, 200, None, -0.3, None),
+        ("token_wood", 8.10, 0.0, 0.5, -28, 0.0, 0.2, 200, None, 0.3, None),
+    ]),
     42: dict(dur=32.66, vo=(816.96, 849.62), cues=[
         # down to the Neman; the column crosses
         ("cloth_whoosh", 0.25, 0.2, 1.3, -29, 0.05, 0.5, 250, None, (0.3, -0.2), None),

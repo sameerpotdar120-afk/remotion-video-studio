@@ -40,6 +40,7 @@ PLATES = [  # name, satellite zoom, dem zoom, lon0, lon1, lat0, lat1
     ("steppe", 8, 6, 36.0, 64.0, 42.0, 56.0),
     ("india", 7, 5, 60.0, 98.0, 5.0, 38.0),
     ("paris", 8, 6, -2.0, 7.0, 46.0, 51.5),
+    ("mozhaisk", 9, 7, 33.5, 39.5, 54.6, 56.8),     # the road from Smolensk: Borodino, Mozhaisk, Fili, Moscow
     ("moscow", 10, 8, 36.6, 38.7, 55.25, 56.25),
     ("baltic", 8, 6, 17.0, 33.0, 53.0, 61.5),      # the Great Northern War: Narva, Riga, the Gulf of Finland
     ("ukraine", 8, 6, 22.0, 36.5, 46.0, 54.0),     # Charles into Ukraine, Lesnaya, Poltava
@@ -48,6 +49,7 @@ PLATES = [  # name, satellite zoom, dem zoom, lon0, lon1, lat0, lat1
     ("chesmabay", 14, 11, 26.18, 26.36, 38.27, 38.38),  # the bay itself, close
     ("straits", 9, 7, 25.4, 30.2, 39.5, 41.9),     # the Bosporus, Marmara and the Dardanelles
     ("crimea", 9, 7, 29.5, 37.2, 44.2, 47.2),      # Crimea 1783, Sevastopol, Odessa
+    ("borodino", 11, 9, 35.4, 36.3, 55.35, 55.75),  # the field of Borodino, 7 September 1812
     ("sevastopol", 13, 10, 33.42, 33.66, 44.56, 44.66),  # Sevastopol bay, close
 ]
 PLACES = {  # lon, lat
