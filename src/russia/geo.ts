@@ -39,6 +39,7 @@ export const GEO = GEOJ as unknown as {
   canada_w: Ring[];
   chukotka_e: Ring[];
   british1900: Ring[];
+  kwantung: Ring[];
 };
 
 export const W = 1920, H = 1080;          // design frame (rendered at --scale=2 for 4K)

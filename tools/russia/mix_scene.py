@@ -139,6 +139,33 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    63: dict(dur=28.84, vo=(1267.58, 1296.42), cues=[
+        # the thread pulled across the empire
+        ("cloth_whoosh", 0.20, 0.3, 1.3, -30, 0.05, 0.5, 250, None, (0.3, -0.3), None),
+        ("pencil", 1.90, 0.0, 1.4, -31, 0.0, 0.4, 300, None, (-0.5, 0.5), None),
+        # the train (Veo): steam and wheels on the bridge
+        ("cloth_whoosh", 5.95, 0.2, 1.0, -30, 0.05, 0.4, 250, None, (-0.2, 0.3), None),
+        ("steps_loop", 6.20, 0.0, 3.1, -36, 0.3, 0.6, 300, 4000, (-0.3, 0.3), None),
+        ("whistle", 6.50, 0.0, 1.6, -30, 0.0, 0.8, 200, None, 0.3, None),
+        ("wind_arctic", 6.20, 0.0, 3.2, -36, 0.4, 0.8, 200, 6000, (-0.3, 0.3), None),
+        # the track draws east
+        ("ratchet", 8.10, 0.0, 2.8, -36, 0.2, 0.8, 300, None, (-0.5, 0.5), None),
+        ("token_wood", 10.70, 0.0, 0.4, -29, 0.0, 0.2, 200, None, 0.3, None),
+        # down onto Vladivostok; the bay freezes, snow
+        ("cloth_whoosh", 11.90, 0.2, 1.1, -30, 0.05, 0.4, 250, None, (0.2, -0.2), None),
+        ("wind_arctic", 15.30, 0.0, 4.2, -33, 0.6, 1.0, 200, 6000, (-0.4, 0.4), None),
+        ("snow_steps", 16.20, 0.0, 0.9, -36, 0.0, 0.3, 300, None, 0.2, None),
+        ("hit", 16.29, 0.0, 0.4, -29, 0.0, 0.2, 150, None, 0.1, None),
+        ("token_wood", 17.80, 0.0, 0.4, -29, 0.0, 0.2, 200, None, -0.3, None),
+        ("token_wood", 17.35, 0.0, 0.4, -29, 0.0, 0.2, 200, None, 0.3, None),
+        # out over the Yellow Sea: a port that never freezes
+        ("cloth_whoosh", 19.20, 0.2, 1.1, -31, 0.05, 0.4, 250, None, (-0.2, 0.3), None),
+        ("sea_waves", 20.00, 0.0, 6.4, -33, 0.6, 0.8, 150, 6000, (-0.3, 0.3), None),
+        # 1898: Port Arthur, leased
+        ("cloth_whoosh", 23.70, 0.2, 1.0, -31, 0.05, 0.4, 250, None, (0.3, -0.2), None),
+        ("pencil", 26.80, 0.0, 1.0, -31, 0.0, 0.3, 300, None, 0.2, None),
+        ("hit", 28.48, 0.0, 0.35, -27, 0.0, 0.15, 150, None, 0.2, None),
+    ]),
     62: dict(dur=12.29, vo=(1255.29, 1267.58), cues=[
         # into the village: the census book
         ("cloth_whoosh", 0.25, 0.2, 1.0, -30, 0.05, 0.4, 250, None, (-0.2, 0.3), None),
