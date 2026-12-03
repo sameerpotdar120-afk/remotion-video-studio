@@ -139,6 +139,31 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    76: dict(dur=24.08, vo=(1551.36, 1575.44), cues=[
+        # Petrograd; the bread queue pops up out of the street
+        ("wind_arctic", 0.00, 1.0, 2.4, -37, 0.4, 0.8, 200, 5000, 0.0, None),
+        ("cloth_whoosh", 2.20, 0.0, 1.0, -30, 0.05, 0.4, 250, None, 0.0, None),
+        ("snow_steps", 2.50, 0.0, 4.2, -34, 0.4, 0.8, 150, None, (-0.2, 0.2), None),
+        ("crowd_murmur", 2.50, 1.0, 4.4, -33, 0.5, 0.9, 200, 6000, (-0.3, 0.3), None),
+        ("cloth_whoosh", 6.75, 0.0, 0.9, -32, 0.05, 0.4, 250, None, 0.0, None),
+        # the placard: bread
+        ("hammer_wood", 7.25, 0.0, 0.5, -33, 0.0, 0.3, 200, None, 0.0, None),
+        ("hit", 8.66, 0.0, 0.3, -31, 0.0, 0.2, 200, None, 0.0, None),
+        # day 1, 2, 3: the streets fill, the factories stop
+        ("token_wood", 10.15, 0.0, 0.4, -33, 0.0, 0.2, 200, None, 0.4, None),
+        ("steps_loop", 10.10, 0.0, 7.6, -34, 1.0, 1.0, 120, None, (-0.3, 0.3), None),
+        ("crowd_murmur", 10.80, 6.0, 7.4, -31, 1.5, 1.0, 200, None, (-0.3, 0.3), None),
+        ("token_wood", 10.97, 0.0, 0.4, -33, 0.0, 0.2, 200, None, 0.4, None),
+        ("token_wood", 14.28, 0.0, 0.4, -33, 0.0, 0.2, 200, None, 0.4, None),
+        ("machine_stop", 15.20, 152.0, 3.0, -31, 0.3, 0.6, 80, None, 0.0, None),
+        ("hit", 16.77, 0.0, 0.3, -31, 0.0, 0.2, 200, None, 0.3, None),
+        # out to Mogilev; the telegram
+        ("cloth_whoosh", 17.70, 0.2, 1.3, -30, 0.05, 0.6, 250, None, (0.3, -0.3), None),
+        ("leather", 18.10, 0.0, 0.6, -34, 0.0, 0.3, 200, None, -0.2, None),
+        ("pencil", 20.40, 0.0, 1.2, -34, 0.05, 0.4, 400, None, (-0.2, 0.2), None),
+        ("page_flip", 21.10, 0.0, 0.7, -31, 0.0, 0.3, 300, None, 0.3, None),
+        ("hit", 23.10, 0.0, 0.4, -28, 0.0, 0.2, 120, None, 0.3, None),
+    ]),
     75: dict(dur=22.12, vo=(1529.24, 1551.36), cues=[
         # down into Petrograd; the Duma's road to the Tsar
         ("cloth_whoosh", 0.10, 0.2, 1.3, -30, 0.05, 0.6, 250, None, (0.3, -0.3), None),

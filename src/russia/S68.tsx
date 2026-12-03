@@ -64,7 +64,7 @@ const KEYS: CK[] = [
   K(1410.82, 31.2, 61.0, 1300, 30),
 ];
 
-const Factory: React.FC<{ x: number; y: number; o: number; band: number; t: number; i: number }> = ({ x, y, o, band, t, i }) => o > 0.01 ? (
+export const Factory: React.FC<{ x: number; y: number; o: number; band: number; t: number; i: number }> = ({ x, y, o, band, t, i }) => o > 0.01 ? (
   <div style={{ position: 'absolute', left: x - 30, top: y - 58, width: 60, height: 60, opacity: o }}>
     {[0, 1, 2].map((j) => { const u = ((t * 0.7 + j / 3 + i * 0.13) % 1);
       return <div key={j} style={{ position: 'absolute', left: 38 + 10 * u, top: 6 - 34 * u, width: 10 + 16 * u, height: 10 + 16 * u, borderRadius: '50%', background: 'rgba(200,200,200,0.75)', opacity: (1 - u) * (1 - band), filter: 'blur(2px)' }} />; })}
