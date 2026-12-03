@@ -139,6 +139,26 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    83: dict(dur=13.35, vo=(1686.29, 1699.64), cues=[
+        # reason 2: one man; the threads run into him
+        ("cloth_whoosh", 0.05, 0.2, 1.3, -32, 0.05, 0.6, 250, None, (0.3, -0.3), None),
+        ("token_wood", 0.20, 0.0, 0.4, -32, 0.0, 0.2, 200, None, -0.4, None),
+        ("pencil", 1.20, 0.0, 1.2, -36, 0.1, 0.5, 400, None, (-0.4, 0.4), None),
+        ("leather", 2.25, 0.0, 0.6, -33, 0.0, 0.3, 200, None, 0.4, None),
+        # the Duma; the paper goes up; the Tsar's final word
+        ("page_flip", 3.50, 0.0, 0.6, -32, 0.0, 0.3, 300, None, -0.1, None),
+        ("cloth_whoosh", 7.15, 0.0, 0.8, -35, 0.05, 0.4, 300, None, (-0.1, 0.3), None),
+        ("hammer_wood", 8.30, 0.0, 0.5, -29, 0.0, 0.3, 200, None, 0.3, None),
+        # every defeat runs into him
+        ("gun_distant", 10.40, 0.0, 1.4, -33, 0.0, 0.7, 120, None, -0.4, None),
+        ("hit", 10.45, 0.0, 0.3, -32, 0.0, 0.2, 200, None, -0.4, None),
+        ("hit", 10.59, 0.1, 0.3, -32, 0.0, 0.2, 200, None, -0.3, None),
+        ("hit", 10.73, 0.0, 0.3, -32, 0.0, 0.2, 200, None, -0.2, None),
+        ("hit", 10.87, 0.1, 0.3, -32, 0.0, 0.2, 200, None, -0.3, None),
+        ("hit", 11.01, 0.0, 0.3, -32, 0.0, 0.2, 200, None, -0.4, None),
+        ("hammer_wood", 12.36, 0.0, 0.5, -29, 0.0, 0.3, 200, None, 0.4, None),
+        ("lowboom", 12.45, 0.0, 0.9, -34, 0.0, 0.5, 30, None, 0.0, None),
+    ]),
     82: dict(dur=15.09, vo=(1671.2, 1686.29), cues=[
         # question 3; reason 1
         ("page_flip", 0.05, 0.0, 0.6, -32, 0.0, 0.3, 300, None, 0.0, None),
