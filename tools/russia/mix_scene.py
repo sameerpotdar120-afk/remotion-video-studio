@@ -139,6 +139,48 @@ SCENES = {
         ("whistle", 7.55, 12.0, 0.9, -32, 0.15, 0.4, 150, None, 0.3, None),
     ]),
     # scene 4 (29.05–36.16)
+    26: dict(dur=25.89, vo=(438.4, 464.29), cues=[
+        # down to Poltava, summer on the steppe
+        ("cloth_whoosh", 0.15, 0.3, 1.0, -30, 0.03, 0.4, 250, None, (-0.2, 0.3), None),
+        ("crickets", 0.40, 2.0, 4.2, -33, 0.5, 0.8, 300, None, 0.0, None),
+        # the army blocks: four Swedish, nine Russian
+        ("token_wood", 1.58, 0.1, 0.22, -27, 0.0, 0.08, 250, None, -0.5, None),
+        ("token_wood", 1.70, 0.1, 0.22, -28, 0.0, 0.08, 250, None, -0.5, None),
+        ("token_wood", 1.82, 0.1, 0.22, -28, 0.0, 0.08, 250, None, -0.5, None),
+        ("token_wood", 2.42, 0.1, 0.22, -27, 0.0, 0.08, 250, None, 0.4, None),
+        ("token_wood", 2.56, 0.1, 0.22, -28, 0.0, 0.08, 250, None, 0.4, None),
+        ("token_wood", 2.70, 0.1, 0.22, -27, 0.0, 0.08, 250, None, 0.4, None),
+        ("token_wood", 2.84, 0.1, 0.22, -28, 0.0, 0.08, 250, None, 0.4, None),
+        ("token_wood", 2.98, 0.1, 0.22, -28, 0.0, 0.08, 250, None, 0.4, None),
+        ("hit", 3.11, 0.0, 0.5, -25, 0.0, 0.25, 200, None, 0.3, None),
+        # the map becomes the battlefield
+        ("cloth_whoosh", 4.40, 0.3, 0.9, -28, 0.03, 0.4, 250, None, 0.0, None),
+        ("gun_distant", 4.90, 0.0, 1.6, -27, 0.0, 0.8, 80, None, -0.3, None),
+        ("broadside", 5.40, 0.0, 2.0, -28, 0.0, 1.0, 60, None, 0.3, None),
+        ("hit", 6.35, 0.0, 0.5, -24, 0.0, 0.25, 200, None, 0.0, None),
+        ("gun_distant", 6.90, 0.3, 1.4, -29, 0.0, 0.7, 80, None, 0.4, None),
+        # the stretcher across the field; the drum and the flag fall
+        ("steps_loop", 7.90, 3.0, 4.6, -28, 0.2, 0.6, 120, None, (0.4, -0.3), None),
+        ("army_gear", 7.95, 2.0, 4.5, -31, 0.3, 0.6, 150, None, (0.4, -0.3), None),
+        ("gun_distant", 8.60, 0.6, 1.4, -30, 0.0, 0.7, 80, 6000, -0.5, None),
+        ("gun_distant", 10.10, 0.2, 1.4, -31, 0.0, 0.7, 80, 6000, 0.5, None),
+        ("timber_fall", 11.33, 0.0, 1.0, -24, 0.0, 0.5, 100, None, -0.4, None),
+        ("hit", 11.38, 0.0, 0.5, -24, 0.0, 0.25, 80, None, -0.4, None),
+        ("page_flip", 12.50, 0.45, 0.5, -25, 0.0, 0.2, 200, None, 0.0, None),
+        # the retreat; three days; the white flag
+        ("steps_loop", 12.60, 8.0, 1.6, -31, 0.2, 0.6, 120, 6000, 0.0, None),
+        ("token_wood", 12.65, 0.1, 0.25, -25, 0.0, 0.1, 200, None, 0.6, None),
+        ("cloth_whoosh", 14.00, 0.5, 0.8, -26, 0.02, 0.3, 300, None, 0.0, None),
+        # Charles and Mazepa ride for the Turks
+        ("gallop_sand", 16.30, 0.0, 1.8, -28, 0.1, 0.6, 150, None, (0.3, -0.5), None),
+        # Narva repaid: the stamp
+        ("hit", 19.82, 0.0, 0.6, -18, 0.0, 0.3, 60, None, 0.0, None),
+        ("token_wood", 19.83, 0.0, 0.5, -21, 0.0, 0.2, 80, 3000, 0.0, None),
+        ("lowboom", 19.86, 0.0, 1.4, -25, 0.0, 0.7, 40, None, 0.0, None),
+        # Sweden drains to grey
+        ("subdrop", 22.40, 0.0, 1.6, -27, 0.0, 0.8, None, None, -0.3, None),
+        ("rumble", 22.60, 0.0, 3.2, -31, 0.4, 1.2, None, 400, -0.3, None),
+    ]),
     25: dict(dur=24.02, vo=(414.38, 438.4), cues=[
         # Charles marches back out of Poland, then into Russia
         ("steps_loop", 0.70, 1.0, 2.6, -27, 0.3, 0.6, 120, None, (-0.5, 0.2), None),
