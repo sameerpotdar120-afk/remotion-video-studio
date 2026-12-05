@@ -36,6 +36,9 @@ export const ARC: Record<string, Arc> = {
   port_arthur: { w: 960, h: 643, credit: 'Port Arthur, March 1904: W. L. Wyllie (public domain)' },
   mikasa: { w: 1920, h: 1158, credit: 'The battleship Mikasa, February 1905 (public domain)' },
   tsushima_print: { w: 330, h: 345, credit: 'The Battle of Tsushima: Nakamura Fusetsu, 1905 (public domain)' },
+  soldiers_1917: { w: 500, h: 347, credit: "Soldiers' demonstration, Petrograd, February 1917 (public domain)" },
+  abdication: { w: 1280, h: 1613, credit: 'Nicholas II: the abdication manifesto, March 1917 (public domain)' },
+  michael: { w: 960, h: 1405, face: [0.49, 0.22, 0.13], credit: 'Grand Duke Michael Alexandrovich, 1906 (public domain)' },
 };
 export const ARCH = (n: string) => `russia/shorts/archive/${n}.jpg`;
 export const CUT = (n: string) => `russia/shorts/cut/${n}.png`;
