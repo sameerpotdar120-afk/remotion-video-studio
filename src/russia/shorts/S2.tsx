@@ -112,7 +112,8 @@ export const S2: React.FC = () => {
 
   const arcNow = ARCS.find(([a, b]) => t >= a && t < b);
   const ai = inR(t, AIV) ? 'AI VIDEO' : inR(t, AII) ? 'AI ILLUSTRATION' : '';
-  const credit = t < 4.4 ? '' : arcNow ? ARC[arcNow[2]].credit : `${CREDIT_MAP} · historical borders simplified`;
+  const onAI = inR(t, AII) || (inR(t, AIV) && !(t >= 69.5 && t < 73.2)); // the creator's AI images and clips need no source line
+  const credit = t < 4.4 || onAI ? '' : arcNow ? ARC[arcNow[2]].credit : `${CREDIT_MAP} · historical borders simplified`;
   const archive = arcNow && !ai ? 'ARCHIVE' : '';
 
   // burning villages along the road (24.9 "जले हुए खेत")
@@ -188,7 +189,7 @@ export const S2: React.FC = () => {
       )}
 
       {/* who won at Borodino? */}
-      <Badge2 x={boro.x} y={boro.y - 260} r={110} o={win(t, 40.1, 42.7, 0.25, 0.4)} k={clamp01((t - 40.1) / 0.35)} label="जीता कौन?">
+      <Badge2 x={boro.x} y={boro.y - 420} r={110} o={win(t, 40.1, 42.7, 0.25, 0.4)} k={clamp01((t - 40.1) / 0.35)} label="जीता कौन?">
         <span style={{ fontFamily: NUM, fontSize: 150, color: COL.gold, lineHeight: 1 }}>?</span>
       </Badge2>
 
@@ -226,7 +227,7 @@ export const S2: React.FC = () => {
       <Badge2 x={W / 2 + 230} y={560} r={120} o={win(t, 83.2, 86.2, 0.25, 0.4)} k={clamp01((t - 83.2) / 0.35)} ring={VIOLET} label="लुटेरे सैनिक?">
         <svg width={130} height={130} viewBox="0 0 40 40"><path d="M14 8 L26 8 L23 13 C33 17 35 34 20 35 C5 34 7 17 17 13 Z" fill="#c9a26a" stroke="#5a4020" strokeWidth={1.5} /><text x={20} y={29} textAnchor="middle" fontFamily="'RUAnton', Impact" fontSize={12} fill="#5a4020">₽</text></svg>
       </Badge2>
-      <Stamp t={t} at={85.9} out={86.9} text="आज तक बहस" en="STILL DEBATED" y={330} size={100} col={COL.gold} />
+      <Stamp t={t} at={85.9} out={86.9} text="आज तक बहस" en="STILL DEBATED" y={285} size={100} col={COL.gold} />
 
       {/* the letter: no reply */}
       {t > 89.6 && t < 92.6 && (() => {
@@ -294,7 +295,7 @@ export const S2: React.FC = () => {
       {/* ------------------------------------------------ Veo clips */}
       <VClip t={t} t0={0} t1={4.4} src="russia/veo/moscow_fire.mp4" from={0.4} enter="cut" exit="dive" grade="contrast(1.05) saturate(0.95)" />
       <Flash t={t} at={3.6} dur={0.5} col={FIRE} max={0.55} />
-      <Smoke t={t} t0={3.8} peak={4.4} t1={5.3} col="#2a2420" seed={31} />
+      <Smoke t={t} t0={3.8} peak={4.35} t1={4.95} col="#2a2420" seed={31} />
       <Medal x={W / 2} y={720} r={170} name="napoleon_fc" ring={VIOLET} o={win(t, 1.4, 4.2, 0.3, 0.3)} k={clamp01((t - 1.4) / 0.45)} />
       <Plate x={W / 2} y={905} hi="Napoleon" en="NAPOLEON" o={win(t, 1.6, 4.2, 0.3, 0.3)} bar={VIOLET} size={50} />
       <VClip t={t} t0={14.8} t1={17.0} src="russia/veo/french_column.webm" from={1.0} enter="dive" exit="dive" grade="contrast(1.05) saturate(0.9)" />
