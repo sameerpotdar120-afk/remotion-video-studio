@@ -57,8 +57,8 @@ const KEYS: CK[] = [
   K(6.5, 30.0, 54.0, 3600, 26),      // 1917: the war
   K(9.4, 25.5, 53.4, 2400, 28),      // to the front (the trenches)
   K(13.0, 29.0, 55.5, 2300, 28),
-  K(16.3, 30.4, 57.0, 1500, 26),     // the capital, far from HQ
-  K(19.5, 30.5, 56.9, 1550, 26),
+  K(16.3, 30.4, 55.6, 2100, 26),     // the capital, far from HQ
+  K(19.5, 30.5, 55.5, 2150, 26),
   K(20.4, 38.0, 53.0, 4300, 24),     // grain, money
   K(24.4, 36.0, 54.0, 4200, 24),
   K(26.2, 30.34, 59.935, 60, 36),    // Petrograd (the bread queue)
@@ -66,15 +66,15 @@ const KEYS: CK[] = [
   K(33.8, 30.34, 59.935, 26, 40),
   K(36.8, 30.34, 59.925, 75, 34),    // the factories
   K(40.6, 30.34, 59.925, 80, 34),
-  K(42.0, 30.6, 56.9, 1900, 26),     // the order from HQ
-  K(45.0, 30.6, 57.0, 1900, 26),
+  K(42.0, 30.6, 55.6, 2200, 26),     // the order from HQ
+  K(45.0, 30.6, 55.7, 2200, 26),
   K(46.1, 30.355, 59.935, 24, 40),   // shots in the streets
   K(48.9, 30.355, 59.934, 22, 40),
   K(51.0, 30.36, 59.932, 18, 42),    // the soldiers turn
   K(55.4, 30.37, 59.945, 22, 40),    // the Duma
   K(59.5, 30.37, 59.946, 24, 40),
-  K(61.2, 32.2, 56.6, 1450, 26),     // the Tsar's train
-  K(64.0, 32.0, 58.0, 1300, 27),
+  K(61.2, 31.8, 55.3, 2000, 26),     // the Tsar's train
+  K(64.0, 32.0, 57.4, 1500, 27),
   K(66.8, 31.4, 58.1, 1350, 27),
   K(69.6, 28.6, 57.9, 520, 32),      // Pskov
   K(71.3, 28.4, 57.82, 420, 34),
@@ -214,7 +214,7 @@ export const S4: React.FC = () => {
       {/* the Tsar at HQ, far from the capital */}
       <Pin c={c} lon={PETRO[0]} lat={PETRO[1]} o={win(t, 16.4, 19.6, 0.3, 0.4)} hi="Petrograd" en="THE CAPITAL" size={46} side="r" col={COL.gold} />
       <Pin c={c} lon={MOG[0]} lat={MOG[1]} o={win(t, 17.7, 19.6, 0.3, 0.4)} hi="Mogilev" en="STAVKA · ARMY HQ" size={46} side="r" col={COL.russia} />
-      {t > 17.2 && t < 19.7 && (() => { const m = projLL(c, 30.1, 57.0); return <div style={{ position: 'absolute', left: m.x - 230, top: m.y - 30, opacity: win(t, 17.36, 19.6, 0.25, 0.4), fontFamily: NUM, fontSize: 58, color: '#fff', WebkitTextStroke: '8px #0b0d10', paintOrder: 'stroke fill' }}>≈ 670 km</div>; })()}
+      {t > 17.2 && t < 19.7 && (() => { const m = projLL(c, 30.1, 57.0); return <div style={{ position: 'absolute', left: m.x + 36, top: m.y - 30, opacity: win(t, 17.36, 19.6, 0.25, 0.4), fontFamily: NUM, fontSize: 58, color: '#fff', WebkitTextStroke: '8px #0b0d10', paintOrder: 'stroke fill' }}>≈ 670 km</div>; })()}
       <Tok src={IMG('77')} asp={ASP('77')} x={mog.x - 120} y={mog.y + 20} h={300} o={win(t, 18.4, 19.6, 0.2, 0.3)} pop={clamp01((t - 18.5) / 0.4)} />
 
       {/* grain that never reaches the cities; money that is worth nothing */}
@@ -288,7 +288,7 @@ export const S4: React.FC = () => {
       <Stamp t={t} at={58.52} out={59.5} text="सत्ता Duma के हाथ" en="THE DUMA'S COMMITTEE TAKES POWER" y={600} size={100} col={COL.gold} />
 
       {/* days 6–7: the Tsar's train, turned away */}
-      <Pin c={c} lon={MOG[0]} lat={MOG[1]} o={win(t, 61.2, 69.6, 0.3, 0.4)} hi="Mogilev" size={40} side="r" col={COL.russia} />
+      <Pin c={c} lon={MOG[0]} lat={MOG[1]} o={win(t, 61.2, 63.4, 0.3, 0.4)} hi="Mogilev" size={40} side="r" col={COL.russia} />
       <Pin c={c} lon={PETRO[0]} lat={PETRO[1]} o={win(t, 61.2, 69.6, 0.3, 0.4)} hi="Petrograd" size={42} side="r" col={COL.gold} />
       {!covered && t > 64.6 && t < 69.7 && REBEL.map((p, i) => { const q = projLL(c, ...p), k = clamp01((t - 65.0 - i * 0.15) / 0.3);
         return <div key={i} style={{ position: 'absolute', left: q.x - 4, top: q.y - 60 * back(k), opacity: k * win(t, 64.9, 69.6, 0.1, 0.3) }}><svg width={50} height={62} viewBox="0 0 50 62"><path d="M4 60 V4" stroke="#fff" strokeWidth={3} /><path d={`M5 5 C18 ${1 + 2 * Math.sin(t * 6 + i)} 28 ${9 - 2 * Math.sin(t * 6 + i)} 44 5 V27 C28 ${31 - 2 * Math.sin(t * 6 + i)} 18 ${23 + 2 * Math.sin(t * 6 + i)} 5 27 Z`} fill={COL.russia} /></svg></div>; })}
@@ -311,7 +311,7 @@ export const S4: React.FC = () => {
       <Medal x={pskov.x} y={pskov.y - 150} r={110} name="nicholas2" ring={COL.russia} o={win(t, 81.4, 86.3, 0.3, 0.4)} k={clamp01((t - 81.4) / 0.4)} bw={1} />
       <Medal x={petro.x} y={petro.y - 170} r={125} name="michael" ring={COL.gold} o={win(t, 81.8, 86.3, 0.3, 0.4)} k={clamp01((t - 82.08) / 0.4)} bw={1} />
       {t > 81.4 && t < 86.5 && (() => { const p = cr(cu); return <Tok src={IMG('96')} asp={ASP('96')} x={p.x} y={p.y - 120 * clamp01((t - 82.9) / 0.3)} h={130} o={win(t, 81.5, 86.4, 0.2, 0.3)} pop={clamp01((t - 81.5) / 0.4)} glow={0.6} sink={clamp01((t - 85.6) / 0.7)} />; })()}
-      <Plate x={W / 2} y={1080} hi="भाई Michael" en="GRAND DUKE MICHAEL, HIS BROTHER" o={win(t, 82.1, 85.3, 0.3, 0.3)} bar={COL.gold} />
+      <Plate x={Math.min(W - 280, Math.max(280, petro.x))} y={petro.y + 10} hi="भाई Michael" en="GRAND DUKE MICHAEL, HIS BROTHER" o={win(t, 82.1, 85.3, 0.3, 0.3)} bar={COL.gold} />
       <Stamp t={t} at={85.42} out={86.3} text="मना" en="REFUSED · 16 MARCH 1917" y={420} size={160} col={COL.russia} />
 
       {/* ------------------------------------------------ 1613–1917, over */}

@@ -14,3 +14,6 @@ public/russia/shorts/vo/
 public/russia/shorts/audio/
 # Russia Shorts 4K renders carry the creator's VO; the repo is public
 exports/russia_short*_4k.mp4
+
+# untouched map plates kept by tools/russia/fix_ladoga.py (the originals are in git history)
+public/russia/maps/orig/
