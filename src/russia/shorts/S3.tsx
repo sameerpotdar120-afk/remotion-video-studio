@@ -2,7 +2,7 @@ import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { ASP, CK, CREDIT_MAP, FillSpec, FlipClock, GEO, IMG, K, LineSpec, MapBoard, MapLabel, PLATE, Pin, Shade, Shot, Tok, camKeys, curve, drift, projLL } from '../Doc';
 import { COL, EN, HI, NUM, back, clamp01, inOut, useFonts, win } from '../Kit';
-import { Ring, W, mx, my } from '../geo';
+import { Cam, H, Ring, W, mx, my } from '../geo';
 import { Steamer } from '../S67';
 import CAPS from '../../../public/russia/shorts/caps_3.json';
 import { ARC, ArcShot, Badge, Badge2, CTA, Cap, Caps, Flash, Medal, Plate, PopCard, SCredit, Stamp, VClip } from './SKit';
@@ -58,6 +58,19 @@ const NEWWAY = curve([NOSSI, [70.0, -2.0], [95.0, 3.0], [109.2, 11.9], [124.0, 2
 const FRIENDS = curve([LONDON, [40.0, 62.0], [100.0, 58.0], TOKYO], 30);
 const SAILS: [number, number][] = [[3.4, 55.6], [2.9, 55.25], [2.4, 54.9], [1.9, 54.55]];
 
+/** keep the board on the satellite plate: the world plate stops at 52°S, so the camera moves north until that edge is
+ * below the frame (the far edge at 82°N is faded into the dark instead, as the board's far end) */
+const onPlate = (c0: Cam): Cam => {
+  let c = c0;
+  if (c.mpp < 4500) return c;   // close up, the plate's edge is never near
+  for (let i = 0; i < 5; i++) {
+    const p = projLL(c, c.x / 111319.49, -52);
+    if (p.y >= H + 6) break;
+    c = { ...c, y: c.y + (H + 10 - p.y) * c.mpp * 0.7 };
+  }
+  return c;
+};
+
 // prettier-ignore
 const KEYS: CK[] = [
   K(0.0, 95.0, 45.0, 11000, 24),
@@ -68,34 +81,34 @@ const KEYS: CK[] = [
   K(16.6, 121.3, 38.85, 900, 42),
   K(19.2, 22.0, 56.8, 1500, 34),     // the Baltic: Libau
   K(21.3, 22.0, 56.6, 1700, 34),
-  K(22.6, 75.0, 48.0, 10500, 22),    // the other end of the world
+  K(22.6, 72.0, 50.0, 12500, 22),    // the other end of the world
   K(23.9, 15.0, 45.0, 7800, 26),     // (the camera follows the fleet from here)
   K(31.3, 120.0, 25.0, 7800, 26),
-  K(33.3, 75.0, 15.0, 15500, 20),    // seven months at sea
+  K(33.3, 77.0, 14.0, 11800, 22),    // seven months at sea
   K(34.7, 2.8, 55.0, 1400, 36),      // the North Sea, at night
   K(42.2, 2.4, 54.8, 1000, 40),
   K(45.8, 1.0, 53.5, 2300, 32),      // Britain
   K(50.3, 0.0, 53.0, 2500, 32),
-  K(51.6, 62.0, 22.0, 14500, 20),    // Britain and Japan, friends; British ports shut
-  K(54.4, 62.0, 18.0, 14000, 20),
-  K(55.6, 14.0, -6.0, 2600, 34),     // coaling at sea, off Africa
-  K(59.6, 14.0, -6.5, 2400, 36),
+  K(51.6, 68.0, 28.0, 18500, 16),    // Britain and Japan, friends; British ports shut
+  K(54.4, 68.0, 25.0, 18000, 16),
+  K(55.6, 9.5, -7.5, 2600, 34),     // coaling at sea, off Africa
+  K(59.6, 9.5, -8.0, 2400, 36),
   K(60.9, 48.3, -13.8, 2300, 34),    // Madagascar: the news
   K(68.0, 48.3, -13.6, 2400, 34),
   K(70.2, 95.0, 12.0, 11500, 22),    // onward: Vladivostok
   K(72.4, 115.0, 25.0, 9000, 24),
   K(74.8, 129.2, 35.6, 1500, 34),    // Tsushima, between Korea and Japan
   K(77.5, 129.4, 35.3, 1100, 38),
-  K(83.3, 130.4, 38.9, 1700, 30),    // 38 → 3 reach Vladivostok
-  K(89.4, 130.6, 39.2, 1800, 30),
+  K(83.3, 131.0, 43.8, 2000, 30),    // 38 → 3 reach Vladivostok
+  K(89.4, 131.2, 44.0, 2100, 30),
   K(91.0, 108.0, 32.0, 12500, 22),   // the world hears
   K(96.0, 100.0, 30.0, 13000, 22),
   K(98.6, 82.0, 24.0, 5600, 28),     // India
   K(105.2, 82.0, 24.0, 5900, 28),
   K(106.4, 36.0, 57.0, 3800, 30),    // Russia: strikes, revolution, the Duma
   K(113.9, 36.0, 57.0, 4100, 30),
-  K(115.0, 80.0, 52.0, 12000, 24),   // 300 years of the Romanovs
-  K(131.6, 82.0, 52.0, 11800, 24),
+  K(115.0, 80.0, 47.0, 9000, 24),   // 300 years of the Romanovs
+  K(131.6, 82.0, 47.0, 8800, 24),
 ];
 
 const ARCS: [number, number, string][] = [
@@ -168,6 +181,7 @@ export const S3: React.FC = () => {
   const hb = along(FLEET, FCUM, rf);
   const follow = win(t, 23.7, 31.6, 0.5, 0.9);
   if (follow > 0) c = { ...c, x: c.x + (hb[0] - c.x) * follow, y: c.y + (hb[1] - 9.0e5 - c.y) * follow };
+  c = onPlate(c);
 
   // ------------------------------------------------ the map
   const ruO = Math.max(win(t, 4.6, 9.8, 0.6, 0.6), win(t, 105.3, 114.0, 0.5, 0.6));
@@ -210,12 +224,13 @@ export const S3: React.FC = () => {
     <AbsoluteFill style={{ background: '#07090c' }}>
       {!covered && <MapBoard c={c} fills={fills} lines={lines} night={night} />}
       {!covered && <Shade c={c} v={0.6} />}
+      {!covered && (() => { const top = projLL(c, c.x / 111319.49, 82).y; return top > -240 ? <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: Math.max(0, top) + 260, background: `linear-gradient(180deg, #0a0c0f 0%, #0a0c0f ${Math.max(0, top) / (Math.max(0, top) + 260) * 100}%, rgba(10,12,15,0) 100%)` }} /> : null; })()}
 
       {/* Russia and Japan */}
-      <MapLabel c={c} lon={95.0} lat={60.0} hi="Russia" en="THE RUSSIAN EMPIRE" size={64} o={win(t, 5.0, 9.6, 0.3, 0.4)} />
-      <MapLabel c={c} lon={139.0} lat={37.5} hi="Japan" en="JAPAN" size={56} o={Math.max(win(t, 7.4, 9.7, 0.3, 0.4), win(t, 50.5, 54.5, 0.3, 0.4), win(t, 89.8, 98.4, 0.3, 0.4))} col="#fff" />
-      <Badge2 x={W / 2 - 220} y={560} r={110} o={win(t, 4.8, 9.5, 0.25, 0.4)} k={clamp01((t - 4.8) / 0.35)} ring={COL.russia} label="Russian navy"><StAndrew w={150} /></Badge2>
-      <Badge2 x={W / 2 + 220} y={560} r={110} o={win(t, 7.45, 9.5, 0.25, 0.4)} k={clamp01((t - 7.45) / 0.35)} ring="#fff" label="Japan"><Hinomaru w={150} /></Badge2>
+      <MapLabel c={c} lon={95.0} lat={60.0} hi="Russia" en="THE RUSSIAN EMPIRE" size={64} o={win(t, 5.0, 8.15, 0.3, 0.25)} />
+      <MapLabel c={c} lon={139.0} lat={37.5} hi="Japan" en="JAPAN" size={56} o={Math.max(win(t, 50.5, 54.5, 0.3, 0.4), win(t, 89.8, 98.4, 0.3, 0.4))} col="#fff" />
+      <Badge2 x={W / 2 - 200} y={1020} r={110} o={win(t, 4.8, 9.5, 0.25, 0.4)} k={clamp01((t - 4.8) / 0.35)} ring={COL.russia} label="Russian navy"><StAndrew w={150} /></Badge2>
+      <Badge2 x={W / 2 + 200} y={1020} r={110} o={win(t, 7.45, 9.5, 0.25, 0.4)} k={clamp01((t - 7.45) / 0.35)} ring="#fff" label="Japan"><Hinomaru w={150} /></Badge2>
       <Stamp t={t} at={8.26} out={9.8} text="1904" y={380} size={230} col={COL.gold} box={false} rot={0} />
 
       {/* Port Arthur: the Pacific fleet bottled up */}
@@ -229,12 +244,12 @@ export const S3: React.FC = () => {
       <Stamp t={t} at={15.6} out={16.7} text="घेराबंदी" en="BLOCKADED" y={380} size={120} col={COL.russia} />
 
       {/* the Baltic: a second fleet */}
-      <Pin c={c} lon={LIBAU[0]} lat={LIBAU[1]} o={win(t, 19.1, 22.4, 0.3, 0.4)} hi="Baltic Sea" en="LIBAU · OCTOBER 1904" size={46} side="c" col={COL.gold} />
-      {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => { const at = 19.2 + i * 0.09, p = projLL(c, 17.6 + (i % 5) * 0.75, 57.3 - Math.floor(i / 5) * 0.55);
+      <Pin c={c} lon={LIBAU[0]} lat={LIBAU[1]} o={win(t, 19.1, 22.4, 0.3, 0.4)} hi="Baltic Sea" en="LIBAU · OCTOBER 1904" size={46} side="r" col={COL.gold} />
+      {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => { const at = 19.2 + i * 0.09, p = projLL(c, 18.2 + (i % 5) * 0.75, 58.0 - Math.floor(i / 5) * 0.5);
         return <Steamer key={i} x={p.x} y={p.y} col={COL.russia} o={win(t, at, 21.6, 0.25, 0.4)} s={1.3 * back(clamp01((t - at) / 0.35))} />; })}
       <Stamp t={t} at={21.5} out={23.2} text="दुनिया के दूसरे छोर से" en="FROM THE OTHER END OF THE WORLD" y={380} size={86} col="#fff" />
-      <Pin c={c} lon={PA[0]} lat={PA[1]} o={win(t, 21.8, 23.4, 0.3, 0.4)} hi="Port Arthur" size={40} side="c" col={COL.russia} />
-      <Pin c={c} lon={LIBAU[0]} lat={LIBAU[1]} o={win(t, 21.8, 23.4, 0.3, 0.4)} hi="Baltic" size={40} side="c" col={COL.gold} />
+      <Pin c={c} lon={PA[0]} lat={PA[1]} o={win(t, 21.8, 23.4, 0.3, 0.4)} hi="Port Arthur" size={40} side="l" col={COL.russia} />
+      <Pin c={c} lon={LIBAU[0]} lat={LIBAU[1]} o={win(t, 21.8, 23.4, 0.3, 0.4)} hi="Baltic" size={40} side="r" col={COL.gold} />
 
       {/* half the world: the route */}
       <Stamp t={t} at={23.2} out={23.95} text="रास्ता?" en="THE ROUTE?" y={380} size={130} col={COL.gold} />
@@ -245,7 +260,8 @@ export const S3: React.FC = () => {
 
       {/* the North Sea, at night: phantom torpedo boats */}
       <Stamp t={t} at={34.66} out={35.7} text="अजीब" en="A STRANGE START" y={380} size={150} col={NIGHT} />
-      <Pin c={c} lon={DOGGER[0]} lat={DOGGER[1]} o={win(t, 35.8, 42.0, 0.3, 0.4)} hi="North Sea" en="DOGGER BANK · 21–22 OCTOBER 1904" size={44} side="c" col={NIGHT} />
+      <Pin c={c} lon={DOGGER[0]} lat={DOGGER[1]} o={win(t, 35.8, 42.0, 0.3, 0.4)} col={NIGHT} />
+      <MapLabel c={c} lon={3.0} lat={53.55} hi="North Sea" en="DOGGER BANK · 21–22 OCTOBER 1904" size={44} o={win(t, 35.9, 42.0, 0.3, 0.4)} col="#fff" />
       {!covered && t > 35.6 && t < 45.8 && SAILS.map(([lo, la], i) => {
         const p = projLL(c, lo + 0.9, la + 0.15), o = win(t, 35.8 + i * 0.1, 45.6, 0.3, 0.5);
         const beam = win(t, 36.6 + i * 0.15, 42.4, 0.3, 0.3), ang = -160 + 30 * Math.sin(t * 1.3 + i);
@@ -274,7 +290,7 @@ export const S3: React.FC = () => {
       <Stamp t={t} at={48.74} out={50.4} text="जंग के कगार पर" en="TO THE BRINK OF WAR" y={300} size={96} col={COL.russia} />
 
       {/* Britain and Japan, friends: British ports closed */}
-      <MapLabel c={c} lon={-2.0} lat={56.5} hi="Britain" size={46} o={win(t, 50.5, 54.5, 0.3, 0.4)} col="#cfe0ff" />
+      <MapLabel c={c} lon={-2.0} lat={56.5} hi="Britain" size={46} o={win(t, 50.85, 54.5, 0.3, 0.4)} col="#cfe0ff" />
       <Stamp t={t} at={50.44} out={51.85} text="दोस्त" en="ANGLO-JAPANESE ALLIANCE, 1902" y={380} size={140} col={COL.gold} />
       {UK_PORTS.map(([hi, en, lo, la], i) => {
         const p = projLL(c, lo, la), k = clamp01((t - 52.4 - i * 0.22) / 0.3), o = win(t, 52.3 + i * 0.22, 54.6, 0.2, 0.4);
@@ -289,7 +305,7 @@ export const S3: React.FC = () => {
 
       {/* coal from German colliers, at sea, by hand */}
       {!covered && t > 55.0 && t < 60.0 && (() => {
-        const p = projLL(c, 13.6, -6.3), o = win(t, 55.2, 59.8, 0.3, 0.4), k = inOut(clamp01((t - 55.6) / 1.2));
+        const p = projLL(c, 7.5, -7.8), o = win(t, 55.2, 59.8, 0.3, 0.4), k = inOut(clamp01((t - 55.6) / 1.2));
         return (
           <>
             <Steamer x={p.x} y={p.y} col={COL.russia} o={o} s={3.0} />
@@ -307,7 +323,7 @@ export const S3: React.FC = () => {
       </Badge2>
 
       {/* Madagascar: the news */}
-      <Steamer x={nossi.x + 60} y={nossi.y + 40} col={COL.russia} o={win(t, 60.0, 70.2, 0.3, 0.4)} s={2.2} />
+      <Steamer x={nossi.x + 40} y={nossi.y - 110} col={COL.russia} o={win(t, 60.0, 70.2, 0.3, 0.4)} s={2.2} />
       <Pin c={c} lon={NOSSI[0]} lat={NOSSI[1]} o={win(t, 60.0, 68.2, 0.3, 0.4)} hi="मेडागास्कर" en="NOSSI-BÉ · JANUARY 1905" size={46} side="l" col={COL.gold} />
       {t > 62.3 && t < 65.2 && (() => {
         const k = clamp01((t - 62.4) / 0.4), o = win(t, 62.4, 65.0, 0.2, 0.3);
@@ -325,7 +341,7 @@ export const S3: React.FC = () => {
       {/* onward anyway: Vladivostok */}
       <Stamp t={t} at={69.48} out={70.9} text="आगे बढ़ो" en="SAIL ON" y={380} size={140} col={COL.gold} />
       <Pin c={c} lon={VLAD[0]} lat={VLAD[1]} o={Math.max(win(t, 71.6, 74.5, 0.3, 0.4), win(t, 83.3, 89.6, 0.3, 0.4))} hi="Vladivostok" en="THE NEW DESTINATION" size={46} side="r" col={COL.gold} />
-      <Stamp t={t} at={72.42} out={74.5} text="मई 1905" en="MAY 1905" y={380} size={150} col="#fff" />
+      <Stamp t={t} at={72.42} out={73.6} text="मई 1905" en="MAY 1905" y={380} size={150} col="#fff" />
 
       {/* Tsushima: Togo waits */}
       <MapLabel c={c} lon={127.6} lat={37.0} hi="Korea" size={50} o={win(t, 74.7, 78.0, 0.3, 0.4)} col="#d8dde3" />
@@ -337,10 +353,9 @@ export const S3: React.FC = () => {
       })}
 
       {/* 38 → 3; and what Japan lost */}
-      <Fleet38 t={t} t0={0.05} sink={3.3} t1={4.6} y={250} sub="HALF THE WORLD AT SEA · OCTOBER 1904 – MAY 1905" />
       <Fleet38 t={t} t0={83.3} sink={84.75} t1={89.5} y={250} sub="ALMAZ · BRAVY · GROZNY REACHED VLADIVOSTOK" />
       {t > 85.6 && t < 89.7 && (
-        <div style={{ position: 'absolute', left: W / 2, top: 660, transform: 'translate(-50%, 0)', opacity: win(t, 85.82, 89.5, 0.3, 0.4), padding: '14px 28px', borderRadius: 18, background: 'rgba(8,10,14,0.86)', border: `2px solid ${JP}`, display: 'flex', alignItems: 'center', gap: 22 }}>
+        <div style={{ position: 'absolute', left: W / 2, top: 690, transform: 'translate(-50%, 0)', opacity: win(t, 85.82, 89.5, 0.3, 0.4), padding: '14px 28px', borderRadius: 18, background: 'rgba(8,10,14,0.86)', border: `2px solid ${JP}`, display: 'flex', alignItems: 'center', gap: 22 }}>
           <Hinomaru w={70} />
           <div style={{ fontFamily: HI, fontWeight: 800, fontSize: 44, color: '#fff' }}>Japan ने खोईं: <span style={{ fontFamily: NUM, fontSize: 60, color: COL.gold }}>3</span> torpedo boats</div>
         </div>
@@ -357,7 +372,7 @@ export const S3: React.FC = () => {
       })}
 
       {/* India: a 15-year-old Nehru */}
-      <MapLabel c={c} lon={79.0} lat={22.0} hi="भारत" en="INDIA" size={60} o={win(t, 97.6, 105.2, 0.3, 0.4)} />
+      <MapLabel c={c} lon={79.0} lat={22.0} hi="भारत" en="INDIA" size={60} o={win(t, 97.6, 103.5, 0.3, 0.3)} />
       {t > 98.2 && t < 105.4 && (
         <div style={{ position: 'absolute', left: W / 2, top: 360, transform: `translate(-50%, 0) scale(${0.8 + 0.2 * back(clamp01((t - 98.4) / 0.4))})`, opacity: win(t, 98.4, 105.2, 0.3, 0.4), background: '#fff', borderTop: `10px solid ${COL.india}`, padding: '18px 40px 16px', textAlign: 'center', boxShadow: '0 24px 50px rgba(0,0,0,0.6)' }}>
           <div style={{ fontFamily: HI, fontWeight: 800, fontSize: 80, color: '#111', lineHeight: 1.1 }}>जवाहरलाल नेहरू</div>
@@ -365,12 +380,12 @@ export const S3: React.FC = () => {
           <div style={{ fontFamily: EN, fontWeight: 700, fontSize: 18, letterSpacing: 3, color: '#666' }}>JAWAHARLAL NEHRU, AGE 15 (1905) · LATER INDIA'S FIRST PRIME MINISTER</div>
         </div>
       )}
-      <Stamp t={t} at={103.6} out={105.2} text="जोश" en="IT FIRED HIM UP" y={720} size={150} col={COL.india} />
+      <Stamp t={t} at={103.6} out={105.2} text="जोश" en="IT FIRED HIM UP" y={830} size={150} col={COL.india} />
 
       {/* Russia: strikes, revolution, the Duma */}
       <Stamp t={t} at={105.24} out={106.4} text="और Russia में?" en="AND IN RUSSIA?" y={380} size={110} col={COL.russia} />
       <Stamp t={t} at={109.22} out={110.6} text="Tsar झुका" en="THE TSAR GIVES WAY" y={300} size={110} col={COL.gold} />
-      <Medal x={spb.x} y={Math.max(560, spb.y - 260)} r={140} name="nicholas2" ring={COL.russia} o={win(t, 109.25, 110.7, 0.3, 0.3)} k={clamp01((t - 109.25) / 0.4)} bw={1} />
+      <Medal x={spb.x} y={Math.max(720, spb.y - 260)} r={140} name="nicholas2" ring={COL.russia} o={win(t, 109.25, 110.7, 0.3, 0.3)} k={clamp01((t - 109.25) / 0.4)} bw={1} />
 
       {/* 300 years: the crown cracks */}
       {t > 113.8 && t < 121.2 && (() => {
@@ -412,6 +427,7 @@ export const S3: React.FC = () => {
       <Stamp t={t} at={80.42} out={81.6} text="2 दिन" en="TWO DAYS OF BATTLE" y={400} size={180} col="#fff" />
       <Stamp t={t} at={81.64} out={83.2} text="तबाह" en="THE RUSSIAN FLEET DESTROYED" y={400} size={170} col={COL.russia} />
       <Flash t={t} at={81.6} dur={0.4} col="#ffd9a0" max={0.4} />
+      <Fleet38 t={t} t0={0.05} sink={3.3} t1={4.6} y={250} sub="HALF THE WORLD AT SEA · OCTOBER 1904 – MAY 1905" />
 
       <CTA t={t} t0={121.0} thumb="russia_ab_b.jpg" linkAt={127.64} endAt={129.3} />
 
