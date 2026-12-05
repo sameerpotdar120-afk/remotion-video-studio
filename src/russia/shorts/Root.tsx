@@ -1,0 +1,10 @@
+import React from 'react';
+import { Composition } from 'remotion';
+import { S1, S1_DUR } from './S1';
+
+/** The Russian Empire Shorts (vertical 1080 x 1920 design, render with --scale=2 for 2160 x 3840, 30 fps). */
+export const ShortsRoot: React.FC = () => (
+  <>
+    <Composition id="RUS1" component={S1} durationInFrames={Math.round(S1_DUR * 30)} fps={30} width={1080} height={1920} />
+  </>
+);

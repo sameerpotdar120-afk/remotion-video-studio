@@ -53,7 +53,10 @@ export const GEO = GEOJ as unknown as {
   manchuria: Ring[];
 };
 
-export const W = 1920, H = 1080;          // design frame (rendered at --scale=2 for 4K)
+// design frame (rendered at --scale=2 for 4K). `let` so the vertical Shorts entry (src/russia/shorts/) can call
+// setFrame(1080, 1920) before anything renders; the long video never calls it and keeps 1920 x 1080.
+export let W = 1920, H = 1080;
+export const setFrame = (w: number, h: number) => { W = w; H = h; };
 export const CW = 8400, CH = 3400;        // the board canvas (wide, so its side edges never show)
 export const PERSP = 1700;                // CSS perspective (px)
 
