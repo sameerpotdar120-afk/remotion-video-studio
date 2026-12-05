@@ -12,3 +12,5 @@ public/nauru/film/assets/null_a/
 public/nauru/film/assets/null_b/
 public/russia/shorts/vo/
 public/russia/shorts/audio/
+# Russia Shorts 4K renders carry the creator's VO; the repo is public
+exports/russia_short*_4k.mp4
