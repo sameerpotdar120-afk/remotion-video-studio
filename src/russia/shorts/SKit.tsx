@@ -29,6 +29,13 @@ export const ARC: Record<string, Arc> = {
   moscow_fire: { w: 1280, h: 913, credit: 'The fire of Moscow, 1812: A. F. Smirnov, 1813 (public domain)' },
   retreat: { w: 960, h: 732, credit: "Napoleon's retreat from Moscow: A. Northen, 1851 (public domain)" },
   neman_crop: { w: 1760, h: 1280, credit: 'Crossing the Neman, 1812: engraving by C. Beyer (CC0)' },
+  // Short 3 (Tsushima)
+  nicholas2: { w: 1920, h: 2927, face: [0.485, 0.175, 0.17], cut: true, credit: 'Nicholas II: Boissonnas & Eggler, 1909 (public domain)' },
+  togo: { w: 1280, h: 1790, face: [0.55, 0.2, 0.2], cut: true, credit: 'Admiral Tōgō Heihachirō, archive photo (public domain)' },
+  dogger_bank: { w: 500, h: 321, credit: 'The Dogger Bank incident, 1904: Valentine postcard (public domain)' },
+  port_arthur: { w: 960, h: 643, credit: 'Port Arthur, March 1904: W. L. Wyllie (public domain)' },
+  mikasa: { w: 1920, h: 1158, credit: 'The battleship Mikasa, February 1905 (public domain)' },
+  tsushima_print: { w: 330, h: 345, credit: 'The Battle of Tsushima: Nakamura Fusetsu, 1905 (public domain)' },
 };
 export const ARCH = (n: string) => `russia/shorts/archive/${n}.jpg`;
 export const CUT = (n: string) => `russia/shorts/cut/${n}.png`;
