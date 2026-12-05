@@ -95,8 +95,117 @@ const Thumb3: React.FC = () => {
   );
 };
 
+/* ---- A/B set (5 Dec): bright daylight colour, the way the Hindi history outliers look ---- */
+const COLOUR = 'saturate(1.35) contrast(1.12) brightness(1.08)';
+
+/** Imperial-era tricolour (white, blue, red), drawn in code, with a slight wave */
+const Flag: React.FC<{ w: number }> = ({ w }) => {
+  const h = w * 0.62;
+  return (
+    <svg width={w} height={h} viewBox="0 0 100 62" style={{ filter: 'drop-shadow(0 6px 14px rgba(0,0,0,0.55))' }}>
+      <defs>
+        <linearGradient id="fsh" x1="0" x2="1"><stop offset="0" stopColor="#000" stopOpacity="0.18" /><stop offset="0.35" stopColor="#fff" stopOpacity="0.16" /><stop offset="0.7" stopColor="#000" stopOpacity="0.14" /><stop offset="1" stopColor="#fff" stopOpacity="0.1" /></linearGradient>
+        <clipPath id="fcl"><path d="M0 4 Q25 0 50 4 T100 4 V58 Q75 62 50 58 T0 58 Z" /></clipPath>
+      </defs>
+      <g clipPath="url(#fcl)">
+        <rect x="0" y="0" width="100" height="21" fill="#fff" />
+        <rect x="0" y="21" width="100" height="20" fill="#1C3FAA" />
+        <rect x="0" y="41" width="100" height="21" fill="#D52B1E" />
+        <rect x="0" y="0" width="100" height="62" fill="url(#fsh)" />
+      </g>
+    </svg>
+  );
+};
+
+/** A: the series look. "रूस" huge, flag, 1613–1917, Nicholas II, the red empire, Moscow burning */
+const ThumbA: React.FC = () => {
+  useFonts();
+  const c = cam(K(0, 88.0, 52.0, 9800, 14));
+  const fills: FillSpec[] = [
+    { rings: GEO.russia1914, col: '#E0182D', o: 1, line: 2.4, lw: 4 },
+    { rings: GEO.india, col: COL.india, o: 1, line: 1.6 },
+  ];
+  const h = 1000, asp = ASP('03');
+  return (
+    <AbsoluteFill style={{ background: '#0d1117' }}>
+      <MapBoard c={c} fills={fills} tone={COLOUR} />
+      {/* Moscow burning, top right, melting into the map */}
+      <Img src={staticFile('russia/fx/thumb_src_moscow.jpg')} style={{ position: 'absolute', right: -40, top: -40, width: 1150, height: 650, objectFit: 'cover', filter: 'contrast(1.1) saturate(1.25) brightness(1.05)',
+        WebkitMaskImage: 'radial-gradient(ellipse 70% 75% at 70% 30%, #000 40%, transparent 78%)', maskImage: 'radial-gradient(ellipse 70% 75% at 70% 30%, #000 40%, transparent 78%)' }} />
+      <AbsoluteFill style={{ background: 'linear-gradient(90deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 40%)' }} />
+      <Vignette v={0.35} />
+      <Img src={staticFile(IMG('03'))} style={{ position: 'absolute', left: -30, bottom: 0, height: h, width: h * asp, objectFit: 'contain',
+        WebkitMaskImage: 'linear-gradient(180deg, #000 82%, transparent 100%)', maskImage: 'linear-gradient(180deg, #000 82%, transparent 100%)',
+        filter: 'contrast(1.1) saturate(1.1) brightness(1.05) drop-shadow(0 0 36px rgba(0,0,0,0.85))' }} />
+      <div style={{ position: 'absolute', right: 80, top: 330, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 36 }}>
+          <Big size={330} col="#fff" glow="rgba(0,0,0,0.85)">रूस</Big>
+          <Flag w={230} />
+        </div>
+        <div style={{ marginTop: 6 }}><Big size={150} col={COL.gold} font={NUM} glow="rgba(0,0,0,0.85)">1613–1917</Big></div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/** B: the map is the subject. The 1914 empire fills the frame in red, India below, the question in a yellow band */
+const ThumbB: React.FC = () => {
+  useFonts();
+  const c = cam(K(0, 82.0, 46.0, 7600, 0));
+  const fills: FillSpec[] = [
+    { rings: GEO.russia1914, col: '#E0182D', o: 1, line: 2.6, lw: 5 },
+    { rings: GEO.india, col: COL.india, o: 1, line: 2, lw: 4 },
+  ];
+  const ru = projLL(c, 80, 55.5), ind = projLL(c, 78.8, 22.5);
+  return (
+    <AbsoluteFill style={{ background: '#0d1117' }}>
+      <MapBoard c={c} fills={fills} tone={COLOUR} />
+      <Vignette v={0.3} />
+      <div style={{ position: 'absolute', left: ru.x, top: ru.y, transform: 'translate(-50%,-50%)' }}>
+        <Big size={120} col="#fff" font={EN}>RUSSIA <span style={{ color: COL.gold }}>1914</span></Big>
+      </div>
+      <div style={{ position: 'absolute', left: ind.x, top: ind.y, transform: 'translate(-50%,-50%)' }}>
+        <Big size={96} col="#fff">भारत</Big>
+      </div>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 210, background: '#FFD400', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 8px 30px rgba(0,0,0,0.45)' }}>
+        <div style={{ fontFamily: HI, fontWeight: 800, fontSize: 150, lineHeight: 1, color: '#C8101E', whiteSpace: 'nowrap' }}>रूस इतना बड़ा कैसे बना?</div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/** C: the India hook in daylight. The riders, the 1801 route ending on India, "1801 · निशाना?" */
+const ThumbC: React.FC = () => {
+  useFonts();
+  const c = cam(K(0, 56.0, 41.0, 8000, 18));
+  const fills: FillSpec[] = [
+    { rings: GEO.russia1801, col: '#E0182D', o: 0.95, line: 2, lw: 4 },
+    { rings: GEO.india, col: COL.india, o: 1, line: 2.4, lw: 5 },
+  ];
+  const lines: LineSpec[] = [{ ring: PLAN, f: 1, col: COL.gold, w: 16, dash: '26 16', head: true, glow: true, o: 1 }];
+  const ind = projLL(c, 78.5, 22.5);
+  return (
+    <AbsoluteFill style={{ background: '#0d1117' }}>
+      <MapBoard c={c} fills={fills} lines={lines} tone={COLOUR} />
+      <Img src={staticFile('russia/fx/thumb_src_cossacks.jpg')} style={{ position: 'absolute', left: -420, top: 0, width: 1920, height: 1080, objectFit: 'cover',
+        WebkitMaskImage: 'linear-gradient(90deg, #000 0%, #000 44%, transparent 56%)', maskImage: 'linear-gradient(90deg, #000 0%, #000 44%, transparent 56%)', filter: 'contrast(1.12) saturate(1.2) brightness(1.12)' }} />
+      <Vignette v={0.35} />
+      <div style={{ position: 'absolute', left: ind.x - 280, top: ind.y - 280, width: 560, height: 560, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,170,60,0.55), rgba(255,170,60,0) 70%)', mixBlendMode: 'screen' }} />
+      <div style={{ position: 'absolute', right: 70, top: 50, textAlign: 'right' }}>
+        <Big size={260} col={COL.gold} font={NUM}>1801</Big>
+      </div>
+      <div style={{ position: 'absolute', left: 60, bottom: 60 }}>
+        <Big size={200} col="#fff">निशाना<span style={{ color: '#FF2A3D' }}>?</span></Big>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 const Root: React.FC = () => (
   <>
+    <Composition id="RUThumbA" component={ThumbA} durationInFrames={1} fps={30} width={1920} height={1080} />
+    <Composition id="RUThumbB" component={ThumbB} durationInFrames={1} fps={30} width={1920} height={1080} />
+    <Composition id="RUThumbC" component={ThumbC} durationInFrames={1} fps={30} width={1920} height={1080} />
     <Composition id="RUThumb1" component={Thumb1} durationInFrames={1} fps={30} width={1920} height={1080} />
     <Composition id="RUThumb2" component={Thumb2} durationInFrames={1} fps={30} width={1920} height={1080} />
     <Composition id="RUThumb3" component={Thumb3} durationInFrames={1} fps={30} width={1920} height={1080} />

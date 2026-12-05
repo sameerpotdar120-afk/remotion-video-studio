@@ -2,30 +2,37 @@
 
 **File:** the creator's joined file of the 86 scene renders, 3840×2160, 30 fps, 29:00.7, VO + SFX only (no music),
 Hindi on-screen text burned in.
-**Thumbnail:** `russia_thumb1.jpg` (1280×720) and `russia_thumb1_4k.jpg` (3840×2160). Text: "1801 · निशाना?"
-Backup thumbnails for YouTube's "Test & compare": `russia_thumb2.jpg` ("1917 · सिर्फ़ 8 दिन", Nicholas II on the 1914
-empire) and `russia_thumb3.jpg` ("1812 · मॉस्को जला", Moscow burning); each has a `_4k.jpg` copy. Built in code from
-the video's own map and images: `src/russia/cover.tsx`.
+**Thumbnails for A/B testing** (bright daylight colour, built from what the Hindi history outliers share; each has a
+`_4k.jpg` copy, 3840×2160; upload the 1280×720 ones, all under 2 MB). Built in code from the video's own map and
+images: `src/russia/cover.tsx` (`RUThumbA/B/C`).
+- `russia_ab_a.jpg`: "रूस" with the flag, "1613–1917", Nicholas II, the 1914 empire in red, Moscow burning.
+- `russia_ab_b.jpg`: the 1914 empire filling the frame in red, India in saffron, "रूस इतना बड़ा कैसे बना?" in a yellow band.
+- `russia_ab_c.jpg`: the Cossack, the 1801 route ending on India, "1801 · निशाना?"
+The first set (`russia_thumb1/2/3.jpg`, dark documentary look) stays in `exports/` as spares.
 
-## Title (YouTube)
+## Title (YouTube): 3 for A/B testing
 
+Each title goes with its own thumbnail, and no pair repeats a word:
 ```
-Russia ने भारत पर 22,000 Cossacks भेजे थे | Russian Empire
+A  Russian Empire: 300 साल की पूरी कहानी, 29 मिनट में
+B  दुनिया की 1/6 ज़मीन पर एक राजा | Russian Empire in Hindi
+C  Russia ने भारत पर 22,000 Cossacks भेजे थे | Russian Empire
 ```
-Backups:
-```
-300 साल का Russian Empire कैसे गिरा? | Romanov Dynasty
-जिस रात Napoleon पहुँचा, उसी रात आग लगी | Russian Empire
-```
-title.py: 98/100, 58 characters (main); 98/100, 54 characters (backup 1, with thumbnail 2); 80/100, 56 characters
-(backup 2, with thumbnail 3: the checker wants a number, the name Napoleon carries it). The title carries the 22,000
-Cossacks, the thumbnail asks where they were going, so the two never repeat each other. The checker can't read
-Devanagari for repeats, so each title and thumbnail pair was compared by hand: no shared word.
+title.py: A 98/100, 50 characters; B 98/100, 56 characters; C 98/100, 58 characters. If your Studio's "Test & compare"
+only tests thumbnails, keep title A (it doesn't repeat any of the three thumbnails) and test all three thumbnails
+under it. The checker can't read Devanagari for repeats, so the pairs were compared by hand.
+
+Why this set (yt-viral, 5 Dec: last 40 uploads of 18 history channels, each video against its channel's median):
+the Hindi "whole history of Russia" videos were the biggest outliers (Honestly Speaking 875×, PAGES OF PAST 667×,
+Spirit Of Sense 503×, Shivram World Decode 181×). Their thumbnails share bright colour, the country's name as one huge
+Hindi word with its flag and a year span, or the country alone in solid red with a Hindi question. A follows the
+first look, B the second, C keeps our own India hook. The multiples are inflated (old hits on channels whose recent
+uploads get few views), but four channels topping out on the same topic is a real signal.
 
 ## Description
 
 ```
-Russia ने 1801 में भारत पर हमले के लिए क़रीब 22,000 Cossacks भेजे थे। ये Russian Empire की पूरी कहानी है, Hindi में, नक़्शे पर: एक ख़ाली गद्दी से शुरू होकर दुनिया के छठे हिस्से तक फैला Romanov राज, और फिर 1917 में सिर्फ़ 8 दिन में ख़त्म।
+Russia ने 1801 में भारत पर हमले के लिए क़रीब 22,000 Cossacks भेजे थे। ये Russian Empire (रूस का इतिहास) की पूरी कहानी है, Hindi में, नक़्शे पर: एक ख़ाली गद्दी से शुरू होकर दुनिया के छठे हिस्से तक फैला Romanov राज, और फिर 1917 में सिर्फ़ 8 दिन में ख़त्म।
 Peter the Great और समुंदर की तलाश, Catherine the Great और Black Sea, Napoleon और जलता हुआ Moscow, Crimean War, 1861 में Serfdom का अंत, Central Asia और भारत की सरहद तक The Great Game, Trans-Siberian Railway, Tsushima में 38 में से सिर्फ़ 3 जहाज़, 1905, पहला विश्वयुद्ध, और February Revolution। आख़िर में तीन सवालों के जवाब: Russia इतना बड़ा कैसे बना, इतने साल जीतता क्यों रहा, और 8 दिन में गिरा क्यों।
 
 0:00 22,000 Cossacks, Napoleon, 38 जहाज़, 8 दिन
@@ -56,7 +63,7 @@ YouTube needs 0:00 first, at least 3 chapters, each at least 10 s: all pass.
 ## Tags
 
 ```
-russian empire, russian empire in hindi, russia history in hindi, romanov dynasty, peter the great, catherine the great, napoleon moscow 1812, russia india 1801 cossacks, great game, crimean war, tsushima 1905, russian revolution 1917, february revolution, nicholas ii, null dynasty
+russian empire, russian empire in hindi, रूस का इतिहास, russia history in hindi, romanov dynasty, peter the great, catherine the great, napoleon moscow 1812, russia india 1801 cossacks, great game, crimean war, tsushima 1905, russian revolution 1917, february revolution, nicholas ii, null dynasty
 ```
 
 ## Hashtags
@@ -87,7 +94,8 @@ Turn on Instagram's "AI info" label.
 
 - YouTube "Altered or synthetic content": **Yes** (AI voice, AI illustrations of real people, AI video).
 - Made for kids: No. Category: Education. Language: Hindi.
-- Thumbnail: upload `russia_thumb1.jpg`. To test, add `russia_thumb2.jpg` and `russia_thumb3.jpg` in "Test & compare".
+- Thumbnails: upload `russia_ab_a.jpg`, `russia_ab_b.jpg` and `russia_ab_c.jpg` in "Test & compare" (with titles A, B, C
+  if title testing is offered).
 - End screen: the last 10 s (from 28:50) is the "1, 2 या 3?" comment ask. Put the end-screen cards on the right half so
   they don't cover the three cards in the middle.
 - Captions: upload Hindi subtitles if made; the auto-captions mishear the Russian names.
