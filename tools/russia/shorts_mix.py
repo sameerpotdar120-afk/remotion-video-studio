@@ -523,6 +523,142 @@ SHORTS = {
         ("hit", 119.00, 0, 0.6, -22, 0, 0.3, 120, None, 0.0, None),
         ("lowboom", 119.02, 0, 1.6, -25, 0, 0.8, 40, None, 0.0, None),
     ]),
+    5: dict(dur=138.4, cues=[
+        # frame 0: India's border with Afghanistan; Russia slides down
+        ("wind_gusty", 0.00, 0, 5.4, -33, 0.0, 1.0, 200, 6000, (-0.2, 0.2), None),
+        ("token_wood", 0.84, 0, 0.3, -27, 0, 0.1, 150, None, -0.2, None),
+        ("pencil", 1.98, 0, 0.9, -29, 0.02, 0.3, 300, None, 0.2, None),       # the border line draws
+        ("hit", 3.02, 0, 0.5, -24, 0, 0.2, 150, None, 0.0, None),            # Russia
+        ("rumble", 3.02, 0, 1.6, -29, 0.1, 0.7, 40, None, 0.0, None),
+        ("hit", 4.36, 0, 0.4, -27, 0, 0.2, 150, None, 0.0, None),            # 1895
+        # ये देखो: dive to the Wakhan
+        ("cloth_whoosh", 5.10, 0.2, 1.4, -28, 0.05, 0.5, 250, None, (0.3, -0.3), None),
+        ("wind_arctic", 6.20, 0, 6.0, -34, 0.6, 1.2, 200, 5000, (-0.3, 0.3), None),
+        ("pencil", 7.86, 0, 1.5, -30, 0.02, 0.4, 300, None, (-0.3, 0.3), None),   # the finger draws east
+        ("hit", 11.26, 0, 0.4, -27, 0, 0.2, 150, None, 0.0, None),           # Wakhan
+        ("token_wood", 13.37, 0, 0.3, -27, 0, 0.1, 150, None, -0.2, None),   # Tajikistan
+        ("token_wood", 14.61, 0, 0.3, -27, 0, 0.1, 150, None, 0.3, None),    # China
+        ("token_wood", 19.38, 0, 0.3, -26, 0, 0.1, 150, None, 0.0, None),    # भारत
+        # two empires, never touching
+        ("cloth_whoosh", 22.80, 0.3, 1.3, -30, 0.05, 0.5, 250, None, (-0.2, 0.2), None),
+        ("hit", 23.90, 0, 0.4, -27, 0, 0.2, 150, None, 0.0, None),
+        ("token_wood", 25.88, 0, 0.3, -27, 0, 0.1, 150, None, -0.2, None),
+        ("token_wood", 26.40, 0, 0.3, -27, 0, 0.1, 150, None, 0.2, None),
+        ("token_wood", 28.70, 0, 0.3, -25, 0, 0.1, 150, None, -0.1, None),   # they stop
+        ("token_wood", 28.75, 0, 0.3, -26, 0, 0.1, 150, None, 0.1, None),
+        # the 1800s: Russia moves south; Tashkent, Samarkand, Bukhara, Khiva
+        ("cloth_whoosh", 29.80, 0.3, 1.3, -29, 0.05, 0.5, 250, None, (0.3, -0.3), None),
+        ("lowboom", 29.84, 0, 1.4, -28, 0, 0.7, 40, None, 0.0, None),
+        ("army_gear", 32.20, 0, 2.3, -30, 0.2, 0.6, 200, None, 0.0, None),
+        ("steps_loop", 32.20, 0, 2.3, -33, 0.2, 0.6, 150, None, 0.0, None),
+        ("hit", 34.44, 0, 0.35, -28, 0, 0.15, 150, None, 0.3, None),
+        ("hit", 35.26, 0, 0.35, -28, 0, 0.15, 150, None, 0.1, None),
+        ("hit", 36.16, 0, 0.35, -28, 0, 0.15, 150, None, -0.1, None),
+        ("hit", 37.02, 0, 0.35, -28, 0, 0.15, 150, None, -0.3, None),
+        ("cloth_whoosh", 37.80, 0.2, 1.0, -30, 0.05, 0.4, 250, None, (-0.2, 0.2), None),   # the photo stands up
+        ("crowd_murmur", 38.10, 6, 3.0, -37, 0.4, 0.6, 300, 5000, 0.0, None),               # Samarkand street
+        ("hit", 39.66, 0, 0.4, -27, 0, 0.2, 150, None, 0.0, None),
+        # British India; London's fear; the target
+        ("cloth_whoosh", 41.20, 0.3, 1.3, -30, 0.05, 0.5, 250, None, (0.3, -0.3), None),
+        ("token_wood", 43.58, 0, 0.3, -27, 0, 0.1, 150, None, 0.0, None),
+        ("ratchet", 46.00, 0, 1.4, -33, 0.05, 0.3, 300, None, 0.0, None),     # the gauge climbs
+        ("pencil", 46.36, 0, 1.1, -30, 0.02, 0.3, 300, None, (-0.3, 0.3), None),
+        ("hit", 47.64, 0, 0.5, -24, 0, 0.2, 150, None, 0.0, None),
+        ("lowboom", 47.66, 0, 1.4, -28, 0, 0.7, 40, None, 0.0, None),
+        # 1801: Paul's Cossacks (Short 1)
+        ("hit", 50.00, 0, 0.4, -28, 0, 0.2, 150, None, 0.0, None),
+        ("hit", 51.12, 0, 0.5, -24, 0, 0.2, 150, None, 0.0, None),
+        ("pencil", 51.20, 0, 2.2, -31, 0.05, 0.4, 300, None, (-0.3, 0.3), None),
+        ("token_wood", 52.50, 0, 0.3, -27, 0, 0.1, 150, None, 0.0, None),
+        ("cloth_whoosh", 53.40, 0.2, 1.2, -29, 0.05, 0.4, 250, None, (-0.3, 0.3), None),
+        ("trot", 53.70, 0, 3.8, -27, 0.2, 0.6, 120, None, (-0.2, 0.2), None),
+        ("gallop_sand", 53.80, 0, 3.6, -29, 0.2, 0.6, 120, None, (0.2, -0.2), None),
+        ("snort_a", 54.20, 0, 0.8, -29, 0, 0.3, 200, None, -0.3, None),
+        ("wind_arctic", 53.70, 0, 3.8, -34, 0.3, 0.6, 200, 6000, (-0.3, 0.3), None),
+        ("hit", 54.66, 0, 0.5, -23, 0, 0.2, 120, None, 0.0, None),           # 22,000
+        ("whinny", 56.30, 0, 1.2, -31, 0, 0.5, 200, None, 0.3, None),
+        ("cloth_whoosh", 57.20, 0.3, 1.2, -29, 0.05, 0.4, 250, None, (0.3, -0.3), None),
+        # The Great Game: the rope; spies, maps, disguise
+        ("token_wood", 57.60, 0, 0.3, -27, 0, 0.1, 150, None, -0.3, None),
+        ("token_wood", 58.10, 0, 0.3, -27, 0, 0.1, 150, None, 0.3, None),
+        ("leather", 59.84, 0, 1.6, -29, 0.05, 0.5, 200, None, (-0.2, 0.2), None),   # the rope pulls
+        ("hit", 60.64, 0, 0.6, -23, 0, 0.3, 120, None, 0.0, None),
+        ("lowboom", 60.66, 0, 1.6, -26, 0, 0.8, 40, None, 0.0, None),
+        ("token_wood", 62.30, 0, 0.3, -27, 0, 0.1, 150, None, -0.3, None),
+        ("token_wood", 63.24, 0, 0.3, -27, 0, 0.1, 150, None, 0.0, None),
+        ("token_wood", 64.18, 0, 0.3, -27, 0, 0.1, 150, None, 0.3, None),
+        ("cloth_whoosh", 65.70, 0.2, 0.9, -31, 0.05, 0.3, 250, None, (-0.2, 0.2), None),
+        # Nain Singh Rawat, Kumaon
+        ("cloth_whoosh", 67.20, 0.3, 1.3, -30, 0.05, 0.5, 250, None, (0.3, -0.3), None),
+        ("token_wood", 68.80, 0, 0.3, -27, 0, 0.1, 150, None, -0.2, None),
+        ("cloth_whoosh", 69.50, 0.2, 1.0, -29, 0.05, 0.4, 250, None, (-0.2, 0.2), None),   # the photo stands up
+        ("page_flip", 69.70, 0, 0.7, -28, 0, 0.2, 200, None, 0.0, None),
+        ("wind_gusty", 71.60, 2, 5.4, -34, 0.4, 0.8, 200, 5000, (-0.3, 0.3), None),        # into Tibet
+        ("snow_steps", 71.72, 0, 1.7, -31, 0.1, 0.4, 150, None, 0.0, None),
+        ("tick", 73.50, 0, 0.2, -29, 0, 0.05, 300, None, -0.1, None),       # the beads
+        ("tick", 73.95, 0, 0.2, -29, 0, 0.05, 300, None, 0.0, None),
+        ("tick", 74.40, 0, 0.2, -29, 0, 0.05, 300, None, 0.1, None),
+        ("tick", 74.85, 0, 0.2, -29, 0, 0.05, 300, None, 0.0, None),
+        ("tick", 75.30, 0, 0.2, -29, 0, 0.05, 300, None, -0.1, None),
+        ("steps_loop", 73.30, 0, 2.4, -33, 0.2, 0.5, 150, None, 0.0, None),
+        ("page_flip", 75.60, 0, 0.7, -27, 0, 0.2, 200, None, 0.0, None),    # the map
+        ("pencil", 76.00, 0, 0.9, -31, 0.02, 0.3, 300, None, 0.2, None),
+        # 1885: Panjdeh
+        ("hit", 77.06, 0, 0.5, -24, 0, 0.2, 150, None, 0.0, None),
+        ("lowboom", 77.08, 0, 1.4, -28, 0, 0.7, 40, None, 0.0, None),
+        ("cloth_whoosh", 78.40, 0.3, 1.3, -30, 0.05, 0.5, 250, None, (0.3, -0.3), None),
+        ("token_wood", 80.02, 0, 0.3, -27, 0, 0.1, 150, None, 0.0, None),
+        ("rifle_volley", 81.16, 0, 1.2, -29, 0, 0.5, 150, None, -0.2, None),
+        ("gun_distant", 81.50, 0, 1.4, -29, 0, 0.6, 60, None, 0.3, None),
+        ("rifle_volley", 81.90, 0, 1.0, -31, 0, 0.4, 150, None, 0.1, None),
+        ("explosion", 82.20, 0, 1.4, -31, 0, 0.7, 40, None, -0.2, None),
+        ("hit", 83.40, 0, 0.4, -27, 0, 0.2, 150, None, 0.0, None),
+        ("token_wood", 84.70, 0, 0.3, -27, 0, 0.1, 150, None, 0.0, None),
+        ("hit", 85.20, 0, 0.5, -24, 0, 0.2, 150, None, 0.0, None),           # the "!"
+        ("army_gear", 85.58, 0, 1.5, -31, 0.1, 0.5, 200, None, 0.0, None),
+        ("bell_toll", 85.60, 0, 1.6, -33, 0, 0.8, 150, None, 0.2, None),
+        ("cloth_whoosh", 87.10, 0.2, 0.9, -31, 0.05, 0.3, 250, None, (0.2, -0.2), None),
+        # 1895: the Pamirs, the agreement
+        ("hit", 89.70, 0, 0.5, -24, 0, 0.2, 150, None, 0.0, None),
+        ("lowboom", 89.72, 0, 1.4, -28, 0, 0.7, 40, None, 0.0, None),
+        ("cloth_whoosh", 89.90, 0.3, 1.5, -29, 0.05, 0.5, 250, None, (-0.3, 0.3), None),
+        ("wind_arctic", 90.60, 0, 4.4, -32, 0.5, 0.9, 200, 5000, (-0.3, 0.3), None),
+        ("page_flip", 93.18, 0, 0.7, -26, 0, 0.2, 200, None, 0.0, None),
+        ("pencil", 93.60, 0, 0.9, -30, 0.02, 0.3, 300, None, 0.2, None),     # signed
+        # the river, north and south; the strip; about 15 km
+        ("pencil", 94.62, 0, 1.2, -30, 0.02, 0.4, 300, None, (-0.3, 0.3), None),
+        ("token_wood", 96.40, 0, 0.3, -27, 0, 0.1, 150, None, 0.0, None),
+        ("token_wood", 97.06, 0, 0.3, -27, 0, 0.1, 150, None, 0.0, None),
+        ("pencil", 100.44, 0, 1.0, -30, 0.02, 0.3, 300, None, (-0.2, 0.2), None),
+        ("cloth_whoosh", 101.80, 0.3, 1.3, -30, 0.05, 0.5, 250, None, (0.3, -0.3), None),
+        ("ratchet", 103.34, 0, 0.6, -30, 0.02, 0.2, 300, None, 0.0, None),   # the caliper
+        ("hit", 105.32, 0, 0.5, -24, 0, 0.2, 150, None, 0.0, None),          # बफ़र
+        ("token_wood", 106.69, 0, 0.3, -27, 0, 0.1, 150, None, -0.1, None),
+        ("token_wood", 107.87, 0, 0.3, -27, 0, 0.1, 150, None, 0.1, None),
+        ("hit", 109.43, 0, 0.4, -28, 0, 0.2, 150, None, 0.0, None),
+        # 1917, 1947
+        ("cloth_whoosh", 110.50, 0.3, 1.5, -30, 0.05, 0.5, 250, None, (-0.3, 0.3), None),
+        ("hit", 112.73, 0, 0.5, -24, 0, 0.2, 150, None, 0.0, None),
+        ("subdrop", 112.75, 0, 1.4, -27, 0, 0.7, 30, None, 0.0, None),
+        ("hit", 115.07, 0, 0.5, -24, 0, 0.2, 150, None, 0.0, None),
+        ("subdrop", 115.09, 0, 1.4, -27, 0, 0.7, 30, None, 0.0, None),
+        # today: the Wakhan, the border on India's map
+        ("cloth_whoosh", 117.80, 0.2, 1.2, -29, 0.05, 0.4, 250, None, (0.3, -0.3), None),
+        ("wind_gusty", 118.00, 4, 2.4, -31, 0.3, 0.6, 200, 6000, (-0.2, 0.2), None),
+        ("snort_b", 118.60, 0, 0.8, -32, 0, 0.3, 200, None, -0.3, None),     # the horses in the photo
+        ("cloth_whoosh", 120.00, 0.2, 1.1, -30, 0.05, 0.4, 250, None, (-0.3, 0.3), None),
+        ("pencil", 121.20, 0, 0.8, -30, 0.02, 0.3, 300, None, 0.2, None),
+        ("token_wood", 122.47, 0, 0.3, -27, 0, 0.1, 150, None, 0.0, None),
+        ("rumble", 124.60, 0, 1.5, -30, 0.1, 0.6, 40, None, 0.0, None),      # Russia came this close
+        # the CTA: the long video
+        ("cloth_whoosh", 125.80, 0.2, 1.2, -28, 0.05, 0.4, 250, None, (-0.2, 0.2), None),
+        ("page_flip", 126.00, 0, 0.7, -27, 0, 0.2, 200, None, 0.0, None),
+        ("token_wood", 126.07, 0, 0.3, -27, 0, 0.1, 150, None, -0.3, None),
+        ("token_wood", 128.15, 0, 0.3, -27, 0, 0.1, 150, None, 0.3, None),
+        ("cloth_whoosh", 134.20, 0.3, 0.8, -30, 0.05, 0.3, 250, None, (0.3, -0.4), None),
+        ("hit", 136.60, 0, 0.6, -22, 0, 0.3, 120, None, 0.0, None),
+        ("lowboom", 136.62, 0, 1.6, -25, 0, 0.8, 40, None, 0.0, None),
+    ]),
 }
 
 

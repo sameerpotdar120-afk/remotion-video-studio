@@ -39,6 +39,12 @@ export const ARC: Record<string, Arc> = {
   soldiers_1917: { w: 500, h: 347, credit: "Soldiers' demonstration, Petrograd, February 1917 (public domain)" },
   abdication: { w: 1280, h: 1613, credit: 'Nicholas II: the abdication manifesto, March 1917 (public domain)' },
   michael: { w: 960, h: 1405, face: [0.49, 0.22, 0.13], credit: 'Grand Duke Michael Alexandrovich, 1906 (public domain)' },
+  // Short 5 (the Wakhan)
+  samarkand: { w: 1920, h: 1690, credit: 'Samarkand: S. Prokudin-Gorskii, 1905–1915, Library of Congress (public domain)' },
+  nain_singh: { w: 1920, h: 2682, credit: 'Nain Singh (centre) and Kishan Singh: archive photo, BnF (public domain)' },
+  nain_map: { w: 1920, h: 1326, credit: "Nain Singh's route through Tibet: H. Trotter, 1877 (public domain)" },
+  wakhan: { w: 1920, h: 1440, credit: 'The Wakhan Corridor, 2019: Benoît Vicart (CC0)' },
+  wakhan2: { w: 1920, h: 1440, credit: 'Sarhad-e-Broghil, Wakhan, 2019: Benoît Vicart (CC0)' },
 };
 export const ARCH = (n: string) => `russia/shorts/archive/${n}.jpg`;
 export const CUT = (n: string) => `russia/shorts/cut/${n}.png`;

@@ -9,6 +9,7 @@ without touching anything already there.
   Tajikistan, China (west), Pakistan (as India's official map shows it), Kyrgyzstan, Uzbekistan, Turkmenistan.
 - "wakhan": Afghanistan east of 71.45°E (the corridor from Ishkashim to the Chinese border).
 - "panj_line": the Afghanistan–Tajikistan border east of 69.5°E (the Panj and Pamir rivers: the 1895 line).
+- "ind_afg": the India–Afghanistan border on India's official map (the Wakhan's south edge, about 73.7–74.55°E).
 """
 import glob
 import json
@@ -60,8 +61,11 @@ def main() -> None:
     line = linemerge(line) if line.geom_type == "MultiLineString" else line
     parts = list(line.geoms) if hasattr(line, "geoms") else [line]
     geo["panj_line"] = [ml(p.simplify(0.003).coords) for p in parts if p.length > 0.05]
+    ia = af.boundary.intersection(C["India"].boundary.buffer(0.003))
+    ia = linemerge(ia) if ia.geom_type == "MultiLineString" else ia
+    geo["ind_afg"] = [ml(p.simplify(0.002).coords) for p in (list(ia.geoms) if hasattr(ia, "geoms") else [ia]) if p.length > 0.02]
     gj.write_text(json.dumps(geo, separators=(",", ":")))
-    print("layers:", [k for k in ("afghanistan", "tajikistan", "china_w", "pakistan", "wakhan", "panj_line")], len(geo["panj_line"]))
+    print("layers:", [k for k in ("afghanistan", "tajikistan", "china_w", "pakistan", "wakhan", "panj_line", "ind_afg")], len(geo["panj_line"]), len(geo["ind_afg"]))
 
 
 if __name__ == "__main__":

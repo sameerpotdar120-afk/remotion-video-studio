@@ -51,6 +51,17 @@ export const GEO = GEOJ as unknown as {
   retreat1915: Ring[];
   korea: Ring[];
   manchuria: Ring[];
+  // Short 5 (tools/russia/build_short5_maps.py)
+  afghanistan: Ring[];
+  tajikistan: Ring[];
+  china_w: Ring[];
+  pakistan: Ring[];
+  kyrgyzstan: Ring[];
+  uzbekistan: Ring[];
+  turkmenistan: Ring[];
+  wakhan: Ring[];
+  panj_line: Ring[];
+  ind_afg: Ring[];
 };
 
 // design frame (rendered at --scale=2 for 4K). `let` so the vertical Shorts entry (src/russia/shorts/) can call
