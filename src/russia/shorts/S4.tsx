@@ -196,7 +196,7 @@ export const S4: React.FC = () => {
       {t < 4.2 && (
         <>
           <Tok src={IMG('96')} asp={ASP('96')} x={W / 2} y={880} h={400} o={win(t, -1, 4.0, 0.1, 0.3)} pop={1} sink={clamp01((t - 3.08) / 0.8)} glow={0.6 * (1 - crack)} />
-          <svg width={600} height={460} viewBox="0 0 200 150" style={{ position: 'absolute', left: W / 2 - 300, top: 450, opacity: win(t, -1, 3.5, 0.1, 0.3) }}>
+          <svg width={600} height={460} viewBox="0 0 200 150" style={{ position: 'absolute', left: W / 2 - 300, top: 450, opacity: win(t, -1, 3.08, 0.1, 0.22) }}>
             {['M100 0 L92 40 L112 70 L88 104 L104 150', 'M92 40 L60 52 L40 30', 'M112 70 L150 80 L176 64', 'M88 104 L50 118 L18 140'].map((d, i) => (
               <path key={i} d={d} fill="none" stroke="#fff" strokeWidth={i ? 2.5 : 4} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - clamp01(crack * 1.6 - i * 0.15)} style={{ filter: 'drop-shadow(0 0 4px #000)' }} />
             ))}
