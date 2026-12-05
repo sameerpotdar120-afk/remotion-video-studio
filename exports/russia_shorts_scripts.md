@@ -1,8 +1,8 @@
 # Russian Empire: 5 Shorts, VO scripts (/yt-script, 5 Dec 2026)
 
 Five vertical Shorts (2:00–2:15) spun off the long video, built only from its assets (map, borders, GPT images, Veo
-clips, SFX). Each stands on its own, ends by pointing to the long video (link it with YouTube's "related video"), and
-its last line runs into its first (loop).
+clips, SFX). Each stands on its own and ends on one CTA: watch the full video on YouTube (link it with the Short's
+"related video"). No loop on this series (creator, 5 Dec).
 
 - **Length:** the long video's VO runs at about 167 words a minute (measured from `scene_words.json`), so each script
   is about 340–370 words, which gives roughly 2:00–2:15. The counts are under each VO.
@@ -20,7 +20,7 @@ its last line runs into its first (loop).
 **Hooks**
 1. `भारत पर हमले के लिए Russia ने 22,000 Cossacks भेजे थे।`: 33/100. The known thing (भारत) first, the twist by
    about 2.5 s, one claim. Formula: The Statistic.
-2. `भारत पर Russia का हमला, जो एक क़त्ल की वजह से रुक गया।`: 26/100. It opens a loop that only the ending closes.
+2. `भारत पर Russia का हमला, जो एक क़त्ल की वजह से रुक गया।`: 26/100. It opens a question that the story answers.
 
 **VO**
 ```
@@ -54,9 +54,7 @@ Paul जानता है, Britain की असली दौलत कहा�
 
 पर इसके बाद करीब सौ साल तक, London को एक ही डर सताता रहा: Russia का अगला निशाना भारत है। इसी डर से शुरू हुई The Great Game।
 
-वो कहानी, और Russia के तीन सौ साल का पूरा सफ़र, हमारी Russian Empire वाली video में है। link इसी video पर है।
-
-और ये सब इसलिए, क्योंकि एक बार, सच में,
+Russia भारत के दरवाज़े तक कैसे पहुँचा, और फिर तीन सौ साल का ये Empire सिर्फ़ आठ दिन में कैसे गिरा, पूरी कहानी YouTube पर हमारी Russian Empire वाली video में है। link इसी video पर है, जाकर पूरी देखो।
 ```
 
 **ON SCREEN**
@@ -79,10 +77,9 @@ Paul जानता है, Britain की असली दौलत कहा�
 - P14: the route fades into the desert and mountains. A "?" sits on India.
 - P15: the map pulls out to the whole of Asia, with the red empire edging south. "THE GREAT GAME" appears as kinetic
   type.
-- P16: the long video's thumbnail card with an arrow to the link.
-- P17: hard cut back to frame 0 (loop).
+- P16 (CTA): the long video's thumbnail card rises out of the map, with "पूरी video YouTube पर" and an arrow to the related-video link. Hold to the end on a final hit. No loop.
 
-Runtime: 369 words, about 2:13 at the long video's pace (167 words a minute; at 150 it would be 2:28).
+Runtime: 377 words, about 2:15 at the long video's pace (167 words a minute; at 150 it would be 2:31).
 
 ---
 
@@ -128,9 +125,7 @@ Napoleon, Kremlin में बैठकर Tsar Alexander को सुलह �
 
 Moscow जीतकर भी, Napoleon हार चुका था। और दो साल बाद, Russian सैनिक Paris की सड़कों पर थे।
 
-ये Russia की सबसे बड़ी जीतों में से एक थी। और फिर सौ साल बाद, वही Russia कैसे गिरा, पूरी कहानी हमारी Russian Empire वाली video में। link इसी video पर है।
-
-क्योंकि ये जीत शुरू हुई थी एक ख़ाली शहर से।
+ये Russia की सबसे बड़ी जीतों में से एक थी। पर सौ साल बाद, यही Russia सिर्फ़ आठ दिन में गिर गया। वो पूरी कहानी YouTube पर हमारी Russian Empire वाली video में है। link इसी video पर है, जाकर पूरी देखो।
 ```
 
 **ON SCREEN**
@@ -152,8 +147,7 @@ Moscow जीतकर भी, Napoleon हार चुका था। और 
 - P14: the retreat in snow (the long video's retreat shot). Cossack icons harass the column. The frost overlay comes in.
 - P15: the violet column shrinks icon by icon to a thin line at the Neman.
 - P16: a red arrow runs across Europe to Paris, "1814". Alexander I's "in Paris" card.
-- P17: the long video's thumbnail card with an arrow to the link.
-- P18: the empty city, then the fire (into frame 0, loop).
+- P17 (CTA): the 1914 empire dims ("8 दिन"), then the long video's thumbnail card, "पूरी video YouTube पर" and an arrow to the related-video link. Hold to the end. No loop.
 
 Runtime: 360 words, about 2:09 at the long video's pace (167 words a minute; at 150 it would be 2:24).
 
@@ -199,9 +193,7 @@ Britain और Japan दोस्त थे। तो British बंदरगा
 
 तीन सौ साल पुराने Romanov राज के गिरने की शुरुआत, यहीं से मानी जाती है। आख़िरी झटका आया बारह साल बाद।
 
-वो पूरी कहानी, हमारी Russian Empire वाली video में है। link इसी video पर है।
-
-और सब शुरू हुआ उस सफ़र से, जिसमें
+वो आख़िरी झटका, और Russia के तीन सौ साल का पूरा सफ़र, YouTube पर हमारी Russian Empire वाली video में है। link इसी video पर है, जाकर पूरी देखो।
 ```
 
 **ON SCREEN**
@@ -223,10 +215,9 @@ Britain और Japan दोस्त थे। तो British बंदरगा
   no portrait.
 - P14: the empire flickers. Factory icons go dark. A Duma building icon rises.
 - P15: "1613 – 1917". The crown medallion gets a crack, and "+12 साल" appears.
-- P16: the long video's thumbnail card with an arrow to the link.
-- P17: back to the 38 icons sailing (into frame 0, loop).
+- P16 (CTA): the long video's thumbnail card, "पूरी video YouTube पर" and an arrow to the related-video link. Hold to the end. No loop.
 
-Runtime: 349 words, about 2:05 at the long video's pace (167 words a minute; at 150 it would be 2:20).
+Runtime: 355 words, about 2:08 at the long video's pace (167 words a minute; at 150 it would be 2:22).
 
 ---
 
@@ -264,15 +255,13 @@ nineteen seventeen। Russia, पहले विश्व युद्ध म�
 
 अगले दिन, Michael ताज लेने से मना कर देता है।
 
-बस। sixteen thirteen से चला आ रहा Romanov राज, ख़त्म। कोई बड़ी लड़ाई नहीं। एक रुकी हुई train का डिब्बा।
+बस। sixteen thirteen से चला आ रहा Romanov राज, ख़त्म। कोई बड़ी लड़ाई नहीं। कोई दुश्मन फ़ौज नहीं। बस एक रुकी हुई train का डिब्बा।
 
 Russia में इसे February Revolution कहते हैं। क्योंकि उनके पुराने calendar में, तब फ़रवरी ही चल रही थी।
 
 जिस Empire ने Napoleon को हराया था, जो दुनिया के छठे हिस्से पर फैला था, वो आठ दिन में गिरा। पर क्यों? historians आज भी बहस करते हैं।
 
-हमने तीन वजहें, उनके सबूतों के साथ, हमारी Russian Empire वाली video में रखी हैं। link इसी video पर है। देखकर बताना, तुम्हारे हिसाब से सबसे बड़ी वजह कौन सी थी।
-
-क्योंकि ये सच है।
+हमने तीनों बड़ी वजहें, उनके सबूतों के साथ, YouTube पर हमारी Russian Empire वाली video में रखी हैं। link इसी video पर है, जाकर पूरी देखो।
 ```
 
 **ON SCREEN**
@@ -294,10 +283,9 @@ Russia में इसे February Revolution कहते हैं। क्�
 - P13: "1613 – 1917". The empire dims to dull red. A small train-car silhouette.
 - P14: a calendar card: "8–15 मार्च" with "23 फ़र. – 2 मार्च (पुराना calendar)" under it.
 - P15: Napoleon's card flashes, then the 1/6 pie, then a "?" medallion.
-- P16: three numbered cards (1, 2, 3) like the long video's ending, then its thumbnail card and an arrow to the link.
-- P17: hard cut to frame 0 (loop).
+- P16 (CTA): three numbered cards (1, 2, 3) like the long video's ending, then its thumbnail card, "पूरी video YouTube पर" and an arrow to the related-video link. Hold to the end. No loop.
 
-Runtime: 340 words, about 2:02 at the long video's pace (167 words a minute; at 150 it would be 2:16).
+Runtime: 336 words, about 2:01 at the long video's pace (167 words a minute; at 150 it would be 2:14).
 
 ---
 
@@ -341,9 +329,7 @@ Russia इस नदी के उत्तर में रहेगा। Brit
 
 पर ये पट्टी आज भी वहीं है। और भारत के official नक्शे में, यही भारत और Afghanistan की सरहद है।
 
-Russia कैसे भारत के इतने पास पहुँचा, वो पूरी कहानी हमारी Russian Empire वाली video में है। link इसी video पर है।
-
-और अगली बार कोई कहे कि भारत और Afghanistan पड़ोसी नहीं हैं, तो उसे बताना:
+Russia भारत के इतने पास कैसे पहुँचा, और फिर ये Empire सिर्फ़ आठ दिन में कैसे गिरा, पूरी कहानी YouTube पर हमारी Russian Empire वाली video में है। link इसी video पर है, जाकर पूरी देखो।
 ```
 
 **ON SCREEN**
@@ -367,10 +353,9 @@ Russia कैसे भारत के इतने पास पहुँच�
 - P13: "BUFFER" kinetic type sits across the strip.
 - P14: "1917": the red empire dims. "1947": the pink fades.
 - P15: today's map. India's official boundary, with the Wakhan contact line glowing.
-- P16: the long video's thumbnail card with an arrow to the link.
-- P17: back to frame 0 (loop: "…उसे बताना: भारत के नक्शे में…").
+- P16 (CTA): the empire's red edge stops at the Wakhan, then the long video's thumbnail card, "पूरी video YouTube पर" and an arrow to the related-video link. Hold to the end. No loop.
 
-Runtime: 372 words, about 2:14 at the long video's pace (167 words a minute; at 150 it would be 2:29).
+Runtime: 371 words, about 2:13 at the long video's pace (167 words a minute; at 150 it would be 2:28).
 
 ---
 
