@@ -57,8 +57,8 @@ const KEYS: CK[] = [
   K(19.4, 74.0, 36.45, 650, 32),
   K(22.0, 73.8, 36.7, 700, 32),
   K(23.6, 73.0, 37.6, 2300, 28),     // two empires
-  K(27.4, 73.0, 37.1, 950, 32),
-  K(29.8, 73.0, 37.05, 820, 32),
+  K(27.4, 73.0, 36.2, 950, 32),
+  K(29.8, 73.0, 36.15, 820, 32),
   K(31.0, 65.5, 43.5, 4200, 26),     // the 1800s: Russia moves south
   K(34.2, 65.0, 40.6, 1800, 28),     // Tashkent, Samarkand, Bukhara, Khiva
   K(37.8, 64.6, 40.4, 1750, 28),
@@ -194,9 +194,9 @@ export const S5: React.FC = () => {
   const eraO = win(t, 30.6, 41.4, 0.4, 0.5);
   const fills: FillSpec[] = [
     { rings: GEO.era['1856'], col: COL.russia, o: 0.42 * eraO, line: eraO },
-    { rings: GEO.era['1881'], col: COL.russia, o: 0.42 * eraO, line: eraO, wipe: { lon: 66.0, lat: 50.0, g: clamp01((t - 32.2) / 2.0), R: 1.4e6 } },
-    { rings: GEO.russia1914, col: dim > 0 && t < 120 ? GREY : COL.russia, o: 0.45 * ruO, line: ruO, wipe: { lon: 72.0, lat: 58.0, g: ruWipe, R: 2.6e6 } },
-    { rings: GEO.british_india1914, col: dim > 0 && t > 115 && t < 120 ? GREY : COL.eic, o: 0.42 * biO, line: biO, wipe: { lon: DELHI[0], lat: DELHI[1], g: biWipe, R: 2.4e6 } },
+    { rings: GEO.era['1881'], col: COL.russia, o: 0.42 * eraO, line: eraO, wipe: { lon: 66.0, lat: 50.0, g: clamp01((t - 32.2) / 2.0), R: 3.0e6 } },
+    { rings: GEO.russia1914, col: dim > 0 && t < 120 ? GREY : COL.russia, o: 0.45 * ruO, line: ruO, wipe: { lon: 70.0, lat: 55.0, g: ruWipe, R: 5.0e6 } },
+    { rings: GEO.british_india1914, col: dim > 0 && t > 115 && t < 120 ? GREY : COL.eic, o: 0.42 * biO, line: biO, wipe: { lon: DELHI[0], lat: DELHI[1], g: biWipe, R: 3.4e6 } },
     { rings: GEO.india, col: COL.india, o: 0.5 * indO, line: indO, lw: 4 },
     { rings: GEO.afghanistan, col: AFG, o: 0.4 * afgO, line: afgO },
     { rings: GEO.wakhan, col: WAK, o: (0.5 + 0.35 * flashW) * wakO, line: 0, wipe: { lon: 71.6, lat: 36.58, g: wakWipe, R: 4.2e5 } },
@@ -241,14 +241,14 @@ export const S5: React.FC = () => {
       {!covered && (() => { const top = projLL(c, c.x / 111319.49, 82).y; return top > -240 ? <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: Math.max(0, top) + 260, background: `linear-gradient(180deg, #0a0c0f 0%, #0a0c0f ${(Math.max(0, top) / (Math.max(0, top) + 260)) * 100}%, rgba(10,12,15,0) 100%)` }} /> : null; })()}
 
       {/* ------------------------------------------------ the hook: India's border with Afghanistan, made to keep Russia out */}
-      <MapLabel c={c} lon={79.0} lat={22.5} hi="भारत" en="INDIA · OFFICIAL MAP" size={86} o={win(t, -1, 4.9, 0.1, 0.4)} />
-      <MapLabel c={c} lon={65.6} lat={33.6} hi="Afghanistan" en="अफ़ग़ानिस्तान" size={60} o={win(t, 0.84, 5.0, 0.2, 0.4)} />
+      <MapLabel c={c} lon={78.5} lat={27.0} hi="भारत" en="INDIA · OFFICIAL MAP" size={86} o={win(t, -1, 1.35, 0.1, 0.3)} />
+      <MapLabel c={c} lon={65.6} lat={33.6} hi="Afghanistan" en="अफ़ग़ानिस्तान" size={60} o={win(t, 0.84, 4.0, 0.2, 0.25)} />
       {t > 1.9 && t < 5.4 && (() => { const p = projLL(c, 74.1, 36.92), k = clamp01((t - 1.98) / 0.6); return (
         <>
           {[0, 1].map((i) => { const q = clamp01(((t - 1.98 - i * 0.45) % 0.9) / 0.9); return <div key={i} style={{ position: 'absolute', left: p.x - 60, top: p.y - 60, width: 120, height: 120, borderRadius: 60, border: '5px solid #fff', opacity: (1 - q) * win(t, 1.98, 5.0, 0.1, 0.3), transform: `scale(${0.4 + 1.6 * q})` }} />; })}
           <div style={{ position: 'absolute', left: p.x + 40, top: p.y + 40, transform: `scale(${back(k)})`, transformOrigin: '0 0', opacity: win(t, 1.98, 5.0, 0.15, 0.3), padding: '6px 22px 2px', borderRadius: 12, background: '#fff', fontFamily: HI, fontWeight: 800, fontSize: 52, color: '#0b0d10', whiteSpace: 'nowrap' }}>यही सरहद</div>
         </>); })()}
-      <MapLabel c={c} lon={72.0} lat={43.5} hi="Russia" en="RUSSIAN EMPIRE" size={84} col="#ff8a96" o={win(t, 3.05, 5.0, 0.2, 0.4)} />
+      <MapLabel c={c} lon={72.0} lat={43.5} hi="Russia" en="RUSSIAN EMPIRE" size={84} col="#ff8a96" o={win(t, 3.05, 4.3, 0.2, 0.25)} />
       <Flash t={t} at={3.02} dur={0.3} col={COL.russia} max={0.25} />
       <Stamp t={t} at={4.36} out={5.1} text="1895" en="DRAWN BY TWO EMPIRES" y={300} size={150} col={COL.gold} box={false} rot={0} />
 
@@ -262,9 +262,9 @@ export const S5: React.FC = () => {
       {/* two empires that must never touch */}
       <Stamp t={t} at={23.9} out={25.4} text="जानबूझकर" en="ON PURPOSE" y={300} size={130} col={COL.gold} />
       <Knight x={kr.x} y={kr.y - bump} col={COL.russia} o={win(t, 25.88, 30.0, 0.25, 0.4)} s={1.3} />
-      <Knight x={kb.x} y={kb.y + 120 + bump} col={COL.eic} o={win(t, 26.4, 30.0, 0.25, 0.4)} s={1.3} flip />
+      <Knight x={kb.x} y={kb.y + 80 + bump} col={COL.eic} o={win(t, 26.4, 30.0, 0.25, 0.4)} s={1.3} flip />
       <MapLabel c={c} lon={70.2} lat={39.6} hi="Russia" size={64} col="#ff8a96" o={win(t, 25.9, 29.9, 0.3, 0.4)} />
-      <MapLabel c={c} lon={70.6} lat={34.6} hi="Britain" en="BRITISH INDIA" size={64} col="#ff9cc8" o={win(t, 26.4, 29.9, 0.3, 0.4)} />
+      <MapLabel c={c} lon={70.4} lat={35.3} hi="Britain" en="BRITISH INDIA" size={64} col="#ff9cc8" o={win(t, 26.4, 29.9, 0.3, 0.4)} />
       {t > 28.6 && t < 30.2 && (() => { const a = projLL(c, 73.0, 37.33), b = projLL(c, 73.0, 36.88), o = win(t, 28.7, 29.9, 0.15, 0.3); return (
         <svg width={W} height={H} style={{ position: 'absolute', inset: 0, opacity: o }}>
           <path d={`M${a.x + 120} ${a.y} H${a.x + 160} V${b.y} H${b.x + 120}`} fill="none" stroke="#fff" strokeWidth={5} />
@@ -273,7 +273,7 @@ export const S5: React.FC = () => {
 
       {/* ------------------------------------------------ the 1800s: Russia moves south */}
       <Stamp t={t} at={29.84} out={31.6} text="1800s" en="THE NINETEENTH CENTURY" y={300} size={170} col={COL.gold} box={false} rot={0} />
-      <MapLabel c={c} lon={62.0} lat={49.0} hi="Russian Empire" size={64} col="#ff8a96" o={win(t, 30.82, 33.9, 0.3, 0.4)} />
+      <MapLabel c={c} lon={65.0} lat={51.5} hi="Russian Empire" size={64} col="#ff8a96" o={win(t, 30.82, 33.9, 0.3, 0.4)} />
       <RouteTok c={c} ring={SOUTH} f={inOut(clamp01((t - 32.2) / 1.6))} src={IMG('66')} asp={ASP('66')} h={150} o={win(t, 32.2, 34.4, 0.25, 0.3)} />
       {CITIES.map(([lo, la, hi, en, yr, at], i) => { const o = win(t, at - 0.05, 41.2, 0.2, 0.4), k = clamp01((t - at) / 0.35), p = projLL(c, lo, la); return o > 0 ? (
         <React.Fragment key={i}>
@@ -352,11 +352,11 @@ export const S5: React.FC = () => {
 
       {/* ------------------------------------------------ 1885: Panjdeh */}
       <Stamp t={t} at={77.06} out={78.6} text="1885" en="PANJDEH" y={300} size={190} col={COL.gold} box={false} rot={0} />
-      <MapLabel c={c} lon={65.5} lat={34.2} hi="Afghanistan" size={60} o={win(t, 78.54, 80.2, 0.3, 0.3)} />
-      <Pin c={c} lon={PANJDEH[0]} lat={PANJDEH[1]} o={win(t, 80.02, 86.2, 0.3, 0.4)} hi="Panjdeh" en="पंजदेह" size={56} side="r" col={COL.gold} />
+      <MapLabel c={c} lon={64.2} lat={34.2} hi="Afghanistan" size={60} o={win(t, 78.54, 80.2, 0.3, 0.3)} />
+      <Pin c={c} lon={PANJDEH[0]} lat={PANJDEH[1]} o={win(t, 80.02, 85.0, 0.3, 0.3)} hi="Panjdeh" en="पंजदेह" size={56} side="r" col={COL.gold} />
       {!covered && t > 81.0 && t < 82.7 && Array.from({ length: 8 }, (_, i) => { const a = i * 2.4, r = 60 + (i % 3) * 40; return (
         <div key={i} style={{ position: 'absolute', left: pj.x + Math.cos(a) * r - 40, top: pj.y + Math.sin(a) * r * 0.6 - 40, width: 80, height: 80, borderRadius: 40, opacity: 1 - clamp01((t - 81.16 - i * 0.13) / 0.5), transform: `scale(${clamp01((t - 81.16 - i * 0.13) / 0.5) * 1.4})`, display: t - 81.16 - i * 0.13 > 0 ? 'block' : 'none', mixBlendMode: 'screen', background: 'radial-gradient(circle, rgba(255,255,240,1) 0%, rgba(255,190,80,0.95) 22%, rgba(230,90,30,0.6) 48%, transparent 100%)' }} />); })}
-      <Tag c={c} lon={PANJDEH[0] + 1.4} lat={PANJDEH[1] + 1.15} hi="Russia ने लिया" en="MARCH 1885" col={COL.russia} size={46} o={win(t, 83.4, 86.2, 0.2, 0.4)} k={clamp01((t - 83.4) / 0.35)} />
+      <Tag c={c} lon={PANJDEH[0] + 1.4} lat={PANJDEH[1] + 1.9} hi="Russia ने लिया" en="MARCH 1885" col={COL.russia} size={46} o={win(t, 83.4, 85.0, 0.2, 0.3)} k={clamp01((t - 83.4) / 0.35)} />
       <Badge2 x={W / 2} y={760} r={150} o={win(t, 84.7, 88.8, 0.2, 0.3)} k={clamp01((t - 84.7) / 0.35)} ring={COL.eic} label="Britain">
         <div style={{ position: 'relative' }}><UnionJack w={190} />
           <div style={{ position: 'absolute', right: -50, top: -70, width: 84, height: 84, borderRadius: 42, background: COL.russia, border: '4px solid #fff', fontFamily: NUM, fontSize: 66, lineHeight: '84px', textAlign: 'center', color: '#fff', opacity: 1 - clamp01((t - 87.1) / 0.4), transform: `scale(${back(clamp01((t - 85.2) / 0.3))})` }}>!</div>
@@ -367,13 +367,13 @@ export const S5: React.FC = () => {
 
       {/* ------------------------------------------------ 1895: the Pamirs */}
       <Stamp t={t} at={89.7} out={91.2} text="1895" en="THE PAMIR AGREEMENT" y={300} size={190} col={COL.gold} box={false} rot={0} />
-      <MapLabel c={c} lon={73.6} lat={38.1} hi="Pamir" en="पामीर के पहाड़" size={84} o={win(t, 91.06, 94.4, 0.3, 0.4)} />
+      <MapLabel c={c} lon={73.6} lat={38.1} hi="Pamir" en="पामीर के पहाड़" size={84} o={win(t, 91.06, 93.2, 0.3, 0.3)} />
       <Tok src={IMG('75')} asp={ASP('75')} x={W / 2} y={1080} h={330} o={win(t, 93.0, 94.7, 0.2, 0.3)} pop={clamp01((t - 93.18) / 0.4)} />
       <Plate x={W / 2} y={300} hi="Russia–Britain समझौता" en="ANGLO-RUSSIAN AGREEMENT · 1895" o={win(t, 93.18, 94.6, 0.25, 0.3)} bar={COL.gold} size={58} />
 
       {/* the river, north and south, and the strip between */}
       <MapLabel c={c} lon={72.35} lat={37.62} hi="Panj नदी" en="THE PANJ RIVER" size={50} col={RIVER} o={win(t, 94.9, 100.3, 0.3, 0.4)} />
-      <Tag c={c} lon={72.8} lat={38.35} hi="Russia" en="NORTH OF THE RIVER" col={COL.russia} size={56} o={win(t, 96.4, 105.2, 0.2, 0.4)} k={clamp01((t - 96.4) / 0.35)} />
+      <Tag c={c} lon={72.8} lat={38.8} hi="Russia" en="NORTH OF THE RIVER" col={COL.russia} size={56} o={win(t, 96.4, 103.0, 0.2, 0.3)} k={clamp01((t - 96.4) / 0.35)} />
       <Tag c={c} lon={73.3} lat={36.0} hi="Britain" en="SOUTH" col={COL.eic} size={56} o={win(t, 97.06, 105.2, 0.2, 0.4)} k={clamp01((t - 97.06) / 0.35)} />
       <Tag c={c} lon={73.6} lat={37.12} hi="Afghanistan" en="THE STRIP BETWEEN" col={WAK} size={46} o={win(t, 100.44, 102.6, 0.2, 0.4)} k={clamp01((t - 100.44) / 0.35)} />
       <Caliper a={projLL(c, ...NARROW[0])} b={projLL(c, ...NARROW[1])} k={inOut(clamp01((t - 103.34) / 0.6))} o={win(t, 103.2, 105.3, 0.15, 0.3)} />
@@ -392,7 +392,7 @@ export const S5: React.FC = () => {
       <ArcShot t={t} t0={118.0} t1={120.2} name="wakhan" enter="dive" exit="dive" ax={wk.x} ay={wk.y} from={[0.55, 0.5, 1.05]} to={[0.6, 0.5, 1.25]} />
       <Plate x={W / 2} y={1000} hi="Wakhan, आज" en="THE WAKHAN TODAY · PHOTO 2019" o={win(t, 118.3, 120.0, 0.3, 0.3)} bar={WAK} />
       <Tag c={c} lon={74.2} lat={36.3} hi="भारत–Afghanistan सरहद" en="ON INDIA'S OFFICIAL MAP" col={COL.india} size={48} o={win(t, 122.47, 125.8, 0.2, 0.4)} k={clamp01((t - 122.47) / 0.35)} />
-      <MapLabel c={c} lon={76.0} lat={34.6} hi="भारत" size={70} col={COL.india} o={win(t, 120.6, 125.8, 0.3, 0.4)} />
+      <MapLabel c={c} lon={76.0} lat={34.6} hi="भारत" size={70} o={win(t, 120.6, 122.3, 0.3, 0.3)} />
 
       <CTA t={t} t0={125.9} thumb="russia_ab_a.jpg" chips={[['भारत के पास', 126.07], ['8 दिन', 128.15]]} linkAt={134.29} endAt={136.6} />
 
