@@ -283,7 +283,7 @@ export const CTA: React.FC<{ t: number; t0: number; thumb: string; chips?: [stri
         </div>
       </div>
       {chips.length > 0 && (
-        <div style={{ position: 'absolute', left: 0, right: 0, top: 230, display: 'flex', justifyContent: 'center', gap: 24 }}>
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 268, display: 'flex', justifyContent: 'center', gap: 24 }}>
           {chips.map(([s, at]) => (
             <div key={s} style={{ padding: '8px 26px 4px', borderRadius: 14, background: 'rgba(12,14,18,0.88)', border: `3px solid ${COL.gold}`, fontFamily: HI, fontWeight: 800, fontSize: 56, color: COL.gold, opacity: chip(at), transform: `scale(${back(chip(at))})` }}>{s}</div>
           ))}
