@@ -22,6 +22,13 @@ export const ARC: Record<string, Arc> = {
   paul_murder: { w: 1920, h: 2806, credit: 'The killing of Paul I: J. Kuyper, via Wikimedia Commons, CC BY 4.0' },
   cossack_campaign: { w: 1280, h: 903, credit: 'Cossacks on campaign: K. Filippov, 1851 (public domain)' },
   don_cossack: { w: 1920, h: 2147, credit: 'Don Cossack, 1813: A. Orlovsky (CC0)' },
+  // Short 2 (1812)
+  napoleon_study: { w: 1920, h: 3181, credit: 'Napoleon in his study: J.-L. David, 1812, National Gallery of Art (public domain)' },
+  kutuzov: { w: 1920, h: 3318, credit: 'Kutuzov: G. Dawe, 1829 (public domain)' },
+  borodino: { w: 1920, h: 1544, credit: 'Borodino: L.-F. Lejeune, 1822 (public domain)' },
+  moscow_fire: { w: 1280, h: 913, credit: 'The fire of Moscow, 1812: A. F. Smirnov, 1813 (public domain)' },
+  retreat: { w: 960, h: 732, credit: "Napoleon's retreat from Moscow: A. Northen, 1851 (public domain)" },
+  neman_crop: { w: 1760, h: 1280, credit: 'Crossing the Neman, 1812: engraving by C. Beyer (CC0)' },
 };
 export const ARCH = (n: string) => `russia/shorts/archive/${n}.jpg`;
 export const CUT = (n: string) => `russia/shorts/cut/${n}.png`;
@@ -156,7 +163,7 @@ export const PopCard: React.FC<{ t: number; t0: number; t1: number; name: string
  * from `from` to `to` ([focus x, focus y, scale]); with a cut-out the figure sits in front of the blurred painting and
  * moves at its own speed (2.5D parallax), and the whole picture turns a little in 3D. */
 export const ArcShot: React.FC<{ t: number; t0: number; t1: number; name: string; from: [number, number, number]; to: [number, number, number]; enter?: Way; exit?: Way; ax?: number; ay?: number; tilt?: number;
-  cut?: boolean; yaw?: number; fx?: 'snow' | 'dust' | 'none'; fxAmt?: number; tone?: string; children?: React.ReactNode }> = ({
+  cut?: boolean; yaw?: number; fx?: 'snow' | 'dust' | 'embers' | 'none'; fxAmt?: number; tone?: string; children?: React.ReactNode }> = ({
   t, t0, t1, name, from, to, enter = 'popup', exit = 'fold', ax = W / 2, ay = H / 2, tilt = 34, cut = false, yaw = 4, fx = 'none', fxAmt = 1, tone = GRADE, children }) => {
   const fr = frameT(t, t0, t1, enter, exit, ax, ay, tilt);
   if (!fr.on) return null;
@@ -211,8 +218,19 @@ export const VClip: React.FC<{ t: number; t0: number; t1: number; src: string; f
 };
 
 // ---------------------------------------------------------------- atmosphere (vertical)
-export const VAtmos: React.FC<{ kind: 'snow' | 'dust'; t: number; t0?: number; amt?: number }> = ({ kind, t, t0 = 0, amt = 1 }) => {
+export const VAtmos: React.FC<{ kind: 'snow' | 'dust' | 'embers'; t: number; t0?: number; amt?: number }> = ({ kind, t, t0 = 0, amt = 1 }) => {
   const dt = t - t0, snow = kind === 'snow';
+  if (kind === 'embers') {
+    return (
+      <svg width={W} height={H} style={{ position: 'absolute', inset: 0, mixBlendMode: 'screen' }}>
+        {Array.from({ length: Math.round(120 * amt) }, (_, i) => {
+          const z = rnd(i * 5 + 2), life = 1.8 + rnd(i) * 1.6, ph = ((dt + rnd(i + 4) * life) % life) / life;
+          const x = rnd(i + 1) * W + 70 * Math.sin(dt * 1.3 + i) + ph * 140, y = H - ph * H * (0.6 + 0.6 * rnd(i + 2));
+          return <circle key={i} cx={x} cy={y} r={1.4 + 3.2 * z} fill={rnd(i + 6) > 0.5 ? '#ffb347' : '#ff7a1a'} opacity={(1 - ph) * 0.9} />;
+        })}
+      </svg>
+    );
+  }
   return (
     <svg width={W} height={H} style={{ position: 'absolute', inset: 0, mixBlendMode: snow ? undefined : 'screen' }}>
       {Array.from({ length: Math.round((snow ? 190 : 110) * amt) }, (_, i) => {
@@ -236,3 +254,57 @@ export const Flash: React.FC<{ t: number; at: number; dur?: number; col?: string
   if (k < 0 || k > 1) return null;
   return <AbsoluteFill style={{ background: col, opacity: max * (1 - easeOut(k)) }} />;
 };
+
+// ---------------------------------------------------------------- the CTA
+/** the long video's thumbnail rises out of the map, "पूरी video YouTube पर", optional chips, and on "link" an arrow down
+ * to where Shorts shows the related-video link; a last scale kick on the final hit */
+export const CTA: React.FC<{ t: number; t0: number; thumb: string; chips?: [string, number][]; linkAt: number; endAt: number }> = ({ t, t0, thumb, chips = [], linkAt, endAt }) => {
+  if (t < t0) return null;
+  const up = inOut((t - t0) / 0.7);
+  const w = 940, h = (w * 9) / 16;
+  const u = clamp01((t - t0) / 14);
+  const chip = (at: number) => clamp01((t - at) / 0.25);
+  const arr = clamp01((t - linkAt) / 0.4);
+  const fin = clamp01((t - endAt) / 0.25);
+  return (
+    <>
+      <div style={{ position: 'absolute', left: W / 2 - w / 2, top: 360, width: w, height: h + 30, perspective: 1600, perspectiveOrigin: '50% 100%' }}>
+        <div style={{ position: 'absolute', inset: 0, transformOrigin: '50% 100%', transform: `rotateX(${(1 - up) * 85}deg) rotateY(${Math.sin(t * 0.7) * 3}deg) scale(${1 + 0.03 * u + 0.04 * (1 - easeOut(fin)) * fin})`, opacity: clamp01(up * 3) }}>
+          <div style={{ position: 'absolute', left: 0, top: 0, width: w, height: h, borderRadius: 22, overflow: 'hidden', border: '6px solid #fff', boxShadow: '0 30px 70px rgba(0,0,0,0.75), 0 0 60px rgba(255,210,63,0.25)' }}>
+            <Img src={staticFile(`russia/shorts/cta/${thumb}`)} style={{ width: '100%', height: '100%' }} />
+            <div style={{ position: 'absolute', right: 16, bottom: 14, padding: '4px 12px', borderRadius: 8, background: 'rgba(0,0,0,0.85)', fontFamily: EN, fontWeight: 800, fontSize: 30, color: '#fff' }}>29:00</div>
+          </div>
+        </div>
+      </div>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 360 + h + 50, textAlign: 'center', opacity: clamp01((t - t0 - 0.5) / 0.3) }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 18, padding: '10px 30px 8px', borderRadius: 16, background: '#E62117' }}>
+          <svg width={60} height={42} viewBox="0 0 60 42"><rect width={60} height={42} rx={11} fill="#fff" /><path d="M24 12 L40 21 L24 30 Z" fill="#E62117" /></svg>
+          <span style={{ fontFamily: HI, fontWeight: 800, fontSize: 54, color: '#fff' }}>पूरी video YouTube पर</span>
+        </div>
+      </div>
+      {chips.length > 0 && (
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 230, display: 'flex', justifyContent: 'center', gap: 24 }}>
+          {chips.map(([s, at]) => (
+            <div key={s} style={{ padding: '8px 26px 4px', borderRadius: 14, background: 'rgba(12,14,18,0.88)', border: `3px solid ${COL.gold}`, fontFamily: HI, fontWeight: 800, fontSize: 56, color: COL.gold, opacity: chip(at), transform: `scale(${back(chip(at))})` }}>{s}</div>
+          ))}
+        </div>
+      )}
+      {arr > 0 && (
+        <svg width={300} height={300} viewBox="0 0 100 100" style={{ position: 'absolute', left: 90, top: 1380, opacity: arr, transform: `translate(${Math.sin(t * 6) * 8}px, ${Math.cos(t * 6) * 8}px)` }}>
+          <path d="M80 10 C60 30 40 50 22 80" fill="none" stroke={COL.gold} strokeWidth={8} strokeLinecap="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - arr} />
+          <path d="M12 66 L22 84 L40 76" fill="none" stroke={COL.gold} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" opacity={arr} />
+        </svg>
+      )}
+      {arr > 0 && <div style={{ position: 'absolute', left: 330, top: 1440, fontFamily: HI, fontWeight: 800, fontSize: 52, color: '#fff', opacity: arr, WebkitTextStroke: '8px #0b0d10', paintOrder: 'stroke fill' }}>link यहाँ है</div>}
+    </>
+  );
+};
+
+/** a round icon badge on the map (a "?" or a symbol), popping in */
+export const Badge2: React.FC<{ x: number; y: number; r?: number; o: number; k?: number; ring?: string; children: React.ReactNode; label?: string }> = ({ x, y, r = 90, o, k = 1, ring = COL.gold, children, label }) =>
+  o > 0.01 ? (
+    <div style={{ position: 'absolute', left: x - r, top: y - r, width: 2 * r, height: 2 * r, opacity: o, transform: `scale(${0.5 + 0.5 * back(k)})` }}>
+      <div style={{ position: 'absolute', inset: 0, borderRadius: r, background: 'rgba(12,14,18,0.92)', border: `6px solid ${ring}`, boxShadow: `0 0 30px ${ring}66, 0 14px 30px rgba(0,0,0,0.7)`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{children}</div>
+      {label && <div style={{ position: 'absolute', left: -60, right: -60, top: 2 * r + 10, textAlign: 'center', fontFamily: HI, fontWeight: 800, fontSize: r * 0.42, color: '#fff', WebkitTextStroke: '7px #0b0d10', paintOrder: 'stroke fill' }}>{label}</div>}
+    </div>
+  ) : null;
