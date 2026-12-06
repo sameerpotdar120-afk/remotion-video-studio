@@ -126,7 +126,7 @@ const Parchment: React.FC<{ t: number; t0: number; t1: number }> = ({ t, t0, t1 
   );
 };
 
-export const S1: React.FC = () => {
+export const S1: React.FC<{ hideCaps?: boolean }> = ({ hideCaps }) => {
   useFonts();
   const f = useCurrentFrame();
   const t = f / 30;
@@ -345,7 +345,7 @@ export const S1: React.FC = () => {
       {/* ------------------------------------------------ the CTA: the long video's thumbnail rises out of the map */}
       <CTA t={t} />
 
-      <Caps t={t} caps={CAPS as Cap[]} />
+      {!hideCaps && <Caps t={t} caps={CAPS as Cap[]} />}
       <Badge text={ai || archive} o={ai || archive ? 1 : 0} />
       <SCredit text={credit} />
     </AbsoluteFill>
