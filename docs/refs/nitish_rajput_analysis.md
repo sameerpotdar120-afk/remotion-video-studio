@@ -175,6 +175,8 @@ conflicts in 60 s, not as one line. What does carry over: the number lines are t
 
 ## 6. Pace and the edit around the talking head
 
+Frame-timed numbers for every transition and every sound are in `nitish_rajput_edit_timing.md`.
+
 - A B-roll stretch lasts about 10 s and holds 4–7 pictures; then 3–4 s on camera; repeat. When he argues rather
   than narrates he stays on camera for 30+ s.
 - The talking head is never empty: a graphic slides in beside him (thermometer, product, label), the timeline
