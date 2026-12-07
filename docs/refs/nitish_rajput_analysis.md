@@ -7,7 +7,7 @@ what we want from him is the way he turns a story into pictures.
 How: every video decoded once at 4 frames a second for contact sheets, every scene change logged, talking-head vs
 B-roll split by the colour of his lamp, B-roll stretches catalogued one frame each, loudness (EBU R128) and the
 sub-80 Hz bed measured under talking head and B-roll separately, spectrograms of the hook and the climax, and the
-first 10 minutes of each transcribed (faster-whisper, Hindi). YouTube captions were blocked, so the transcripts are
+first 10 minutes of all five transcribed (faster-whisper, Hindi). YouTube captions were blocked, so the transcripts are
 machine Hindi and the word counts are rough. The working notes and sheets are in the session scratchpad.
 
 | Video | Length | Talking head | Scene changes | B-roll stretch (median) | Loudness |
@@ -67,6 +67,24 @@ prop). He never leaves a fact as words alone, and he never shows a picture that 
 - **Scope control out loud.** "princely states... हमने already discuss कर लिया. इस video में हम सिर्फ
   partition की बात करेंगे."
 - **Social-currency promise.** "अगली बार जब आप partition की बात करोगे, तो आपको actual detail पता होगा."
+- **One question closes the preview.** Saddam's preview ends on "इतना सब कुछ होने के बाद सद्दाम को फाँसी किस बात
+  पे दी गई?"; Pahalgam's turn lists the agenda: "ये हमला कैसे किया गया, planning कैसे हुई, कहाँ पे हुई, और उसके
+  proofs क्या निकले".
+- **Knock down the simple version first.** "ऐसा नहीं कि एक आतंकवादी आया और बंदूक उठाके गोली चला दी. इसमें बहुत
+  बड़ी planning की गई."
+- **Place first, with a size and a comparison.** "यहाँ पे 800 मीटर लंबा एक मैदान है, Baisaran, इसको India का
+  mini Switzerland भी कहते हैं."
+- **The clock as the beat.** Gaza's first act runs on times: "13 घंटे बाद, 7 बजकर 56 मिनट पर", "10 बजकर 30 मिनट पे";
+  Pahalgam's and Saddam's people move by exact dates (29 April 2018, 2 May 2018, 28 April 1937).
+- **Explain the rule, then break it.** Gaza explains "roof knocking" (a warning bomb, 5–10 minutes to leave) and only
+  then says it was dropped without notice before the market strike. The setup makes the turn land.
+- **Ages as anchors for a person.** "3 साल का सद्दाम", "10 साल का सद्दाम", "22 साल का सद्दाम".
+- **Braid the personal thread into the big one.** "तो जिस टाइम पे सद्दाम अपने मामा के पास पहुँचा था, उसी टाइम
+  पे..." his uncle is in the 1941 coup. Pahalgam cuts between the man's timeline and Pakistan's FATF timeline the
+  same way ("उसके next month, यानी 28 जून 2018 को...").
+- **New names hooked to known events.** "Lashkar-e-Taiba, ये वही organization है जिसने Mumbai attack, Parliament
+  attack करवाया"; "अभी Operation Sindoor में सबसे पहली strike यही की गई थी".
+- **Escalate with one number.** "...और Gaza 100% दुनिया से कट जाता है."
 - **Pace.** About 200–240 Hindi words a minute in the story stretches, and almost no dead air: in Balochistan's
   first 10 minutes `yt-edit/deadair.py` finds 5 gaps over 0.6 s, the longest 3.3 s. The pauses come from the edit
   (a beat of black, a music drop), not from the voice.
