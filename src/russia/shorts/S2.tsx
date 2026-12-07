@@ -79,7 +79,7 @@ const AIV: [number, number][] = [[0, 4.4], [15.0, 17.0], [38.3, 40.1], [69.5, 73
 const AII: [number, number][] = [[86.3, 89.6], [116.2, 119.8]];
 const inR = (t: number, r: [number, number][]) => r.some(([a, b]) => t >= a && t < b);
 
-export const S2: React.FC = () => {
+export const S2: React.FC<{ hideCaps?: boolean }> = ({ hideCaps }) => {
   useFonts();
   const f = useCurrentFrame();
   const t = f / 30;
@@ -312,7 +312,7 @@ export const S2: React.FC = () => {
 
       <CTA t={t} t0={125.8} thumb="russia_ab_a.jpg" linkAt={129.4} endAt={131.7} />
 
-      <Caps t={t} caps={CAPS as Cap[]} />
+      {!hideCaps && <Caps t={t} caps={CAPS as Cap[]} />}
       <Badge text={ai || archive} o={ai || archive ? 1 : 0} />
       <SCredit text={credit} />
     </AbsoluteFill>

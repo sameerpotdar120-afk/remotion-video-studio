@@ -170,7 +170,7 @@ const Lock: React.FC<{ s: number }> = ({ s }) => (
   <svg width={34 * s} height={42 * s} viewBox="0 0 34 42"><path d="M8 18 V11 A9 9 0 0 1 26 11 V18" fill="none" stroke="#fff" strokeWidth={5} /><rect x={2} y={17} width={30} height={23} rx={4} fill={COL.russia} stroke="#fff" strokeWidth={2.5} /><circle cx={17} cy={27} r={3.5} fill="#fff" /></svg>
 );
 
-export const S3: React.FC = () => {
+export const S3: React.FC<{ hideCaps?: boolean }> = ({ hideCaps }) => {
   useFonts();
   const f = useCurrentFrame();
   const t = f / 30;
@@ -431,7 +431,7 @@ export const S3: React.FC = () => {
 
       <CTA t={t} t0={121.0} thumb="russia_ab_b.jpg" linkAt={127.64} endAt={129.3} />
 
-      <Caps t={t} caps={CAPS as Cap[]} />
+      {!hideCaps && <Caps t={t} caps={CAPS as Cap[]} />}
       <Badge text={ai || archive} o={ai || archive ? 1 : 0} />
       <SCredit text={credit} />
     </AbsoluteFill>

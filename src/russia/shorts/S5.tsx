@@ -170,7 +170,7 @@ const Push: React.FC<{ p: { x: number; y: number }; dir: 1 | -1; col: string; o:
     </svg>
   ) : null;
 
-export const S5: React.FC = () => {
+export const S5: React.FC<{ hideCaps?: boolean }> = ({ hideCaps }) => {
   useFonts();
   const f = useCurrentFrame();
   const t = f / 30;
@@ -396,7 +396,7 @@ export const S5: React.FC = () => {
 
       <CTA t={t} t0={125.9} thumb="russia_ab_a.jpg" chips={[['भारत के पास', 126.07], ['8 दिन', 128.15]]} linkAt={134.29} endAt={136.6} />
 
-      <Caps t={t} caps={CAPS as Cap[]} />
+      {!hideCaps && <Caps t={t} caps={CAPS as Cap[]} />}
       <Badge text={ai || archive} o={ai || archive ? 1 : 0} />
       <SCredit text={credit} />
     </AbsoluteFill>

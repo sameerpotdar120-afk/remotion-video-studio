@@ -141,7 +141,7 @@ const Pie: React.FC<{ k: number }> = ({ k }) => {
   return <svg width={150} height={150} viewBox="0 0 40 40"><circle cx={20} cy={20} r={17} fill="#2a3038" stroke="#fff" strokeWidth={1.2} />{k > 0 && <path d={`M20 20 L20 3 A17 17 0 0 1 ${x} ${y} Z`} fill={COL.russia} stroke="#fff" strokeWidth={1.2} />}</svg>;
 };
 
-export const S4: React.FC = () => {
+export const S4: React.FC<{ hideCaps?: boolean }> = ({ hideCaps }) => {
   useFonts();
   const f = useCurrentFrame();
   const t = f / 30;
@@ -370,7 +370,7 @@ export const S4: React.FC = () => {
 
       <CTA t={t} t0={111.45} thumb="russia_ab_c.jpg" chips={[['वजह 1', 111.92], ['वजह 2', 112.34], ['वजह 3', 112.54]]} linkAt={117.36} endAt={119.0} />
 
-      <Caps t={t} caps={CAPS as Cap[]} />
+      {!hideCaps && <Caps t={t} caps={CAPS as Cap[]} />}
       <Badge text={ai || archive} o={ai || archive ? 1 : 0} />
       <SCredit text={credit} />
     </AbsoluteFill>
