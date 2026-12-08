@@ -42,6 +42,16 @@ Hooks (creator, Nov 17: "still messed up in the visual and narration hook"): eve
 payoff picture (not a title word), a change every 0.5–0.8 s to 0:03, say-show sync, and 3 hook packages with frame-0
 mocks for the creator to pick before the VO is recorded.
 
+## Compare with Nitish Rajput before every render (creator, Dec 8)
+
+Whenever you render anything, even one frame or a test, first put our frames beside Nitish Rajput's at the same kind of
+moment (big type, a number, a name label, a source clipping, a title, a transition, a person) and judge the quality
+honestly. Map animation is already at his level: never compromise it. On-screen text, motion graphics and transitions
+must reach his level too (the gap list and the type/motion spec are in `docs/refs/nitish_text_motion.md`). If something
+is still weaker and can't be fixed in that pass, say so BEFORE rendering, never after delivering. His videos are for
+study only (local, never in the repo or in our videos). Test renders may be 1080p when the creator allows it (Dec 8:
+the Alexander intro re-render); finals stay 4K.
+
 ## Sound: no music (creator, Nov 26)
 
 No background music in any video from now on. SFX only, and no generic stock packs: every sound is the literal thing the

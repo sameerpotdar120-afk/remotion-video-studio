@@ -11,6 +11,8 @@ export const EN = "'AXMont', 'Montserrat', sans-serif";
 export const NUM = "'AXAnton', 'Anton', Impact, sans-serif";
 export const OLD = "'AXFell', 'IM Fell English', serif";         // the source cards' English lines
 export const CAPS = "'AXCinzel', 'Cinzel', serif";               // Greek-world captions
+/** Nitish-level display type (docs/refs/nitish_text_motion.md): Poppins, heavy geometric, Latin + Devanagari (OFL) */
+export const HEAVY = "'AXPoppins', 'Poppins', sans-serif";
 export const COL = {
   gold: '#E8B43A',      // Alexander / Macedon
   persia: '#B3122E',    // the Achaemenid Empire, Darius
@@ -29,6 +31,8 @@ export const useFonts = () => {
       ['AXBaloo', 'Baloo2.ttf', '400 800'], ['AXMont', 'Montserrat.ttf', '100 900'], ['AXAnton', 'Anton.ttf', '400'],
       ['AXRozha', 'RozhaOne-Regular.ttf', '400'], ['AXNotoSerif', 'NotoSerifDevanagari.ttf', '100 900'], ['AXKalam', 'Kalam.ttf', '400'],
       ['AXFell', 'IMFeENrm28P.ttf', '400'], ['AXCinzel', 'Cinzel.ttf', '400 900'],
+      ['AXPoppins', 'Poppins-SemiBold.ttf', '600'], ['AXPoppins', 'Poppins-Bold.ttf', '700'],
+      ['AXPoppins', 'Poppins-ExtraBold.ttf', '800'], ['AXPoppins', 'Poppins-Black.ttf', '900'],
     ] as const).map(([n, f, w]) => new FontFace(n, `url(${staticFile(`alexander/fonts/${f}`)})`, { weight: w }).load()
       .then((x) => (document.fonts as unknown as { add: (y: FontFace) => void }).add(x))));
     fontsP.then(() => continueRender(h)).catch(() => continueRender(h));
