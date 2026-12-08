@@ -509,7 +509,7 @@ Jhelum के पार वाले राजा Porus से पुरान�
 - Ambhi's medallion turns pale gold; his name box reads `आम्भी, तक्षशिला`.
 - A dotted rivalry line crackles between Taxila and Porus's green kingdom.]
 
-अब सिकंदर Porus को संदेश भेजता है, आकर मुझे कर दो, और मेरे सामने झुको। और Porus का जवाब आता है, मैं आपसे ज़रूर
+अब सिकंदर Porus को संदेश भेजता है, आकर मुझे नज़राना दो, और मेरे सामने झुको। और Porus का जवाब आता है, मैं आपसे ज़रूर
 मिलूँगा। अपनी सरहद पर। और अपनी सेना के साथ।
 
 [ON SCREEN:
@@ -716,8 +716,7 @@ blocks the same size, which push the left block out of frame.]
 [SFX: monsoon rain on tent canvas; mud.]
 
 सिकंदर सेना के सामने भाषण देता है, आगे चलने के लिए। पर कोई कुछ नहीं बोलता। फिर उसका पुराना जनरल Coenus खड़ा होता है, और
-कहता है, महाराज, जितने लोग Greece से आपके साथ चले थे, उनमें से बहुत कम बचे हैं। हर सैनिक बस एक बार अपने माँ-बाप, बीवी-
-बच्चों को देखना चाहता है।
+कहता है, महाराज, जितने लोग Greece से आपके साथ चले थे, उनमें से बहुत कम बचे हैं। हर सैनिक बस एक बार अपने माँ-बाप, बीवी-बच्चों को देखना चाहता है।
 
 [ON SCREEN:
 - GPT-24: 2.5D, Coenus stepping out of the ranks in the rain, with the army behind him.
