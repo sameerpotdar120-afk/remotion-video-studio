@@ -68,16 +68,16 @@ export const ActE: React.FC<{ v: number }> = ({ v }) => {
           <RegionLabel c={c} lon={80.0} lat={22.0} o={clamp01((v - 102.44) / 0.3)} hi="भारत" en="INDIA" size={60} />
           {/* who gained? a dark figure rises at Pataliputra */}
           {(() => {
-            const k = easeOut((v - 101.6) / (16 / 30)), h = 420, w = h * ASPX('C01') * 0.62;
+            const k = easeOut((v - 102.15) / (16 / 30)), h = 380, w = h * ASPX('C01');
             if (k <= 0) return null;
             return (
-              <div style={{ position: 'absolute', left: pat.x - w / 2, top: pat.y - h * k, width: w, height: h * k, overflow: 'hidden', WebkitMaskImage: 'linear-gradient(180deg, #000 70%, transparent)' }}>
-                <div style={{ position: 'absolute', left: -w * 0.2, top: h * 0.05, width: w * 1.4, height: h, background: 'radial-gradient(ellipse at 50% 45%, rgba(255,153,51,0.45), transparent 65%)' }} />
-                <Img src={staticFile(CUT('C01'))} style={{ position: 'absolute', left: (w - h * ASPX('C01')) / 2, top: 0, height: h, filter: 'grayscale(1) brightness(0.16) contrast(1.3) drop-shadow(0 0 2px rgba(255,200,140,1)) drop-shadow(0 0 14px rgba(255,153,51,0.8))' }} />
+              <div style={{ position: 'absolute', left: pat.x - w / 2, top: pat.y - h * k, width: w, height: h * k, overflow: 'hidden', WebkitMaskImage: 'linear-gradient(180deg, #000 48%, transparent 86%)' }}>
+                <div style={{ position: 'absolute', left: 0, top: 0, width: w, height: h, background: 'radial-gradient(closest-side at 50% 42%, rgba(255,153,51,0.42), transparent)' }} />
+                <Img src={staticFile(CUT('C01'))} style={{ position: 'absolute', left: 0, top: 0, height: h, filter: 'grayscale(1) brightness(0.16) contrast(1.3) drop-shadow(0 0 2px rgba(255,200,140,1)) drop-shadow(0 0 14px rgba(255,153,51,0.8))' }} />
               </div>
             );
           })()}
-          {v > 103.16 && <div style={{ position: 'absolute', left: pat.x, top: pat.y - 520, transform: `translateX(-50%) scale(${back(clamp01((v - 103.16) / 0.25))})`, fontFamily: NUM, fontSize: 200, color: COL.maurya, textShadow: '0 8px 40px #000' }}>?</div>}
+          {v > 103.16 && <div style={{ position: 'absolute', left: pat.x, top: pat.y - 470, transform: `translateX(-50%) scale(${back(clamp01((v - 103.16) / 0.25))})`, fontFamily: NUM, fontSize: 180, color: COL.maurya, textShadow: '0 8px 40px #000' }}>?</div>}
         </>)}
       </Board2>
       {/* India lifts; everything else dims to 35% */}
