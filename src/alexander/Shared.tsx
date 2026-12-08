@@ -1,0 +1,157 @@
+import React from 'react';
+import { AbsoluteFill, Img, staticFile } from 'remotion';
+import { Cam, GEO, H, Ring, W, mx, my, projLL } from './geo';
+import { COL, Credit, EN, HI, back, clamp01, easeOut, rnd } from './Kit';
+import { FillSpec, LineSpec, MapBoard, Shade } from './Doc';
+import { CamKey, MBlur, camSpeed } from './Nitish';
+import META from './cutmeta.json';
+
+/** pieces every act of the intro shares */
+export const CUT = (code: string) => `alexander/cut/c/${code}.png`;
+export const SCN = (code: string) => `alexander/cut/${code}.jpg`;
+export const ASPX = (code: string) => { const m = (META as Record<string, number[]>)[code]; return m ? m[0] / m[1] : 1; };
+export const CREDIT_MAP = 'Map: Sentinel-2 cloudless 2024 by EOX (CC BY 4.0) · Terrain: AWS/SRTM · Borders: Natural Earth (India POV) · Ancient borders: illustration';
+
+/** a river as route lines, drawn on by f */
+export const river = (n: string, f: number, o = 0.85, w = 4, col = COL.river): LineSpec[] =>
+  (GEO.rivers[n] ?? []).map((ring) => ({ ring, f, col, w, o }));
+/** India's official boundary (Natural Earth, India point of view) as a line: on every frame of the subcontinent */
+export const indiaLine = (o = 0.6, w = 2.5, dash?: string): LineSpec[] =>
+  GEO.india.filter((r) => r.length > 30).map((r) => ({ ring: [...r, r[0]], f: 1, col: '#ffffff', w, o, dash }));
+/** jagged crack lines radiating from a point (lon, lat), drawn on by f (for an empire breaking) */
+export const cracks = (lon: number, lat: number, n: number, len: number, seed: number, f: number, col = '#ffffff', w = 4): LineSpec[] => {
+  const out: LineSpec[] = [];
+  for (let i = 0; i < n; i++) {
+    const a0 = (i / n) * Math.PI * 2 + rnd(seed + i) * 0.8;
+    const pts: number[][] = [];
+    let x = lon, y = lat, a = a0;
+    const steps = 7;
+    for (let k = 0; k <= steps; k++) {
+      pts.push([mx(x), my(y)]);
+      a += (rnd(seed * 7 + i * 13 + k) - 0.5) * 0.9;
+      const st = (len / steps) * (0.6 + 0.8 * rnd(seed + i * 3 + k));
+      x += Math.cos(a) * st; y += Math.sin(a) * st * 0.8;
+    }
+    out.push({ ring: pts, f: clamp01(f * (1.2 - 0.3 * rnd(seed + i))), col, w, o: 1 });
+  }
+  return out;
+};
+/** the documentary fill: pale → outline → solid in 11 / 20 / 23 frames from `at` (Nitish's conquest fill) */
+export const conquest = (v: number, at: number) => {
+  const f = (v - at) * 30;
+  if (f <= 0) return { o: 0, line: 0 };
+  const o = f < 11 ? 0.38 * f / 11 : f < 20 ? 0.38 : 0.38 + 0.47 * clamp01((f - 20) / 3);
+  return { o, line: clamp01((f - 11) / 9) };
+};
+/** a fill that wipes in from a centre (lon, lat) */
+export const wipeFill = (rings: Ring[], col: string, v: number, at: number, lon: number, lat: number, dur = 0.7, o = 0.85, R = 4e6): FillSpec => ({
+  rings, col, o: v < at ? 0 : o, wipe: { lon, lat, g: clamp01((v - at) / dur), R }, line: 0.9,
+});
+
+/** the board with the house grade, motion blur from the camera's own speed (whips smear), vignette and the map credit */
+export const Board2: React.FC<{ c: Cam; keys: CamKey[]; v: number; fills?: FillSpec[]; lines?: LineSpec[]; children?: React.ReactNode; dim?: number; credit?: boolean; id: string; blurMul?: number }> = ({
+  c, keys, v, fills, lines, children, dim = 0, credit = true, id, blurMul = 1 }) => {
+  const sp = camSpeed(keys, v);
+  const z = Math.min(22, sp.dz * 80);
+  return (
+    <AbsoluteFill style={{ background: '#0a0c0f' }}>
+      <MBlur id={`mb${id}`} sx={Math.min(34, (Math.abs(sp.dx) * 0.2 + z) * blurMul)} sy={Math.min(34, (Math.abs(sp.dy) * 0.2 + z) * blurMul)}>
+        <MapBoard c={c} fills={fills} lines={lines} />
+        <Shade c={c} v={0.62} />
+        {children}
+      </MBlur>
+      {dim > 0 && <AbsoluteFill style={{ background: '#050607', opacity: dim }} />}
+      {credit && <Credit text={CREDIT_MAP} />}
+    </AbsoluteFill>
+  );
+};
+
+/** a pin with a label at a place (screen space) */
+export const PlacePin: React.FC<{ c: Cam; lon: number; lat: number; o: number; hi?: string; en?: string; size?: number; side?: 'r' | 'l' | 'c'; col?: string; year?: string }> = ({ c, lon, lat, o, hi, en, size = 36, side = 'r', col = '#fff', year }) => {
+  if (o <= 0.001) return null;
+  const p = projLL(c, lon, lat);
+  const pop = back(clamp01(o * 1.2));
+  const tx = side === 'r' ? p.x + 20 : side === 'l' ? p.x - 20 : p.x;
+  return (
+    <>
+      <div style={{ position: 'absolute', left: p.x - 9, top: p.y - 9, width: 18, height: 18, borderRadius: 9, background: col, border: `3px solid ${COL.ink}`, opacity: o, transform: `scale(${pop})` }} />
+      {hi && (
+        <div style={{ position: 'absolute', left: tx, top: side === 'c' ? p.y - size * 1.25 : p.y, opacity: clamp01(o), whiteSpace: 'nowrap', textAlign: side === 'l' ? 'right' : side === 'c' ? 'center' : 'left',
+          transform: `translate(${side === 'l' ? '-100%' : side === 'c' ? '-50%' : '0'}, -50%)` }}>
+          <div style={{ fontFamily: HI, fontWeight: 800, fontSize: size, lineHeight: 1.05, color: '#fff', textShadow: '0 2px 10px rgba(0,0,0,0.9), 0 0 2px #000' }}>{hi}</div>
+          {en && <div style={{ fontFamily: EN, fontWeight: 700, fontSize: size * 0.36, letterSpacing: 2, color: 'rgba(255,255,255,0.85)', textShadow: '0 1px 6px #000' }}>{en}</div>}
+          {year && <div style={{ display: 'inline-block', marginTop: 4, fontFamily: EN, fontWeight: 800, fontSize: size * 0.4, color: '#0b0d10', background: COL.gold, padding: '1px 8px', borderRadius: 6 }}>{year}</div>}
+        </div>
+      )}
+    </>
+  );
+};
+/** a region label lying on the map (no pin) */
+export const RegionLabel: React.FC<{ c: Cam; lon: number; lat: number; o: number; hi: string; en?: string; size?: number; col?: string }> = ({ c, lon, lat, o, hi, en, size = 48, col = '#fff' }) => {
+  if (o <= 0.001) return null;
+  const p = projLL(c, lon, lat);
+  const k = easeOut(o);
+  return (
+    <div style={{ position: 'absolute', left: p.x, top: p.y, transform: `translate(-50%, -50%) scale(${0.9 + 0.1 * k})`, opacity: clamp01(o), textAlign: 'center', whiteSpace: 'nowrap' }}>
+      <div style={{ fontFamily: HI, fontWeight: 800, fontSize: size, lineHeight: 1.05, color: col, textShadow: '0 3px 14px rgba(0,0,0,0.95), 0 0 3px #000' }}>{hi}</div>
+      {en && <div style={{ fontFamily: EN, fontWeight: 700, fontSize: size * 0.32, letterSpacing: size * 0.05, color: 'rgba(255,255,255,0.88)', textShadow: '0 1px 6px #000', marginTop: 2 }}>{en}</div>}
+    </div>
+  );
+};
+/** a stamp (a GPT prop) slamming onto a point: 6 f scale-in from 2.2x */
+export const Stamp: React.FC<{ x: number; y: number; h: number; src: string; asp: number; t: number; at: number; out?: number; rot?: number }> = ({ x, y, h, src, asp, t, at, out = 1e9, rot = 0 }) => {
+  const k = clamp01((t - at) / (6 / 30)), o = 1 - clamp01((t - out) / 0.2);
+  if (k <= 0 || o <= 0) return null;
+  const s = 2.2 - 1.2 * easeOut(k);
+  return (
+    <div style={{ position: 'absolute', left: x - (h * asp) / 2, top: y - h / 2, width: h * asp, height: h, opacity: o * clamp01(k * 3), transform: `scale(${s}) rotate(${rot}deg)` }}>
+      <Img src={staticFile(src)} style={{ width: h * asp, height: h, filter: 'drop-shadow(0 10px 18px rgba(0,0,0,0.75))' }} />
+    </div>
+  );
+};
+/** a small paper card sliding in (used for "भारतीय लेखक" / "Greek लेखक") */
+export const MiniCard: React.FC<{ x: number; y: number; t: number; at: number; hi: string; en: string; cross?: number; tick?: number; out?: number; glow?: number }> = ({ x, y, t, at, hi, en, cross = 1e9, tick = 1e9, out = 1e9, glow = 0 }) => {
+  const k = clamp01((t - at) / (10 / 30)), o = 1 - clamp01((t - out) / 0.2);
+  if (k <= 0 || o <= 0) return null;
+  const cx = clamp01((t - cross) / (8 / 30)), tk = clamp01((t - tick) / (8 / 30));
+  return (
+    <div style={{ position: 'absolute', left: x, top: y, width: 560, height: 280, transform: `translate(-50%, -50%) translateY(${(1 - easeOut(k)) * 260}px) rotate(${(1 - k) * 6}deg)`, opacity: o * clamp01(k * 2) }}>
+      <div style={{ position: 'absolute', inset: 0, background: COL.paper, borderRadius: 10, boxShadow: glow > 0 ? `0 0 ${40 * glow}px rgba(232,180,58,${glow}), 0 20px 50px rgba(0,0,0,0.6)` : '0 20px 50px rgba(0,0,0,0.6)',
+        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ fontFamily: HI, fontWeight: 800, fontSize: 84, color: '#1a1410', lineHeight: 1.1 }}>{hi}</div>
+        <div style={{ fontFamily: EN, fontWeight: 700, fontSize: 24, letterSpacing: 4, color: '#5a4a38' }}>{en}</div>
+      </div>
+      <svg width={560} height={280} style={{ position: 'absolute', inset: 0 }}>
+        {cx > 0 && <line x1={110} y1={40} x2={110 + 340 * clamp01(cx * 2)} y2={40 + 200 * clamp01(cx * 2)} stroke={COL.red} strokeWidth={26} strokeLinecap="round" />}
+        {cx > 0.5 && <line x1={450} y1={40} x2={450 - 340 * clamp01(cx * 2 - 1)} y2={40 + 200 * clamp01(cx * 2 - 1)} stroke={COL.red} strokeWidth={26} strokeLinecap="round" />}
+        {tk > 0 && <polyline points={`150,150 240,230 ${240 + 180 * tk},${230 - 190 * tk}`} fill="none" stroke={COL.porus} strokeWidth={26} strokeLinecap="round" strokeLinejoin="round" />}
+      </svg>
+    </div>
+  );
+};
+
+/** a code-drawn crown (the third question's medallion) */
+export const Crown: React.FC<{ s?: number }> = ({ s = 1 }) => (
+  <svg viewBox="0 0 100 100" style={{ position: 'absolute', inset: '18%', width: '64%', height: '64%' }}>
+    <path d="M12 70 L18 32 L36 52 L50 22 L64 52 L82 32 L88 70 Z" fill={COL.gold} stroke="#5a3d06" strokeWidth={3 * s} strokeLinejoin="round" />
+    <rect x={12} y={70} width={76} height={12} rx={2} fill="#c99522" stroke="#5a3d06" strokeWidth={3 * s} />
+    {[18, 50, 82].map((x, i) => <circle key={i} cx={x} cy={i === 1 ? 20 : 30} r={5} fill="#fff3c4" stroke="#5a3d06" strokeWidth={2} />)}
+    <circle cx={50} cy={60} r={6} fill={COL.red} />
+  </svg>
+);
+
+/** a field of small icons over an area (the elephant counts); icons pop in sequence from `at` over `dur` */
+export const IconField: React.FC<{ pts: [number, number][]; src: string; h: number; t: number; at: number; dur?: number; o?: number }> = ({ pts, src, h, t, at, dur = 0.6, o = 1 }) => {
+  if (t < at || o <= 0) return null;
+  const n = pts.length;
+  return (
+    <>
+      {pts.map(([x, y], i) => {
+        const k = clamp01((t - at - (i / n) * dur) / 0.12);
+        if (k <= 0) return null;
+        return <Img key={i} src={staticFile(src)} style={{ position: 'absolute', left: x - h * 0.7, top: y - h, height: h * back(k), opacity: o, filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.8))' }} />;
+      })}
+    </>
+  );
+};
+export { W, H };

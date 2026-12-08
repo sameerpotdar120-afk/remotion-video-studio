@@ -34,7 +34,7 @@ OUT = ROOT / "public" / "alexander" / "maps"
 uk.ImageFilter.UnsharpMask = lambda **k: ImageFilter.GaussianBlur(0.5)  # type: ignore[attr-defined]
 
 PLATES = [  # name, satellite zoom, dem zoom, lon0, lon1, lat0, lat1 (coarse to fine: later plates draw on top)
-    ("home", 6, 4, 12.0, 96.0, 12.0, 48.0),        # Greece to the Ganga, Egypt to the Oxus
+    ("home", 6, 4, 10.0, 112.0, 0.0, 50.0),        # Greece to the Ganga and all of India, Egypt to the Oxus
     ("persia", 7, 5, 34.0, 66.0, 24.0, 41.0),      # Issus, Gaugamela, Babylon, Persepolis
     ("greece", 8, 6, 19.0, 30.0, 35.5, 43.0),      # Pella, Macedonia, the Aegean
     ("india", 7, 5, 60.0, 92.0, 18.0, 38.0),       # the subcontinent's north, Kabul to Bengal
@@ -87,29 +87,56 @@ def main() -> None:
     # Indus valley to the Thar)
     PERSIA = [(26.0, 41.3), (29.0, 41.6), (35.0, 42.2), (41.5, 41.6), (44.5, 43.3), (49.5, 42.0), (53.5, 41.0),
               (58.0, 42.5), (61.0, 44.5), (66.5, 43.0), (70.5, 41.5), (72.3, 39.6), (73.5, 37.0), (72.6, 35.2),
-              (74.0, 33.6), (72.6, 31.5), (71.2, 28.6), (69.6, 25.5), (67.4, 23.6), (58.0, 24.5), (56.0, 26.5),
+              (72.4, 33.8), (71.7, 32.0), (70.9, 28.6), (69.6, 25.5), (67.4, 23.6), (58.0, 24.5), (56.0, 26.5),
               (51.0, 27.5), (48.0, 29.8), (46.5, 29.0), (42.0, 30.5), (38.0, 29.5), (35.0, 28.0), (34.0, 26.5),
               (33.5, 24.0), (32.5, 22.0), (30.5, 22.0), (29.0, 25.5), (25.0, 29.5), (24.5, 31.8), (26.0, 37.0),
               (26.0, 39.5)]
     # Alexander's empire at its height, 326-323 BC: Macedon + Greece + Thrace + all of the above, east to the Beas
-    EMPIRE_EAST = [(73.5, 37.0), (74.8, 35.0), (76.4, 33.2), (75.95, 32.0), (75.2, 31.15), (74.6, 30.6), (73.8, 29.6),
-                   (72.2, 28.0), (71.2, 26.6), (69.6, 25.0), (67.4, 23.6)]
+    # the east edge in the Punjab follows the rivers themselves: down the Beas from the Pong hills to Harike, then down
+    # the Sutlej (and the Panjnad) to the Indus. North of the Beas the edge runs along the Pir Panjal foothills.
+    rv0 = shapefile.Reader(glob.glob(str(ne / "ne_10m_rivers_lake_centerlines" / "*.shp"))[0])
+    part = {}
+    for r, s in zip(rv0.records(), rv0.shapes()):
+        if r["name"] in ("Beas", "Sutlej"):
+            ps = list(s.parts) + [len(s.points)]
+            for a, b in zip(ps, ps[1:]):
+                pts = s.points[a:b]
+                if r["name"] == "Beas" and abs(pts[0][0] - 75.93) < 0.05 and abs(pts[-1][0] - 75.0) < 0.05:
+                    part["beas"] = [tuple(q) for q in pts]
+                if r["name"] == "Sutlej" and len(pts) > 300:
+                    part["sutlej"] = [tuple(q) for q in pts]
+    sut = part["sutlej"]
+    k = min(range(len(sut)), key=lambda i: (sut[i][0] - 75.0) ** 2 + (sut[i][1] - 31.18) ** 2)
+    EDGE = [(70.5, 34.9), (73.2, 34.6), (74.4, 33.6), (75.6, 32.9), (75.95, 32.35)] + part["beas"] + sut[k:] + [(70.4, 28.95)]
+    gold_e = land.intersection(Polygon(EDGE).buffer(0))
+    SINDH = [(66.0, 30.5), (70.45, 28.96), (71.2, 26.6), (69.6, 25.0), (67.4, 23.6), (66.0, 25.0)]
     GREECE = [(19.3, 40.0), (20.4, 41.9), (22.0, 43.0), (27.5, 43.5), (29.2, 41.3), (26.0, 39.5), (26.5, 36.0),
               (21.0, 36.0), (19.3, 39.0)]
     persia = land.intersection(Polygon(PERSIA).buffer(0))
-    east = land.intersection(Polygon(EMPIRE_EAST + [(66.0, 30.0), (68.0, 36.0)]).buffer(0))
+    east = unary_union([gold_e, land.intersection(Polygon(SINDH).buffer(0)),
+                        land.intersection(Polygon([(66.0, 30.5), (70.5, 34.9), (73.5, 37.0), (68.0, 37.0)]).buffer(0))])
     empire = unary_union([persia, east, land.intersection(Polygon(GREECE).buffer(0)),
                           land.intersection(Polygon(MACEDON).buffer(0))]).buffer(0.05).buffer(-0.05)
     geo["macedon"] = region(MACEDON, 0.01)
     geo["persia"] = rings(persia.buffer(0.02).buffer(-0.02), 0.02, 0.05)
     geo["empire"] = rings(empire, 0.02, 0.05)
     # Porus's kingdom (Paurava), between the Jhelum and the Chenab
-    PORUS = [(73.5, 33.35), (74.4, 33.1), (74.65, 32.75), (74.1, 32.2), (73.4, 31.7), (72.5, 31.35), (72.1, 31.6),
-             (72.6, 32.2), (73.1, 32.65), (73.55, 32.95)]
-    geo["porus"] = region(PORUS, 0.005)
+    # (the doab itself: up the Jhelum from its meeting with the Chenab to the Mangla hills, across to Akhnoor, and down
+    # the Chenab back to the meeting point)
+    jh = ch = None
+    for r, s_ in zip(rv0.records(), rv0.shapes()):
+        ps = list(s_.parts) + [len(s_.points)]
+        for a, b in zip(ps, ps[1:]):
+            pts = [tuple(q) for q in s_.points[a:b]]
+            if r["name"] == "Jhelum" and abs(pts[0][0] - 72.14) < 0.05 and abs(pts[-1][0] - 73.64) < 0.05:
+                jh = pts
+            if r["name"] == "Chenab" and abs(pts[0][0] - 77.44) < 0.05:
+                ch = pts
+    k = min(range(len(ch)), key=lambda i: (ch[i][0] - 74.75) ** 2 + (ch[i][1] - 32.9) ** 2)
+    PORUS = jh + [(73.9, 33.3), (74.4, 33.15)] + ch[k:]
+    geo["porus"] = rings(land.intersection(Polygon(PORUS).buffer(0)).buffer(0), 0.003, 0.005)
     # the Punjab Alexander held when the army stopped: the Indus to the Beas (for the gold that "stops dead")
-    geo["punjab_gold"] = rings(land.intersection(Polygon([(70.5, 35.0), (73.5, 35.0), (74.8, 35.0), (76.4, 33.2), (75.95, 32.0), (75.2, 31.15),
-                                                          (74.6, 30.6), (73.8, 29.6), (70.5, 29.6)]).buffer(0)), 0.005, 0.01)
+    geo["punjab_gold"] = rings(gold_e.buffer(0), 0.003, 0.01)
     # the Nanda Empire, about 326 BC (the Ganga plain from the Yamuna to Bengal, Kalinga in the south-east)
     NANDA = [(77.2, 30.3), (79.0, 30.2), (80.5, 29.0), (84.0, 27.5), (86.0, 26.8), (88.2, 26.6), (89.2, 25.5),
              (89.0, 22.5), (87.0, 21.5), (85.5, 19.8), (84.0, 20.6), (82.0, 22.5), (80.0, 23.8), (78.0, 24.4),
@@ -136,7 +163,7 @@ def main() -> None:
                             (36.4, 32.5), (36.0, 34.0), (34.5, 34.0)]),
     }
     secs["seleucus"] = empire.difference(unary_union(list(secs.values()))).difference(
-        land.intersection(unary_union([Polygon(PAROP), Polygon(ARACH), box(68.5, 22.0, 80.0, 36.6)])))
+        land.intersection(unary_union([Polygon(PAROP), Polygon(ARACH), Polygon(MAURYA), box(68.5, 22.0, 80.0, 36.6)])))
     geo["successors"] = {k: rings(land.intersection(g.buffer(0)).buffer(0.02).buffer(-0.02), 0.02, 0.05) for k, g in secs.items()}
 
     # flight arrows: Darius at Issus (fled east to the Euphrates) and at Gaugamela (fled east to Ecbatana)
