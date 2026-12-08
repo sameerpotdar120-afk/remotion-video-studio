@@ -104,7 +104,7 @@ Nitish's grammar (`docs/refs/nitish_rajput_edit_timing.md`), built on our map:
 
 ## Needed from the creator
 
-Everything in `prompts_intro.md`:
+Everything in `prompts_intro_gpt.md` and `prompts_intro_veo.md`:
 - R1–R5, then A01, D01, P01, S01, C01;
 - E01, E02, F01a–c, B01a–c, K01, G01–G03;
 - V01–V03.
