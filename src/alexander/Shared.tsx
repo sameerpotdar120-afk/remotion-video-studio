@@ -49,18 +49,23 @@ export const wipeFill = (rings: Ring[], col: string, v: number, at: number, lon:
 });
 
 /** the board with the house grade, motion blur from the camera's own speed (whips smear), vignette and the map credit */
-export const Board2: React.FC<{ c: Cam; keys: CamKey[]; v: number; fills?: FillSpec[]; lines?: LineSpec[]; children?: React.ReactNode; dim?: number; credit?: boolean; id: string; blurMul?: number }> = ({
-  c, keys, v, fills, lines, children, dim = 0, credit = true, id, blurMul = 1 }) => {
+export const Board2: React.FC<{ c: Cam; keys: CamKey[]; v: number; fills?: FillSpec[]; lines?: LineSpec[]; children?: React.ReactNode; dim?: number; credit?: boolean; id: string; blurMul?: number; focus?: number }> = ({
+  c, keys, v, fills, lines, children, dim = 0, credit = true, id, blurMul = 1, focus = 0 }) => {
   const sp = camSpeed(keys, v);
-  const z = Math.min(22, sp.dz * 80);
+  // the blur follows the move's direction (a whip smears along its path); a zoom adds only a little, so a dive reads
+  // as speed, not as a soft frame
+  const z = Math.min(9, sp.dz * 30);
+  const fx = Math.max(0, Math.min(1, focus));
   return (
     <AbsoluteFill style={{ background: '#0a0c0f' }}>
-      <MBlur id={`mb${id}`} sx={Math.min(34, (Math.abs(sp.dx) * 0.2 + z) * blurMul)} sy={Math.min(34, (Math.abs(sp.dy) * 0.2 + z) * blurMul)}>
-        <MapBoard c={c} fills={fills} lines={lines} />
-        <Shade c={c} v={0.62} />
-        {children}
-      </MBlur>
-      {dim > 0 && <AbsoluteFill style={{ background: '#050607', opacity: dim }} />}
+      <AbsoluteFill style={{ filter: fx > 0.01 ? `blur(${(5 * fx).toFixed(2)}px)` : undefined }}>
+        <MBlur id={`mb${id}`} sx={Math.min(40, (Math.abs(sp.dx) * 0.24 + z) * blurMul)} sy={Math.min(40, (Math.abs(sp.dy) * 0.24 + z) * blurMul)}>
+          <MapBoard c={c} fills={fills} lines={lines} />
+          <Shade c={c} v={0.62} />
+          {children}
+        </MBlur>
+      </AbsoluteFill>
+      {dim + 0.42 * fx > 0 && <AbsoluteFill style={{ background: '#050607', opacity: Math.min(0.9, dim + 0.42 * fx) }} />}
       {credit && <Credit text={CREDIT_MAP} />}
     </AbsoluteFill>
   );
