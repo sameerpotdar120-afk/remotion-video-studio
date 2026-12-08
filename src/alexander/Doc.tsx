@@ -1,7 +1,7 @@
 import React from 'react';
 import { AbsoluteFill, Img, OffthreadVideo, Sequence, staticFile } from 'remotion';
 import { CH, CW, Cam, GEO, H, Ring, W, B, mx, my, pathOf, proj, projLL } from './geo';
-import { COL, EN, HI, NUM, back, clamp01, easeOut, inOut, rnd } from './Kit';
+import { COL, EN, HEAVY, HI, NUM, back, clamp01, easeOut, inOut, rnd } from './Kit';
 import { Board, Plates } from './Map';
 import META from './cutmeta.json';
 
@@ -232,10 +232,13 @@ export const MapCard: React.FC<{ src: string; asp: number; t: number; t0: number
           <Img src={staticFile(src)} style={{ position: 'absolute', width: imgW, height: imgH, left: (w - imgW) / 2, top: -h * 0.02, filter: imgFilter }} />
         </div>
       </div>
-      <div style={{ position: 'absolute', left: 0, right: 0, top: h * 0.86, textAlign: 'center', transform: `translateY(${(1 - lq) * 30}px) scale(${0.85 + 0.15 * lq})`, opacity: lq }}>
-        <div style={{ display: 'inline-block', background: '#F7F7F2', borderTop: `${Math.max(5, h * 0.012)}px solid ${bar}`, padding: `${h * 0.008}px ${h * 0.04}px ${h * 0.012}px`, boxShadow: '0 8px 22px rgba(0,0,0,0.55)' }}>
-          <div style={{ fontFamily: HI, fontWeight: 800, fontSize: Math.max(30, h * 0.085), lineHeight: 1.12, color: '#0A0A0A', whiteSpace: 'nowrap' }}>{hi}</div>
-          <div style={{ fontFamily: EN, fontWeight: 700, fontSize: Math.max(14, h * 0.032), letterSpacing: 2, color: '#333', whiteSpace: 'nowrap' }}>{en}</div>
+      <div style={{ position: 'absolute', left: -w * 0.3, right: -w * 0.3, top: h * 0.84, textAlign: 'center', opacity: clamp01(lq * 4) }}>
+        {/* the white name box wipes open left → right (8 f) with the name riding in, heavy type (Nitish's label weight) */}
+        <div style={{ display: 'inline-block', clipPath: `inset(-30% ${(100 - 100 * clamp01(lq * 1.6)).toFixed(1)}% -30% -2%)`, filter: 'drop-shadow(0 10px 18px rgba(0,0,0,0.65))' }}>
+          <div style={{ background: '#F7F7F2', borderTop: `${Math.max(6, h * 0.014)}px solid ${bar}`, padding: `${h * 0.01}px ${h * 0.05}px ${h * 0.014}px` }}>
+            <div style={{ fontFamily: HEAVY, fontWeight: 800, fontSize: Math.max(40, h * 0.11), lineHeight: 1.16, color: '#0A0A0A', whiteSpace: 'nowrap', transform: `translateX(${(1 - clamp01(lq * 1.4)) * -30}px)` }}>{hi}</div>
+            <div style={{ fontFamily: EN, fontWeight: 800, fontSize: Math.max(15, h * 0.034), letterSpacing: 3, color: '#3a3a3a', whiteSpace: 'nowrap' }}>{en}</div>
+          </div>
         </div>
         <div style={{ marginTop: 4, fontFamily: EN, fontSize: Math.max(12, h * 0.02), color: 'rgba(255,255,255,0.7)', textShadow: '0 2px 6px #000' }}>AI illustration</div>
       </div>

@@ -4,6 +4,7 @@ import { GEO, H, W, projLL } from './geo';
 import { AiTag, COL, HI, clamp01, easeOut } from './Kit';
 import { Clip, MapCard, Smoke, curve } from './Doc';
 import { CamKey, Chip, Punch, Scrubber, Versus, camAt, live } from './Nitish';
+import { Kick, Tape } from './FX';
 import { ASPX, Board2, CUT, IconField, PlacePin, RegionLabel, conquest, indiaLine, river, wipeFill } from './Shared';
 
 /** Act B, VO 11.58 → 28.68 (shots 8–14): Darius ran twice; at the Jhelum an Indian king stood; Porus; his 200
@@ -18,7 +19,7 @@ const KEYS: CamKey[] = [
   [24.9, 73.75, 32.8, 128, 46, 'lin'],
   [25.4, 73.8, 32.85, 80, 52, 'io'],             // dive toward the river
 ];
-const SHAKES = [23.36];
+const SHAKES = [15.16, 23.36];
 // the elephants on the east bank, facing the river (lon, lat)
 const ELE: [number, number][] = [[73.8, 33.06], [73.84, 32.98], [73.88, 32.9], [73.92, 32.82], [73.96, 32.74]];
 
@@ -61,15 +62,15 @@ export const ActB: React.FC<{ v: number }> = ({ v }) => {
         </>)}
         {!persiaView && (<>
           <RegionLabel c={c} lon={73.25} lat={33.05} o={clamp01((v - 16.3) / 0.3)} hi="झेलम नदी" en="JHELUM · HYDASPES" size={40} col="#cfeaff" />
-          {v > 18.0 && v < 25.2 && <RegionLabel c={c} lon={73.2} lat={32.3} o={clamp01((v - 18.0) / 0.3)} hi="एक भारतीय राजा" en="AN INDIAN KING" size={44} />}
+          {v > 18.0 && v < 24.3 && <RegionLabel c={c} lon={73.2} lat={32.3} o={clamp01((v - 18.0) / 0.3)} hi="एक भारतीय राजा" en="AN INDIAN KING" size={58} />}
           <MapCard src={CUT('P01')} asp={ASPX('P01')} t={v} t0={20.95} t1={22.75} x={porus.x + 40} bottom={porus.y} h={470} hi="पोरस" en="PORUS · PAURAVA KING" bar={COL.porus} />
           {ELE.map(([lo, la], i) => {
             const p = projLL(c, lo, la), k = clamp01((v - 22.68 - i * 0.09) / 0.25);
             const h = 150 * p.s * (168 / c.mpp) ** 0.8;
             return k > 0 && v < 23.4 ? <Img key={i} src={staticFile(CUT('E01'))} style={{ position: 'absolute', left: p.x - h * ASPX('E01') / 2, top: p.y - h, height: h * easeOut(k), transform: 'scaleX(-1)', filter: 'drop-shadow(0 6px 6px rgba(0,0,0,0.7))' }} /> : null;
           })}
-          <IconField pts={rows} src="alexander/cut/icon_elephant_white.png" h={22 * (168 / c.mpp) ** 0.6} t={v} at={23.95} dur={0.5} />
-          {v > 24.2 && <RegionLabel c={c} lon={74.55} lat={32.45} o={clamp01((v - 24.2) / 0.2)} hi="200 हाथी" en="200 WAR ELEPHANTS · ARRIAN 5.15" size={44} />}
+          <IconField pts={rows} src="alexander/cut/icon_elephant_gold.png" h={30 * (168 / c.mpp) ** 0.6} t={v} at={23.95} dur={0.7} />
+          {v > 24.2 && (() => { const p = projLL(c, 73.84, 33.1); return <Tape t={v} at={24.2} x={p.x - 30} y={p.y - 10} anchor="r" hi="200 हाथी" en="200 WAR ELEPHANTS · ARRIAN 5.15" size={54} />; })()}
         </>)}
       </Board2>
       {/* the date scrubber rolls 334 → 333 (Issus) → 331 (Gaugamela) → 326 (the Jhelum) */}
@@ -86,7 +87,8 @@ export const ActB: React.FC<{ v: number }> = ({ v }) => {
       {v > 25.2 && v < 28.6 && <AiTag text="VIDEO" />}
       <Smoke t={v} t0={24.85} peak={25.2} t1={25.65} col="#d3d9dd" seed={11} rise={0.6} />
       <Smoke t={v} t0={28.2} peak={28.62} t1={29.05} col="#d3d9dd" seed={23} rise={0.6} />
-      {v >= 25.4 && v < 28.4 && <div style={{ position: 'absolute', left: 60, top: 54, fontFamily: HI, fontWeight: 800, fontSize: 44, color: '#fff', textShadow: '0 3px 14px #000', opacity: clamp01((v - 25.5) / 0.3) }}>झेलम, 326 ई.पू.</div>}
+      {v >= 25.4 && v < 28.4 && <Tape t={v} at={25.5} out={28.3} x={70} y={96} hi="झेलम, 326 ई.पू." en="THE JHELUM · HYDASPES" size={52} />}
+      <Kick t={v} hits={[15.16, 19.9, 20.05, 23.3]} amt={0.35} />
     </AbsoluteFill>
   );
 };

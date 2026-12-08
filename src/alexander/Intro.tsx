@@ -6,7 +6,8 @@ import { ActB } from './ActB';
 import { ActC } from './ActC';
 import { ActD, TitleBeat } from './ActD';
 import { ActE } from './ActE';
-import { Dip, Whip } from './Nitish';
+import { Whip } from './Nitish';
+import { Leak } from './FX';
 
 /** "सिकंदर और भारत": the intro test edit (VO 0:00–1:44 + a 1.5 s title beat), Nitish Rajput's grammar on our
  * documentary map. Plan: public/alexander/intro_test_plan.md. Edit time t; VO time v = t until the title beat at
@@ -31,8 +32,8 @@ export const Intro: React.FC<{ withAudio?: boolean }> = ({ withAudio = false }) 
   return (
     <AbsoluteFill style={{ background: '#000' }}>
       {body}
-      <Dip t={t} at={BEAT} />
-      <Dip t={t} at={BEAT + BEAT_LEN} />
+      {/* the title burns out through a light leak into the notebook (memory) */}
+      <Leak t={t} t0={BEAT + 1.1} t1={BEAT + BEAT_LEN + 0.7} amt={0.95} />
       {withAudio && <Audio src={staticFile('alexander/audio/intro_mix.wav')} />}
     </AbsoluteFill>
   );

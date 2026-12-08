@@ -1,7 +1,8 @@
 import React from 'react';
 import { AbsoluteFill, Img, staticFile } from 'remotion';
 import { Cam, GEO, H, Ring, W, mx, my, projLL } from './geo';
-import { COL, Credit, EN, HI, back, clamp01, easeOut, rnd } from './Kit';
+import { COL, Credit, EN, HEAVY, back, clamp01, easeOut, rnd } from './Kit';
+import { Paper, STROKE, Stroke } from './FX';
 import { FillSpec, LineSpec, MapBoard, Shade } from './Doc';
 import { CamKey, MBlur, camSpeed } from './Nitish';
 import META from './cutmeta.json';
@@ -83,7 +84,7 @@ export const PlacePin: React.FC<{ c: Cam; lon: number; lat: number; o: number; h
       {hi && (
         <div style={{ position: 'absolute', left: tx, top: side === 'c' ? p.y - size * 1.25 : p.y, opacity: clamp01(o), whiteSpace: 'nowrap', textAlign: side === 'l' ? 'right' : side === 'c' ? 'center' : 'left',
           transform: `translate(${side === 'l' ? '-100%' : side === 'c' ? '-50%' : '0'}, -50%)` }}>
-          <div style={{ fontFamily: HI, fontWeight: 800, fontSize: size, lineHeight: 1.05, color: '#fff', textShadow: '0 2px 10px rgba(0,0,0,0.9), 0 0 2px #000' }}>{hi}</div>
+          <div style={{ fontFamily: HEAVY, fontWeight: 800, fontSize: size, lineHeight: 1.12, color: '#fff', textShadow: `0 ${size * 0.05}px 0 #1a1a1c, 0 ${size * 0.1}px ${size * 0.3}px rgba(0,0,0,0.95), 0 0 2px #000` }}>{hi}</div>
           {en && <div style={{ fontFamily: EN, fontWeight: 700, fontSize: size * 0.36, letterSpacing: 2, color: 'rgba(255,255,255,0.85)', textShadow: '0 1px 6px #000' }}>{en}</div>}
           {year && <div style={{ display: 'inline-block', marginTop: 4, fontFamily: EN, fontWeight: 800, fontSize: size * 0.4, color: '#0b0d10', background: COL.gold, padding: '1px 8px', borderRadius: 6 }}>{year}</div>}
         </div>
@@ -98,7 +99,7 @@ export const RegionLabel: React.FC<{ c: Cam; lon: number; lat: number; o: number
   const k = easeOut(o);
   return (
     <div style={{ position: 'absolute', left: p.x, top: p.y, transform: `translate(-50%, -50%) scale(${0.9 + 0.1 * k})`, opacity: clamp01(o), textAlign: 'center', whiteSpace: 'nowrap' }}>
-      <div style={{ fontFamily: HI, fontWeight: 800, fontSize: size, lineHeight: 1.05, color: col, textShadow: '0 3px 14px rgba(0,0,0,0.95), 0 0 3px #000' }}>{hi}</div>
+      <div style={{ fontFamily: HEAVY, fontWeight: 800, fontSize: size, lineHeight: 1.12, color: col, textShadow: `0 ${size * 0.05}px 0 #1a1a1c, 0 ${size * 0.1}px ${size * 0.3}px rgba(0,0,0,0.95), 0 0 3px #000` }}>{hi}</div>
       {en && <div style={{ fontFamily: EN, fontWeight: 700, fontSize: size * 0.32, letterSpacing: size * 0.05, color: 'rgba(255,255,255,0.88)', textShadow: '0 1px 6px #000', marginTop: 2 }}>{en}</div>}
     </div>
   );
@@ -115,26 +116,30 @@ export const Stamp: React.FC<{ x: number; y: number; h: number; src: string; asp
   );
 };
 /** a small paper card sliding in (used for "भारतीय लेखक" / "Greek लेखक") */
-export const MiniCard: React.FC<{ x: number; y: number; t: number; at: number; hi: string; en: string; cross?: number; tick?: number; out?: number; glow?: number }> = ({ x, y, t, at, hi, en, cross = 1e9, tick = 1e9, out = 1e9, glow = 0 }) => {
-  const k = clamp01((t - at) / (10 / 30)), o = 1 - clamp01((t - out) / 0.2);
-  if (k <= 0 || o <= 0) return null;
-  const cx = clamp01((t - cross) / (8 / 30)), tk = clamp01((t - tick) / (8 / 30));
+export const MiniCard: React.FC<{ x: number; y: number; t: number; at: number; hi: string; en: string; cross?: number; tick?: number; out?: number; glow?: number; seed?: number; rot?: number }> = ({ x, y, t, at, hi, en, cross = 1e9, tick = 1e9, out = 1e9, glow = 0, seed = 31, rot = -4 }) => {
+  // a torn clipping dropped onto the frame (8 f, lands with a 1 f overshoot); a red marker X crosses it out, or a red
+  // marker ring circles it
+  const k = clamp01((t - at) * 30 / 8), e = clamp01((t - out) * 30 / 4);
+  if (k <= 0 || e >= 1) return null;
+  const q = easeOut(k);
+  const cx = clamp01((t - cross) * 30 / 7), tk = clamp01((t - tick) * 30 / 9);
+  const w = 620, h = 300;
   return (
-    <div style={{ position: 'absolute', left: x, top: y, width: 560, height: 280, transform: `translate(-50%, -50%) translateY(${(1 - easeOut(k)) * 260}px) rotate(${(1 - k) * 6}deg)`, opacity: o * clamp01(k * 2) }}>
-      <div style={{ position: 'absolute', inset: 0, background: COL.paper, borderRadius: 10, boxShadow: glow > 0 ? `0 0 ${40 * glow}px rgba(232,180,58,${glow}), 0 20px 50px rgba(0,0,0,0.6)` : '0 20px 50px rgba(0,0,0,0.6)',
-        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ fontFamily: HI, fontWeight: 800, fontSize: 84, color: '#1a1410', lineHeight: 1.1 }}>{hi}</div>
-        <div style={{ fontFamily: EN, fontWeight: 700, fontSize: 24, letterSpacing: 4, color: '#5a4a38' }}>{en}</div>
-      </div>
-      <svg width={560} height={280} style={{ position: 'absolute', inset: 0 }}>
-        {cx > 0 && <line x1={110} y1={40} x2={110 + 340 * clamp01(cx * 2)} y2={40 + 200 * clamp01(cx * 2)} stroke={COL.red} strokeWidth={26} strokeLinecap="round" />}
-        {cx > 0.5 && <line x1={450} y1={40} x2={450 - 340 * clamp01(cx * 2 - 1)} y2={40 + 200 * clamp01(cx * 2 - 1)} stroke={COL.red} strokeWidth={26} strokeLinecap="round" />}
-        {tk > 0 && <polyline points={`150,150 240,230 ${240 + 180 * tk},${230 - 190 * tk}`} fill="none" stroke={COL.porus} strokeWidth={26} strokeLinecap="round" strokeLinejoin="round" />}
-      </svg>
+    <div style={{ position: 'absolute', left: x, top: y, width: w, height: h, opacity: 1 - e,
+      transform: `translate(-50%, -50%) translateY(${(1 - q) * -120}px) scale(${(1.25 - 0.25 * q) * (1 + 0.15 * e)}) rotate(${rot + (1 - q) * 8}deg)` }}>
+      {glow > 0 && <div style={{ position: 'absolute', inset: -30, borderRadius: 40, boxShadow: `0 0 ${70 * glow}px ${20 * glow}px rgba(247,215,14,${0.45 * glow})` }} />}
+      <Paper w={w} h={h} seed={seed} tone="news" burn={0.6}>
+        <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#15120f' }}>
+          <div style={{ fontFamily: HEAVY, fontWeight: 900, fontSize: 82, lineHeight: 1.12 }}>{hi}</div>
+          <div style={{ fontFamily: EN, fontWeight: 800, fontSize: 24, letterSpacing: 5, color: '#5a4a38' }}>{en}</div>
+        </div>
+      </Paper>
+      <Stroke d={STROKE.cross1} vb={[280, 170]} w={w - 60} h={h - 50} k={clamp01(cx * 2)} sw={22} style={{ left: 30, top: 25 }} />
+      <Stroke d={STROKE.cross2} vb={[280, 170]} w={w - 60} h={h - 50} k={clamp01(cx * 2 - 1)} sw={22} style={{ left: 30, top: 25 }} />
+      <Stroke d={STROKE.circle} vb={[300, 130]} w={w + 60} h={h + 30} k={tk} sw={14} style={{ left: -30, top: -15 }} />
     </div>
   );
 };
-
 /** a code-drawn crown (the third question's medallion) */
 export const Crown: React.FC<{ s?: number }> = ({ s = 1 }) => (
   <svg viewBox="0 0 100 100" style={{ position: 'absolute', inset: '18%', width: '64%', height: '64%' }}>

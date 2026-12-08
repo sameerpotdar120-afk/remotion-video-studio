@@ -1,9 +1,10 @@
 import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import { GEO, H, W, projLL } from './geo';
-import { AiTag, CAPS, COL, HSERIF, clamp01, easeOut } from './Kit';
-import { Atmos, MapCard, MapBoard, Shade } from './Doc';
+import { AiTag, CAPS, COL, clamp01, easeOut } from './Kit';
+import { MapCard, MapBoard, Shade } from './Doc';
 import { CamKey, KWords, Medal, MedalImg, Scrubber, Versus, camAt, live } from './Nitish';
+import { Embers, FireGlow, Heavy, Kick, Slam } from './FX';
 import { ASPX, Board2, CUT, PlacePin, RegionLabel, Stamp, cracks, indiaLine, wipeFill } from './Shared';
 
 /** Act D, VO 50.94 → 67.5 (shots 25–29): Alexander dies (326 → 323), the gold breaks into colours; Seleucus against
@@ -52,7 +53,7 @@ export const ActD: React.FC<{ v: number }> = ({ v }) => {
   const medO = clamp01((v - 50.94) / 0.25) * (1 - clamp01((v - 52.8) / 0.3));
   return (
     <AbsoluteFill>
-      <Board2 c={c} keys={KEYS} v={v} fills={fills} lines={lines} id="D" credit={!card}>
+      <Board2 c={c} keys={KEYS} v={v} fills={fills} lines={lines} id="D" credit={!card} focus={v >= 65.1 ? 0.85 * clamp01((v - 65.1) / 0.15) : 0}>
         {v >= 51.9 && v < 54.3 && (<>
           <RegionLabel c={c} lon={50.5} lat={33.5} o={succ} hi="सेल्यूकस" en="SELEUCUS" size={40} />
           <RegionLabel c={c} lon={30.5} lat={27.0} o={succ} hi="टॉलेमी" en="PTOLEMY · EGYPT" size={34} />
@@ -70,7 +71,6 @@ export const ActD: React.FC<{ v: number }> = ({ v }) => {
         </>)}
         {v >= 61.5 && (<>
           <RegionLabel c={c} lon={45.0} lat={34.5} o={clamp01((v - 61.6) / 0.4) * (1 - clamp01((v - 65.0) / 0.3))} hi="सिकंदर का साम्राज्य" en="ALEXANDER'S EMPIRE · 323 BC" size={48} />
-          <RegionLabel c={c} lon={79.5} lat={23.0} o={clamp01((v - 65.4) / 0.3)} hi="भारत" en="INDIA" size={64} />
         </>)}
       </Board2>
       <Scrubber v={year} o={card || v > 60.9 ? 0 : clamp01((v - 50.94) / 0.25)} label={v > 51.6 && v < 52.9 ? 'सिकंदर की मौत' : v > 53.4 ? 'समझौता' : undefined} />
@@ -82,33 +82,39 @@ export const ActD: React.FC<{ v: number }> = ({ v }) => {
         r={{ src: CUT('C01'), asp: ASPX('C01'), hi: 'चंद्रगुप्त मौर्य', en: 'CHANDRAGUPTA MAURYA', col: COL.maurya, vAt: 99 }}
         mid={<>
           <Stamp x={W / 2} y={H / 2 - 10} h={240} src={CUT('G02')} asp={ASPX('G02')} t={v} at={55.22} />
-          {v > 55.3 && <div style={{ position: 'absolute', left: W / 2, top: H / 2 + 150, transform: `translateX(-50%) scale(${1.2 - 0.2 * easeOut((v - 55.3) / 0.15)})`, fontFamily: HSERIF, fontSize: 96, color: '#fff', textShadow: '0 6px 24px #000', whiteSpace: 'nowrap' }}>समझौता</div>}
+          <Slam t={v} at={55.3} x={W / 2} y={H / 2 + 210} rot={-3}><Heavy parts={[['समझौता', 'gold']]} size={130} /></Slam>
         </>} />
       {card && <AiTag text="ILLUSTRATION" />}
       {v >= 52.95 && v < 54.3 && <AiTag text="ILLUSTRATION" />}
       {/* the question */}
-      <KWords t={v} words={[['उसे', 65.18], ['भारत', 65.4], ['में', 65.78], ['आकर', 65.92], ['वापस', 66.28], ['क्यों', 66.68], ['मुड़ना', 66.82], ['पड़ा?', 67.12]]} hl={[1, 5]} y={H * 0.8} size={92} />
+      <KWords t={v} words={[['उसे', 65.18], ['भारत', 65.4], ['में', 65.78], ['आकर', 65.92]]} hl={[1]} hlFace="saffron" y={H * 0.38} size={150} />
+      <KWords t={v} words={[['वापस', 66.28], ['क्यों', 66.68], ['मुड़ना', 66.82], ['पड़ा?', 67.12]]} hl={[1]} hlFace="gold" y={H * 0.62} size={150} />
+      <Kick t={v} hits={[52.1, 55.22, 65.4, 66.68]} amt={0.33} />
     </AbsoluteFill>
   );
 };
 
-/** the title beat (edit 67.5 → 69.0, the VO holds): a dip to black, "सिकंदर और भारत" over the Hindu Kush in snow, a dip */
-const TKEYS: CamKey[] = [[0, 70.6, 35.4, 150, 52], [1.5, 70.6, 35.5, 132, 54, 'lin']];
+/** the title beat (edit 67.5 → 69.0, the VO holds): a hard cut with a kick to "सिकंदर और भारत" in metallic 3D type over
+ * the dark Hindu Kush, fire light from below and embers; it burns out through a light leak into the notebook */
+const TKEYS: CamKey[] = [[0, 70.6, 35.4, 150, 52], [1.5, 70.6, 35.5, 128, 54, 'lin']];
 export const TitleBeat: React.FC<{ u: number }> = ({ u }) => {
   const c = camAt(TKEYS, u);
-  const k = clamp01((u - 0.2) / 0.35);
+  const s1 = 1.12 - 0.12 * easeOut(clamp01(u * 30 / 6)) + 0.03 * u;
+  const sw = clamp01((u - 0.25) / 0.7);
+  const sub = clamp01((u - 0.35) * 30 / 8);
   return (
     <AbsoluteFill style={{ background: '#000' }}>
-      <MapBoard c={c} />
-      <Shade c={c} v={0.7} />
-      <AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.55))' }} />
-      <Atmos kind="snow" t={u} amt={1.1} />
-      <div style={{ position: 'absolute', left: 0, right: 0, top: H * 0.36, textAlign: 'center', opacity: k, transform: `scale(${1.06 - 0.06 * easeOut(k)})`, filter: `blur(${(1 - k) * 10}px)` }}>
-        <div style={{ fontFamily: HSERIF, fontSize: 176, lineHeight: 1.05, color: '#fff', textShadow: '0 10px 50px rgba(0,0,0,0.8)' }}>
-          <span style={{ color: COL.gold }}>सिकंदर</span> और <span style={{ color: COL.maurya }}>भारत</span>
-        </div>
-        <div style={{ fontFamily: CAPS, fontWeight: 700, fontSize: 34, letterSpacing: 14, color: 'rgba(255,255,255,0.88)', marginTop: 10 }}>ALEXANDER AND INDIA</div>
+      <AbsoluteFill style={{ filter: 'brightness(0.55) contrast(1.1)' }}>
+        <MapBoard c={c} />
+        <Shade c={c} v={0.7} />
+      </AbsoluteFill>
+      <FireGlow t={u} />
+      <Embers t={u + 3} n={80} />
+      <div style={{ position: 'absolute', left: W / 2, top: H * 0.46, transform: `translate(-50%, -50%) scale(${s1})`, textAlign: 'center', filter: u < 0.12 ? `blur(${((0.12 - u) * 80).toFixed(1)}px)` : undefined }}>
+        <Heavy parts={[['सिकंदर', 'goldMetal'], [' और ', 'steel'], ['भारत', 'saffronMetal']]} size={214} depth={13} sweep={sw} glow="rgba(255,140,40,0.28)" extCol={[60, 40, 22]} />
+        <div style={{ marginTop: 6, opacity: sub, letterSpacing: 18 * (1.4 - 0.4 * easeOut(sub)), fontFamily: CAPS, fontWeight: 700, fontSize: 36, color: 'rgba(255,236,210,0.92)', textShadow: '0 4px 18px #000' }}>ALEXANDER AND INDIA</div>
       </div>
+      <Kick t={u} hits={[0]} amt={0.6} />
       <div style={{ position: 'absolute', left: 36, bottom: 22, fontFamily: 'AXMont', fontSize: 13, color: 'rgba(255,255,255,0.55)' }}>हिंदूकुश · Hindu Kush · Sentinel-2 cloudless 2024 by EOX (CC BY 4.0)</div>
     </AbsoluteFill>
   );

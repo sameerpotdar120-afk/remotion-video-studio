@@ -31,6 +31,7 @@ Sound effects: Sonniss GDC Game Audio Bundles (royalty-free):
   SmartSoundFX – Medieval (GDC 2020)
   SpillAudio - Paper (GDC 2020)
   344 Audio - Ultimate Chess SFX (GDC 2023)
+  Stefano Cremona - Pure Nature Ambiences (GDC 2023)
   BluezoneCorp - Stone Impact (GDC 2024)
   Stefano Cremona - Rivers, Streams, Creeks (GDC 2024)
 Elephant trumpet: "Elephant voice - trumpeting" by User:தகவலுழவன், Wikimedia Commons, CC0

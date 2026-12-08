@@ -1,7 +1,8 @@
 import React from 'react';
 import { AbsoluteFill, Img, staticFile } from 'remotion';
 import { Cam, H, W, mx, my } from './geo';
-import { COL, EN, HI, HBODY, HSERIF, NUM, OLD, back, clamp01, easeOut, inOut, rnd, whipE } from './Kit';
+import { COL, EN, HEAVY, HI, NUM, OLD, back, clamp01, easeOut, inOut, rnd, whipE } from './Kit';
+import { Heavy, Mark, Motes, Paper, Roll, Tape, slam } from './FX';
 
 /** Nitish Rajput's edit grammar (docs/refs/nitish_rajput_edit_timing.md), built for our documentary map. All times
  * are seconds; frame counts are at 30 fps (whip 12 f, dissolve 13 f, dip 8 f, flash 11 f, tear 25 f, punch 28 f,
@@ -76,11 +77,19 @@ export const Whip: React.FC<{ t: number; at: number; dir?: 1 | -1; from: React.R
   const p = (t - at) * 30 / f;
   if (p < 0) return <>{from}</>;
   if (p >= 1) return <>{to}</>;
-  const e = whipE(p), v = Math.sin(Math.PI * clamp01(p)) * 55;
+  // one strip: both pictures ride the same pan, smeared along it, with a hot streak on the seam (HyperFrames whip-pan)
+  const e = whipE(p), v = Math.sin(Math.PI * clamp01(p)) ** 0.8 * 75;
+  const seam = dir < 0 ? W - e * W : e * W;
+  const id = `wp${Math.round(at * 30)}`;
   return (
     <AbsoluteFill style={{ overflow: 'hidden', background: '#000' }}>
-      <MBlur id={`wf${Math.round(at * 30)}`} sx={v} sy={0}><AbsoluteFill style={{ transform: `translateX(${dir * e * W}px)` }}>{from}</AbsoluteFill></MBlur>
-      <MBlur id={`wt${Math.round(at * 30)}`} sx={v} sy={0}><AbsoluteFill style={{ transform: `translateX(${-dir * (1 - e) * W}px)` }}>{to}</AbsoluteFill></MBlur>
+      <MBlur id={id} sx={v} sy={v * 0.04}>
+        <AbsoluteFill style={{ transform: `translateX(${dir * e * W}px)` }}>{from}</AbsoluteFill>
+        <AbsoluteFill style={{ transform: `translateX(${-dir * (1 - e) * W}px)` }}>{to}</AbsoluteFill>
+      </MBlur>
+      <div style={{ position: 'absolute', left: seam - 160, top: 0, width: 320, height: H, background: 'linear-gradient(90deg, transparent, rgba(255,246,226,0.9) 50%, transparent)',
+        opacity: Math.sin(Math.PI * clamp01(p)), mixBlendMode: 'screen', filter: 'blur(18px)' }} />
+      <AbsoluteFill style={{ background: 'linear-gradient(180deg, transparent 44%, rgba(255,255,255,0.35) 50%, transparent 56%)', opacity: Math.sin(Math.PI * clamp01(p)) * 0.8, mixBlendMode: 'screen' }} />
     </AbsoluteFill>
   );
 };
@@ -118,22 +127,33 @@ export const Strobe: React.FC<{ t: number; at: number; pages: React.ReactNode[];
 
 // ---------------------------------------------------------------- type and numbers
 /** kinetic words landing one by one on their VO times; `hl` picks gold words; `crack` breaks the line apart */
-export const KWords: React.FC<{ t: number; words: [string, number][]; y?: number; size?: number; font?: string; col?: string; hl?: number[]; hlCol?: string; out?: number; crack?: number; perWord?: number; x?: number }> = ({
-  t, words, y = H / 2, size = 130, font = HSERIF, col = '#fff', hl = [], hlCol = COL.gold, out = 1e9, crack = 1e9, perWord = 6 / 30, x = W / 2 }) => {
-  const o = 1 - clamp01((t - out) / 0.15);
-  if (o <= 0 || t < words[0][1] - 0.02) return null;
-  const cr = clamp01((t - crack) / 0.7);
+export const KWords: React.FC<{ t: number; words: [string, number][]; y?: number; size?: number; font?: string; col?: string; hl?: number[]; hlCol?: string; out?: number; crack?: number; perWord?: number; x?: number; face?: string; hlFace?: string }> = ({
+  t, words, y = H / 2, size = 130, hl = [], hlCol = COL.gold, out = 1e9, crack = 1e9, x = W / 2, face = 'white', hlFace }) => {
+  const e = (t - out) * 30 / 4;
+  if (e >= 1 || t < words[0][1] - 0.02) return null;
+  const cr = clamp01((t - crack) / 0.75);
+  const hf = hlFace ?? (hlCol === COL.red ? 'red' : hlCol === COL.maurya ? 'saffron' : hlCol === COL.porus ? 'green' : 'gold');
+  // heavy 3D words slamming in on their VO times (1.55x → 1 in 5 f, blur 14 → 0); `crack` shatters them into shards
   return (
-    <div style={{ position: 'absolute', left: x, top: y, transform: 'translate(-50%, -50%)', opacity: o * (1 - clamp01((cr - 0.6) / 0.4)), whiteSpace: 'nowrap', textAlign: 'center' }}>
+    <div style={{ position: 'absolute', left: x, top: y, transform: `translate(-50%, -50%) scale(${1 + 0.06 * clamp01(e)})`, opacity: 1 - clamp01(e), display: 'flex', gap: size * 0.24, alignItems: 'baseline', whiteSpace: 'nowrap' }}>
       {words.map(([w, at], i) => {
-        const k = clamp01((t - at) / perWord);
-        if (k <= 0) return <span key={i} style={{ display: 'inline-block', margin: `0 ${size * 0.11}px`, opacity: 0, fontFamily: font, fontSize: size }}>{w}</span>;
-        const s = 1.6 - 0.6 * easeOut(k);
-        const fall = cr > 0 ? { tx: (rnd(i + 3) - 0.5) * 260 * cr, ty: 420 * cr * cr * (0.7 + rnd(i + 9)), r: (rnd(i + 5) - 0.5) * 70 * cr } : { tx: 0, ty: 0, r: 0 };
+        const m = slam(t, at, 1e9, 1.55);
+        const word = <Heavy parts={[[w, hl.includes(i) ? hf : face]]} size={size} />;
+        if (cr <= 0) return <span key={i} style={{ display: 'inline-block', opacity: m ? m.o : 0, transform: `scale(${m ? m.s : 1})`, filter: m && m.b > 0.3 ? `blur(${m.b.toFixed(1)}px)` : undefined }}>{word}</span>;
+        // five jagged vertical shards, each falling and turning on its own
+        const cuts = [0, 19, 41, 58, 79, 100].map((c, k) => (k === 0 || k === 5 ? c : c + (rnd(i * 9 + k) - 0.5) * 8));
         return (
-          <span key={i} style={{ display: 'inline-block', margin: `0 ${size * 0.11}px`, fontFamily: font, fontSize: size, lineHeight: 1.15, color: hl.includes(i) ? hlCol : col,
-            opacity: clamp01(k * 2), transform: `translate(${fall.tx}px, ${fall.ty}px) rotate(${fall.r}deg) scale(${s})`, filter: `blur(${(1 - k) * 8}px)`,
-            textShadow: '0 6px 30px rgba(0,0,0,0.85), 0 0 2px #000' }}>{w}</span>
+          <span key={i} style={{ position: 'relative', display: 'inline-block' }}>
+            <span style={{ visibility: 'hidden' }}>{word}</span>
+            {cuts.slice(0, 5).map((c0, k) => {
+              const c1 = cuts[k + 1], j0 = (rnd(i * 5 + k) - 0.5) * 10, j1 = (rnd(i * 5 + k + 1) - 0.5) * 10;
+              const sx = (rnd(i * 7 + k) - 0.5) * 220 * cr, sy = (60 + 380 * rnd(i * 3 + k)) * cr * cr, rot = (rnd(i * 11 + k) - 0.5) * 80 * cr;
+              return (
+                <span key={k} style={{ position: 'absolute', left: 0, top: 0, clipPath: `polygon(${c0 + j0}% -10%, ${c1 + j1}% -10%, ${c1 - j1}% 110%, ${c0 - j0}% 110%)`,
+                  transform: `translate(${sx}px, ${sy}px) rotate(${rot}deg)`, transformOrigin: `${(c0 + c1) / 2}% 50%`, opacity: 1 - clamp01((cr - 0.55) / 0.45) }}>{word}</span>
+              );
+            })}
+          </span>
         );
       })}
     </div>
@@ -141,114 +161,140 @@ export const KWords: React.FC<{ t: number; words: [string, number][]; y?: number
 };
 /** a number punching through the frame (28 f): it comes at the lens from deep behind, slams to full frame, holds, then
  * shrinks away to (tx, ty) where its picture takes over */
-export const Punch: React.FC<{ t: number; at: number; text: string; sub?: string; tx?: number; ty?: number; col?: string; dur?: number }> = ({ t, at, text, sub, tx = W / 2, ty = H / 2, col = '#fff', dur = 28 / 30 }) => {
+export const Punch: React.FC<{ t: number; at: number; text: string; sub?: string; tx?: number; ty?: number; col?: string; dur?: number; face?: string; size?: number }> = ({ t, at, text, sub, tx = W / 2, ty = H / 2, dur = 28 / 30, face = 'white', size = 300 }) => {
   const d = t - at;
   if (d < 0 || d > dur + 0.25) return null;
-  const a = clamp01(d / 0.2), c = clamp01((d - dur + 0.3) / 0.3);
-  const s = (0.25 + 0.75 * back(a)) * (1 - 0.82 * inOut(c));
+  // the number slams in and its digits roll like an odometer, the word under it lands a beat later; then the whole
+  // thing flies down to (tx, ty) where its picture takes over
+  const a = clamp01(d * 30 / 5), c = clamp01((d - dur + 0.3) / 0.3);
+  const s = (a < 1 ? 1.3 - 0.3 * easeOut(a) : 1 + 0.03 * d) * (1 - 0.8 * inOut(c));
   const x = W / 2 + (tx - W / 2) * inOut(c), y = H / 2 + (ty - H / 2) * inOut(c);
+  const sm = sub ? slam(t, at + 0.32) : null;
   return (
     <AbsoluteFill style={{ pointerEvents: 'none' }}>
-      <AbsoluteFill style={{ background: 'rgba(0,0,0,0.55)', opacity: (1 - c) * clamp01(d / 0.1) }} />
-      <div style={{ position: 'absolute', left: x, top: y, transform: `translate(-50%, -50%) scale(${s})`, textAlign: 'center', opacity: 1 - clamp01((c - 0.8) / 0.2),
-        filter: `blur(${(1 - a) * 14}px)` }}>
-        <div style={{ fontFamily: NUM, fontSize: 420, lineHeight: 0.9, color: col, letterSpacing: 4, textShadow: '0 20px 60px rgba(0,0,0,0.8)' }}>{text}</div>
-        {sub && <div style={{ fontFamily: HI, fontWeight: 800, fontSize: 76, color: '#fff', marginTop: 4, textShadow: '0 6px 24px rgba(0,0,0,0.9)' }}>{sub}</div>}
+      <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0.45), rgba(0,0,0,0.78))', opacity: (1 - c) * clamp01(d / 0.08) }} />
+      <div style={{ position: 'absolute', left: x, top: y, transform: `translate(-50%, -50%) scale(${s})`, textAlign: 'center', opacity: 1 - clamp01((c - 0.8) / 0.2), filter: a < 1 ? `blur(${((1 - a) * 12).toFixed(1)}px)` : undefined }}>
+        <Roll t={t} at={at} text={text} size={size} face={face} dur={0.55} />
+        {sub && sm && <div style={{ marginTop: -size * 0.12, opacity: sm.o, transform: `scale(${sm.s})`, filter: sm.b > 0.3 ? `blur(${sm.b.toFixed(1)}px)` : undefined }}><Heavy parts={[[sub, 'gold']]} size={size * 0.36} /></div>}
       </div>
     </AbsoluteFill>
   );
 };
-/** a small chip (e.g. "×2") that pops on its word */
-export const Chip: React.FC<{ t: number; at: number; x: number; y: number; text: string; col?: string; size?: number; out?: number }> = ({ t, at, x, y, text, col = COL.persia, size = 64, out = 1e9 }) => {
-  const k = clamp01((t - at) / (8 / 30)), o = 1 - clamp01((t - out) / 0.2);
-  if (k <= 0 || o <= 0) return null;
+/** a chip (e.g. "×2") slamming on its word: heavy red type on a tilted dark tape */
+export const Chip: React.FC<{ t: number; at: number; x: number; y: number; text: string; col?: string; size?: number; out?: number }> = ({ t, at, x, y, text, size = 64, out = 1e9 }) => {
+  const m = slam(t, at, out, 1.7);
+  if (!m) return null;
   return (
-    <div style={{ position: 'absolute', left: x, top: y, transform: `translate(-50%, -50%) scale(${back(k)}) rotate(${-6 + 6 * k}deg)`, opacity: o, padding: `${size * 0.08}px ${size * 0.3}px ${size * 0.02}px`,
-      borderRadius: size * 0.2, background: col, border: '3px solid #fff', fontFamily: NUM, fontSize: size, color: '#fff', boxShadow: '0 10px 30px rgba(0,0,0,0.6)' }}>{text}</div>
+    <div style={{ position: 'absolute', left: x, top: y, transform: `translate(-50%, -50%) rotate(-7deg) scale(${m.s})`, opacity: m.o, filter: m.b > 0.3 ? `blur(${m.b.toFixed(1)}px)` : undefined }}>
+      <Heavy parts={[[text, 'red']]} size={size * 2.1} glow="rgba(226,40,50,0.55)" />
+    </div>
   );
 };
-
 // ---------------------------------------------------------------- cards
 /** a white name box (Hindi name, English line), as in MapCard, for use on cards */
-export const NameBox: React.FC<{ hi: string; en: string; bar: string; size?: number; o?: number }> = ({ hi, en, bar, size = 52, o = 1 }) => (
-  <div style={{ display: 'inline-block', background: '#F7F7F2', borderTop: `6px solid ${bar}`, padding: `${size * 0.08}px ${size * 0.45}px ${size * 0.12}px`, boxShadow: '0 8px 22px rgba(0,0,0,0.55)', opacity: o, textAlign: 'center' }}>
-    <div style={{ fontFamily: HI, fontWeight: 800, fontSize: size, lineHeight: 1.12, color: '#0A0A0A', whiteSpace: 'nowrap' }}>{hi}</div>
-    <div style={{ fontFamily: EN, fontWeight: 700, fontSize: size * 0.36, letterSpacing: 2, color: '#333', whiteSpace: 'nowrap' }}>{en}</div>
+export const NameBox: React.FC<{ hi: string; en: string; bar: string; size?: number; o?: number; k?: number }> = ({ hi, en, bar, size = 52, o = 1, k = 1 }) => (
+  <div style={{ display: 'inline-block', opacity: o, clipPath: `inset(-30% ${(100 - 100 * clamp01(k)).toFixed(1)}% -30% -2%)`, filter: 'drop-shadow(0 10px 18px rgba(0,0,0,0.6))' }}>
+    <div style={{ background: '#F7F7F2', borderTop: `${Math.max(6, size * 0.12)}px solid ${bar}`, padding: `${size * 0.08}px ${size * 0.45}px ${size * 0.12}px`, textAlign: 'center' }}>
+      <div style={{ fontFamily: HEAVY, fontWeight: 800, fontSize: size, lineHeight: 1.16, color: '#0A0A0A', whiteSpace: 'nowrap', transform: `translateX(${(1 - clamp01(k)) * -30}px)` }}>{hi}</div>
+      <div style={{ fontFamily: EN, fontWeight: 800, fontSize: size * 0.32, letterSpacing: 3, color: '#3a3a3a', whiteSpace: 'nowrap' }}>{en}</div>
+    </div>
   </div>
 );
 /** the versus card (10 f in): the frame splits on a slanted seam, a person each side, a verdict under each */
 export type Side = { src: string; asp: number; hi: string; en: string; col: string; verdict?: string; verdictCol?: string; silhouette?: boolean; vAt: number; flip?: boolean };
+const faceOf = (c?: string) => (c === COL.red || c === COL.persia ? 'red' : c === COL.porus ? 'green' : c === COL.gold ? 'gold' : c === COL.maurya ? 'saffron' : 'white');
+/** the versus card: the halves crash in on a slanted seam of light (10 f), the VS lands in steel with a kick, names on
+ * white boxes, verdicts slam in heavy type; it leaves with a whip (8 f) */
 export const Versus: React.FC<{ t: number; at: number; out: number; l: Side; r: Side; mid?: React.ReactNode; date?: string; vsOut?: number }> = ({ t, at, out, l, r, mid, date, vsOut = 1e9 }) => {
-  const k = whipE((t - at) * 3), o = 1 - clamp01((t - out) * 3);
-  if (k <= 0 || o <= 0) return null;
+  const k = whipE((t - at) * 3), x = clamp01((t - out) * 30 / 8);
+  if (k <= 0 || x >= 1) return null;
+  const xe = x * x * (3 - 2 * x), xv = Math.sin(Math.PI * x) * 70;
   const half = (s: Side, left: boolean) => {
     const shift = (1 - k) * (left ? -W * 0.6 : W * 0.6);
-    const vk = clamp01((t - s.vAt) / (8 / 30));
-    const ih = H * 0.86, iw = ih * s.asp;
-    const clip = left ? 'polygon(0 0, 53% 0, 47% 100%, 0 100%)' : 'polygon(53% 0, 100% 0, 100% 100%, 47% 100%)';
+    const vk = clamp01((t - s.vAt) * 30 / 5);
+    const ih = H * 0.88, iw = ih * s.asp;
+    const clip = left ? 'polygon(0 0, 54% 0, 46% 100%, 0 100%)' : 'polygon(54% 0, 100% 0, 100% 100%, 46% 100%)';
+    const vm = s.verdict ? slam(t, s.vAt, 1e9, 1.6) : null;
+    const nk = clamp01((t - at - 0.18) * 30 / 8);
+    void vk;
     return (
       <AbsoluteFill style={{ clipPath: clip, transform: `translateX(${shift}px)` }}>
-        <AbsoluteFill style={{ background: `radial-gradient(ellipse at ${left ? 25 : 75}% 40%, ${s.col}cc, ${s.col}55 45%, #0b0d10 85%)` }} />
-        <div style={{ position: 'absolute', left: left ? W * 0.25 - iw / 2 : W * 0.75 - iw / 2, bottom: 0, width: iw, height: ih, transform: `scale(${1.02 + 0.04 * clamp01((t - at) / 2)})`, transformOrigin: '50% 100%' }}>
-          <Img src={staticFile(s.src)} style={{ width: iw, height: ih, transform: s.flip ? 'scaleX(-1)' : undefined, filter: s.silhouette ? 'brightness(0) drop-shadow(0 0 2px rgba(255,255,255,0.6))' : 'contrast(1.05)',
-            WebkitMaskImage: 'linear-gradient(180deg, #000 70%, transparent 100%)' }} />
+        <AbsoluteFill style={{ background: `radial-gradient(ellipse 60% 80% at ${left ? 26 : 74}% 42%, ${s.col}, ${s.col}88 38%, #0a0b0d 82%)` }} />
+        {/* texture: diagonal brushed light and a fine grain-free noise of fibres */}
+        <AbsoluteFill style={{ background: `repeating-linear-gradient(${left ? 62 : 118}deg, rgba(255,255,255,0.045) 0 3px, transparent 3px 11px)`, mixBlendMode: 'overlay' }} />
+        <AbsoluteFill style={{ background: `linear-gradient(${left ? 100 : 80}deg, transparent 30%, rgba(255,255,255,0.12) ${42 + 30 * clamp01((t - at) / 1.6)}%, transparent 60%)` }} />
+        <div style={{ position: 'absolute', left: left ? W * 0.25 - iw / 2 : W * 0.75 - iw / 2, bottom: 0, width: iw, height: ih, transform: `scale(${1.03 + 0.05 * clamp01((t - at) / 2)})`, transformOrigin: '50% 100%' }}>
+          <Img src={staticFile(s.src)} style={{ width: iw, height: ih, transform: s.flip ? 'scaleX(-1)' : undefined,
+            filter: s.silhouette ? 'brightness(0) drop-shadow(0 0 3px rgba(255,255,255,0.75)) drop-shadow(0 0 22px rgba(255,255,255,0.25))' : 'contrast(1.08) drop-shadow(0 0 26px rgba(0,0,0,0.8))',
+            WebkitMaskImage: 'linear-gradient(180deg, #000 68%, transparent 100%)' }} />
         </div>
-        <div style={{ position: 'absolute', left: left ? W * 0.25 : W * 0.75, top: 120, transform: 'translateX(-50%)' }}>
-          {!s.silhouette && <NameBox hi={s.hi} en={s.en} bar={s.col} size={46} />}
-          {s.silhouette && <div style={{ fontFamily: NUM, fontSize: 120, color: '#fff', textAlign: 'center', textShadow: '0 6px 30px #000' }}>?</div>}
+        <div style={{ position: 'absolute', left: left ? W * 0.115 : W * 0.885, top: 300, transform: 'translateX(-50%) rotate(-3deg)' }}>
+          {!s.silhouette && <NameBox hi={s.hi} en={s.en} bar={s.col} size={58} k={nk} />}
+          {s.silhouette && <div style={{ opacity: nk }}><Heavy parts={[['?', 'white']]} size={170} /></div>}
         </div>
-        {s.verdict && <div style={{ position: 'absolute', left: left ? W * 0.25 : W * 0.75, bottom: 90, transform: `translateX(-50%) scale(${back(vk)})`, opacity: vk, whiteSpace: 'nowrap',
-          fontFamily: HSERIF, fontSize: 92, color: s.verdictCol ?? '#fff', padding: '4px 30px 0', background: 'rgba(10,10,12,0.78)', borderBottom: `6px solid ${s.col}` }}>{s.verdict}</div>}
+        {s.verdict && vm && <div style={{ position: 'absolute', left: left ? W * 0.25 : W * 0.75, bottom: 150, transform: `translate(-50%, 50%) rotate(-3deg) scale(${vm.s})`, opacity: vm.o, whiteSpace: 'nowrap',
+          filter: vm.b > 0.3 ? `blur(${vm.b.toFixed(1)}px)` : undefined }}><Heavy parts={[[s.verdict, faceOf(s.verdictCol)]]} size={124} /></div>}
       </AbsoluteFill>
     );
   };
+  const vsm = slam(t, at + 0.15, vsOut, 1.9);
+  const kick = (t - at - 0.15) * 30;
   return (
-    <AbsoluteFill style={{ opacity: o }}>
+    <AbsoluteFill style={{ transform: `translateX(${-xe * W}px)`, filter: xv > 1 ? `blur(${(xv * 0.35).toFixed(1)}px)` : undefined }}>
       <AbsoluteFill style={{ background: '#08090b' }} />
       {half(l, true)}
       {half(r, false)}
+      {/* the seam: a hot white line with a glow */}
       <svg width={W} height={H} style={{ position: 'absolute', inset: 0 }}>
-        <line x1={W * 0.53} y1={-10} x2={W * 0.47} y2={H + 10} stroke="#fff" strokeWidth={6} opacity={k} />
+        <defs><filter id={`vsg${Math.round(at * 30)}`}><feGaussianBlur stdDeviation={14} /></filter></defs>
+        <line x1={W * 0.54} y1={-10} x2={W * 0.46} y2={H + 10} stroke="#fff6dc" strokeWidth={30} opacity={0.6 * k} filter={`url(#vsg${Math.round(at * 30)})`} />
+        <line x1={W * 0.54} y1={-10} x2={W * 0.46} y2={H + 10} stroke="#fff" strokeWidth={6} opacity={k} />
       </svg>
-      {t < vsOut && <div style={{ position: 'absolute', left: W / 2, top: H / 2, transform: `translate(-50%, -50%) scale(${back(clamp01((t - at - 0.15) * 4))})`, width: 150, height: 150, borderRadius: 75, background: '#0b0d10', border: '5px solid #fff',
-        display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: NUM, fontSize: 64, color: '#fff', boxShadow: '0 10px 40px rgba(0,0,0,0.7)' }}>VS</div>}
+      {vsm && <div style={{ position: 'absolute', left: W / 2, top: H / 2, transform: `translate(-50%, -50%) rotate(-4deg) scale(${vsm.s})`, opacity: vsm.o, filter: vsm.b > 0.3 ? `blur(${vsm.b.toFixed(1)}px)` : undefined }}>
+        <Heavy parts={[['VS', 'steel']]} size={190} glow="rgba(255,255,255,0.35)" sweep={clamp01((t - at - 0.35) / 0.6)} />
+      </div>}
+      {kick >= 0 && kick < 8 && <AbsoluteFill style={{ background: '#fff8ea', opacity: kick < 1 ? 0.5 : 0.3 * Math.exp(-(kick - 1) / 2), mixBlendMode: 'screen' }} />}
       {mid}
-      {date && <div style={{ position: 'absolute', left: W / 2, top: 36, transform: 'translateX(-50%)', fontFamily: NUM, fontSize: 44, color: COL.gold, padding: '4px 24px 0', borderRadius: 30, background: 'rgba(12,14,18,0.85)', border: '1.5px solid rgba(255,255,255,0.2)' }}>{date}</div>}
+      {date && <div style={{ position: 'absolute', left: W / 2, top: 40, transform: 'translateX(-50%)' }}><Tape t={t} at={at + 0.25} x={0} y={30} hi={date} size={44} anchor="c" rot={-2} /></div>}
     </AbsoluteFill>
   );
 };
 /** our typeset source card on the G01 papyrus: the writer, the work, when it was written, and the line, which is marked
  * word by word on its VO times */
-export const SourceCard: React.FC<{ t: number; at: number; author: string; work: string; note: string; line: [string, number][]; hl?: number[] }> = ({ t, at, author, work, note, line, hl = [] }) => {
+export const SourceCard: React.FC<{ t: number; at: number; author: string; work: string; note: string; line: [string, number][]; hl?: number[]; bg?: React.ReactNode }> = ({ t, at, author, work, note, line, hl = [], bg }) => {
+  // a torn, burnt-edged clipping lying tilted on a dark desk, pushing in; the key words get a yellow marker on the VO
   const u = clamp01((t - at) / 3);
-  const pw = 1560, ph = pw / (3543 / 1962);
+  const pw = 1500, ph = 620;
   return (
-    <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 45%, #2a2621, #0b0a09 80%)' }}>
-      <div style={{ position: 'absolute', left: W / 2 - pw / 2, top: H / 2 - ph / 2, width: pw, height: ph, transform: `scale(${1 + 0.035 * u}) rotate(${-0.6 + 0.6 * u}deg)` }}>
-        <Img src={staticFile('alexander/cut/c/G01.png')} style={{ position: 'absolute', inset: 0, width: pw, height: ph, filter: 'drop-shadow(0 30px 50px rgba(0,0,0,0.7))' }} />
-        <div style={{ position: 'absolute', left: pw * 0.13, right: pw * 0.13, top: ph * 0.15, textAlign: 'center', color: '#2b1d0e' }}>
-          <div style={{ fontFamily: OLD, fontSize: 64, lineHeight: 1.05 }}>{author}</div>
-          <div style={{ fontFamily: OLD, fontStyle: 'italic', fontSize: 40, marginTop: 6, color: '#4a331a' }}>{work}</div>
-          <div style={{ fontFamily: HI, fontWeight: 600, fontSize: 28, marginTop: 6, color: '#6b4a24' }}>{note}</div>
-          <div style={{ width: pw * 0.4, height: 2, background: '#6b4a24', opacity: 0.5, margin: '26px auto 22px' }} />
-          <div style={{ fontFamily: HBODY, fontWeight: 700, fontSize: 60, lineHeight: 1.5 }}>
-            “{line.map(([w, a], i) => {
-              const k = clamp01((t - a) / 0.18);
-              const mark = hl.includes(i);
-              return (
-                <span key={i} style={{ position: 'relative', display: 'inline-block', margin: '0 9px' }}>
-                  {mark && <span style={{ position: 'absolute', left: -6, right: -6, top: '22%', bottom: '8%', background: COL.red, opacity: 0.85, transform: `scaleX(${k})`, transformOrigin: '0 50%' }} />}
-                  <span style={{ position: 'relative', color: mark && k > 0.5 ? '#fff' : '#2b1d0e', opacity: 0.35 + 0.65 * k }}>{w}</span>
-                </span>
-              );
-            })}”
+    <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 42%, #2b2620, #0a0908 78%)' }}>
+      {bg}
+      <Motes t={t} n={34} o={0.5} />
+      <div style={{ position: 'absolute', left: W / 2 - pw / 2, top: H / 2 - ph / 2 - 10, transform: `translateY(${(1 - easeOut(clamp01((t - at - 0.1) * 30 / 9))) * -80}px) scale(${(1.12 - 0.12 * easeOut(clamp01((t - at - 0.1) * 30 / 9))) * (1 + 0.05 * u)}) rotate(${-2.6 + 0.8 * u}deg)` }}>
+        <Paper w={pw} h={ph} seed={23} tone="cream">
+          <div style={{ position: 'absolute', left: 90, right: 90, top: 64, color: '#1d1611' }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 22 }}>
+              <div style={{ fontFamily: HEAVY, fontWeight: 900, fontSize: 76, lineHeight: 1 }}>{author}</div>
+              <div style={{ fontFamily: OLD, fontStyle: 'italic', fontSize: 42, color: '#4a331a' }}>{work}</div>
+            </div>
+            <div style={{ fontFamily: HEAVY, fontWeight: 600, fontSize: 28, marginTop: 10, color: '#7a5a34' }}>{note}</div>
+            <div style={{ width: 300, height: 4, background: '#1d1611', opacity: 0.7, margin: '22px 0 18px' }} />
+            <div style={{ fontFamily: HEAVY, fontWeight: 700, fontSize: 70, lineHeight: 1.38 }}>
+              “{line.map(([w, a], i) => {
+                const k = clamp01((t - a) / 0.16);
+                const mk = clamp01((t - a - 0.04) / 0.22);
+                return (
+                  <span key={i} style={{ display: 'inline-block', marginRight: 16, opacity: 0.5 + 0.5 * k }}>
+                    {hl.includes(i) ? <Mark k={mk}>{w}</Mark> : w}
+                  </span>
+                );
+              })}”
+            </div>
           </div>
-        </div>
+        </Paper>
       </div>
     </AbsoluteFill>
   );
 };
-
 // ---------------------------------------------------------------- the date scrubber and the question medallions
 /** the timeline along the bottom (BC years count down): ticks every 5 years, the marker rolls to `v` */
 export const Scrubber: React.FC<{ v: number; o: number; from?: number; to?: number; label?: string }> = ({ v, o, from = 340, to = 300, label }) => {

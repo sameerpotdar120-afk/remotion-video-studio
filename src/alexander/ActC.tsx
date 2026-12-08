@@ -4,6 +4,7 @@ import { GEO, H, W, projLL } from './geo';
 import { AiTag, COL, EN, HI, HSERIF, clamp01, easeOut, inOut } from './Kit';
 import { Clip, Shot, Smoke } from './Doc';
 import { CamKey, KWords, Medal, MedalImg, Phalanx, Punch, camAt, live } from './Nitish';
+import { Heavy, Kick, Slam, Tape } from './FX';
 import { ASPX, Board2, CUT, IconField, PlacePin, RegionLabel, SCN, indiaLine, river, wipeFill } from './Shared';
 
 /** Act C, VO 28.68 → 50.94 (shots 15–24): out of the mist, south down the Indus to the Malli fort; the arrow; east to
@@ -61,8 +62,8 @@ export const ActC: React.FC<{ v: number }> = ({ v }) => {
         <PlacePin c={c} lon={85.14} lat={25.6} o={clamp01((v - 37.0) / 0.2)} hi="पाटलिपुत्र" en="PATALIPUTRA · MAGADHA" size={36} side="r" />
         <RegionLabel c={c} lon={81.2} lat={24.6} o={clamp01((v - 37.3) / 0.3)} hi="नंद साम्राज्य" en="NANDA EMPIRE" size={64} />
         <RegionLabel c={c} lon={83.9} lat={28.2} o={clamp01((v - 35.9) / 0.4) * (1 - clamp01((v - 40.0) / 0.3))} hi="गंगा" en="GANGA" size={42} col="#cfeaff" />
-        <IconField pts={field} src="alexander/cut/icon_elephant_white.png" h={16} t={v} at={40.85} dur={0.35} />
-        {v > 41.0 && <RegionLabel c={c} lon={85.0} lat={27.0} o={clamp01((v - 41.0) / 0.2)} hi="6,000 हाथी" en="PLUTARCH, LIFE OF ALEXANDER 62" size={46} />}
+        <IconField pts={field} src="alexander/cut/icon_elephant_gold.png" h={22} t={v} at={40.85} dur={0.5} />
+        {v > 41.0 && (() => { const p = projLL(c, 85.0, 27.0); return <Tape t={v} at={41.0} x={p.x - 40} y={p.y} hi="6,000 हाथी" en="PLUTARCH, LIFE OF ALEXANDER 62" size={54} />; })()}
       </>)}
       {beas && (<>
         <RegionLabel c={c} lon={75.4} lat={31.95} o={clamp01((v - 43.5) / 0.3)} hi="ब्यास नदी" en="BEAS · HYPHASIS" size={40} col="#cfeaff" />
@@ -107,32 +108,30 @@ export const ActC: React.FC<{ v: number }> = ({ v }) => {
       <Shot t={v} t0={31.96} t1={35.6} layers={[{ src: SCN('F01c'), x: -40, y: -20, w: 2000, depth: 12 }]} enter="cut" exit="fold" ax={multan.x} ay={multan.y} push={0.09} truck={0.6} />
       {v >= 30.32 && v < 35.9 && <AiTag text="ILLUSTRATION" />}
       {v >= 31.96 && v < 35.6 && (<>
-        <KWords t={v} words={[['कवच', 33.04], ['चीरकर', 33.36]]} y={H * 0.16} size={110} x={W * 0.64} out={35.4} />
+        <KWords t={v} words={[['कवच', 33.04], ['चीरकर', 33.36]]} y={H * 0.2} size={150} x={W * 0.62} out={35.4} hl={[1]} hlCol={COL.red} />
         <div style={{ position: 'absolute', left: 60, bottom: 50, fontFamily: EN, fontWeight: 700, fontSize: 18, letterSpacing: 2, color: 'rgba(255,255,255,0.8)', opacity: clamp01((v - 32.3) / 0.3) }}>ARRIAN, ANABASIS 6.10 · PLUTARCH, LIFE OF ALEXANDER 63</div>
       </>)}
       <Medal x={130} y={140} r={84} o={medO} pop={clamp01((v - 33.0) / 0.4)} fillK={1} pulse={v > 34.82 ? Math.max(0, Math.sin(clamp01((v - 34.82) / 0.7) * Math.PI)) : 0}
         fill={<MedalImg src={CUT('A01')} asp={ASPX('A01')} zoom={1.25} dy={12} />} />
-      {medO > 0 && <div style={{ position: 'absolute', left: 230, top: 120, fontFamily: HI, fontWeight: 800, fontSize: 38, color: '#fff', opacity: medO, textShadow: '0 2px 10px #000' }}>सिकंदर<div style={{ fontFamily: EN, fontSize: 15, letterSpacing: 2, opacity: 0.8 }}>WOUNDED · 325 BC</div></div>}
+      {medO > 0 && <div style={{ position: 'absolute', left: 232, top: 92, opacity: medO }}><Heavy parts={['सिकंदर']} size={54} /><div style={{ fontFamily: EN, fontWeight: 800, fontSize: 17, letterSpacing: 3, color: '#ff6b6b', textShadow: '0 2px 8px #000', marginTop: -4 }}>WOUNDED · 325 BC</div></div>}
       {/* PUNCH: 6,000 elephants, landing over Magadha */}
       <Punch t={v} at={40.18} text="6,000" sub="हाथी" tx={magadha.x} ty={magadha.y - 60} dur={0.8} />
       {/* through the dawn dust into the Nanda army (V02) and back out at the Beas */}
       <Clip T0={41.4} t={v} t0={41.4} t1={43.0} src="alexander/veo/V02.mp4" from={0.3} enter="dive" exit="dive" />
-      {v > 41.45 && v < 43.1 && <><AiTag text="VIDEO" /><div style={{ position: 'absolute', left: 60, top: 54, fontFamily: HI, fontWeight: 800, fontSize: 44, color: '#fff', textShadow: '0 3px 14px #000' }}>नंद साम्राज्य की सेना</div></>}
+      {v > 41.45 && v < 43.1 && <><AiTag text="VIDEO" /><Tape t={v} at={41.5} out={43.0} x={70} y={96} hi="नंद साम्राज्य की सेना" en="THE NANDA ARMY · MAGADHA" size={52} /></>}
       <Smoke t={v} t0={41.1} peak={41.42} t1={41.85} col="#e3c38f" seed={31} />
       <Smoke t={v} t0={42.85} peak={43.17} t1={43.7} col="#e3c38f" seed={37} />
       {/* the camp at the Beas, in the monsoon */}
       <Shot t={v} t0={45.88} t1={49.2} layers={B1} enter="popup" exit="cut" ax={camp.x} ay={camp.y} push={0.07} truck={1.4} fx="rain" fxAmt={1.2} />
       {v >= 45.88 && v < 49.2 && <AiTag text="ILLUSTRATION" />}
-      {v >= 48.42 && v < 49.25 && (
-        <div style={{ position: 'absolute', left: 0, right: 0, top: H * 0.36, textAlign: 'center', fontFamily: HSERIF, fontSize: 300, color: '#fff', textShadow: '0 10px 50px rgba(0,0,0,0.9)',
-          transform: `scale(${1.5 - 0.5 * easeOut((v - 48.42) / 0.12)})`, opacity: clamp01((v - 48.42) / 0.05) * (1 - clamp01((v - 49.05) / 0.15)) }}>बस।</div>
-      )}
+      <Slam t={v} at={48.42} out={49.1} x={W / 2} y={H * 0.5} from={1.7}><Heavy parts={['बस।']} size={330} /></Slam>
       {/* V03: rain on the camp, "अब आगे नहीं" */}
       <Clip T0={49.2} t={v} t0={49.2} t1={50.0} src="alexander/veo/V03.mp4" from={0.5} enter="dive" exit="dive" />
       {v >= 49.2 && v < 50.3 && <AiTag text="VIDEO" />}
-      <KWords t={v} words={[['अब', 49.2], ['आगे', 49.58], ['नहीं।', 50.06]]} y={H * 0.78} size={120} hl={[2]} hlCol={COL.red} out={50.85} />
       <Smoke t={v} t0={49.95} peak={50.25} t1={50.7} col="#9aa3ab" seed={41} rise={0.3} />
-      {v >= 50.55 && v < 50.94 && <div style={{ position: 'absolute', left: W * 0.5, top: H * 0.3, transform: `translate(-50%, -50%) scale(${1.2 - 0.2 * inOut((v - 50.55) / 0.15)})`, fontFamily: HSERIF, fontSize: 96, color: COL.gold, textShadow: '0 6px 30px #000', opacity: clamp01((v - 50.55) / 0.08) }}>वापस</div>}
+      <KWords t={v} words={[['अब', 49.2], ['आगे', 49.58], ['नहीं।', 50.06]]} y={H * 0.74} size={150} hl={[2]} hlCol={COL.red} out={50.5} />
+      <Slam t={v} at={50.55} out={50.94} x={W / 2} y={H * 0.3} rot={-3}><Heavy parts={[['वापस', 'gold']]} size={150} /></Slam>
+      <Kick t={v} hits={[33.04, 40.18, 48.42, 50.06, 50.55]} amt={0.38} />
     </AbsoluteFill>
   );
 };

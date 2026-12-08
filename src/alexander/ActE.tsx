@@ -1,8 +1,9 @@
 import React from 'react';
 import { AbsoluteFill, Img, staticFile } from 'remotion';
 import { GEO, H, W, proj, projLL } from './geo';
-import { AiTag, COL, EN, HAND, HI, HSERIF, NUM, back, clamp01, easeOut, inOut } from './Kit';
+import { AiTag, COL, HAND, back, clamp01, easeOut, inOut } from './Kit';
 import { CamKey, Medal, MedalImg, Phalanx, camAt, live } from './Nitish';
+import { Heavy, Kick, Slam, Tape, slam } from './FX';
 import { ASPX, Board2, CUT, Crown, RegionLabel, SCN, cracks, indiaLine, wipeFill } from './Shared';
 
 /** Act E, VO 67.5 → 104.08 (shots 31–39; the edit runs 1.5 s behind the VO here): the school notebook, "सिकंदर =
@@ -50,12 +51,15 @@ export const ActE: React.FC<{ v: number }> = ({ v }) => {
   const nbOn = v < 77.85;
   const dimRest = clamp01((v - 79.52) / 0.4) * (1 - clamp01((v - 84.3) / 0.3));
   // the medallions
-  const slotIn = (i: number) => clamp01((v - 82.44 - i * 0.1) / (10 / 30));
+  const slotIn = (i: number) => clamp01((v - 83.55 - i * 0.08) / (8 / 30));
   const fillAt = [84.4, 91.62, 97.88];
   const pat = projLL(c, 85.14, 25.6);
+  const CARD = 0.68;
+  const cardI = fillAt.findIndex((a) => v >= a && v < a + CARD);
+  const focus = v >= 82.4 && v < 83.6 ? clamp01((v - 82.4) / 0.12) : cardI >= 0 ? clamp01((v - fillAt[cardI]) / 0.1) : 0;
   return (
     <AbsoluteFill>
-      <Board2 c={c} keys={KEYS} v={v} fills={fills} lines={lines} id="E">
+      <Board2 c={c} keys={KEYS} v={v} fills={fills} lines={lines} id="E" focus={focus}>
         {q1 && (<>
           <RegionLabel c={c} lon={22.4} lat={42.6} o={clamp01((v - 85.4) / 0.3)} hi="मक़दूनिया" en="MACEDON · A SMALL KINGDOM" size={40} col="#ffe7a6" />
           <RegionLabel c={c} lon={50.0} lat={33.0} o={clamp01((v - 88.1) / 0.3)} hi="दुनिया की सबसे बड़ी सल्तनत" en="THE ACHAEMENID EMPIRE" size={48} />
@@ -77,7 +81,7 @@ export const ActE: React.FC<{ v: number }> = ({ v }) => {
               </div>
             );
           })()}
-          {v > 103.16 && <div style={{ position: 'absolute', left: pat.x, top: pat.y - 470, transform: `translateX(-50%) scale(${back(clamp01((v - 103.16) / 0.25))})`, fontFamily: NUM, fontSize: 180, color: COL.maurya, textShadow: '0 8px 40px #000' }}>?</div>}
+          <Slam t={v} at={103.16} x={pat.x} y={pat.y - 400} from={1.9}><Heavy parts={[['?', 'saffron']]} size={230} glow="rgba(255,153,51,0.45)" /></Slam>
         </>)}
       </Board2>
       {/* India lifts; everything else dims to 35% */}
@@ -108,13 +112,12 @@ export const ActE: React.FC<{ v: number }> = ({ v }) => {
               </div>
               <AbsoluteFill style={{ background: '#000', opacity: 0.55 * clamp01((v - 72.46) / 0.3) * (1 - clamp01((v - 76.1) / 0.25)) }} />
               {/* सिकंदर = जीत */}
-              {v >= 72.8 && v < 76.3 && (
-                <div style={{ position: 'absolute', left: 0, right: 0, top: H * 0.38, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 50, fontFamily: HSERIF, fontSize: 190, color: '#fff', textShadow: '0 8px 40px #000', opacity: 1 - clamp01((v - 76.05) / 0.2) }}>
-                  <span style={{ opacity: clamp01((v - 72.86) / 0.15), transform: `scale(${1.3 - 0.3 * easeOut((v - 72.86) / 0.2)})`, color: COL.gold }}>सिकंदर</span>
-                  <span style={{ fontFamily: NUM, fontSize: 200, opacity: clamp01((v - 74.98) / 0.1), transform: `scale(${back(clamp01((v - 74.98) / 0.25))})` }}>=</span>
-                  <span style={{ opacity: clamp01((v - 74.38) / 0.15), transform: `scale(${1.3 - 0.3 * easeOut((v - 74.38) / 0.2)})` }}>जीत</span>
-                </div>
-              )}
+              {v >= 72.8 && v < 76.3 && (() => {
+                const one = (txt: string, face: string, at: number, size = 200) => { const m = slam(v, at, 76.05, 1.6); return <span style={{ display: 'inline-block', opacity: m ? m.o : 0, transform: `scale(${m ? m.s : 1})`, filter: m && m.b > 0.3 ? `blur(${m.b.toFixed(1)}px)` : undefined }}><Heavy parts={[[txt, face]]} size={size} /></span>; };
+                return <div style={{ position: 'absolute', left: 0, right: 0, top: H * 0.5, transform: 'translateY(-50%)', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 46 }}>
+                  {one('सिकंदर', 'gold', 72.86)}{one('=', 'steel', 74.98, 180)}{one('जीत', 'white', 74.38)}
+                </div>;
+              })()}
             </AbsoluteFill>
           </AbsoluteFill>
         </AbsoluteFill>
@@ -124,8 +127,8 @@ export const ActE: React.FC<{ v: number }> = ({ v }) => {
       {[0, 1, 2].map((i) => {
         const s = SLOT(i), k = slotIn(i);
         if (k <= 0) return null;
-        const fk = clamp01((v - fillAt[i]) / 0.3);
-        const big = fk > 0 ? Math.sin(Math.PI * clamp01((v - fillAt[i]) / 0.9)) * 0.35 : 0;
+        const fk = clamp01((v - fillAt[i] - CARD + 0.12) / 0.25);   // fills as its card collapses into it
+        const big = fk > 0 ? Math.sin(Math.PI * clamp01((v - fillAt[i] - CARD + 0.12) / 0.6)) * 0.3 : 0;
         const fill = i === 0 ? <MedalImg src={CUT('G03')} asp={ASPX('G03')} zoom={0.8} />
           : i === 1 ? <MedalImg src={CUT('E02')} asp={ASPX('E02')} zoom={0.95} dy={4} />
           : <Crown />;
@@ -137,13 +140,26 @@ export const ActE: React.FC<{ v: number }> = ({ v }) => {
           </div>
         );
       })}
-      {/* which question: a small tag beside the docked medallions */}
-      {(q1 || q2 || q3) && (() => {
-        const i = q1 ? 0 : q2 ? 1 : 2, a = fillAt[i];
-        const txt = ['Persia कैसे हारा?', 'सेना ने मना क्यों किया?', 'सल्तनत बिखरी क्यों?'][i];
-        return <div style={{ position: 'absolute', left: SLOT(2).x + 90, top: H - 140, opacity: clamp01((v - a - 0.2) / 0.3), fontFamily: HI, fontWeight: 800, fontSize: 40, color: '#fff', textShadow: '0 2px 12px #000', whiteSpace: 'nowrap' }}>
-          <span style={{ fontFamily: EN, fontWeight: 800, fontSize: 18, letterSpacing: 3, color: COL.gold, display: 'block' }}>QUESTION {i + 1}</span>{txt}</div>;
+      {/* "3 सवाल" lands on "तीन", then collapses into the three medallions docking bottom left */}
+      <Slam t={v} at={82.44} out={83.5} x={W / 2} y={H * 0.48} from={1.8}><Heavy parts={[['3', 'gold'], [' सवाल', 'white']]} size={230} /></Slam>
+      {/* each question opens full frame on its number word ("पहला", "दूसरा", "तीसरा"), then docks as a tag */}
+      {cardI >= 0 && (() => {
+        const a = fillAt[cardI], pk = clamp01((v - a) * 30 / 7);
+        const fill = cardI === 0 ? <MedalImg src={CUT('G03')} asp={ASPX('G03')} zoom={0.8} /> : cardI === 1 ? <MedalImg src={CUT('E02')} asp={ASPX('E02')} zoom={0.95} dy={4} /> : <Crown />;
+        const ex = clamp01((v - a - CARD + 0.14) / 0.14);
+        return <>
+          <div style={{ position: 'absolute', inset: 0, opacity: 1 - ex, transform: `scale(${1 - 0.3 * ex})` }}>
+            <Medal x={W / 2} y={H * 0.3} r={150} pop={pk} fill={fill} fillK={1} />
+          </div>
+          <Slam t={v} at={a + 0.04} out={a + CARD - 0.12} x={W / 2} y={H * 0.66} from={1.6}><Heavy parts={[[['पहला', 'दूसरा', 'तीसरा'][cardI], 'gold'], [' सवाल', 'white']]} size={170} /></Slam>
+        </>;
       })()}
+      {(q1 || q2 || q3) && cardI < 0 && (() => {
+        const i = q1 ? 0 : q2 ? 1 : 2, a = fillAt[i] + CARD;
+        const txt = ['Persia कैसे हारा?', 'सेना ने मना क्यों किया?', 'सल्तनत बिखरी क्यों?'][i];
+        return <Tape t={v} at={a} x={SLOT(2).x + 92} y={H - 112} hi={txt} en={`QUESTION ${i + 1}`} size={50} rot={-2} />;
+      })()}
+      <Kick t={v} hits={[72.86, 74.38, 82.44, 84.4, 91.62, 97.88, 103.16]} amt={0.33} />
     </AbsoluteFill>
   );
 };

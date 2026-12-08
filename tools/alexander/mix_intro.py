@@ -110,7 +110,7 @@ hit("stone_hit", [55.24], 0.35, 1.0, af=LOW)
 bed("rumble", 56.6, 61.0, 0.35, off=5.0, fi=1.0, fo=1.5)            # a long low swell
 bed("wind", 61.0, 67.2, 0.14, off=25.0, fi=1.0, fo=0.4)
 # ---- the title beat (edit 67.5-69.0)
-BEDS.append(("wind_snow", 67.5, 69.3, 0.4, 30.0, 0.15, 0.4, None))
+BEDS.append(("fire", 67.5, 69.4, 0.45, 12.0, 0.03, 0.5, None))       # the title burns: fire light and embers on screen
 HITS.append(("sword_draw", 67.62, 0.55, 1.6, 0.0, None))
 # ---- Act E: the notebook, सिकंदर = जीत, the map, three questions (VO 67.74-104.08)
 hit("page_slide", [67.9], 0.3, 0.8, 0.2)
@@ -119,7 +119,8 @@ hit("stone_hit", [74.98], 0.35, 0.25)                               # a single t
 hit("page_slide", [76.32], 0.5, 1.0, 0.1)
 hit("whoosh_b", [77.1], 0.3, 1.0, 1.4)
 GAPS.append((E(79.52), E(80.2)))
-hit("stone_hit", [82.44, 82.6, 82.76], 0.28, 0.2, af="highpass=f=600")  # three soft clicks
+hit("stamp", [82.44], 0.45, 0.6)                                    # "3 सवाल" lands
+hit("stone_hit", [83.55, 83.63, 83.71], 0.28, 0.2, af="highpass=f=600")  # the three medallions dock
 hit("stamp", [84.4], 0.6, 0.7)
 hit("whoosh_a", [84.9], 0.3, 1.0, 1.0)
 hit("crack_wood", [89.84], 0.5, 1.2)
