@@ -18,3 +18,6 @@ exports/russia_short*_4k.mp4
 # untouched map plates kept by tools/russia/fix_ladoga.py (the originals are in git history)
 public/russia/maps/orig/
 public/alexander/audio/
+public/alexander/img/
+public/alexander/veo/
+public/alexander/cut/
