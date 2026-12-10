@@ -1,30 +1,23 @@
-// Quick look at the Alexander intro: bundle once with a small public dir (only the files the edit reads), render chosen
-// moments at half size, tile them into one sheet.
-//   node tools/alexander/stills.mjs <out.jpg> <t> <t> ...      (edit times, s)   STILL_W=960 STILL_COLS=2 for a closer look
+// Check stills for the full Alexander edit: bundles once (public/ symlinked, not copied: it is 7.7 GB), renders one frame per VO time, half size by default.
+//   node tools/alexander/stills.mjs <out_dir> <scale> <v1> [v2 ...]      (v = VO seconds; edit frame = (v + 1.5) * 30)
 import { bundle } from '@remotion/bundler';
 import { renderStill, selectComposition } from '@remotion/renderer';
-import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import fs from 'node:fs';
-import os from 'node:os';
-import { pubDir } from './pubdir.mjs';
 
-const [out, ...ts] = process.argv.slice(2);
-const tmp = fs.mkdtempSync(path.join(path.dirname(path.resolve(out)), 'st_'));
-const serveUrl = await bundle({ entryPoint: path.resolve('src/alexander/render.tsx'), publicDir: pubDir() });
-const cleanup = () => { if (serveUrl.startsWith(os.tmpdir())) fs.rmSync(serveUrl, { recursive: true, force: true }); };
-process.on('exit', cleanup);
-process.on('uncaughtException', (e) => { console.error(String(e).slice(0, 900)); process.exit(1); });
-const comp = await selectComposition({ serveUrl, id: 'AlexanderIntro' });
-const files = [];
-for (const [i, s] of ts.entries()) {
-  const frame = Math.min(comp.durationInFrames - 1, Math.max(0, Math.round(parseFloat(s) * 30)));
-  const f = path.join(tmp, `${String(i).padStart(3, '0')}.jpg`);
-  await renderStill({ composition: comp, serveUrl, output: f, frame, scale: +(process.env.STILL_SCALE || 0.5), imageFormat: 'jpeg', jpegQuality: 82, timeoutInMilliseconds: 180000 });
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', f, '-vf', `drawtext=text='${s}':x=10:y=10:fontsize=28:fontcolor=yellow:box=1:boxcolor=black`, f + '.l.jpg']);
-  files.push(f + '.l.jpg');
+const [out, scaleS, ...vs] = process.argv.slice(2);
+const scale = Number(scaleS);
+fs.mkdirSync(out, { recursive: true });
+const serveUrl = await bundle({ entryPoint: path.resolve('src/alexander/render.tsx'), symlinkPublicDir: true });
+const comp = await selectComposition({ serveUrl, id: 'AlexanderFull', inputProps: {} });
+for (const s of vs) {
+  const v = Number(s);
+  const frame = Math.round((v < 67.5 ? v : v + 1.5) * 30);
+  const file = path.join(out, `v${v.toFixed(2).padStart(7, '0')}.png`);
+  try {
+    await renderStill({ serveUrl, composition: comp, frame, output: file, scale, overwrite: true });
+    console.log('ok', v, file);
+  } catch (e) {
+    console.log('FAIL', v, String(e).split('\n')[0]);
+  }
 }
-const cols = +(process.env.STILL_COLS || 4), rows = Math.ceil(files.length / cols);
-execFileSync('ffmpeg', ['-v', 'error', '-y', '-pattern_type', 'glob', '-i', path.join(tmp, '*.l.jpg'), '-vf', `scale=${process.env.STILL_W || 480}:-1,tile=${cols}x${rows}`, '-frames:v', '1', out]);
-fs.rmSync(tmp, { recursive: true });
-console.log('sheet', out);

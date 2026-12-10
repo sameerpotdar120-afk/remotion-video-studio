@@ -24,6 +24,8 @@ export const GEO = GEOJ as unknown as {
   onward: Ring;
   rivers: Record<string, Ring[]>;
   places: Record<string, [number, number]>;
+  /** today's countries (Natural Earth, India point of view) */
+  now: Record<string, Ring[]>;
 };
 
 // design frame (rendered at --scale=2 for 4K)

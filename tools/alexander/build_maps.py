@@ -90,6 +90,10 @@ def main() -> None:
     C = {r["ADMIN"]: shape(s.__geo_interface__).buffer(0) for r, s in zip(sf.records(), sf.shapes())}
     land = unary_union(list(C.values())).buffer(0)
     geo["india"] = rings(C["India"], 0.01, 0.003)
+    # today's countries the VO names (Natural Earth, India point of view, so Pakistan stops at India's boundary)
+    geo["now"] = {k.lower().replace(" ", "_"): rings(C[k], 0.02, 0.02) for k in
+                  ("Greece", "Pakistan", "Turkey", "Egypt", "Iran", "Iraq", "Afghanistan", "Lebanon", "Syria", "Uzbekistan",
+                   "Tajikistan", "Turkmenistan", "Bangladesh", "Nepal")}
 
     def region(pts, tol=0.02):
         return rings(land.intersection(Polygon(pts).buffer(0)).buffer(0.02).buffer(-0.02), tol, 0.05)

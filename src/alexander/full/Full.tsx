@@ -1,0 +1,38 @@
+import React from 'react';
+import { AbsoluteFill, Audio, staticFile, useCurrentFrame } from 'remotion';
+import { useFonts } from '../Kit';
+import { BEAT, BEAT_LEN, Intro } from '../Intro';
+import { C01 } from './C01';
+
+/** "सिकंदर और भारत", the full video (VO 0:00–21:16): the intro (scenes 1–10, VO 0–104.08) and then the chapters.
+ * Edit time t; VO time v = t until the title beat at 67.5 s, then t − 1.5 (the beat holds the VO 1.5 s). Design frame
+ * 1920x1080, rendered at --scale=2 (4K), 30 fps. Scene list: public/alexander/scenes.md. */
+export const VO_END = 1276.25;
+export const FULL_FRAMES = Math.ceil((VO_END + BEAT_LEN + 1.0) * 30);
+export const vOfFull = (t: number) => (t < BEAT ? t : t < BEAT + BEAT_LEN ? BEAT : t - BEAT_LEN);
+
+type Ch = [number, React.FC<{ v: number }>];
+/** chapters by VO start time (each runs until the next one starts) */
+export const CHAPTERS: Ch[] = [
+  [104.08, C01],
+];
+
+export const Full: React.FC<{ withAudio?: boolean; from?: number }> = ({ withAudio = false }) => {
+  useFonts();
+  const f = useCurrentFrame();
+  const t = f / 30, v = vOfFull(t);
+  let body: React.ReactNode;
+  if (v < CHAPTERS[0][0]) body = <Intro />;
+  else {
+    let i = 0;
+    while (i < CHAPTERS.length - 1 && v >= CHAPTERS[i + 1][0]) i++;
+    const C = CHAPTERS[i][1];
+    body = <C v={v} />;
+  }
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      {body}
+      {withAudio && <Audio src={staticFile('alexander/audio/full_mix.wav')} />}
+    </AbsoluteFill>
+  );
+};
