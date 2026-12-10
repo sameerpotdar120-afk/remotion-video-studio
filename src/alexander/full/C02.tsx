@@ -19,7 +19,7 @@ const D = (w: string, n = 1) => wt(16, w, n);
 
 const GREEK = '#3D7DD8';
 /** ancient Greece (Hellas) for the map: today's Greece cut flat at 39.9° N, so Macedonia stays its own region */
-const HELLAS: Ring[] = (() => {
+export const HELLAS: Ring[] = (() => {
   const big = Math.max(...GEO.now.greece.map((r) => r.length));
   // the mainland is cut flat; islands north of the cut (Thasos, Samothrace, Lemnos) are left out, not flattened into lines
   return GEO.now.greece.filter((r) => r.length === big || Math.max(...r.map((p) => p[1])) <= my(39.9)).map((r) => r.map(([x, y]) => [x, Math.min(y, my(39.9))]));
