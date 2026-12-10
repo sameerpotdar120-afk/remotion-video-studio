@@ -23,7 +23,10 @@ const wt = (s, needle, n = 1, end = false) => {
 };
 const W = 1920, H = 1080;
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
-const BASE = { wt, we: (s, q, n = 1) => wt(s, q, n, true), S0: (n) => SW[String(n)].start, S1: (n) => SW[String(n)].end, W, H, clamp01, Math };
+// MORPH_CAM (src/alexander/full/Morphs.tsx): the camera each morph ends on, so the morph keys evaluate
+const MORPH_CAM = Object.fromEntries([...fs.readFileSync(path.join(ROOT, 'src/alexander/full/Morphs.tsx'), 'utf8')
+  .matchAll(/(V\d\d): \[([-\d., ]+)\]/g)].map((m) => [m[1], m[2].split(',').map(Number)]));
+const BASE = { MORPH_CAM, wt, we: (s, q, n = 1) => wt(s, q, n, true), S0: (n) => SW[String(n)].start, S1: (n) => SW[String(n)].end, W, H, clamp01, Math };
 
 const COMPS = new Set(['Slam', 'Stamp', 'Count', 'Shot', 'Clip', 'MapCard', 'MiniCard', 'SourceCard', 'Tape', 'Versus', 'Medal', 'MedalImg',
   'Flash', 'Scrubber', 'PlacePin', 'Kick', 'KWords', 'Words', 'Phalanx', 'Atmos', 'MorphOver', 'RegionLabel']);
@@ -50,9 +53,15 @@ function frArgs(s) {
 }
 
 const out = [];
-const files = fs.readdirSync(path.join(ROOT, 'src/alexander/full')).filter((f) => /^C\d\d\.tsx$/.test(f)).sort();
-for (const f of files) {
-  const p = path.join(ROOT, 'src/alexander/full', f);
+// the intro's five acts (VO 0-104.08, scenes 1-10) and the chapters (scenes 11-82); the mix only reads events from
+// 104.08 on, the blueprint reads all of them
+const files = [
+  ...['ActA', 'ActB', 'ActC', 'ActD', 'ActE'].map((n) => path.join(ROOT, 'src/alexander', `${n}.tsx`)),
+  ...fs.readdirSync(path.join(ROOT, 'src/alexander/full')).filter((f) => /^C\d\d\.tsx$/.test(f)).sort().map((f) => path.join(ROOT, 'src/alexander/full', f)),
+];
+for (const p of files) {
+  const f = path.basename(p);
+  const CH = f.replace(/\.tsx$/, '');
   const sf = ts.createSourceFile(p, fs.readFileSync(p, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const scope = { ...BASE };
   const tryEval = (node) => { try { const x = evalIn(scope, strip(node, sf)); return x; } catch { return undefined; } };
@@ -60,6 +69,15 @@ for (const f of files) {
   const decls = [];
   const walkD = (n) => { if (ts.isVariableDeclaration(n) && n.initializer && ts.isIdentifier(n.name)) decls.push(n); ts.forEachChild(n, walkD); };
   walkD(sf);
+  // const [A, B, …] = <array> (e.g. the morph camera)
+  const walkB = (n) => {
+    if (ts.isVariableDeclaration(n) && n.initializer && ts.isArrayBindingPattern(n.name)) {
+      const y = tryEval(n.initializer);
+      if (Array.isArray(y)) n.name.elements.forEach((el, i) => { if (ts.isBindingElement(el) && ts.isIdentifier(el.name)) scope[el.name.text] = y[i]; });
+    }
+    ts.forEachChild(n, walkB);
+  };
+  walkB(sf);
   for (let pass = 0; pass < 2; pass++) for (const d of decls) {
     const k = d.name.text;
     if (k in scope && pass === 1) continue;
@@ -72,7 +90,7 @@ for (const f of files) {
     if (ts.isJsxSelfClosingElement(n) || ts.isJsxOpeningElement(n)) {
       const tag = n.tagName.getText(sf);
       if (COMPS.has(tag)) {
-        const e = { ch: f.slice(0, 3), line: line(n), comp: tag };
+        const e = { ch: CH, line: line(n), comp: tag };
         for (const a of n.attributes.properties) {
           if (!ts.isJsxAttribute(a) || !a.initializer) continue;
           const k = a.name.getText(sf);
@@ -122,7 +140,35 @@ for (const f of files) {
     }
     if (ts.isCallExpression(n) && n.expression.getText(sf) === 'wipeFill' && n.arguments.length >= 4) {
       const y = num(tryEval(n.arguments[3]));
-      if (y !== undefined) out.push({ ch: f.slice(0, 3), line: line(n), comp: 'wipeFill', at: y, dur: num(tryEval(n.arguments[6])), region: n.arguments[0].getText(sf) });
+      const arg = (i) => (n.arguments[i] ? n.arguments[i].getText(sf) : undefined);
+      if (y !== undefined) out.push({ ch: CH, line: line(n), comp: 'wipeFill', at: y, dur: num(tryEval(n.arguments[6])) ?? 0.7, region: arg(0), col: arg(1),
+        lon: num(tryEval(n.arguments[4])), lat: num(tryEval(n.arguments[5])), o: num(tryEval(n.arguments[7])) ?? 0.85, R: num(tryEval(n.arguments[8])) ?? 4e6 });
+    }
+    // the documentary conquest fill (pale -> outline -> solid): conquest(v, at)
+    if (ts.isCallExpression(n) && n.expression.getText(sf) === 'conquest' && n.arguments.length >= 2) {
+      const y = num(tryEval(n.arguments[1]));
+      const d = n.parent && ts.isVariableDeclaration(n.parent) ? n.parent.name.getText(sf) : undefined;
+      if (y !== undefined) out.push({ ch: CH, line: line(n), comp: 'conquest', at: y, name: d });
+    }
+    // a fill written as an object: { rings: GEO.x, col: COL.y, ... }
+    if (ts.isObjectLiteralExpression(n)) {
+      const pr = {};
+      for (const q of n.properties) if (ts.isPropertyAssignment(q)) pr[q.name.getText(sf)] = q.initializer.getText(sf);
+      if (pr.rings && pr.col) out.push({ ch: CH, line: line(n), comp: 'FillObj', region: pr.rings.slice(0, 80), col: pr.col, o: (pr.o ?? '').slice(0, 120) });
+    }
+    // rivers drawn on the board, and routes / arrows (Catmull-Rom curves through lon/lat points)
+    if (ts.isCallExpression(n) && n.expression.getText(sf) === 'river' && n.arguments[0] && ts.isStringLiteral(n.arguments[0])) {
+      out.push({ ch: CH, line: line(n), comp: 'river', name: n.arguments[0].text });
+    }
+    if (ts.isCallExpression(n) && n.expression.getText(sf) === 'indiaLine') out.push({ ch: CH, line: line(n), comp: 'indiaLine' });
+    if (ts.isCallExpression(n) && n.expression.getText(sf) === 'curve' && n.arguments[0]) {
+      const y = tryEval(n.arguments[0]);
+      if (Array.isArray(y) && y.length >= 2 && Array.isArray(y[0])) {
+        const pa = n.parent, cal = pa && ts.isCallExpression(pa) ? pa : undefined;
+        const at = cal && cal.arguments[1] ? num(tryEval(cal.arguments[1])) : undefined;
+        const d = pa && ts.isVariableDeclaration(pa) ? pa.name.getText(sf) : undefined;
+        out.push({ ch: CH, line: line(n), comp: 'curve', from: y[0].map(num), to: y[y.length - 1].map(num), n: y.length, at, name: d });
+      }
     }
     ts.forEachChild(n, walk);
   };
@@ -131,14 +177,15 @@ for (const f of files) {
   const kd = decls.find((d) => d.name.text === 'KEYS');
   if (kd && ts.isArrayLiteralExpression(kd.initializer)) {
     const ks = [];
+    // (a key written with a spread of keys from elsewhere is flattened)
     for (const el of kd.initializer.elements) {
       const y = tryEval(ts.isSpreadElement(el) ? el.expression : el);
       if (Array.isArray(y)) for (const k of (Array.isArray(y[0]) ? y : [y])) if (Array.isArray(k) && typeof k[0] === 'number' && Number.isFinite(k[0])) ks.push(k.map((z) => (typeof z === 'number' ? num(z) : z)));
     }
     if (ks.length) scope.KEYS = ks;
   }
-  if (Array.isArray(scope.KEYS)) out.push({ ch: f.slice(0, 3), line: 0, comp: 'Cam', keys: scope.KEYS.filter((k) => Array.isArray(k)).map((k) => k.map((z) => (typeof z === 'number' ? num(z) : z))) });
-  if (typeof scope.morphAt === 'number') out.push({ ch: f.slice(0, 3), line: 0, comp: 'Morph', at: num(scope.morphAt) });
+  if (Array.isArray(scope.KEYS)) out.push({ ch: CH, line: 0, comp: 'Cam', keys: scope.KEYS.filter((k) => Array.isArray(k)).map((k) => k.map((z) => (typeof z === 'number' ? num(z) : z))) });
+  if (typeof scope.morphAt === 'number') out.push({ ch: CH, line: 0, comp: 'Morph', at: num(scope.morphAt) });
 }
 const dst = path.join(ROOT, 'public/alexander/cues.json');
 fs.writeFileSync(dst, JSON.stringify(out, null, 0).replace(/\},\{/g, '},\n{'));
