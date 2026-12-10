@@ -22,10 +22,14 @@ import { FaceQA } from "./gold/FaceQA";
 import { SamShort, SAM_FRAMES, SAM_FPS } from "./gold/Sam";
 import { SamThumb } from "./gold/SamThumb";
 import { SamLogo, SamBanner } from "./brand/Brand";
+import { BodyDemo, BODY_DEMO_FRAMES } from "./calf/Body";
+import { CalfShort, CALF_FRAMES, CALF_FPS } from "./calf/Calf";
 import { GoldTrial3, GOLD3_FRAMES, GOLD3_FPS } from "./gold/GoldV3";
 
 export const Root: React.FC = () => (
   <>
+    <Composition id="CalfShort" component={CalfShort} width={1080} height={1920} fps={CALF_FPS} durationInFrames={CALF_FRAMES} defaultProps={{ noAudio: false }} />
+    <Composition id="CalfBodyDemo" component={BodyDemo} width={1080} height={1920} fps={30} durationInFrames={BODY_DEMO_FRAMES} />
     <Composition id="SamLogo" component={SamLogo} width={800} height={800} fps={24} durationInFrames={1} />
     <Composition id="SamBanner" component={SamBanner} width={2560} height={1440} fps={24} durationInFrames={1} />
     <Composition id="SamThumb" component={SamThumb} width={1080} height={1920} fps={24} durationInFrames={1} />
