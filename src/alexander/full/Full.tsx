@@ -14,6 +14,7 @@ import { C09 } from './C09';
 import { C10 } from './C10';
 import { C11 } from './C11';
 import { C12 } from './C12';
+import { C13 } from './C13';
 
 /** "सिकंदर और भारत", the full video (VO 0:00–21:16): the intro (scenes 1–10, VO 0–104.08) and then the chapters.
  * Edit time t; VO time v = t until the title beat at 67.5 s, then t − 1.5 (the beat holds the VO 1.5 s). Design frame
@@ -37,6 +38,7 @@ export const CHAPTERS: Ch[] = [
   [581.05, C10],
   [660.57, C11],
   [770.81, C12],
+  [887.27, C13],
 ];
 
 export const Full: React.FC<{ withAudio?: boolean; from?: number }> = ({ withAudio = false }) => {
