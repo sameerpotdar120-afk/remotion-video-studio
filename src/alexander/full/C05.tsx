@@ -24,7 +24,7 @@ const PELLA: [number, number] = [22.52, 40.76];
 const TO_THEBES = curve([[22.52, 40.76], [22.4, 40.0], [22.5, 39.3], [22.9, 38.8], [23.32, 38.32]], 12);
 
 /** a number counting up in the NUM face, with a Hindi line under it */
-const Count: React.FC<{ v: number; at: number; to: number; hi: string; x: number; y: number; col?: string; out: number }> = ({ v, at, to, hi, x, y, col = '#fff', out }) => {
+export const Count: React.FC<{ v: number; at: number; to: number; hi: string; x: number; y: number; col?: string; out: number }> = ({ v, at, to, hi, x, y, col = '#fff', out }) => {
   if (v < at - 0.05 || v > out + 0.2) return null;
   const k = easeOut(clamp01((v - at) / 0.8)), o = clamp01((v - at + 0.05) / 0.12) * (1 - clamp01((v - out) / 0.2));
   return (

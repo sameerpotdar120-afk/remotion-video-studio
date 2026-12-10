@@ -49,7 +49,7 @@ const Inset: React.FC<{ v: number; t0: number; t1: number; src: string; x: numbe
 };
 
 /** one row of the time comparison: a label, a bar filling to `frac`, a value */
-const Bar: React.FC<{ v: number; at: number; y: number; hi: string; val: string; frac: number; col: string; dur?: number }> = ({ v, at, y, hi, val, frac, col, dur = 0.8 }) => {
+export const Bar: React.FC<{ v: number; at: number; y: number; hi: string; val: string; frac: number; col: string; dur?: number }> = ({ v, at, y, hi, val, frac, col, dur = 0.8 }) => {
   if (v < at - 0.05) return null;
   const k = easeOut(clamp01((v - at) / dur)), o = clamp01((v - at) / 0.15);
   const x0 = 110, L = 600;

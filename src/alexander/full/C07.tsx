@@ -119,7 +119,7 @@ export const C07: React.FC<{ v: number }> = ({ v }) => {
       <Shot t={v} t0={shotI.t0} t1={shotI.t1} enter="dive" exit="dive" ax={pI.x} ay={pI.y} push={0.12} truck={1.2} fx="dust" fxAmt={1}
         layers={[
           { src: SCN('26'), x: -50, y: -30, w: W + 100, depth: 8 },
-          { src: CUT('27'), x: turned ? 1500 - 900 * 0 + 700 * easeOut(fr(A('मोड़ता'), 1.2)) : 900, y: 330, w: 820, depth: 30, flip: turned },
+          { src: CUT('27'), x: turned ? 1500 + 700 * easeOut(fr(A('मोड़ता'), 1.2)) : 900, y: 330, w: 820, depth: 30, flip: turned },
           { src: CUT('28'), x: -80, y: H - 760 + 60, w: 1350, depth: 90 },
         ]} />
       <AiTag o={on(shotI) || on(clip11) ? 1 : 0} text={on(clip11) ? 'VIDEO' : 'ILLUSTRATION'} />

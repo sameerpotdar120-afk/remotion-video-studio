@@ -53,6 +53,10 @@ PLATES = [  # name, satellite zoom, dem zoom, lon0, lon1, lat0, lat1 (coarse to 
     ("issus", 11, 9, 35.9, 36.45, 36.6, 37.1),
     ("gaugamela", 11, 9, 42.9, 43.9, 36.25, 36.9),
     ("hydaspes", 12, 10, 73.35, 73.95, 32.75, 33.1),  # the night crossing and the battle
+    ("egypt", 8, 6, 25.0, 36.0, 26.5, 34.0),       # Egypt, Sinai and the Levant coast
+    ("delta", 10, 8, 29.0, 32.6, 29.9, 31.7),      # the Nile delta (Memphis to Alexandria)
+    ("mesopotamia", 10, 8, 42.5, 49.5, 30.5, 34.2),  # Babylon to Susa
+    ("fars", 10, 8, 51.8, 54.0, 29.2, 30.7),       # Persepolis
     ("levant", 11, 9, 33.7, 36.9, 32.2, 34.4),     # the coast down to Tyre (the zoom in from the Euphrates)
     ("tyre_mid", 13, 10, 35.0, 35.45, 33.1, 33.45),
     ("tyre", 14, 11, 35.13, 35.3, 33.22, 33.33),
