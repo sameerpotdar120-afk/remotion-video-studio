@@ -1,0 +1,250 @@
+Veo prompts, batch 3 of 3: V28, V29, V30, V31, V32, V06-M, V10-M, V12-M, V14-M, V21-M, V25-M, V32-M
+
+
+V28
+
+FORMAT: live-action cinematic footage, 16:9, the highest resolution available, 8 seconds, natural real-time motion (no slow motion, no speed ramp, no time-lapse). Photoreal, like a shot from a high-budget historical feature film on a large-format digital cinema camera. ONE continuous shot: no cuts, no dissolves, no fades to black.
+
+SCENE: A dark royal bedroom in Babylon at night: one bronze oil lamp burns on a stand in the foreground, its flame guttering in a slight draught; light linen curtains move; in soft focus behind, an empty carved bed with rumpled white linen; incense smoke curls. No people.
+
+ACTION, SECOND BY SECOND: 0–3 s: the flame flickers. 3–6 s: the curtain lifts in the draught. 6–8 s: the flame dips low and recovers.
+
+CAMERA: 85 mm lens look, shallow depth of field, already moving on the first frame: a very slow push in toward the flame; stabilised. The camera is already moving on the very first frame and is still moving on the last frame (so the shot can be cut into and out of at any point).
+
+LIGHTING: The lamp only.
+
+COLOUR GRADE: Amber lamplight into deep brown shadow. Natural colour about 75–80% of real-life saturation, soft film-like contrast, shadows keep their detail, highlights roll off softly; no teal-and-orange look, no HDR, no bloom, no film grain, no vignette, no lens flare.
+
+ATMOSPHERE: Incense smoke.
+
+HISTORICAL ACCURACY: Nothing modern and no later inventions: no stirrups, no horseshoes, no gunpowder, no steel plate armour, no glass, no paper books, no buttons, no zips, no eyeglasses, no plastic.
+
+PEOPLE: only generic, unnamed soldiers and people of the period; faces small in frame, turned away, in shadow or under helmets; no close-up faces; no famous or recognisable person, no actor likeness.
+
+DO NOT INCLUDE: no people, no electric light; no text, titles, subtitles, captions, letters or numbers anywhere; no logos, no watermarks; no modern objects; no music.
+
+
+V29
+
+FORMAT: live-action cinematic footage, 16:9, the highest resolution available, 8 seconds, natural real-time motion (no slow motion, no speed ramp, no time-lapse). Photoreal, like a shot from a high-budget historical feature film on a large-format digital cinema camera. ONE continuous shot: no cuts, no dissolves, no fades to black.
+
+SCENE: About 305 BC, the Indus: a Hellenistic army crosses the wide river on a bridge of boats lashed together with planks across them: pikemen with long sarissas, cavalry leading their horses, baggage carts; the far bank is low and green.
+
+ACTION, SECOND BY SECOND: 0–3 s: the column flows onto the bridge. 3–6 s: the boats bob under the weight. 6–8 s: the head of the column reaches the far bank.
+
+CAMERA: Aerial, about 80 m, 35 mm lens look, already moving on the first frame: a slow flight along the bridge; stabilised. The camera is already moving on the very first frame and is still moving on the last frame (so the shot can be cut into and out of at any point).
+
+LIGHTING: Afternoon sun from the LEFT.
+
+COLOUR GRADE: Muddy river brown, green banks, bronze glints. Natural colour about 75–80% of real-life saturation, soft film-like contrast, shadows keep their detail, highlights roll off softly; no teal-and-orange look, no HDR, no bloom, no film grain, no vignette, no lens flare.
+
+ATMOSPHERE: Dust on the banks.
+
+HISTORICAL ACCURACY: Macedonian phalanx infantry, 4th century BC: bronze helmets of the Phrygian type (a tall crown curving forward at the top, hinged cheek-pieces) or simple conical pilos helmets of bronze or felt; body armour of layered white linen (linothorax) or none; short wool tunics in faded red or undyed off-white; bronze greaves on some men; a SMALL round shield about 60 cm across with a bronze face, hung on a strap from the neck and left shoulder; the sarissa, a two-handed pike about 6 metres long (three and a half times a man's height) with a small leaf-shaped iron head and an iron butt-spike; a short sword at the hip. Not Roman and not medieval: no large rectangular or oval body shields, no segmented plate armour, no crests running sideways, no eagle standards, no chain mail, no visored helmets, no kettle hats. Horses of the period are small and stocky (about 14 hands) and unshod: no horseshoes. Bridles are plain leather with a bronze or iron bit. Riders sit on a cloth or an animal-skin saddle cloth only: no saddle frame, no saddle horn, NO STIRRUPS. Nothing modern and no later inventions: no stirrups, no horseshoes, no gunpowder, no steel plate armour, no glass, no paper books, no buttons, no zips, no eyeglasses, no plastic.
+
+ANATOMY: Every person has exactly one head, two arms, two hands with five fingers each, and two legs; fingers wrap naturally around anything held; no extra, missing, merged or floating limbs; every weapon is held by a hand or hung on a strap, never stuck to a body; in a group every face is different (no copies). Every horse has exactly four legs with correct joints, one head, two ears, two eyes, one tail and one mane; its legs never merge with another horse's legs; the reins run from the bit to the rider's hands.
+
+PEOPLE: only generic, unnamed soldiers and people of the period; faces small in frame, turned away, in shadow or under helmets; no close-up faces; no famous or recognisable person, no actor likeness.
+
+DO NOT INCLUDE: no modern bridge, no flags with writing; no text, titles, subtitles, captions, letters or numbers anywhere; no logos, no watermarks; no modern objects; no music.
+
+
+V30
+
+FORMAT: live-action cinematic footage, 16:9, the highest resolution available, 8 seconds, natural real-time motion (no slow motion, no speed ramp, no time-lapse). Photoreal, like a shot from a high-budget historical feature film on a large-format digital cinema camera. ONE continuous shot: no cuts, no dissolves, no fades to black.
+
+SCENE: About 303 BC: a vast herd of war elephants, hundreds of them, walks in a long column across a golden plain toward the west, each led by a mahout in a white turban sitting on its neck; dust glows in the low sun; a few Mauryan horsemen ride alongside.
+
+ACTION, SECOND BY SECOND: 0–3 s: the head of the column walks toward the camera's left. 3–6 s: more and more elephants appear. 6–8 s: the column stretches to the horizon.
+
+CAMERA: Aerial, 35 mm lens look, already moving on the first frame: a slow pull back and rise from 40 m to 120 m; stabilised. The camera is already moving on the very first frame and is still moving on the last frame (so the shot can be cut into and out of at any point).
+
+LIGHTING: Low golden sun from the LEFT.
+
+COLOUR GRADE: Golden dust, grey elephants, white turbans. Natural colour about 75–80% of real-life saturation, soft film-like contrast, shadows keep their detail, highlights roll off softly; no teal-and-orange look, no HDR, no bloom, no film grain, no vignette, no lens flare.
+
+ATMOSPHERE: Glowing dust.
+
+HISTORICAL ACCURACY: Indian war elephants, 326 BC: a heavy cloth caparison in red and off-white with a woven geometric border over the back, a thick rope girth, small bronze bells on the edge of the cloth; a mahout sitting on the neck with an iron goad (ankus), and one or two warriors sitting on the cloth behind him with bows or javelins. NO howdah, no tower, no castle, no seat frame, no metal armour plates on the elephant; the tusks may carry plain iron caps. Nothing modern and no later inventions: no stirrups, no horseshoes, no gunpowder, no steel plate armour, no glass, no paper books, no buttons, no zips, no eyeglasses, no plastic.
+
+ANATOMY: Every elephant is an Asian elephant (smaller rounded ears, a domed twin-lobed forehead, an arched back): exactly ONE trunk, exactly TWO tusks (one on each side of the trunk, never four, none from the forehead or cheeks), two ears, four thick legs with round flat feet, one thin tail with a tuft. Every person has exactly one head, two arms, two hands with five fingers each, and two legs; fingers wrap naturally around anything held; no extra, missing, merged or floating limbs; every weapon is held by a hand or hung on a strap, never stuck to a body; in a group every face is different (no copies).
+
+PEOPLE: only generic, unnamed soldiers and people of the period; faces small in frame, turned away, in shadow or under helmets; no close-up faces; no famous or recognisable person, no actor likeness.
+
+DO NOT INCLUDE: no howdahs, no towers, no close-up faces; no text, titles, subtitles, captions, letters or numbers anywhere; no logos, no watermarks; no modern objects; no music.
+
+
+V31
+
+FORMAT: live-action cinematic footage, 16:9, the highest resolution available, 8 seconds, natural real-time motion (no slow motion, no speed ramp, no time-lapse). Photoreal, like a shot from a high-budget historical feature film on a large-format digital cinema camera. ONE continuous shot: no cuts, no dissolves, no fades to black.
+
+SCENE: Morning, about 300 BC: the Maurya capital Pataliputra on the south bank of the Ganga: a huge wall of tall wooden posts with wooden watch-towers close together and wide wooden gates, a water-filled moat in front; inside, dense tiled and thatched roofs and a great pillared timber palace; boats on the river.
+
+ACTION, SECOND BY SECOND: 0–3 s: the camera flies along the river. 3–6 s: it turns over the moat toward the wall. 6–8 s: a gate opens and carts move in.
+
+CAMERA: Aerial, 24 mm lens look, already moving on the first frame: a slow curving flight from the river to the wall; stabilised. The camera is already moving on the very first frame and is still moving on the last frame (so the shot can be cut into and out of at any point).
+
+LIGHTING: Morning sun from the LEFT.
+
+COLOUR GRADE: Warm wood browns, green river, misty morning. Natural colour about 75–80% of real-life saturation, soft film-like contrast, shadows keep their detail, highlights roll off softly; no teal-and-orange look, no HDR, no bloom, no film grain, no vignette, no lens flare.
+
+ATMOSPHERE: River mist.
+
+HISTORICAL ACCURACY: Indian towns of the 4th century BC: houses of mud-brick and rough rubble stone with flat earthen roofs or thatch, wooden beams, balconies and doors, narrow lanes; town walls of mud-brick and stone with wooden palisades and gates. No stone temples, no temple towers, no stupas, no domes, no pointed arches, no minarets, no Mughal or Rajput forts, no glass windows. Nothing modern and no later inventions: no stirrups, no horseshoes, no gunpowder, no steel plate armour, no glass, no paper books, no buttons, no zips, no eyeglasses, no plastic.
+
+PEOPLE: only generic, unnamed soldiers and people of the period; faces small in frame, turned away, in shadow or under helmets; no close-up faces; no famous or recognisable person, no actor likeness.
+
+DO NOT INCLUDE: no stone walls, no domes, no temples; no text, titles, subtitles, captions, letters or numbers anywhere; no logos, no watermarks; no modern objects; no music.
+
+
+V32
+
+FORMAT: live-action cinematic footage, 16:9, the highest resolution available, 8 seconds, natural real-time motion (no slow motion, no speed ramp, no time-lapse). Photoreal, like a shot from a high-budget historical feature film on a large-format digital cinema camera. ONE continuous shot: no cuts, no dissolves, no fades to black.
+
+SCENE: 301 BC, the battle of Ipsus in Phrygia (central Turkey), a wide grassy plain: a long line of Indian war elephants with red-and-white caparisons and mahouts in white turbans moves forward between two armies and forms a living wall that blocks the enemy cavalry from returning; Hellenistic pikemen on both sides.
+
+ACTION, SECOND BY SECOND: 0–3 s: the elephants advance at a heavy walk. 3–6 s: they halt in a line and lift their trunks. 6–8 s: enemy horsemen pull up short in front of them and turn away.
+
+CAMERA: Aerial, low at about 30 m, 35 mm lens look, already moving on the first frame: a slow lateral flight along the elephant line; stabilised. The camera is already moving on the very first frame and is still moving on the last frame (so the shot can be cut into and out of at any point).
+
+LIGHTING: Afternoon sun from the LEFT.
+
+COLOUR GRADE: Green-gold grass, dust, red caparisons. Natural colour about 75–80% of real-life saturation, soft film-like contrast, shadows keep their detail, highlights roll off softly; no teal-and-orange look, no HDR, no bloom, no film grain, no vignette, no lens flare.
+
+ATMOSPHERE: Dust.
+
+HISTORICAL ACCURACY: Indian war elephants, 326 BC: a heavy cloth caparison in red and off-white with a woven geometric border over the back, a thick rope girth, small bronze bells on the edge of the cloth; a mahout sitting on the neck with an iron goad (ankus), and one or two warriors sitting on the cloth behind him with bows or javelins. NO howdah, no tower, no castle, no seat frame, no metal armour plates on the elephant; the tusks may carry plain iron caps. Macedonian Companion cavalry, 4th century BC: bronze Boeotian helmets (a rounded crown with a wide, flaring, folded brim), white linen cuirasses with bronze shoulder-pieces, short cloaks in purple, dark red or saffron pinned at the right shoulder, a cornel-wood lance (xyston) about 3.5 metres long with an iron point at each end, and the kopis (a single-edged, forward-curving chopping sword). Horses of the period are small and stocky (about 14 hands) and unshod: no horseshoes. Bridles are plain leather with a bronze or iron bit. Riders sit on a cloth or an animal-skin saddle cloth only: no saddle frame, no saddle horn, NO STIRRUPS. Nothing modern and no later inventions: no stirrups, no horseshoes, no gunpowder, no steel plate armour, no glass, no paper books, no buttons, no zips, no eyeglasses, no plastic.
+
+ANATOMY: Every elephant is an Asian elephant (smaller rounded ears, a domed twin-lobed forehead, an arched back): exactly ONE trunk, exactly TWO tusks (one on each side of the trunk, never four, none from the forehead or cheeks), two ears, four thick legs with round flat feet, one thin tail with a tuft. Every horse has exactly four legs with correct joints, one head, two ears, two eyes, one tail and one mane; its legs never merge with another horse's legs; the reins run from the bit to the rider's hands. Every person has exactly one head, two arms, two hands with five fingers each, and two legs; fingers wrap naturally around anything held; no extra, missing, merged or floating limbs; every weapon is held by a hand or hung on a strap, never stuck to a body; in a group every face is different (no copies).
+
+PEOPLE: only generic, unnamed soldiers and people of the period; faces small in frame, turned away, in shadow or under helmets; no close-up faces; no famous or recognisable person, no actor likeness.
+
+DO NOT INCLUDE: no howdahs, no towers, no blood, no close-up faces; no text, titles, subtitles, captions, letters or numbers anywhere; no logos, no watermarks; no modern objects; no music.
+
+
+V06-M  (WAIT: make this only after I send the map frame and the clip's first frame)
+
+FORMAT: live-action cinematic transition, 16:9, the highest resolution available, 8 seconds, ONE continuous camera move with no cut, no dissolve and no fade.
+
+FIRST FRAME: the attached image 1, exactly as it is: our black-and-white satellite map of the Macedonian plain from above, with a block of small gold soldier tokens in sixteen rows in the centre.
+LAST FRAME: the attached image 2, exactly as it is: the first frame of clip V06 (the phalanx advances: a moving wall of pikes).
+
+WHAT HAPPENS: the camera starts looking straight down at the flat map and dives toward the place where the tokens stand. 0–2 s: the map's thin lines and the colour highlight fade away; the flat grey satellite terrain starts to gain real height: hills swell, rivers and seas become real water, the ground takes on texture. 2–5 s: natural colour bleeds into the terrain from the place of the highlight outward; the small tokens rise and grow into the real people, animals and objects of the last frame, each token becoming the thing it stood for in the same spot; the camera keeps diving and starts to tilt up from looking down toward the horizon. 5–8 s: the camera settles exactly into the position, angle and lens of the last frame, and the scene is fully real, matching image 2 in every detail.
+
+CAMERA: one smooth, continuous, accelerating-then-easing dive and tilt; no shake, no spin, no zoom-burst.
+
+COLOUR GRADE: from the black-and-white map grade at the start to the colour grade of image 2 at the end, changing gradually. Natural colour about 75–80% of real-life saturation, soft film-like contrast, shadows keep their detail, highlights roll off softly; no teal-and-orange look, no HDR, no bloom, no film grain, no vignette, no lens flare.
+
+PEOPLE: only generic, unnamed soldiers and people of the period; faces small in frame, turned away, in shadow or under helmets; no close-up faces; no famous or recognisable person, no actor likeness.
+
+DO NOT INCLUDE: map lettering, labels or numbers appearing at any point; no text, titles, subtitles, captions, letters or numbers anywhere; no logos, no watermarks; no modern objects; no music.
+
+
+V10-M  (WAIT: make this only after I send the map frame and the clip's first frame)
+
+FORMAT: live-action cinematic transition, 16:9, the highest resolution available, 8 seconds, ONE continuous camera move with no cut, no dissolve and no fade.
+
+FIRST FRAME: the attached image 1, exactly as it is: our black-and-white satellite close-up of the Granicus river (a thin blue line) with gold cavalry tokens on the west bank and crimson tokens on the east bank.
+LAST FRAME: the attached image 2, exactly as it is: the first frame of clip V10 (horses plunge into the Granicus).
+
+WHAT HAPPENS: the camera starts looking straight down at the flat map and dives toward the place where the tokens stand. 0–2 s: the map's thin lines and the colour highlight fade away; the flat grey satellite terrain starts to gain real height: hills swell, rivers and seas become real water, the ground takes on texture. 2–5 s: natural colour bleeds into the terrain from the place of the highlight outward; the small tokens rise and grow into the real people, animals and objects of the last frame, each token becoming the thing it stood for in the same spot; the camera keeps diving and starts to tilt up from looking down toward the horizon. 5–8 s: the camera settles exactly into the position, angle and lens of the last frame, and the scene is fully real, matching image 2 in every detail.
+
+CAMERA: one smooth, continuous, accelerating-then-easing dive and tilt; no shake, no spin, no zoom-burst.
+
+COLOUR GRADE: from the black-and-white map grade at the start to the colour grade of image 2 at the end, changing gradually. Natural colour about 75–80% of real-life saturation, soft film-like contrast, shadows keep their detail, highlights roll off softly; no teal-and-orange look, no HDR, no bloom, no film grain, no vignette, no lens flare.
+
+PEOPLE: only generic, unnamed soldiers and people of the period; faces small in frame, turned away, in shadow or under helmets; no close-up faces; no famous or recognisable person, no actor likeness.
+
+DO NOT INCLUDE: map lettering, labels or numbers appearing at any point; no text, titles, subtitles, captions, letters or numbers anywhere; no logos, no watermarks; no modern objects; no music.
+
+
+V12-M  (WAIT: make this only after I send the map frame and the clip's first frame)
+
+FORMAT: live-action cinematic transition, 16:9, the highest resolution available, 8 seconds, ONE continuous camera move with no cut, no dissolve and no fade.
+
+FIRST FRAME: the attached image 1, exactly as it is: our black-and-white satellite view of the Tyre coast with a thin gold line (the causeway) growing from the shore toward a small island.
+LAST FRAME: the attached image 2, exactly as it is: the first frame of clip V12 (the causeway at Tyre under arrow fire).
+
+WHAT HAPPENS: the camera starts looking straight down at the flat map and dives toward the place where the tokens stand. 0–2 s: the map's thin lines and the colour highlight fade away; the flat grey satellite terrain starts to gain real height: hills swell, rivers and seas become real water, the ground takes on texture. 2–5 s: natural colour bleeds into the terrain from the place of the highlight outward; the small tokens rise and grow into the real people, animals and objects of the last frame, each token becoming the thing it stood for in the same spot; the camera keeps diving and starts to tilt up from looking down toward the horizon. 5–8 s: the camera settles exactly into the position, angle and lens of the last frame, and the scene is fully real, matching image 2 in every detail.
+
+CAMERA: one smooth, continuous, accelerating-then-easing dive and tilt; no shake, no spin, no zoom-burst.
+
+COLOUR GRADE: from the black-and-white map grade at the start to the colour grade of image 2 at the end, changing gradually. Natural colour about 75–80% of real-life saturation, soft film-like contrast, shadows keep their detail, highlights roll off softly; no teal-and-orange look, no HDR, no bloom, no film grain, no vignette, no lens flare.
+
+PEOPLE: only generic, unnamed soldiers and people of the period; faces small in frame, turned away, in shadow or under helmets; no close-up faces; no famous or recognisable person, no actor likeness.
+
+DO NOT INCLUDE: map lettering, labels or numbers appearing at any point; no text, titles, subtitles, captions, letters or numbers anywhere; no logos, no watermarks; no modern objects; no music.
+
+
+V14-M  (WAIT: make this only after I send the map frame and the clip's first frame)
+
+FORMAT: live-action cinematic transition, 16:9, the highest resolution available, 8 seconds, ONE continuous camera move with no cut, no dissolve and no fade.
+
+FIRST FRAME: the attached image 1, exactly as it is: our black-and-white satellite plate of the Gaugamela plain from above, with a crimson line of chariot tokens facing a gold block of phalanx tokens.
+LAST FRAME: the attached image 2, exactly as it is: the first frame of clip V14 (scythed chariots charge and the lanes open).
+
+WHAT HAPPENS: the camera starts looking straight down at the flat map and dives toward the place where the tokens stand. 0–2 s: the map's thin lines and the colour highlight fade away; the flat grey satellite terrain starts to gain real height: hills swell, rivers and seas become real water, the ground takes on texture. 2–5 s: natural colour bleeds into the terrain from the place of the highlight outward; the small tokens rise and grow into the real people, animals and objects of the last frame, each token becoming the thing it stood for in the same spot; the camera keeps diving and starts to tilt up from looking down toward the horizon. 5–8 s: the camera settles exactly into the position, angle and lens of the last frame, and the scene is fully real, matching image 2 in every detail.
+
+CAMERA: one smooth, continuous, accelerating-then-easing dive and tilt; no shake, no spin, no zoom-burst.
+
+COLOUR GRADE: from the black-and-white map grade at the start to the colour grade of image 2 at the end, changing gradually. Natural colour about 75–80% of real-life saturation, soft film-like contrast, shadows keep their detail, highlights roll off softly; no teal-and-orange look, no HDR, no bloom, no film grain, no vignette, no lens flare.
+
+PEOPLE: only generic, unnamed soldiers and people of the period; faces small in frame, turned away, in shadow or under helmets; no close-up faces; no famous or recognisable person, no actor likeness.
+
+DO NOT INCLUDE: map lettering, labels or numbers appearing at any point; no text, titles, subtitles, captions, letters or numbers anywhere; no logos, no watermarks; no modern objects; no music.
+
+
+V21-M  (WAIT: make this only after I send the map frame and the clip's first frame)
+
+FORMAT: live-action cinematic transition, 16:9, the highest resolution available, 8 seconds, ONE continuous camera move with no cut, no dissolve and no fade.
+
+FIRST FRAME: the attached image 1, exactly as it is: our black-and-white satellite plate of the Jhelum at night in a blue night grade, rain streaks, with a gold route line running upstream and crossing behind a wooded island.
+LAST FRAME: the attached image 2, exactly as it is: the first frame of clip V21 (the storm crossing).
+
+WHAT HAPPENS: the camera starts looking straight down at the flat map and dives toward the place where the tokens stand. 0–2 s: the map's thin lines and the colour highlight fade away; the flat grey satellite terrain starts to gain real height: hills swell, rivers and seas become real water, the ground takes on texture. 2–5 s: natural colour bleeds into the terrain from the place of the highlight outward; the small tokens rise and grow into the real people, animals and objects of the last frame, each token becoming the thing it stood for in the same spot; the camera keeps diving and starts to tilt up from looking down toward the horizon. 5–8 s: the camera settles exactly into the position, angle and lens of the last frame, and the scene is fully real, matching image 2 in every detail.
+
+CAMERA: one smooth, continuous, accelerating-then-easing dive and tilt; no shake, no spin, no zoom-burst.
+
+COLOUR GRADE: from the black-and-white map grade at the start to the colour grade of image 2 at the end, changing gradually. Natural colour about 75–80% of real-life saturation, soft film-like contrast, shadows keep their detail, highlights roll off softly; no teal-and-orange look, no HDR, no bloom, no film grain, no vignette, no lens flare.
+
+PEOPLE: only generic, unnamed soldiers and people of the period; faces small in frame, turned away, in shadow or under helmets; no close-up faces; no famous or recognisable person, no actor likeness.
+
+DO NOT INCLUDE: map lettering, labels or numbers appearing at any point; no text, titles, subtitles, captions, letters or numbers anywhere; no logos, no watermarks; no modern objects; no music.
+
+
+V25-M  (WAIT: make this only after I send the map frame and the clip's first frame)
+
+FORMAT: live-action cinematic transition, 16:9, the highest resolution available, 8 seconds, ONE continuous camera move with no cut, no dissolve and no fade.
+
+FIRST FRAME: the attached image 1, exactly as it is: our black-and-white top-down plan of the battlefield with a green line of elephant tokens meeting a gold block of phalanx tokens, dust sprites over the line.
+LAST FRAME: the attached image 2, exactly as it is: the first frame of clip V25 (elephants against the pike wall).
+
+WHAT HAPPENS: the camera starts looking straight down at the flat map and dives toward the place where the tokens stand. 0–2 s: the map's thin lines and the colour highlight fade away; the flat grey satellite terrain starts to gain real height: hills swell, rivers and seas become real water, the ground takes on texture. 2–5 s: natural colour bleeds into the terrain from the place of the highlight outward; the small tokens rise and grow into the real people, animals and objects of the last frame, each token becoming the thing it stood for in the same spot; the camera keeps diving and starts to tilt up from looking down toward the horizon. 5–8 s: the camera settles exactly into the position, angle and lens of the last frame, and the scene is fully real, matching image 2 in every detail.
+
+CAMERA: one smooth, continuous, accelerating-then-easing dive and tilt; no shake, no spin, no zoom-burst.
+
+COLOUR GRADE: from the black-and-white map grade at the start to the colour grade of image 2 at the end, changing gradually. Natural colour about 75–80% of real-life saturation, soft film-like contrast, shadows keep their detail, highlights roll off softly; no teal-and-orange look, no HDR, no bloom, no film grain, no vignette, no lens flare.
+
+PEOPLE: only generic, unnamed soldiers and people of the period; faces small in frame, turned away, in shadow or under helmets; no close-up faces; no famous or recognisable person, no actor likeness.
+
+DO NOT INCLUDE: map lettering, labels or numbers appearing at any point; no text, titles, subtitles, captions, letters or numbers anywhere; no logos, no watermarks; no modern objects; no music.
+
+
+V32-M  (WAIT: make this only after I send the map frame and the clip's first frame)
+
+FORMAT: live-action cinematic transition, 16:9, the highest resolution available, 8 seconds, ONE continuous camera move with no cut, no dissolve and no fade.
+
+FIRST FRAME: the attached image 1, exactly as it is: our black-and-white home map with a long line of small grey elephant tokens marching west across Anatolia toward a pin at Ipsus.
+LAST FRAME: the attached image 2, exactly as it is: the first frame of clip V32 (the Indian elephants at Ipsus).
+
+WHAT HAPPENS: the camera starts looking straight down at the flat map and dives toward the place where the tokens stand. 0–2 s: the map's thin lines and the colour highlight fade away; the flat grey satellite terrain starts to gain real height: hills swell, rivers and seas become real water, the ground takes on texture. 2–5 s: natural colour bleeds into the terrain from the place of the highlight outward; the small tokens rise and grow into the real people, animals and objects of the last frame, each token becoming the thing it stood for in the same spot; the camera keeps diving and starts to tilt up from looking down toward the horizon. 5–8 s: the camera settles exactly into the position, angle and lens of the last frame, and the scene is fully real, matching image 2 in every detail.
+
+CAMERA: one smooth, continuous, accelerating-then-easing dive and tilt; no shake, no spin, no zoom-burst.
+
+COLOUR GRADE: from the black-and-white map grade at the start to the colour grade of image 2 at the end, changing gradually. Natural colour about 75–80% of real-life saturation, soft film-like contrast, shadows keep their detail, highlights roll off softly; no teal-and-orange look, no HDR, no bloom, no film grain, no vignette, no lens flare.
+
+PEOPLE: only generic, unnamed soldiers and people of the period; faces small in frame, turned away, in shadow or under helmets; no close-up faces; no famous or recognisable person, no actor likeness.
+
+DO NOT INCLUDE: map lettering, labels or numbers appearing at any point; no text, titles, subtitles, captions, letters or numbers anywhere; no logos, no watermarks; no modern objects; no music.
+
+

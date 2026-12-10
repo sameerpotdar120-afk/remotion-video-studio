@@ -271,6 +271,20 @@ def write_veo() -> tuple[str, str]:
     return "\n".join(md), "\n".join(txt)
 
 
+def write_veo_batches(size: int = 12) -> None:
+    """Veo prompts in TXT batches of `size`: the live clips first, the morphs (which wait for my frames) last."""
+    clips = [v for v in VEO if "code" in v]
+    items = [(v["code"], veo_prompt(v)) for v in clips]
+    items += [(v["code"] + "-M  (WAIT: make this only after I send the map frame and the clip's first frame)",
+               morph_prompt(v)) for v in clips if v.get("morph")]
+    for b in range(0, len(items), size):
+        chunk = items[b:b + size]
+        n = b // size + 1
+        head = f"Veo prompts, batch {n} of {-(-len(items) // size)}: " + ", ".join(c.split()[0] for c, _ in chunk) + "\n\n\n"
+        body = "".join(f"{code}\n\n{p}\n\n\n" for code, p in chunk)
+        (OUT / f"prompts_veo_batch{n}.txt").write_text(head + body)
+
+
 def main() -> None:
     gmd, gtxt = write_gpt()
     vmd, vtxt = write_veo()
@@ -278,6 +292,7 @@ def main() -> None:
     (OUT / "prompts_gpt.txt").write_text(gtxt)
     (OUT / "prompts_veo.md").write_text(vmd)
     (OUT / "prompts_veo.txt").write_text(vtxt)
+    write_veo_batches()
     n_img = len(REFS) + len(REDOS) + len([i for i in IMAGES if "code" in i])
     clips = [v for v in VEO if "code" in v]
     print(f"GPT: {n_img} prompts; Veo: {len(clips)} clips + {sum(bool(v.get('morph')) for v in clips)} morphs")

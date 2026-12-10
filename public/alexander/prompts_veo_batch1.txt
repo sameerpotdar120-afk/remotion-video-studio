@@ -1,0 +1,301 @@
+Veo prompts, batch 1 of 3: V04, V05, V06, V07, V08, V09, V10, V11, V12, V13, V14, V15
+
+
+V04
+
+FORMAT: live-action cinematic footage, 16:9, the highest resolution available, 8 seconds, natural real-time motion (no slow motion, no speed ramp, no time-lapse). Photoreal, like a shot from a high-budget historical feature film on a large-format digital cinema camera. ONE continuous shot: no cuts, no dissolves, no fades to black.
+
+SCENE: The Persian Royal Road in about 340 BC: a straight road of packed earth across a dry, high plain with bare brown mountains far away; beside the road a relay station: a square mud-brick building with a flat roof, a walled yard, a stone well, and fresh horses tied in the shade of a reed awning; a groom holds a fresh grey horse by the bridle at the roadside.
+
+ACTION, SECOND BY SECOND: 0–3 s: a royal courier gallops in from the LEFT along the road on a sweating bay horse, dust streaming behind him, and pulls up hard beside the grey horse. 3–6 s: he swings down and hands a sealed leather message pouch up to a second courier who is already sitting on the fresh grey horse. 6–8 s: the new courier kicks off and gallops away down the road to the RIGHT; the dust hangs in the air; the first horse stands blowing, head down.
+
+CAMERA: 35 mm lens look, camera about 1.5 m high beside the road, already moving on the first frame: a smooth sideways track to the RIGHT that follows the action and ends looking down the empty road; stabilised, no shake. The camera is already moving on the very first frame and is still moving on the last frame (so the shot can be cut into and out of at any point).
+
+LIGHTING: Hot late-morning sun from the LEFT, crisp short shadows, heat shimmer over the far road.
+
+COLOUR GRADE: Dry palette of sandy ochre, dusty brown and pale sky blue. Natural colour about 75–80% of real-life saturation, soft film-like contrast, shadows keep their detail, highlights roll off softly; no teal-and-orange look, no HDR, no bloom, no film grain, no vignette, no lens flare.
+
+ATMOSPHERE: Dust kicked up by hooves drifting right in a light wind.
+
+HISTORICAL ACCURACY: Achaemenid Persian army, 4th century BC: soldiers in soft felt hoods (tiaras) whose side flaps wrap under the chin, long-sleeved knee-length tunics over trousers in purple, saffron, brown and off-white, scale-armour shirts on some, short composite bows in a combined bow-case and quiver, short spears, large rectangular wicker shields (spara), and the akinakes (a short straight sword in a scabbard hung on the right hip). No turbans, no Arab or Ottoman dress, no curved scimitars, no chain mail, no metal plate armour. Horses of the period are small and stocky (about 14 hands) and unshod: no horseshoes. Bridles are plain leather with a bronze or iron bit. Riders sit on a cloth or an animal-skin saddle cloth only: no saddle frame, no saddle horn, NO STIRRUPS. Nothing modern and no later inventions: no stirrups, no horseshoes, no gunpowder, no steel plate armour, no glass, no paper books, no buttons, no zips, no eyeglasses, no plastic.
+
+ANATOMY: Every person has exactly one head, two arms, two hands with five fingers each, and two legs; fingers wrap naturally around anything held; no extra, missing, merged or floating limbs; every weapon is held by a hand or hung on a strap, never stuck to a body; in a group every face is different (no copies). Every horse has exactly four legs with correct joints, one head, two ears, two eyes, one tail and one mane; its legs never merge with another horse's legs; the reins run from the bit to the rider's hands.
+
+PEOPLE: only generic, unnamed soldiers and people of the period; faces small in frame, turned away, in shadow or under helmets; no close-up faces; no famous or recognisable person, no actor likeness.
+
+DO NOT INCLUDE: no camels, no turbans, no Arab dress, no stirrups, no saddles with horns; no text, titles, subtitles, captions, letters or numbers anywhere; no logos, no watermarks; no modern objects; no music.
+
+
+V05
+
+FORMAT: live-action cinematic footage, 16:9, the highest resolution available, 8 seconds, natural real-time motion (no slow motion, no speed ramp, no time-lapse). Photoreal, like a shot from a high-budget historical feature film on a large-format digital cinema camera. ONE continuous shot: no cuts, no dissolves, no fades to black.
+
+SCENE: A flat training ground on the Macedonian plain at dawn, about 350 BC: a block of about two hundred Macedonian infantrymen sixteen ranks deep stands in perfect order; dew on the grass; low hills behind.
+
+ACTION, SECOND BY SECOND: 0–3 s: the block stands still, every sarissa held upright: a dense forest of 6-metre pikes. 3–6 s: on one command all the pikes come down together in one smooth wave: the first five ranks level theirs forward, the ranks behind hold theirs angled up. 6–8 s: the whole block steps forward three paces in perfect step; dust rises from their feet.
+
+CAMERA: 50 mm lens look, eye level from the side of the block's front corner, already moving on the first frame: a slow dolly to the RIGHT along the front ranks; no shake. The camera is already moving on the very first frame and is still moving on the last frame (so the shot can be cut into and out of at any point).
+
+LIGHTING: Low dawn sun from the LEFT behind the block, backlighting the dust and the pike heads.
+
+COLOUR GRADE: Pale dawn palette: peach sky, cool blue-grey shadows. Natural colour about 75–80% of real-life saturation, soft film-like contrast, shadows keep their detail, highlights roll off softly; no teal-and-orange look, no HDR, no bloom, no film grain, no vignette, no lens flare.
+
+ATMOSPHERE: Thin ground mist, dust from the step.
+
+HISTORICAL ACCURACY: Macedonian phalanx infantry, 4th century BC: bronze helmets of the Phrygian type (a tall crown curving forward at the top, hinged cheek-pieces) or simple conical pilos helmets of bronze or felt; body armour of layered white linen (linothorax) or none; short wool tunics in faded red or undyed off-white; bronze greaves on some men; a SMALL round shield about 60 cm across with a bronze face, hung on a strap from the neck and left shoulder; the sarissa, a two-handed pike about 6 metres long (three and a half times a man's height) with a small leaf-shaped iron head and an iron butt-spike; a short sword at the hip. Not Roman and not medieval: no large rectangular or oval body shields, no segmented plate armour, no crests running sideways, no eagle standards, no chain mail, no visored helmets, no kettle hats. Nothing modern and no later inventions: no stirrups, no horseshoes, no gunpowder, no steel plate armour, no glass, no paper books, no buttons, no zips, no eyeglasses, no plastic.
+
+ANATOMY: Every person has exactly one head, two arms, two hands with five fingers each, and two legs; fingers wrap naturally around anything held; no extra, missing, merged or floating limbs; every weapon is held by a hand or hung on a strap, never stuck to a body; in a group every face is different (no copies).
+
+PEOPLE: only generic, unnamed soldiers and people of the period; faces small in frame, turned away, in shadow or under helmets; no close-up faces; no famous or recognisable person, no actor likeness.
+
+DO NOT INCLUDE: no Roman shields, no flags with writing, no officer close-up; no text, titles, subtitles, captions, letters or numbers anywhere; no logos, no watermarks; no modern objects; no music.
+
+
+V06
+
+FORMAT: live-action cinematic footage, 16:9, the highest resolution available, 8 seconds, natural real-time motion (no slow motion, no speed ramp, no time-lapse). Photoreal, like a shot from a high-budget historical feature film on a large-format digital cinema camera. ONE continuous shot: no cuts, no dissolves, no fades to black.
+
+SCENE: Head-on view of a Macedonian phalanx advancing across a dry, dusty plain in about 340 BC: sixteen ranks deep, about sixty men wide; the front five ranks hold their sarissas levelled forward, so their iron points stick out far in front of the first rank in layers, like a moving wall of spears; the rear ranks hold their pikes angled up, a swaying forest above them; small round shields on their shoulders.
+
+ACTION, SECOND BY SECOND: 0–3 s: the phalanx walks steadily toward the camera, in step; the pike points sway slightly together. 3–6 s: the same steady advance; dust rises from hundreds of feet and drifts across the front rank. 6–8 s: the pike points fill more of the frame; the march never stops.
+
+CAMERA: 28 mm lens look, camera about 1 m above the ground in front of the phalanx, already moving on the first frame: slowly moving BACKWARD so the wall keeps its distance while filling more of the frame; stabilised. The camera is already moving on the very first frame and is still moving on the last frame (so the shot can be cut into and out of at any point).
+
+LIGHTING: Hard afternoon sun from the LEFT, sharp glints on the pike heads and bronze helmets.
+
+COLOUR GRADE: Dusty palette of ochre, faded red and dull bronze. Natural colour about 75–80% of real-life saturation, soft film-like contrast, shadows keep their detail, highlights roll off softly; no teal-and-orange look, no HDR, no bloom, no film grain, no vignette, no lens flare.
+
+ATMOSPHERE: Dust clouds rolling low across the ground.
+
+HISTORICAL ACCURACY: Macedonian phalanx infantry, 4th century BC: bronze helmets of the Phrygian type (a tall crown curving forward at the top, hinged cheek-pieces) or simple conical pilos helmets of bronze or felt; body armour of layered white linen (linothorax) or none; short wool tunics in faded red or undyed off-white; bronze greaves on some men; a SMALL round shield about 60 cm across with a bronze face, hung on a strap from the neck and left shoulder; the sarissa, a two-handed pike about 6 metres long (three and a half times a man's height) with a small leaf-shaped iron head and an iron butt-spike; a short sword at the hip. Not Roman and not medieval: no large rectangular or oval body shields, no segmented plate armour, no crests running sideways, no eagle standards, no chain mail, no visored helmets, no kettle hats. Nothing modern and no later inventions: no stirrups, no horseshoes, no gunpowder, no steel plate armour, no glass, no paper books, no buttons, no zips, no eyeglasses, no plastic.
+
+ANATOMY: Every person has exactly one head, two arms, two hands with five fingers each, and two legs; fingers wrap naturally around anything held; no extra, missing, merged or floating limbs; every weapon is held by a hand or hung on a strap, never stuck to a body; in a group every face is different (no copies).
+
+PEOPLE: only generic, unnamed soldiers and people of the period; faces small in frame, turned away, in shadow or under helmets; no close-up faces; no famous or recognisable person, no actor likeness.
+
+DO NOT INCLUDE: no Roman shields or armour, no faces in close-up, no flags with writing; no text, titles, subtitles, captions, letters or numbers anywhere; no logos, no watermarks; no modern objects; no music.
+
+
+V07
+
+FORMAT: live-action cinematic footage, 16:9, the highest resolution available, 8 seconds, natural real-time motion (no slow motion, no speed ramp, no time-lapse). Photoreal, like a shot from a high-budget historical feature film on a large-format digital cinema camera. ONE continuous shot: no cuts, no dissolves, no fades to black.
+
+SCENE: The plain of Chaeronea in central Greece, August 338 BC: a wedge of about forty Macedonian Companion cavalrymen charges across a dusty plain toward a line of Greek hoplites with large round bronze shields and crested helmets who brace in a tight shield wall.
+
+ACTION, SECOND BY SECOND: 0–3 s: the wedge thunders from the RIGHT toward the LEFT past the camera, lances levelled, cloaks streaming. 3–6 s: the hoplite line ahead braces, shields locking. 6–8 s: the front of the wedge reaches the line and the impact disappears into a burst of dust.
+
+CAMERA: 24 mm lens look, low at about knee height beside the charge, already moving on the first frame: tracking LEFT with the riders at their speed; stabilised. The camera is already moving on the very first frame and is still moving on the last frame (so the shot can be cut into and out of at any point).
+
+LIGHTING: Bright midday sun from the LEFT, high and hard.
+
+COLOUR GRADE: Dusty bright palette: ochre, bronze, faded red. Natural colour about 75–80% of real-life saturation, soft film-like contrast, shadows keep their detail, highlights roll off softly; no teal-and-orange look, no HDR, no bloom, no film grain, no vignette, no lens flare.
+
+ATMOSPHERE: Thick dust from the hooves.
+
+HISTORICAL ACCURACY: Macedonian Companion cavalry, 4th century BC: bronze Boeotian helmets (a rounded crown with a wide, flaring, folded brim), white linen cuirasses with bronze shoulder-pieces, short cloaks in purple, dark red or saffron pinned at the right shoulder, a cornel-wood lance (xyston) about 3.5 metres long with an iron point at each end, and the kopis (a single-edged, forward-curving chopping sword). Horses of the period are small and stocky (about 14 hands) and unshod: no horseshoes. Bridles are plain leather with a bronze or iron bit. Riders sit on a cloth or an animal-skin saddle cloth only: no saddle frame, no saddle horn, NO STIRRUPS. Nothing modern and no later inventions: no stirrups, no horseshoes, no gunpowder, no steel plate armour, no glass, no paper books, no buttons, no zips, no eyeglasses, no plastic.
+
+ANATOMY: Every person has exactly one head, two arms, two hands with five fingers each, and two legs; fingers wrap naturally around anything held; no extra, missing, merged or floating limbs; every weapon is held by a hand or hung on a strap, never stuck to a body; in a group every face is different (no copies). Every horse has exactly four legs with correct joints, one head, two ears, two eyes, one tail and one mane; its legs never merge with another horse's legs; the reins run from the bit to the rider's hands.
+
+PEOPLE: only generic, unnamed soldiers and people of the period; faces small in frame, turned away, in shadow or under helmets; no close-up faces; no famous or recognisable person, no actor likeness.
+
+DO NOT INCLUDE: no stirrups, no blood, no close-up faces, no Roman armour; no text, titles, subtitles, captions, letters or numbers anywhere; no logos, no watermarks; no modern objects; no music.
+
+
+V08
+
+FORMAT: live-action cinematic footage, 16:9, the highest resolution available, 8 seconds, natural real-time motion (no slow motion, no speed ramp, no time-lapse). Photoreal, like a shot from a high-budget historical feature film on a large-format digital cinema camera. ONE continuous shot: no cuts, no dissolves, no fades to black.
+
+SCENE: The city of Thebes in Greece just after its destruction in 335 BC, at dusk: streets of collapsed mud-brick houses, broken stone walls, blackened roof beams, a toppled painted column, smoke rising from smouldering ruins; a few Macedonian soldiers walk away through the far end of the street (small, backs to camera).
+
+ACTION, SECOND BY SECOND: 0–3 s: smoke drifts across the ruins; embers glow in the rubble. 3–6 s: a burning roof beam slowly sags; sparks rise. 6–8 s: the distant soldiers disappear into the smoke.
+
+CAMERA: 28 mm lens look, already moving on the first frame: a slow crane down from about 6 m to 2 m combined with a slow push forward along the ruined street; stabilised. The camera is already moving on the very first frame and is still moving on the last frame (so the shot can be cut into and out of at any point).
+
+LIGHTING: Dusk sky from the LEFT, orange ember light from the ruins.
+
+COLOUR GRADE: Grey-brown smoke over a dull orange sky; ash greys. Natural colour about 75–80% of real-life saturation, soft film-like contrast, shadows keep their detail, highlights roll off softly; no teal-and-orange look, no HDR, no bloom, no film grain, no vignette, no lens flare.
+
+ATMOSPHERE: Smoke, ash flakes falling, embers.
+
+HISTORICAL ACCURACY: Macedonian and Greek architecture of the 4th century BC: Doric stone columns coated in white stucco, red terracotta roof tiles, walls of stone and mud-brick plastered white or ochre, pebble-mosaic floors, painted wooden doors. No Roman arches, no domes, no concrete, no glass windows. Nothing modern and no later inventions: no stirrups, no horseshoes, no gunpowder, no steel plate armour, no glass, no paper books, no buttons, no zips, no eyeglasses, no plastic.
+
+ANATOMY: Every person has exactly one head, two arms, two hands with five fingers each, and two legs; fingers wrap naturally around anything held; no extra, missing, merged or floating limbs; every weapon is held by a hand or hung on a strap, never stuck to a body; in a group every face is different (no copies).
+
+PEOPLE: only generic, unnamed soldiers and people of the period; faces small in frame, turned away, in shadow or under helmets; no close-up faces; no famous or recognisable person, no actor likeness.
+
+DO NOT INCLUDE: no bodies, no blood, no people close to camera; no text, titles, subtitles, captions, letters or numbers anywhere; no logos, no watermarks; no modern objects; no music.
+
+
+V09
+
+FORMAT: live-action cinematic footage, 16:9, the highest resolution available, 8 seconds, natural real-time motion (no slow motion, no speed ramp, no time-lapse). Photoreal, like a shot from a high-budget historical feature film on a large-format digital cinema camera. ONE continuous shot: no cuts, no dissolves, no fades to black.
+
+SCENE: Spring 334 BC, the Hellespont (today's Dardanelles) on a bright, windy morning: a fleet of about 160 ancient warships (triremes: long, low black hulls, three banks of oars, square linen sails, bronze rams at the bow, painted eyes on the bows) and broad, round-hulled cargo ships carrying horses and soldiers crosses from the European shore on the LEFT to the Asian shore on the RIGHT.
+
+ACTION, SECOND BY SECOND: 0–3 s: oars rise and fall in rhythm; white water at the bows. 3–6 s: the leading ships near the Asian shore; sails fill in the wind. 6–8 s: the first ship's bow reaches the beach.
+
+CAMERA: Aerial, about 60 m high, 35 mm lens look, angled 40° down, already moving on the first frame: a slow forward flight over the fleet toward the Asian coast; stabilised. The camera is already moving on the very first frame and is still moving on the last frame (so the shot can be cut into and out of at any point).
+
+LIGHTING: Morning sun from the LEFT, sparkling water.
+
+COLOUR GRADE: Clean deep blue-green sea, black hulls, off-white sails. Natural colour about 75–80% of real-life saturation, soft film-like contrast, shadows keep their detail, highlights roll off softly; no teal-and-orange look, no HDR, no bloom, no film grain, no vignette, no lens flare.
+
+ATMOSPHERE: Wind spray, gulls.
+
+HISTORICAL ACCURACY: Macedonian phalanx infantry, 4th century BC: bronze helmets of the Phrygian type (a tall crown curving forward at the top, hinged cheek-pieces) or simple conical pilos helmets of bronze or felt; body armour of layered white linen (linothorax) or none; short wool tunics in faded red or undyed off-white; bronze greaves on some men; a SMALL round shield about 60 cm across with a bronze face, hung on a strap from the neck and left shoulder; the sarissa, a two-handed pike about 6 metres long (three and a half times a man's height) with a small leaf-shaped iron head and an iron butt-spike; a short sword at the hip. Not Roman and not medieval: no large rectangular or oval body shields, no segmented plate armour, no crests running sideways, no eagle standards, no chain mail, no visored helmets, no kettle hats. Nothing modern and no later inventions: no stirrups, no horseshoes, no gunpowder, no steel plate armour, no glass, no paper books, no buttons, no zips, no eyeglasses, no plastic.
+
+ANATOMY: Every person has exactly one head, two arms, two hands with five fingers each, and two legs; fingers wrap naturally around anything held; no extra, missing, merged or floating limbs; every weapon is held by a hand or hung on a strap, never stuck to a body; in a group every face is different (no copies).
+
+PEOPLE: only generic, unnamed soldiers and people of the period; faces small in frame, turned away, in shadow or under helmets; no close-up faces; no famous or recognisable person, no actor likeness.
+
+DO NOT INCLUDE: no cannons, no portholes, no flags with writing, no modern boats; no text, titles, subtitles, captions, letters or numbers anywhere; no logos, no watermarks; no modern objects; no music.
+
+
+V10
+
+FORMAT: live-action cinematic footage, 16:9, the highest resolution available, 8 seconds, natural real-time motion (no slow motion, no speed ramp, no time-lapse). Photoreal, like a shot from a high-budget historical feature film on a large-format digital cinema camera. ONE continuous shot: no cuts, no dissolves, no fades to black.
+
+SCENE: The Granicus river in north-west Asia Minor, May 334 BC, afternoon: Macedonian Companion cavalry charges down a steep, muddy bank into the fast brown river toward the far bank, where Persian horsemen in felt hoods wait with javelins raised.
+
+ACTION, SECOND BY SECOND: 0–3 s: the first riders slide down the steep bank, the horses' haunches low, mud spraying. 3–6 s: horses crash into the waist-deep water with big white spray. 6–8 s: they surge across toward the far bank; Persian javelins fly.
+
+CAMERA: 24 mm lens look, camera at the water's edge, low, already moving on the first frame: a pan to the LEFT that follows the riders into the river; stabilised. The camera is already moving on the very first frame and is still moving on the last frame (so the shot can be cut into and out of at any point).
+
+LIGHTING: Afternoon sun from the LEFT, sparkling spray.
+
+COLOUR GRADE: Muddy browns, bronze, saffron and purple accents. Natural colour about 75–80% of real-life saturation, soft film-like contrast, shadows keep their detail, highlights roll off softly; no teal-and-orange look, no HDR, no bloom, no film grain, no vignette, no lens flare.
+
+ATMOSPHERE: Water spray, mud, dust on the far bank.
+
+HISTORICAL ACCURACY: Macedonian Companion cavalry, 4th century BC: bronze Boeotian helmets (a rounded crown with a wide, flaring, folded brim), white linen cuirasses with bronze shoulder-pieces, short cloaks in purple, dark red or saffron pinned at the right shoulder, a cornel-wood lance (xyston) about 3.5 metres long with an iron point at each end, and the kopis (a single-edged, forward-curving chopping sword). Achaemenid Persian army, 4th century BC: soldiers in soft felt hoods (tiaras) whose side flaps wrap under the chin, long-sleeved knee-length tunics over trousers in purple, saffron, brown and off-white, scale-armour shirts on some, short composite bows in a combined bow-case and quiver, short spears, large rectangular wicker shields (spara), and the akinakes (a short straight sword in a scabbard hung on the right hip). No turbans, no Arab or Ottoman dress, no curved scimitars, no chain mail, no metal plate armour. Horses of the period are small and stocky (about 14 hands) and unshod: no horseshoes. Bridles are plain leather with a bronze or iron bit. Riders sit on a cloth or an animal-skin saddle cloth only: no saddle frame, no saddle horn, NO STIRRUPS. Nothing modern and no later inventions: no stirrups, no horseshoes, no gunpowder, no steel plate armour, no glass, no paper books, no buttons, no zips, no eyeglasses, no plastic.
+
+ANATOMY: Every person has exactly one head, two arms, two hands with five fingers each, and two legs; fingers wrap naturally around anything held; no extra, missing, merged or floating limbs; every weapon is held by a hand or hung on a strap, never stuck to a body; in a group every face is different (no copies). Every horse has exactly four legs with correct joints, one head, two ears, two eyes, one tail and one mane; its legs never merge with another horse's legs; the reins run from the bit to the rider's hands.
+
+PEOPLE: only generic, unnamed soldiers and people of the period; faces small in frame, turned away, in shadow or under helmets; no close-up faces; no famous or recognisable person, no actor likeness.
+
+DO NOT INCLUDE: no stirrups, no blood, no close-up faces; no text, titles, subtitles, captions, letters or numbers anywhere; no logos, no watermarks; no modern objects; no music.
+
+
+V11
+
+FORMAT: live-action cinematic footage, 16:9, the highest resolution available, 8 seconds, natural real-time motion (no slow motion, no speed ramp, no time-lapse). Photoreal, like a shot from a high-budget historical feature film on a large-format digital cinema camera. ONE continuous shot: no cuts, no dissolves, no fades to black.
+
+SCENE: The plain of Issus, November 333 BC: seen past a line of Macedonian pike shafts, a huge mass of Persian infantry in felt hoods and long-sleeved tunics turns and runs away from the camera toward the mountains, dropping wicker shields and spears; banners on poles topple.
+
+ACTION, SECOND BY SECOND: 0–3 s: the front of the Persian mass wavers and the first men turn. 3–6 s: the whole mass breaks and runs; shields and spears fall. 6–8 s: dust swallows the fleeing army.
+
+CAMERA: 50 mm lens look, eye level from behind a line of Macedonian pike shafts that stand out of focus in the foreground, already moving on the first frame: a slow push forward between the shafts; stabilised. The camera is already moving on the very first frame and is still moving on the last frame (so the shot can be cut into and out of at any point).
+
+LIGHTING: Afternoon sun from the LEFT, dust lit gold.
+
+COLOUR GRADE: Dusty ochre with saffron and purple cloth accents. Natural colour about 75–80% of real-life saturation, soft film-like contrast, shadows keep their detail, highlights roll off softly; no teal-and-orange look, no HDR, no bloom, no film grain, no vignette, no lens flare.
+
+ATMOSPHERE: Thick dust.
+
+HISTORICAL ACCURACY: Achaemenid Persian army, 4th century BC: soldiers in soft felt hoods (tiaras) whose side flaps wrap under the chin, long-sleeved knee-length tunics over trousers in purple, saffron, brown and off-white, scale-armour shirts on some, short composite bows in a combined bow-case and quiver, short spears, large rectangular wicker shields (spara), and the akinakes (a short straight sword in a scabbard hung on the right hip). No turbans, no Arab or Ottoman dress, no curved scimitars, no chain mail, no metal plate armour. Macedonian phalanx infantry, 4th century BC: bronze helmets of the Phrygian type (a tall crown curving forward at the top, hinged cheek-pieces) or simple conical pilos helmets of bronze or felt; body armour of layered white linen (linothorax) or none; short wool tunics in faded red or undyed off-white; bronze greaves on some men; a SMALL round shield about 60 cm across with a bronze face, hung on a strap from the neck and left shoulder; the sarissa, a two-handed pike about 6 metres long (three and a half times a man's height) with a small leaf-shaped iron head and an iron butt-spike; a short sword at the hip. Not Roman and not medieval: no large rectangular or oval body shields, no segmented plate armour, no crests running sideways, no eagle standards, no chain mail, no visored helmets, no kettle hats. Nothing modern and no later inventions: no stirrups, no horseshoes, no gunpowder, no steel plate armour, no glass, no paper books, no buttons, no zips, no eyeglasses, no plastic.
+
+ANATOMY: Every person has exactly one head, two arms, two hands with five fingers each, and two legs; fingers wrap naturally around anything held; no extra, missing, merged or floating limbs; every weapon is held by a hand or hung on a strap, never stuck to a body; in a group every face is different (no copies).
+
+PEOPLE: only generic, unnamed soldiers and people of the period; faces small in frame, turned away, in shadow or under helmets; no close-up faces; no famous or recognisable person, no actor likeness.
+
+DO NOT INCLUDE: no blood, no bodies, no close-up faces; no text, titles, subtitles, captions, letters or numbers anywhere; no logos, no watermarks; no modern objects; no music.
+
+
+V12
+
+FORMAT: live-action cinematic footage, 16:9, the highest resolution available, 8 seconds, natural real-time motion (no slow motion, no speed ramp, no time-lapse). Photoreal, like a shot from a high-budget historical feature film on a large-format digital cinema camera. ONE continuous shot: no cuts, no dissolves, no fades to black.
+
+SCENE: The siege of Tyre, 332 BC: on the end of a half-built causeway of stones in the sea, workers tip rocks into the water while soldiers hold up big wicker screens; across about 100 m of water, the tall stone walls of the island city loom; arrows rain down from the walls; two tall wooden siege towers covered with hides stand at the tip of the causeway; waves splash against the stones.
+
+ACTION, SECOND BY SECOND: 0–3 s: workers tip a cart of rocks into the sea; splash. 3–6 s: a volley of arrows from the walls thuds into the wicker screens. 6–8 s: the siege towers sway slightly as the work goes on.
+
+CAMERA: 28 mm lens look, low over the water beside the causeway, already moving on the first frame: a slow push forward toward the island walls; stabilised. The camera is already moving on the very first frame and is still moving on the last frame (so the shot can be cut into and out of at any point).
+
+LIGHTING: Morning sun from the LEFT.
+
+COLOUR GRADE: Blue-green sea, sandy stone, dark wood and hide. Natural colour about 75–80% of real-life saturation, soft film-like contrast, shadows keep their detail, highlights roll off softly; no teal-and-orange look, no HDR, no bloom, no film grain, no vignette, no lens flare.
+
+ATMOSPHERE: Sea spray, dust from tipped stones.
+
+HISTORICAL ACCURACY: Macedonian phalanx infantry, 4th century BC: bronze helmets of the Phrygian type (a tall crown curving forward at the top, hinged cheek-pieces) or simple conical pilos helmets of bronze or felt; body armour of layered white linen (linothorax) or none; short wool tunics in faded red or undyed off-white; bronze greaves on some men; a SMALL round shield about 60 cm across with a bronze face, hung on a strap from the neck and left shoulder; the sarissa, a two-handed pike about 6 metres long (three and a half times a man's height) with a small leaf-shaped iron head and an iron butt-spike; a short sword at the hip. Not Roman and not medieval: no large rectangular or oval body shields, no segmented plate armour, no crests running sideways, no eagle standards, no chain mail, no visored helmets, no kettle hats. Nothing modern and no later inventions: no stirrups, no horseshoes, no gunpowder, no steel plate armour, no glass, no paper books, no buttons, no zips, no eyeglasses, no plastic.
+
+ANATOMY: Every person has exactly one head, two arms, two hands with five fingers each, and two legs; fingers wrap naturally around anything held; no extra, missing, merged or floating limbs; every weapon is held by a hand or hung on a strap, never stuck to a body; in a group every face is different (no copies).
+
+PEOPLE: only generic, unnamed soldiers and people of the period; faces small in frame, turned away, in shadow or under helmets; no close-up faces; no famous or recognisable person, no actor likeness.
+
+DO NOT INCLUDE: no cannons, no blood, no modern harbour; no text, titles, subtitles, captions, letters or numbers anywhere; no logos, no watermarks; no modern objects; no music.
+
+
+V13
+
+FORMAT: live-action cinematic footage, 16:9, the highest resolution available, 8 seconds, natural real-time motion (no slow motion, no speed ramp, no time-lapse). Photoreal, like a shot from a high-budget historical feature film on a large-format digital cinema camera. ONE continuous shot: no cuts, no dissolves, no fades to black.
+
+SCENE: Dawn, 1 October 331 BC, the flat plain of Gaugamela in today's northern Iraq: an immense Persian army drawn up across the plain for kilometres: in front a line of chariots with long curved blades on their wheels, behind them dense infantry blocks with wicker shields, huge masses of cavalry on both wings, and a few war elephants near the centre; plain coloured banners; campfire smoke from the night.
+
+ACTION, SECOND BY SECOND: 0–3 s: the army stands; banners stir in the breeze. 3–6 s: horses shift; dust starts to rise along the line. 6–8 s: the full size of the army is revealed.
+
+CAMERA: Aerial, 35 mm lens look, already moving on the first frame: rising slowly and pulling back from about 50 m to 150 m to reveal the size; stabilised. The camera is already moving on the very first frame and is still moving on the last frame (so the shot can be cut into and out of at any point).
+
+LIGHTING: Low dawn sun from the LEFT, long shadows.
+
+COLOUR GRADE: Pale dawn palette: peach haze, blue-grey shadows. Natural colour about 75–80% of real-life saturation, soft film-like contrast, shadows keep their detail, highlights roll off softly; no teal-and-orange look, no HDR, no bloom, no film grain, no vignette, no lens flare.
+
+ATMOSPHERE: Thin dust and smoke haze.
+
+HISTORICAL ACCURACY: Achaemenid Persian army, 4th century BC: soldiers in soft felt hoods (tiaras) whose side flaps wrap under the chin, long-sleeved knee-length tunics over trousers in purple, saffron, brown and off-white, scale-armour shirts on some, short composite bows in a combined bow-case and quiver, short spears, large rectangular wicker shields (spara), and the akinakes (a short straight sword in a scabbard hung on the right hip). No turbans, no Arab or Ottoman dress, no curved scimitars, no chain mail, no metal plate armour. Horses of the period are small and stocky (about 14 hands) and unshod: no horseshoes. Bridles are plain leather with a bronze or iron bit. Riders sit on a cloth or an animal-skin saddle cloth only: no saddle frame, no saddle horn, NO STIRRUPS. Nothing modern and no later inventions: no stirrups, no horseshoes, no gunpowder, no steel plate armour, no glass, no paper books, no buttons, no zips, no eyeglasses, no plastic.
+
+ANATOMY: Every person has exactly one head, two arms, two hands with five fingers each, and two legs; fingers wrap naturally around anything held; no extra, missing, merged or floating limbs; every weapon is held by a hand or hung on a strap, never stuck to a body; in a group every face is different (no copies). Every horse has exactly four legs with correct joints, one head, two ears, two eyes, one tail and one mane; its legs never merge with another horse's legs; the reins run from the bit to the rider's hands. Every elephant is an Asian elephant (smaller rounded ears, a domed twin-lobed forehead, an arched back): exactly ONE trunk, exactly TWO tusks (one on each side of the trunk, never four, none from the forehead or cheeks), two ears, four thick legs with round flat feet, one thin tail with a tuft.
+
+PEOPLE: only generic, unnamed soldiers and people of the period; faces small in frame, turned away, in shadow or under helmets; no close-up faces; no famous or recognisable person, no actor likeness.
+
+DO NOT INCLUDE: no flags with writing, no close-up faces; no text, titles, subtitles, captions, letters or numbers anywhere; no logos, no watermarks; no modern objects; no music.
+
+
+V14
+
+FORMAT: live-action cinematic footage, 16:9, the highest resolution available, 8 seconds, natural real-time motion (no slow motion, no speed ramp, no time-lapse). Photoreal, like a shot from a high-budget historical feature film on a large-format digital cinema camera. ONE continuous shot: no cuts, no dissolves, no fades to black.
+
+SCENE: Gaugamela, 331 BC: Persian scythed chariots charge across a flat, dusty plain toward the Macedonian infantry line; each chariot drawn by four horses, long curved iron blades fixed to the wheel hubs and spikes on the pole.
+
+ACTION, SECOND BY SECOND: 0–3 s: the chariots race toward the line, blades spinning. 3–6 s: on command the Macedonian line opens lanes: groups of men step aside left and right, making gaps; the chariots race through the gaps. 6–8 s: the lanes close behind them.
+
+CAMERA: 35 mm lens look, about 15 m high behind the Macedonian line, already moving on the first frame: a slow push forward over their heads; stabilised. The camera is already moving on the very first frame and is still moving on the last frame (so the shot can be cut into and out of at any point).
+
+LIGHTING: Hard midday sun from the LEFT.
+
+COLOUR GRADE: Dusty ochre and bronze. Natural colour about 75–80% of real-life saturation, soft film-like contrast, shadows keep their detail, highlights roll off softly; no teal-and-orange look, no HDR, no bloom, no film grain, no vignette, no lens flare.
+
+ATMOSPHERE: Dust trails behind the wheels.
+
+HISTORICAL ACCURACY: Achaemenid Persian army, 4th century BC: soldiers in soft felt hoods (tiaras) whose side flaps wrap under the chin, long-sleeved knee-length tunics over trousers in purple, saffron, brown and off-white, scale-armour shirts on some, short composite bows in a combined bow-case and quiver, short spears, large rectangular wicker shields (spara), and the akinakes (a short straight sword in a scabbard hung on the right hip). No turbans, no Arab or Ottoman dress, no curved scimitars, no chain mail, no metal plate armour. Macedonian phalanx infantry, 4th century BC: bronze helmets of the Phrygian type (a tall crown curving forward at the top, hinged cheek-pieces) or simple conical pilos helmets of bronze or felt; body armour of layered white linen (linothorax) or none; short wool tunics in faded red or undyed off-white; bronze greaves on some men; a SMALL round shield about 60 cm across with a bronze face, hung on a strap from the neck and left shoulder; the sarissa, a two-handed pike about 6 metres long (three and a half times a man's height) with a small leaf-shaped iron head and an iron butt-spike; a short sword at the hip. Not Roman and not medieval: no large rectangular or oval body shields, no segmented plate armour, no crests running sideways, no eagle standards, no chain mail, no visored helmets, no kettle hats. Horses of the period are small and stocky (about 14 hands) and unshod: no horseshoes. Bridles are plain leather with a bronze or iron bit. Riders sit on a cloth or an animal-skin saddle cloth only: no saddle frame, no saddle horn, NO STIRRUPS. Nothing modern and no later inventions: no stirrups, no horseshoes, no gunpowder, no steel plate armour, no glass, no paper books, no buttons, no zips, no eyeglasses, no plastic.
+
+ANATOMY: Every person has exactly one head, two arms, two hands with five fingers each, and two legs; fingers wrap naturally around anything held; no extra, missing, merged or floating limbs; every weapon is held by a hand or hung on a strap, never stuck to a body; in a group every face is different (no copies). Every horse has exactly four legs with correct joints, one head, two ears, two eyes, one tail and one mane; its legs never merge with another horse's legs; the reins run from the bit to the rider's hands.
+
+PEOPLE: only generic, unnamed soldiers and people of the period; faces small in frame, turned away, in shadow or under helmets; no close-up faces; no famous or recognisable person, no actor likeness.
+
+DO NOT INCLUDE: no blood, no injuries shown, no close-up faces; no text, titles, subtitles, captions, letters or numbers anywhere; no logos, no watermarks; no modern objects; no music.
+
+
+V15
+
+FORMAT: live-action cinematic footage, 16:9, the highest resolution available, 8 seconds, natural real-time motion (no slow motion, no speed ramp, no time-lapse). Photoreal, like a shot from a high-budget historical feature film on a large-format digital cinema camera. ONE continuous shot: no cuts, no dissolves, no fades to black.
+
+SCENE: Night in 330 BC: the great palace terrace of Persepolis on fire: a forest of tall, slender fluted stone columns with double-bull capitals stands against walls of flame; cedar roof beams collapse in showers of sparks; in the foreground the grand stone stairway, carved with reliefs of tribute bearers, glows orange. No people.
+
+ACTION, SECOND BY SECOND: 0–3 s: flames roar between the columns. 3–6 s: a roof beam breaks and falls in a burst of sparks. 6–8 s: smoke rolls up into the night sky.
+
+CAMERA: 28 mm lens look, already moving on the first frame: a slow crane up the stairway toward the burning hall; stabilised. The camera is already moving on the very first frame and is still moving on the last frame (so the shot can be cut into and out of at any point).
+
+LIGHTING: Firelight only.
+
+COLOUR GRADE: Deep orange and amber fire against near-black; the dark keeps detail. Natural colour about 75–80% of real-life saturation, soft film-like contrast, shadows keep their detail, highlights roll off softly; no teal-and-orange look, no HDR, no bloom, no film grain, no vignette, no lens flare.
+
+ATMOSPHERE: Sparks, embers, heavy smoke.
+
+HISTORICAL ACCURACY: Achaemenid Persian architecture: Persepolis-style halls of tall, slender, fluted stone columns crowned with double-bull capitals, cedar roof beams, grand double stone stairways carved with reliefs of tribute bearers, mud-brick walls. No domes, no pointed arches, no minarets, no blue tiled domes (Islamic architecture is more than 1,000 years later). Nothing modern and no later inventions: no stirrups, no horseshoes, no gunpowder, no steel plate armour, no glass, no paper books, no buttons, no zips, no eyeglasses, no plastic.
+
+PEOPLE: only generic, unnamed soldiers and people of the period; faces small in frame, turned away, in shadow or under helmets; no close-up faces; no famous or recognisable person, no actor likeness.
+
+DO NOT INCLUDE: no people, no domes; no text, titles, subtitles, captions, letters or numbers anywhere; no logos, no watermarks; no modern objects; no music.
+
+
