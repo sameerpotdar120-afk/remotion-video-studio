@@ -29,7 +29,7 @@ const XERXES = curve([[28.04, 38.48], [27.1, 39.45], [26.4, 40.15], [26.0, 40.85
 const SEATS: [number, number, string?][] = [[28.04, 38.48, 'Sardis'], [44.42, 32.54, 'Babylon'], [48.26, 32.19, 'Susa'], [48.52, 34.8], [31.25, 29.85], [36.2, 33.5], [38.6, 37.2]];
 const ATHENS: [number, number] = [23.73, 37.98];
 /** core Macedonia c. 500 BC (before Philip's conquests): Lower and Upper Macedonia round the Thermaic Gulf */
-const MACEDON_CORE: Ring[] = [curve([[21.0, 40.9], [21.35, 41.35], [22.2, 41.55], [23.2, 41.45], [23.95, 41.05], [23.6, 40.75], [22.95, 40.63], [22.65, 40.45], [22.6, 40.15], [22.5, 39.95], [21.9, 40.0], [21.25, 40.35], [21.0, 40.9]], 6)];
+export const MACEDON_CORE: Ring[] = [curve([[21.0, 40.9], [21.35, 41.35], [22.2, 41.55], [23.2, 41.45], [23.95, 41.05], [23.6, 40.75], [22.95, 40.63], [22.65, 40.45], [22.6, 40.15], [22.5, 39.95], [21.9, 40.0], [21.25, 40.35], [21.0, 40.9]], 6)];
 const PERSEPOLIS: [number, number] = [52.89, 29.93];
 
 /** a Veo clip in a small card on the board (pops up, scales away); crop keeps the left 80% of the frame */
