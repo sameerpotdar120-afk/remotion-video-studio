@@ -42,6 +42,20 @@ PLATES = [  # name, satellite zoom, dem zoom, lon0, lon1, lat0, lat1 (coarse to 
     ("indus", 9, 7, 69.0, 74.5, 28.5, 33.0),       # down the Indus to Multan (the Malli)
     ("hindukush", 9, 7, 66.5, 74.0, 33.5, 37.5),   # the title's mountains
     ("punjab", 10, 8, 71.0, 77.0, 30.0, 34.3),     # the Jhelum, the Chenab, the Ravi, the Beas
+    # the full video (scenes 11-82): regions the march crosses, then battle and city close-ups
+    ("anatolia", 8, 6, 25.5, 37.0, 35.5, 42.0),    # the Hellespont to Issus; Ipsus
+    ("oxus", 8, 6, 62.0, 72.0, 35.5, 41.5),        # Bactria and Sogdiana (Bactra, Samarkand)
+    ("hellespont", 10, 8, 25.9, 27.8, 39.7, 40.7), # the crossing and the Granicus
+    ("pella", 10, 8, 21.6, 23.4, 40.2, 41.2),      # Pella, the Macedonian plain
+    ("ipsus", 10, 8, 30.3, 31.6, 38.3, 39.1),      # Ipsus, 301 BC
+    ("swat", 10, 8, 71.4, 72.8, 34.3, 35.2),       # Massaga and the Swat valley
+    ("granicus", 12, 10, 26.95, 27.55, 40.05, 40.45),
+    ("issus", 11, 9, 35.9, 36.45, 36.6, 37.1),
+    ("gaugamela", 11, 9, 42.9, 43.9, 36.25, 36.9),
+    ("hydaspes", 12, 10, 73.35, 73.95, 32.75, 33.1),  # the night crossing and the battle
+    ("tyre", 14, 11, 35.13, 35.3, 33.22, 33.33),
+    ("alexandria", 11, 9, 29.7, 30.15, 31.0, 31.35),
+    ("pataliputra", 11, 9, 84.85, 85.45, 25.45, 25.75),
 ]
 PLACES = {  # lon, lat
     "pella": (22.52, 40.76), "macedonia": (22.3, 40.9), "athens": (23.73, 37.98), "granicus": (27.2, 40.3),
