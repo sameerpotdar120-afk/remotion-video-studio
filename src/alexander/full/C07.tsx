@@ -29,7 +29,7 @@ const WEST_OF_EUPHRATES = LL([[26.0, 41.2], [36.5, 41.6], [38.6, 40.0], [38.3, 3
 const TYRE_ISLAND = curve([[35.188, 33.276], [35.196, 33.279], [35.201, 33.274], [35.199, 33.266], [35.192, 33.264], [35.187, 33.269], [35.188, 33.276]], 6);
 const CAUSEWAY = curve([[35.218, 33.2705], [35.208, 33.2715], [35.199, 33.2725]], 6);
 
-const Letter: React.FC<{ v: number; at: number; out: number; x: number; y: number; rot: number; head: string; lines: [string, number][]; col: string; seed: number }> = ({ v, at, out, x, y, rot, head, lines, col, seed }) => {
+export const Letter: React.FC<{ v: number; at: number; out: number; x: number; y: number; rot: number; head: string; lines: [string, number][]; col: string; seed: number }> = ({ v, at, out, x, y, rot, head, lines, col, seed }) => {
   if (v < at - 0.05 || v > out + 0.2) return null;
   const k = back(clamp01((v - at) / 0.35)), o = clamp01((v - at + 0.05) / 0.12) * (1 - clamp01((v - out) / 0.2));
   return (
