@@ -202,5 +202,83 @@
   "file": "File:Elephant voice - trumpeting.ogg",
   "author": "User:தகவலுழவன்",
   "url": "https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg"
+ },
+ "murmur": {
+  "source": "Sonniss GDC game audio bundle (royalty-free)",
+  "bundle": "sonniss-gdc-2015-game-audio-bundle-normalized",
+  "path": "Coll Anderson - Battle Crowd/EFX EXT GROUP Unrest Murmur 01 A .flac",
+  "url": "https://archive.org/download/sonniss-gdc-2015-game-audio-bundle-normalized/"
+ },
+ "battle_cry": {
+  "source": "Sonniss GDC game audio bundle (royalty-free)",
+  "bundle": "sonniss-gdc-2015-game-audio-bundle-normalized",
+  "path": "Coll Anderson - Battle Crowd/EFX EXT GROUP Battle Cry 03 A.flac",
+  "url": "https://archive.org/download/sonniss-gdc-2015-game-audio-bundle-normalized/"
+ },
+ "cheer": {
+  "source": "Sonniss GDC game audio bundle (royalty-free)",
+  "bundle": "sonniss-gdc-2015-game-audio-bundle-normalized",
+  "path": "Coll Anderson - Battle Crowd/EFX EXT GROUP Battle Celebration 02 A.flac",
+  "url": "https://archive.org/download/sonniss-gdc-2015-game-audio-bundle-normalized/"
+ },
+ "moans": {
+  "source": "Sonniss GDC game audio bundle (royalty-free)",
+  "bundle": "sonniss-gdc-2015-game-audio-bundle-normalized",
+  "path": "Coll Anderson - Battle Crowd/EFX EXT GROUP Battle End Agony Moans 02 A.flac",
+  "url": "https://archive.org/download/sonniss-gdc-2015-game-audio-bundle-normalized/"
+ },
+ "heartbeat": {
+  "source": "Sonniss GDC game audio bundle (royalty-free)",
+  "bundle": "sonniss-gdc-2016-game-audio-bundle-normalized",
+  "path": "ShapingWaves -  STETHOSCOPE/SW002_Stethoscope_Chest_Heart_Heartbeat_Blood_Flow_A.flac",
+  "url": "https://archive.org/download/sonniss-gdc-2016-game-audio-bundle-normalized/"
+ },
+ "breath": {
+  "source": "Sonniss GDC game audio bundle (royalty-free)",
+  "bundle": "sonniss-gdc-2016-game-audio-bundle-normalized",
+  "path": "ShapingWaves -  STETHOSCOPE/SW002_Stethoscope_Chest_Lungs_Breathing_Slow_Low.flac",
+  "url": "https://archive.org/download/sonniss-gdc-2016-game-audio-bundle-normalized/"
+ },
+ "clock": {
+  "source": "Sonniss GDC game audio bundle (royalty-free)",
+  "bundle": "sonniss-gdc-2020-game-audio-bundle-normalized",
+  "path": "344 Audio - Tick Tock/Antique Clicker 2, Clock, Ticking, Tick, Tock, Click, Rhythm, Time, Watch, Countdown.flac",
+  "url": "https://archive.org/download/sonniss-gdc-2020-game-audio-bundle-normalized/"
+ },
+ "waves": {
+  "source": "Sonniss GDC game audio bundle (royalty-free)",
+  "bundle": "sonniss-gdc-2015-game-audio-bundle-normalized",
+  "path": "Robert Cordova - Base/Waves 03.flac",
+  "url": "https://archive.org/download/sonniss-gdc-2015-game-audio-bundle-normalized/"
+ },
+ "armor": {
+  "source": "Sonniss GDC game audio bundle (royalty-free)",
+  "bundle": "sonniss-gdc-2017-game-audio-bundle-normalized",
+  "path": "Double Trouble Audio - Medieval Armor and Impacts/LeatherArmor_Rustle_03.flac",
+  "url": "https://archive.org/download/sonniss-gdc-2017-game-audio-bundle-normalized/"
+ },
+ "chainmail": {
+  "source": "Sonniss GDC game audio bundle (royalty-free)",
+  "bundle": "sonniss-gdc-2017-game-audio-bundle-normalized",
+  "path": "Double Trouble Audio - Medieval Armor and Impacts/Chainmail_Impact_Hard_03.flac",
+  "url": "https://archive.org/download/sonniss-gdc-2017-game-audio-bundle-normalized/"
+ },
+ "quill": {
+  "source": "Sonniss GDC game audio bundle (royalty-free)",
+  "bundle": "sonniss-gdc-2017-game-audio-bundle-normalized",
+  "path": "SoundBits - Handwriting Sound Effects/Handwriting_Quill_012.flac",
+  "url": "https://archive.org/download/sonniss-gdc-2017-game-audio-bundle-normalized/"
+ },
+ "chisel": {
+  "source": "Sonniss GDC game audio bundle (royalty-free)",
+  "bundle": "sonniss-gdc-2018-game-audio-bundle-normalized",
+  "path": "FLYSOUND – Ice Fury/IC0151 BIG CHISEL HIT DEBRIS 06.flac",
+  "url": "https://archive.org/download/sonniss-gdc-2018-game-audio-bundle-normalized/"
+ },
+ "cloth": {
+  "source": "Sonniss GDC game audio bundle (royalty-free)",
+  "bundle": "sonniss-gdc-2018-game-audio-bundle-normalized",
+  "path": "TheWorkRoom Audio Post - Cloths & Sponges Foley/Cloth 29.flac",
+  "url": "https://archive.org/download/sonniss-gdc-2018-game-audio-bundle-normalized/"
  }
 }

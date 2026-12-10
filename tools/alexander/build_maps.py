@@ -61,6 +61,7 @@ PLATES = [  # name, satellite zoom, dem zoom, lon0, lon1, lat0, lat1 (coarse to 
     ("tyre_mid", 13, 10, 35.0, 35.45, 33.1, 33.45),
     ("tyre", 14, 11, 35.13, 35.3, 33.22, 33.33),
     ("alexandria", 11, 9, 29.7, 30.15, 31.0, 31.35),
+    ("magadha", 10, 8, 82.0, 88.5, 23.8, 27.4),     # the Ganga around Pataliputra at native 4K for the S79 zoom (mpp 320)
     ("pataliputra", 11, 9, 84.85, 85.45, 25.45, 25.75),
 ]
 PLACES = {  # lon, lat
@@ -71,6 +72,37 @@ PLACES = {  # lon, lat
     "pataliputra": (85.14, 25.6), "magadha": (85.5, 25.0), "hindukush": (70.0, 35.6), "delhi": (77.21, 28.63),
     "persia": (54.0, 31.5), "porus": (73.6, 32.35),
 }
+
+
+# Sentinel-2 cloudless mosaic seams: a swath from another season shows as a lighter strip under the B&W grade. Each
+# entry is a quad in fractions of the plate; its pixels are matched (per channel, mean and spread) to the ground around it.
+DESEAM = {"magadha": [[(481, 424), (573, 424), (557, 574), (464, 574)]]}   # in a 1183x727 preview: the strip S of Patna
+DESEAM_PREVIEW = (1183, 727)
+
+
+def deseam(name: str) -> None:
+    import numpy as np
+    from PIL import Image, ImageDraw
+    path = OUT / f"{name}_geo.jpg"
+    im = Image.open(path).convert("RGB")
+    w, h = im.size
+    k = w / DESEAM_PREVIEW[0]
+    a = np.asarray(im).astype(np.float32)
+    for quad in DESEAM.get(name, []):
+        cx = sum(x for x, _ in quad) / 4
+        m = Image.new("L", (w, h), 0)
+        ImageDraw.Draw(m).polygon([(x * k, y * k) for x, y in quad], fill=255)
+        mb = Image.new("L", (w, h), 0)
+        ImageDraw.Draw(mb).polygon([((cx + (x - cx) * 1.6) * k, y * k) for x, y in quad], fill=255)
+        inner = np.asarray(m) > 0
+        ring = (np.asarray(mb) > 0) & ~inner
+        mf = np.asarray(m.resize((w // 8, h // 8)).filter(ImageFilter.GaussianBlur(1.2)).resize((w, h), Image.BILINEAR),
+                        np.float32) / 255
+        for c in range(3):
+            x = a[..., c].copy()
+            mi, si, mr, sr = x[inner].mean(), x[inner].std(), x[ring].mean(), x[ring].std()
+            a[..., c] = x + (((x - mi) * (sr / si) + mr) - x) * mf
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(path, quality=93)
 
 
 def ll(coords) -> list:
@@ -89,6 +121,8 @@ def main() -> None:
         if (only and name not in only) or (not only and name in geo["plates"]):
             continue
         geo["plates"][name] = uk.build(name, zs, zd, lo0, lo1, la0, la1, cache, sat_water=True)
+        if name in DESEAM:
+            deseam(name)
         print(name, geo["plates"][name], flush=True)
     geo["order"] = [n for n, *_ in PLATES]
 

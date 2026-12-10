@@ -225,15 +225,20 @@ export const MapCard: React.FC<{ src: string; asp: number; t: number; t0: number
   const w = h * 0.92 * wmul;
   // a short (wide) bust sits low so its cut bottom always falls inside the mask's fade, never a hard edge
   const imgW = w * 1.04 * crop, imgH = imgW / asp;
+  // a card standing low would put its small "AI illustration" line on the map credit: then it sits above the name box
+  const low = bottom > H * 0.9;
+  const aiLine = <div style={{ margin: low ? '0 0 4px' : '4px 0 0', fontFamily: EN, fontSize: Math.max(12, h * 0.02), color: 'rgba(255,255,255,0.7)', textShadow: '0 2px 6px #000' }}>AI illustration</div>;
   return (
     <div style={{ position: 'absolute', left: x - w / 2, top: bottom - h, width: w, height: h * 1.26, opacity: o * clamp01(q * 1.6) }}>
-      <div style={{ position: 'absolute', left: -w * 0.2, top: h * 0.05, width: w * 1.4, height: h, background: 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0.75), rgba(0,0,0,0.35) 45%, rgba(0,0,0,0) 70%)', opacity: q }} />
+      {/* closest-side: the halo reaches 0 inside its box (a farthest-corner ellipse left a hard top edge on bright plates) */}
+      <div style={{ position: 'absolute', left: -w * 0.2, top: -h * 0.05, width: w * 1.4, height: h * 1.1, background: 'radial-gradient(closest-side at 50% 50%, rgba(0,0,0,0.75), rgba(0,0,0,0.35) 64%, rgba(0,0,0,0) 100%)', opacity: q }} />
       <div style={{ position: 'absolute', left: 0, top: 0, width: w, height: h, overflow: 'hidden', WebkitMaskImage: 'linear-gradient(180deg, #000 0%, #000 64%, rgba(0,0,0,0) 97%)' }}>
         <div style={{ position: 'absolute', inset: 0, transform: `translateY(${(1 - q) * h * 0.38}px) scale(${(1.08 - 0.08 * q) * push})`, transformOrigin: '50% 30%' }}>
           <Img src={staticFile(src)} style={{ position: 'absolute', width: imgW, height: imgH, left: (w - imgW) / 2, top: Math.max(-h * 0.02, h * 0.92 - imgH), filter: imgFilter }} />
         </div>
       </div>
       <div style={{ position: 'absolute', left: -w * 0.3, right: -w * 0.3, top: h * 0.84, textAlign: 'center', opacity: clamp01(lq * 4) }}>
+        {low && aiLine}
         {/* the white name box wipes open left → right (8 f) with the name riding in, heavy type (Nitish's label weight) */}
         <div style={{ display: 'inline-block', clipPath: `inset(-30% ${(100 - 100 * clamp01(lq * 1.6)).toFixed(1)}% -30% -2%)`, filter: 'drop-shadow(0 10px 18px rgba(0,0,0,0.65))' }}>
           <div style={{ background: '#F7F7F2', borderTop: `${Math.max(6, h * 0.014)}px solid ${bar}`, padding: `${h * 0.01}px ${h * 0.05}px ${h * 0.014}px` }}>
@@ -241,7 +246,7 @@ export const MapCard: React.FC<{ src: string; asp: number; t: number; t0: number
             <div style={{ fontFamily: EN, fontWeight: 800, fontSize: Math.max(15, h * 0.034), letterSpacing: 3, color: '#3a3a3a', whiteSpace: 'nowrap' }}>{en}</div>
           </div>
         </div>
-        <div style={{ marginTop: 4, fontFamily: EN, fontSize: Math.max(12, h * 0.02), color: 'rgba(255,255,255,0.7)', textShadow: '0 2px 6px #000' }}>AI illustration</div>
+        {!low && aiLine}
       </div>
     </div>
   );
