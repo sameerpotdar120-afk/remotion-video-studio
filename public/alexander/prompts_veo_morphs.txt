@@ -1,8 +1,8 @@
 सिकंदर और भारत: the 7 missing Veo MORPH clips (map -> footage transitions)
 
 How to make each one in Veo: use "Frames to video" (first and last frame).
-  Image 1 (FIRST frame) = Vxx-M_FIRST_frame_map.png   (our map, from the morph pack)
-  Image 2 (LAST frame)  = Vxx-M_LAST_frame_clip.png   (the first frame of the Vxx clip you already made)
+  First frame = Vxx-M_1_FIRST_frame.png   (our map; from alexander_morph_frames.zip)
+  Last frame  = Vxx-M_2_LAST_frame.png    (the first frame of the Vxx clip you already made)
   16:9, 8 seconds, 1080p if Veo offers it (higher is better, 720p works).
   Save as V06-M.mp4, V10-M.mp4, V12-M.mp4, V14-M.mp4, V21-M.mp4, V25-M.mp4, V32-M.mp4.
   I remove the Gemini star mark and play each one fast (about 1 second in the video), so the move must be one clean dive.
@@ -13,21 +13,22 @@ Every prompt below is complete on its own: paste one whole block per clip.
 ============================================================
 V06-M   (scene 22: the phalanx, "सामने से देखो")
 ============================================================
+UPLOAD IN VEO:  First frame = V06-M_1_FIRST_frame.png   ·   Last frame = V06-M_2_LAST_frame.png
 
 FORMAT: live-action cinematic transition, 16:9, 8 seconds, ONE continuous camera move. No cut, no dissolve, no fade, no flash.
 
-FIRST FRAME (image 1, exactly as given): a black-and-white satellite view of the Macedonian plain below Pella, seen from high above at an angle. Grey fields and low hills fill the frame, and a dark lagoon and the sea sit on the right edge. In the centre stands a neat rectangle of small gold soldier tokens in tight rows, each with a thin upright pike.
+FIRST FRAME (the first-frame image, exactly as given): a black-and-white satellite view of the Macedonian plain below Pella, seen from high above at an angle. Grey fields and low hills fill the frame, and a dark lagoon and the sea sit on the right edge. In the centre stands a neat rectangle of small gold soldier tokens in tight rows, each with a thin upright pike.
 
-LAST FRAME (image 2, exactly as given): ground level on a dry, dusty plain in warm afternoon sun. A Macedonian phalanx marches straight toward the camera: the front rank in bronze helmets with red crests, white linen cuirasses and round bronze shields, with a forest of long pikes held upright behind them and dust rising at their feet.
+LAST FRAME (the last-frame image, exactly as given): ground level on a dry, dusty plain in warm afternoon sun. A Macedonian phalanx marches straight toward the camera: the front rank in bronze helmets with red crests, white linen cuirasses and round bronze shields, with a forest of long pikes held upright behind them and dust rising at their feet.
 
 WHAT HAPPENS:
 - 0 to 2 s: the camera dives toward the gold rectangle. The grey satellite ground gains real height and texture: hills swell, field edges turn into real earth and dry grass, and the lagoon becomes real water sliding out of frame to the right.
 - 2 to 5 s: warm natural colour spreads outward from the rectangle. Each small gold token rises and grows into a real soldier standing in the same spot, rank behind rank, and the thin token pikes become real pikes. The camera keeps diving and tilts up from looking down to looking along the ground.
-- 5 to 8 s: the camera settles at the height, angle and lens of image 2, in front of the advancing front rank, and the shot matches image 2 exactly.
+- 5 to 8 s: the camera settles at the height, angle and lens of the last-frame image, in front of the advancing front rank, and the shot matches the last-frame image exactly.
 
 CAMERA: one smooth dive that speeds up and then eases out, with a tilt from top-down to eye level. No shake, no spin, no zoom burst.
 
-COLOUR GRADE: starts as the black-and-white map and ends in image 2's warm, natural colour (about 75 to 80% of real-life saturation), changing gradually. Soft film-like contrast, shadow detail kept, highlights rolling off softly. No teal-and-orange, no HDR look, no bloom, no film grain, no vignette, no lens flare.
+COLOUR GRADE: starts as the black-and-white map and ends in the last-frame image's warm, natural colour (about 75 to 80% of real-life saturation), changing gradually. Soft film-like contrast, shadow detail kept, highlights rolling off softly. No teal-and-orange, no HDR look, no bloom, no film grain, no vignette, no lens flare.
 
 HISTORY: Macedonian infantry of 336 BC. Bronze helmets, linen cuirasses, round shields, pikes (sarissas) about 6 m long. No stirrups, horseshoes, steel plate, gunpowder or any modern object.
 
@@ -41,21 +42,22 @@ DO NOT INCLUDE: text, letters, numbers, labels or map lines at any point after t
 ============================================================
 V10-M   (scene 29: the Granicus)
 ============================================================
+UPLOAD IN VEO:  First frame = V10-M_1_FIRST_frame.png   ·   Last frame = V10-M_2_LAST_frame.png
 
 FORMAT: live-action cinematic transition, 16:9, 8 seconds, ONE continuous camera move. No cut, no dissolve, no fade, no flash.
 
-FIRST FRAME (image 1, exactly as given): a black-and-white satellite view of the Granicus valley from high above at an angle. A thin blue river line runs from the bottom centre up to the top right, where a dark sea lies along the top edge. A column of small gold horseman tokens stands on the left (west) bank, and a column of small crimson horseman tokens stands on the right (east) bank, facing each other across the river.
+FIRST FRAME (the first-frame image, exactly as given): a black-and-white satellite view of the Granicus valley from high above at an angle. A thin blue river line runs from the bottom centre up to the top right, where a dark sea lies along the top edge. A column of small gold horseman tokens stands on the left (west) bank, and a column of small crimson horseman tokens stands on the right (east) bank, facing each other across the river.
 
-LAST FRAME (image 2, exactly as given): low on the muddy west bank in bright backlit sun. Macedonian horsemen in bronze crested helmets and purple and red cloaks, lances levelled, plunge down the wet bank into a wide, fast, sunlit river, with a green tree-lined far bank behind.
+LAST FRAME (the last-frame image, exactly as given): low on the muddy west bank in bright backlit sun. Macedonian horsemen in bronze crested helmets and purple and red cloaks, lances levelled, plunge down the wet bank into a wide, fast, sunlit river, with a green tree-lined far bank behind.
 
 WHAT HAPPENS:
 - 0 to 2 s: the camera dives toward the gold column on the left bank. The thin blue line widens into a real river with moving water and light on it, and the grey ground gains height and texture: banks, mud, grass and trees.
 - 2 to 5 s: natural colour spreads outward from the river. The gold tokens rise and grow into real horsemen in the same spot, already moving toward the water, while the crimson tokens on the far bank sink into the trees and haze of the far bank. The camera keeps diving and tilts up toward the horizon.
-- 5 to 8 s: the camera settles low on the west bank at the height, angle and lens of image 2, with the riders entering the water from the left, and the shot matches image 2 exactly.
+- 5 to 8 s: the camera settles low on the west bank at the height, angle and lens of the last-frame image, with the riders entering the water from the left, and the shot matches the last-frame image exactly.
 
 CAMERA: one smooth dive that speeds up and then eases out, with a tilt from top-down to a low view along the bank. No shake, no spin, no zoom burst.
 
-COLOUR GRADE: starts as the black-and-white map and ends in image 2's warm backlit colour (about 75 to 80% of real-life saturation), changing gradually. Soft film-like contrast, highlights on the water rolling off softly. No teal-and-orange, no HDR look, no bloom, no film grain, no vignette, no lens flare.
+COLOUR GRADE: starts as the black-and-white map and ends in the last-frame image's warm backlit colour (about 75 to 80% of real-life saturation), changing gradually. Soft film-like contrast, highlights on the water rolling off softly. No teal-and-orange, no HDR look, no bloom, no film grain, no vignette, no lens flare.
 
 HISTORY: Companion cavalry, 334 BC. Bronze helmets, linen cuirasses, short cloaks, lances about 3.5 m long. Small unshod horses. Riders sit on a cloth only: NO saddles, NO stirrups, no horseshoes.
 
@@ -69,21 +71,22 @@ DO NOT INCLUDE: text, letters, numbers, labels or map lines at any point after t
 ============================================================
 V12-M   (scene 34: Tyre, "समुद्र पर सड़क")
 ============================================================
+UPLOAD IN VEO:  First frame = V12-M_1_FIRST_frame.png   ·   Last frame = V12-M_2_LAST_frame.png
 
 FORMAT: live-action cinematic transition, 16:9, 8 seconds, ONE continuous camera move. No cut, no dissolve, no fade, no flash.
 
-FIRST FRAME (image 1, exactly as given): a black-and-white satellite view of the Tyre coast from above at an angle. The dark sea fills the left half, and on the right the coast is covered by a modern town with field strips. A rounded headland, once the island, juts into the sea at the centre left, and a thin gold line runs straight across the neck of land joining it to the mainland.
+FIRST FRAME (the first-frame image, exactly as given): a black-and-white satellite view of the Tyre coast from above at an angle. The dark sea fills the left half, and on the right the coast is covered by a modern town with field strips. A rounded headland, once the island, juts into the sea at the centre left, and a thin gold line runs straight across the neck of land joining it to the mainland.
 
-LAST FRAME (image 2, exactly as given): ground level on a half-built stone causeway in bright daylight. Soldiers in bronze crested helmets with shields stand behind wicker screens on the left. Two tall wooden siege towers hung with animal hides rise in the middle, workers wade in the blue sea pushing a cart of stones on the right, and the walls of the island city stand across the water in the distance.
+LAST FRAME (the last-frame image, exactly as given): ground level on a half-built stone causeway in bright daylight. Soldiers in bronze crested helmets with shields stand behind wicker screens on the left. Two tall wooden siege towers hung with animal hides rise in the middle, workers wade in the blue sea pushing a cart of stones on the right, and the walls of the island city stand across the water in the distance.
 
 WHAT HAPPENS:
 - 0 to 2 s: the camera dives toward the gold line. The modern town, roads and fields melt away into bare ancient coast, rocks and scrub. The neck of land sinks under the water so the headland becomes an island again, and the gold line turns into a real causeway of fresh stones reaching out from the shore.
 - 2 to 5 s: natural colour spreads outward from the causeway: blue sea, pale stone, sunlit sand. The island grows the tall walls of the old city, and on the causeway small figures rise and grow into soldiers, workers and the two hide-covered siege towers. The camera keeps diving and tilts up toward the horizon.
-- 5 to 8 s: the camera settles on the causeway at the height, angle and lens of image 2, looking toward the island walls, and the shot matches image 2 exactly.
+- 5 to 8 s: the camera settles on the causeway at the height, angle and lens of the last-frame image, looking toward the island walls, and the shot matches the last-frame image exactly.
 
 CAMERA: one smooth dive that speeds up and then eases out, with a tilt from top-down to eye level. No shake, no spin, no zoom burst.
 
-COLOUR GRADE: starts as the black-and-white map and ends in image 2's clear daylight colour (about 75 to 80% of real-life saturation), changing gradually. Soft film-like contrast, sea highlights rolling off softly. No teal-and-orange, no HDR look, no bloom, no film grain, no vignette, no lens flare.
+COLOUR GRADE: starts as the black-and-white map and ends in the last-frame image's clear daylight colour (about 75 to 80% of real-life saturation), changing gradually. Soft film-like contrast, sea highlights rolling off softly. No teal-and-orange, no HDR look, no bloom, no film grain, no vignette, no lens flare.
 
 HISTORY: the siege of Tyre, 332 BC. A causeway of rubble and cut stone, wicker and hide screens, wooden siege towers, and the island city's stone walls. Nothing modern: no buildings of today, no roads, no boats with engines.
 
@@ -97,21 +100,22 @@ DO NOT INCLUDE: text, letters, numbers, labels or map lines at any point after t
 ============================================================
 V14-M   (scene 37: Gaugamela, the scythed chariots)
 ============================================================
+UPLOAD IN VEO:  First frame = V14-M_1_FIRST_frame.png   ·   Last frame = V14-M_2_LAST_frame.png
 
 FORMAT: live-action cinematic transition, 16:9, 8 seconds, ONE continuous camera move. No cut, no dissolve, no fade, no flash.
 
-FIRST FRAME (image 1, exactly as given): a black-and-white satellite view of the flat Gaugamela plain from high above at an angle, with dark haze on the horizon. In the middle distance a horizontal line of small crimson chariot tokens faces downward, and below it, closer to the camera, a small block of gold phalanx tokens with thin upright pikes faces up toward them.
+FIRST FRAME (the first-frame image, exactly as given): a black-and-white satellite view of the flat Gaugamela plain from high above at an angle, with dark haze on the horizon. In the middle distance a horizontal line of small crimson chariot tokens faces downward, and below it, closer to the camera, a small block of gold phalanx tokens with thin upright pikes faces up toward them.
 
-LAST FRAME (image 2, exactly as given): from just behind the Macedonian phalanx, at head height, on a dusty yellow plain in hot sun. The backs of soldiers in bronze helmets with red crests and raised pikes fill the lower half, and across the open ground scythed chariots pulled by galloping horses charge out of a cloud of dust toward them.
+LAST FRAME (the last-frame image, exactly as given): from just behind the Macedonian phalanx, at head height, on a dusty yellow plain in hot sun. The backs of soldiers in bronze helmets with red crests and raised pikes fill the lower half, and across the open ground scythed chariots pulled by galloping horses charge out of a cloud of dust toward them.
 
 WHAT HAPPENS:
 - 0 to 2 s: the camera dives toward the gold block. The grey plain gains real texture: dry earth, sparse grass, dust in the air.
 - 2 to 5 s: warm natural colour spreads outward from the gold block. The gold tokens rise and grow into the real phalanx in the same spot, seen from behind, and the crimson tokens in the distance grow into real chariots and horses that start charging, kicking up dust. The camera keeps diving and tilts up toward the horizon.
-- 5 to 8 s: the camera settles just behind the phalanx at the height, angle and lens of image 2, and the shot matches image 2 exactly.
+- 5 to 8 s: the camera settles just behind the phalanx at the height, angle and lens of the last-frame image, and the shot matches the last-frame image exactly.
 
 CAMERA: one smooth dive that speeds up and then eases out, with a tilt from top-down to head height. No shake, no spin, no zoom burst.
 
-COLOUR GRADE: starts as the black-and-white map and ends in image 2's hot, dusty, warm colour (about 75 to 80% of real-life saturation), changing gradually. Soft film-like contrast. No teal-and-orange, no HDR look, no bloom, no film grain, no vignette, no lens flare.
+COLOUR GRADE: starts as the black-and-white map and ends in the last-frame image's hot, dusty, warm colour (about 75 to 80% of real-life saturation), changing gradually. Soft film-like contrast. No teal-and-orange, no HDR look, no bloom, no film grain, no vignette, no lens flare.
 
 HISTORY: Gaugamela, 331 BC. Persian scythed chariots with two wheels, blades fixed to the axles, each pulled by small unshod horses with no stirrups. Macedonian pikemen with bronze helmets, round shields and 6 m pikes. Nothing modern.
 
@@ -125,21 +129,22 @@ DO NOT INCLUDE: text, letters, numbers, labels or map lines at any point after t
 ============================================================
 V21-M   (scene 50: the storm crossing of the Jhelum)
 ============================================================
+UPLOAD IN VEO:  First frame = V21-M_1_FIRST_frame.png   ·   Last frame = V21-M_2_LAST_frame.png
 
 FORMAT: live-action cinematic transition, 16:9, 8 seconds, ONE continuous camera move. No cut, no dissolve, no fade, no flash.
 
-FIRST FRAME (image 1, exactly as given): night. A black-and-white satellite view of the Jhelum valley from high above at an angle, tinted dark blue, with thin rain streaks falling across it. A thin blue river line curves up from the bottom centre to the top, and a thin gold route line runs beside it upstream, ending in a small arrowhead at the top.
+FIRST FRAME (the first-frame image, exactly as given): night. A black-and-white satellite view of the Jhelum valley from high above at an angle, tinted dark blue, with thin rain streaks falling across it. A thin blue river line curves up from the bottom centre to the top, and a thin gold route line runs beside it upstream, ending in a small arrowhead at the top.
 
-LAST FRAME (image 2, exactly as given): night in a heavy storm at water level. In the foreground on the left, soldiers in crested bronze helmets with round shields and spears stand in a boat or raft. Horsemen wade through the dark, swollen, rain-lashed river in the middle, small boats float on the right, and a black tree-lined island bank lies behind. Hard rain everywhere, lit by cold blue light.
+LAST FRAME (the last-frame image, exactly as given): night in a heavy storm at water level. In the foreground on the left, soldiers in crested bronze helmets with round shields and spears stand in a boat or raft. Horsemen wade through the dark, swollen, rain-lashed river in the middle, small boats float on the right, and a black tree-lined island bank lies behind. Hard rain everywhere, lit by cold blue light.
 
 WHAT HAPPENS:
 - 0 to 2 s: the camera dives toward the head of the gold line, through the rain. The blue river line widens into a real, dark, fast river with rain hitting its surface, and the grey ground becomes real wet banks and black trees.
 - 2 to 5 s: the night stays dark and blue the whole way, with only a little natural colour: wet bronze, wet skin, white spray. Along the gold line, small shapes rise from the water and grow into boats, rafts, soldiers and wading horses. The camera keeps diving into the rain and tilts up to the water's surface.
-- 5 to 8 s: the camera settles at water level at the height, angle and lens of image 2, and the shot matches image 2 exactly.
+- 5 to 8 s: the camera settles at water level at the height, angle and lens of the last-frame image, and the shot matches the last-frame image exactly.
 
 CAMERA: one smooth dive that speeds up and then eases out, with a tilt from top-down to water level. No shake beyond a slight sway at the very end, no spin, no zoom burst.
 
-COLOUR GRADE: starts as the blue-tinted black-and-white map and ends in image 2's dark blue night (low saturation, about 50 to 60% of real life), changing gradually. Shadows deep but with detail. No lightning flashes that blow out the frame, no HDR look, no bloom, no film grain, no lens flare.
+COLOUR GRADE: starts as the blue-tinted black-and-white map and ends in the last-frame image's dark blue night (low saturation, about 50 to 60% of real life), changing gradually. Shadows deep but with detail. No lightning flashes that blow out the frame, no HDR look, no bloom, no film grain, no lens flare.
 
 HISTORY: the Hydaspes crossing, 326 BC. Macedonian soldiers with bronze helmets and round shields, simple wooden boats and hide-covered rafts, small unshod horses with no saddles and no stirrups. Nothing modern.
 
@@ -153,21 +158,22 @@ DO NOT INCLUDE: text, letters, numbers, labels or map lines at any point after t
 ============================================================
 V25-M   (scene 56: the elephants hit the pike wall)
 ============================================================
+UPLOAD IN VEO:  First frame = V25-M_1_FIRST_frame.png   ·   Last frame = V25-M_2_LAST_frame.png
 
 FORMAT: live-action cinematic transition, 16:9, 8 seconds, ONE continuous camera move. No cut, no dissolve, no fade, no flash.
 
-FIRST FRAME (image 1, exactly as given): a black-and-white satellite view of the battlefield east of the Jhelum, looking almost straight down. A thin blue river line runs from the bottom left to the top centre. In the middle sits a small block of gold phalanx tokens (round shields, thin pikes pointing down), and just below it a straight line of small green elephant tokens faces up toward them, with soft clouds of pale dust hanging between the two lines.
+FIRST FRAME (the first-frame image, exactly as given): a black-and-white satellite view of the battlefield east of the Jhelum, looking almost straight down. A thin blue river line runs from the bottom left to the top centre. In the middle sits a small block of gold phalanx tokens (round shields, thin pikes pointing down), and just below it a straight line of small green elephant tokens faces up toward them, with soft clouds of pale dust hanging between the two lines.
 
-LAST FRAME (image 2, exactly as given): low, inside the fight, under a stormy sky. A war elephant with a mahout and warriors on its back towers in the middle of a dense press of Macedonian soldiers in bronze helmets with tall red crests, round bronze shields and raised pikes, with dust rising around them.
+LAST FRAME (the last-frame image, exactly as given): low, inside the fight, under a stormy sky. A war elephant with a mahout and warriors on its back towers in the middle of a dense press of Macedonian soldiers in bronze helmets with tall red crests, round bronze shields and raised pikes, with dust rising around them.
 
 WHAT HAPPENS:
 - 0 to 2 s: the camera dives toward the dust between the two lines. The grey ground becomes real trampled mud and grass, and the pale dust clouds become real, rising, sunlit dust.
 - 2 to 5 s: natural colour spreads outward from the dust: bronze, red crests, grey elephant skin, red and white cloth. The gold tokens rise and grow into the real pike block and the green tokens into real elephants pushing into it, in the same spots. The camera keeps diving into the dust and tilts up from top-down to a low view among the soldiers.
-- 5 to 8 s: the camera settles among the soldiers at the height, angle and lens of image 2, with the elephant above them, and the shot matches image 2 exactly.
+- 5 to 8 s: the camera settles among the soldiers at the height, angle and lens of the last-frame image, with the elephant above them, and the shot matches the last-frame image exactly.
 
 CAMERA: one smooth dive that speeds up and then eases out, with a tilt from almost top-down to a low angle. No shake, no spin, no zoom burst.
 
-COLOUR GRADE: starts as the black-and-white map and ends in image 2's warm, stormy colour (about 75 to 80% of real-life saturation), changing gradually. Soft film-like contrast, dust catching the light softly. No teal-and-orange, no HDR look, no bloom, no film grain, no vignette, no lens flare.
+COLOUR GRADE: starts as the black-and-white map and ends in the last-frame image's warm, stormy colour (about 75 to 80% of real-life saturation), changing gradually. Soft film-like contrast, dust catching the light softly. No teal-and-orange, no HDR look, no bloom, no film grain, no vignette, no lens flare.
 
 HISTORY: the Hydaspes, 326 BC. Indian war elephants carry a heavy red and off-white cloth caparison, a rope girth and small bronze bells, a mahout on the neck with an iron goad, and one or two warriors on the cloth with bows or javelins. NO howdah, no tower, no seat frame, no armour plates on the elephant; tusks may have plain iron caps. Macedonian pikemen wear bronze helmets, linen cuirasses and round shields and carry 6 m pikes. Nothing modern.
 
@@ -181,22 +187,23 @@ DO NOT INCLUDE: text, letters, numbers, labels or map lines at any point after t
 ============================================================
 V32-M   (scene 80: Ipsus, "फ़ैसला भारत के हाथियों ने किया")
 ============================================================
+UPLOAD IN VEO:  First frame = V32-M_1_FIRST_frame.png   ·   Last frame = V32-M_2_LAST_frame.png
 
 FORMAT: live-action cinematic transition, 16:9, 8 seconds, ONE continuous camera move. No cut, no dissolve, no fade, no flash.
 
-FIRST FRAME (image 1, exactly as given): a black-and-white satellite view of all of Anatolia (today's Turkey) from very high above at an angle. The dark Black Sea lies along the top and the dark Mediterranean along the bottom. On the left a small white pin with a gold tag reads "Ipsus 301 BC", and a long line of small white elephant tokens marches in from the right (east) toward it.
+FIRST FRAME (the first-frame image, exactly as given): a black-and-white satellite view of all of Anatolia (today's Turkey) from very high above at an angle. The dark Black Sea lies along the top and the dark Mediterranean along the bottom. On the left a small white pin with a gold tag reads "Ipsus 301 BC", and a long line of small white elephant tokens marches in from the right (east) toward it.
 
-LAST FRAME (image 2, exactly as given): a low aerial view at golden hour over a wide grassy plain. A line of Indian war elephants with red and white caparisons and riders advances from left to right, with infantry in crested helmets carrying spears and shields on the right, and warm dust drifting across the sunlit plain.
+LAST FRAME (the last-frame image, exactly as given): a low aerial view at golden hour over a wide grassy plain. A line of Indian war elephants with red and white caparisons and riders advances from left to right, with infantry in crested helmets carrying spears and shields on the right, and warm dust drifting across the sunlit plain.
 
 WHAT HAPPENS:
 - 0 to 1 s: the "Ipsus" pin and its tag fade away completely.
 - 1 to 3 s: the camera dives from that great height toward the head of the elephant line, near where the pin was, and the seas slide out of frame. The grey land gains real height and texture: plateaus, then a broad grassy plain.
 - 3 to 6 s: warm golden-hour colour spreads outward from the line of tokens. The white elephant tokens rise and grow into real war elephants with riders, in the same order and direction, and soldiers appear beside them. The camera keeps diving and tilts up toward the horizon.
-- 6 to 8 s: the camera settles at the low aerial height, angle and lens of image 2, and the shot matches image 2 exactly.
+- 6 to 8 s: the camera settles at the low aerial height, angle and lens of the last-frame image, and the shot matches the last-frame image exactly.
 
 CAMERA: one smooth, long dive from very high to low aerial, speeding up and then easing out, with a tilt from looking down to an oblique view. No shake, no spin, no zoom burst.
 
-COLOUR GRADE: starts as the black-and-white map and ends in image 2's warm golden-hour colour (about 75 to 80% of real-life saturation), changing gradually. Soft film-like contrast, sunlit dust rolling off softly. No teal-and-orange, no HDR look, no bloom, no film grain, no vignette, no lens flare.
+COLOUR GRADE: starts as the black-and-white map and ends in the last-frame image's warm golden-hour colour (about 75 to 80% of real-life saturation), changing gradually. Soft film-like contrast, sunlit dust rolling off softly. No teal-and-orange, no HDR look, no bloom, no film grain, no vignette, no lens flare.
 
 HISTORY: Ipsus, 301 BC: Seleucus's Indian war elephants. Heavy red and off-white cloth caparisons, a rope girth, small bronze bells, a mahout on the neck and one or two warriors on the cloth. NO howdah, no tower, no seat frame, no armour plates on the elephants. Infantry with bronze helmets, round shields and spears. Nothing modern.
 

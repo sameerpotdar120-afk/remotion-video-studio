@@ -77,12 +77,18 @@ for (const f of files) {
           if (!ts.isJsxAttribute(a) || !a.initializer) continue;
           const k = a.name.getText(sf);
           const init = a.initializer;
-          if (ts.isStringLiteral(init)) { if (['enter', 'exit', 'kind', 'hi', 'en', 'src', 'fx'].includes(k)) e[k] = init.text; continue; }
+          if (ts.isStringLiteral(init)) { if (['enter', 'exit', 'kind', 'hi', 'en', 'src', 'fx', 'label'].includes(k)) e[k] = init.text; continue; }
           if (!ts.isJsxExpression(init) || !init.expression) continue;
           const x = init.expression;
           if (['at', 't0', 't1', 'out', 'from', 'T0', 'to'].includes(k)) { const y = num(tryEval(x)); if (y !== undefined) e[k] = y; }
           else if (k === 'hits') { const y = tryEval(x); if (Array.isArray(y)) e.hits = y.map(num).filter((z) => z !== undefined); }
-          else if (k === 'words') { const y = tryEval(x); if (Array.isArray(y)) e.words = y.map((w) => num(w[1])).filter((z) => z !== undefined); }
+          else if (k === 'words') {
+            const y = tryEval(x);
+            if (Array.isArray(y)) { e.words = y.map((w) => num(w[1])).filter((z) => z !== undefined); e.text = y.map((w) => w[0]).join(' '); }
+            else { const m = [...x.getText(sf).matchAll(/\['([^']+)'/g)].map((q) => q[1]); if (m.length) e.text = m.join(' '); }
+          }
+          else if (['hi', 'en', 'label'].includes(k)) { const y = tryEval(x); if (typeof y === 'string') e[k] = y; }
+          else if (k === 'layers' || (k === 'src' && tryEval(x) === undefined) || k === 'fill') e[k + 'Text'] = x.getText(sf).slice(0, 400);
           else if ((k === 'o' || k === 'pop') && e.at === undefined) {
             // fades written as fr(X) / fr(X, d) / clamp01((v - X) / d): X is an entrance, 1 - fr(X) an exit
             for (const [x0, isOut] of frArgs(x.getText(sf))) {
@@ -94,16 +100,44 @@ for (const f of files) {
             if (e.ats?.length) e.at = Math.min(...e.ats);
           } else if (['enter', 'exit', 'kind', 'src'].includes(k)) { const y = tryEval(x); if (typeof y === 'string') e[k] = y; }
         }
+        // what it says: a Heavy's parts / KWords' words / plain text inside the element
+        const el = ts.isJsxOpeningElement(n) ? n.parent : null;
+        if (el && !e.text) {
+          const bits = [];
+          const seek = (m) => {
+            if (ts.isJsxAttribute(m) && ['parts', 'words'].includes(m.name.getText(sf)) && m.initializer && ts.isJsxExpression(m.initializer)) {
+              const y = tryEval(m.initializer.expression);
+              const flat = (z) => (typeof z === 'string' ? z : Array.isArray(z) ? (typeof z[0] === 'string' && typeof z[1] !== 'string' && z.length === 2 && typeof z[1] === 'number' ? z[0] : z.length === 2 && typeof z[0] === 'string' && typeof z[1] === 'string' && !z[1].includes(' ') && z[1].length < 10 ? z[0] : z.map(flat).join(m.name.getText(sf) === 'words' ? ' ' : '')) : '');
+              if (Array.isArray(y)) bits.push(flat(y));
+              else bits.push([...m.initializer.getText(sf).matchAll(/'([^']+)'/g)].map((q) => q[1]).filter((q) => !/^(gold|red|steel|saffron|white)$/.test(q)).join(''));
+            } else if (ts.isJsxText(m) && m.getText(sf).trim()) bits.push(m.getText(sf).trim());
+            ts.forEachChild(m, seek);
+          };
+          el.children.forEach(seek);
+          const t = bits.join(' ').replace(/\s+/g, ' ').trim();
+          if (t) e.text = t;
+        }
         out.push(e);
       }
     }
     if (ts.isCallExpression(n) && n.expression.getText(sf) === 'wipeFill' && n.arguments.length >= 4) {
       const y = num(tryEval(n.arguments[3]));
-      if (y !== undefined) out.push({ ch: f.slice(0, 3), line: line(n), comp: 'wipeFill', at: y, dur: num(tryEval(n.arguments[6])) });
+      if (y !== undefined) out.push({ ch: f.slice(0, 3), line: line(n), comp: 'wipeFill', at: y, dur: num(tryEval(n.arguments[6])), region: n.arguments[0].getText(sf) });
     }
     ts.forEachChild(n, walk);
   };
   walk(sf);
+  // camera keys: each key evaluated on its own, so one key that needs the frame doesn't lose the rest
+  const kd = decls.find((d) => d.name.text === 'KEYS');
+  if (kd && ts.isArrayLiteralExpression(kd.initializer)) {
+    const ks = [];
+    for (const el of kd.initializer.elements) {
+      const y = tryEval(ts.isSpreadElement(el) ? el.expression : el);
+      if (Array.isArray(y)) for (const k of (Array.isArray(y[0]) ? y : [y])) if (Array.isArray(k) && typeof k[0] === 'number' && Number.isFinite(k[0])) ks.push(k.map((z) => (typeof z === 'number' ? num(z) : z)));
+    }
+    if (ks.length) scope.KEYS = ks;
+  }
+  if (Array.isArray(scope.KEYS)) out.push({ ch: f.slice(0, 3), line: 0, comp: 'Cam', keys: scope.KEYS.filter((k) => Array.isArray(k)).map((k) => k.map((z) => (typeof z === 'number' ? num(z) : z))) });
   if (typeof scope.morphAt === 'number') out.push({ ch: f.slice(0, 3), line: 0, comp: 'Morph', at: num(scope.morphAt) });
 }
 const dst = path.join(ROOT, 'public/alexander/cues.json');
