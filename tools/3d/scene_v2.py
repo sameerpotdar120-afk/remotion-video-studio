@@ -517,6 +517,10 @@ def add_curve(name, P, radius, mat):
 
 
 add_curve('Thread', thread_path, THREAD_R, mats['thread'])
+if os.environ.get('DEBUG_THREAD'):
+    np.savez(os.environ['DEBUG_THREAD'], path=thread_path, sdf=leg.sdf(thread_path), proj=project(thread_path),
+             A=sim['A'], B=sim['B'])
+    print('DEBUG_THREAD saved'); sys.exit(0)
 
 # =========================================================== hair
 # hairs grow from skin_maps' follicles (2 % of those with a shaft: the reference leg is nearly bare, its stubble

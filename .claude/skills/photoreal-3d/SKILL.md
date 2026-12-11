@@ -63,6 +63,11 @@ Thread
   trim each loop at its deepest point before the hole, make the under-skin U-turn at >= 1.2 mm depth, resample the
   hidden path evenly and smooth it (~0.3 mm), then list every corner whose mitre growth reaches air
   (`sdf + r + r/cos(turn/2) - r > 0`). "Carry the direction on" alone made it worse (the loop's end pointed out).
+- **When fixes stop changing the picture, test the assumption, not another fix.** Three path fixes left the balls
+  untouched. Rendering with a hair-thin thread showed what they were: the path ran just under the skin past the rim
+  (0.05-0.4 mm deep), invisible when thin, a bump at 0.41 mm. The real check is per camera ray: tube front
+  (depth - r) in front of the skin depth at that pixel while the centre is under the skin. Dive straight down
+  along the normal where a loop ends.
 
 Shadows
 - A thin object's shadow shape depends on how it faces the light, not on its height (height only moves it). A ring

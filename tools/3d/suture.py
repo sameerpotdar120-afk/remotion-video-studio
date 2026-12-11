@@ -31,6 +31,26 @@ def plan(leg):
     return holes
 
 
+def _bury(P, leg, clear, step=0.0001):
+    """Densify a hidden polyline and push every point that is under the skin but shallower than `clear` down along the
+    surface gradient. Points out in the open gap (sdf > 0: the white dash that should show) are left alone.
+    (Points placed 'x mm under' along a rounded lip's normal ended up ~0.1 mm under the wall: a hump of tube.)"""
+    P = np.asarray(P, float)
+    out = [P[:1]]
+    for a, b in zip(P[:-1], P[1:]):
+        n = max(int(np.linalg.norm(b - a) / step), 1)
+        t = np.linspace(0, 1, n + 1)[1:, None]
+        out.append(a * (1 - t) + b * t)
+    Q = np.vstack(out)
+    for _ in range(4):
+        sd = leg.sdf(Q)
+        m = (sd > -clear) & (sd <= 0.0)
+        if not m.any():
+            break
+        Q[m] = Q[m] - leg.sdf_grad(Q[m]) * (sd[m] + clear)[:, None]
+    return Q
+
+
 def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, capsules=(), steps=260, iters=24,
              dir_a=(0.78, 0.52, 0.20), dir_b=(-0.80, 0.48, 0.05), curl_deg=5.0, bend_k=0.45,
              lean_to=None, lean=0.0, loop_model='pbd', exit_deg=25.0, entry_deg=35.0):
@@ -100,12 +120,16 @@ def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, caps
 
     # each loop dips to its deepest point just before its hole, then rises back to the hole: continuing from there
     # into the skin doubles the path back (a mitred hairpin that showed as a ball). Trim each loop at that dip.
+    # The dip is where the loop crosses the right lip ridge (contact eases near the holes, so it sinks into the
+    # ridge: a 'neck'); past it the loop rose out over the hole's dimple as a ball before going in. The reference's
+    # loops end at the lip, where our neck is: search the last 12 of 31 points.
     trimmed = []
     for x in loops.x:
         x = np.asarray(x)
-        tail_sd = leg.sdf(x[-6:])
+        K = min(12, len(x) - 2)
+        tail_sd = leg.sdf(x[-K:])
         k = int(np.argmin(tail_sd))
-        trimmed.append(x[:len(x) - 6 + k + 1] if tail_sd[k] < tail_sd[-1] else x)
+        trimmed.append(x[:len(x) - K + k + 1] if tail_sd[k] < tail_sd[-1] else x)
     loops.x = trimmed
     B = np.array([x[-1] for x in trimmed])
 
@@ -143,13 +167,17 @@ def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, caps
         tA = _unit(tA + 1.5 * max(-(tA @ nA), 0.0) * nA + 0.6 * nA)
         # the thread U-turns under the skin here (it went in heading away from the cut and must come back across
         # it): make the turn at 1.2 mm depth, where even a tight mitre stays buried
-        B_in = sunk(B[i] + tB * 0.0008, 0.0012); A_in = sunk(A[i - 1] - tA * 0.0008, 0.0012)
+        # straight down along the normal: heading on along the loop first ran the thick tube just under the skin
+        # past the rim (invisible with a hair-thin thread, a ball at 0.41 mm)
+        B_in = sunk(B[i] - nB * 0.0012, 0.0012); A_in = sunk(A[i - 1] - nA * 0.0012, 0.0012)
         pts = [B[i], B_in, under(dB_ - 0.35 * (dB_ - wB), zB, 0.0010),
                under(w + 0.5 * leg.EDGE_R, zB, 0.0008),
                under(w, zB, sub), under(0.0, zB, sub), under(-w, zB, sub),
                under(-w - 0.0012, zB + 0.0005, 0.0018), under(0.5 * (dA2 - w), 0.5 * (zB + zA2), 0.0015),
                A_in, A[i - 1]]
-        dashes.append(np.array(pts))
+        D = _bury(np.array(pts), leg, thread_r + 0.00015)
+        D[0], D[-1] = B[i], A[i - 1]                 # the holes themselves stay where the loops end and begin
+        dashes.append(D)
 
     # tail: the needle pulls it, so it is under tension: straight from E to where it bears on the scissor blade's
     # edge, then straight to the needle (tension >> the thread's weight, so no sag). Sampled finely for smooth bevels.
@@ -178,10 +206,11 @@ def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, caps
         return p
     xb = np.asarray(loops.x[-1]); tA0 = _unit(xb[1] - xb[0]); nA0 = leg.sdf_grad(A[-1][None])[0]
     tA0 = _unit(tA0 + 1.5 * max(-(tA0 @ nA0), 0.0) * nA0 + 0.6 * nA0)
-    under_tail = np.array([A[-1], _sunk(A[-1] - tA0 * 0.0012), mid, E])
+    under_tail = _bury(np.array([A[-1], _sunk(A[-1] - tA0 * 0.0012), mid, E]), leg, thread_r + 0.00015)
+    under_tail[0] = A[-1]
     xt = np.asarray(loops.x[0]); tB0 = _unit(xt[-1] - xt[-2]); nB0 = leg.sdf_grad(xt[-1][None])[0]
     tB0 = _unit(tB0 - 1.5 * max(tB0 @ nB0, 0.0) * nB0 - 0.6 * nB0)
-    end_stub = np.array([_sunk(xt[-1] + tB0 * 0.0012)])
+    end_stub = _bury(np.array([xt[-1], _sunk(xt[-1] + tB0 * 0.0012)]), leg, thread_r + 0.00015)[1:]
 
     return dict(loops=list(loops.x), dashes=dashes, tail=tail, under_tail=under_tail, end_stub=end_stub,
                 stretch=loops.tension_proxy(), A=A, B=B)
