@@ -151,6 +151,9 @@ def elastica(A, dA, B, dB, L, N=28, radius=0.0005, leg=None, weight=0.0, gdir=(0
     X0[1] = A + dA * seg; X0[-2] = B - dB * seg
     g = np.asarray(gdir, float)
 
+    kk = np.arange(2, N - 1)
+    ease = np.clip((np.minimum(kk, N - kk) - 3) / 3.0, -1.0, 1.0)
+
     def unpack(v):
         X = X0.copy(); X[2:N - 1] = v.reshape(-1, 3); return X
 
@@ -163,7 +166,9 @@ def elastica(A, dA, B, dB, L, N=28, radius=0.0005, leg=None, weight=0.0, gdir=(0
         if weight:
             E -= weight * np.sum(X[2:N - 1] @ g) / L
         if leg is not None:
-            s = leg.sdf(X[2:-2]) - radius
+            # contact eases in from the holes: a point m segments from an end may sit (1 - (m-3)/3) radii into the
+            # skin (it is still in its hole); a hard constraint from the 3rd point on forced a sharp kink there
+            s = leg.sdf(X[2:-2]) - radius * ease
             E += 1e7 * np.sum(np.minimum(s, 0) ** 2)
         return E
 
