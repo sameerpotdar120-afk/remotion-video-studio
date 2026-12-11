@@ -174,9 +174,10 @@ SUN_AZ, SUN_EL = 55.0, 10.0         # key light from the camera's left (deg off 
 FILL_AZ, FILL_EL = -35.0, 20.0
 
 
-# key light set in the CUT's frame (what the shadows measure): 60 deg off the skin normal from the left, travelling
-# 17 deg downward (the reference's loop shadows: ~50 px long for ~3 mm loops, falling 0.3 down per 1 right)
-SUN_INC, SUN_TILT = 60.0, 17.0
+# key light set in the CUT's frame (what the shadows measure): 60 deg off the skin normal from the left. Tilt from the
+# reference's loop shadows: each is a 'D' whose two arms (the shadows of the loop's legs) run level across the
+# image; -3 deg (slightly upward along the leg) puts a post's shadow 2.5 deg below level in the picture
+SUN_INC, SUN_TILT = 60.0, -3.0
 
 
 def sun_travel_cut(cam, inc=SUN_INC, tilt=SUN_TILT):
@@ -218,9 +219,9 @@ def cast_to_skin(leg, P, t, step=0.0005, max_len=0.08):
 # ---------------------------------------------------------------- scissors pose
 SC_PIVOT_PX = (650.0, 1508.0)
 SC_ANCHORS = {'pivot': (650.0, 1508.0), 'ringB': (433.0, 1805.0), 'tipA': (900.0, 1484.0)}   # tipA: on blade A, short of the tip (the tip itself is past the calf's edge)
-SC_HEIGHTS = {'pivot': 0.0025, 'ringB': 0.009, 'tipA': 0.012}   # above the skin along the view axis (fitted to the
-# hand-traced shank/ring shadow of the reference under the cut-relative key, IoU 0.38, every part >= 1.5 mm clear)
-SC_TWIST_B = 3e-5                   # ring B turned about its long axis: extra depth per pixel right of its centre
+SC_HEIGHTS = {'pivot': 0.004, 'ringB': 0.009, 'tipA': 0.008}   # above the skin along the view axis (fitted to the
+# hand-traced shank/ring shadow of the reference under the cut-relative key (tilt -3), IoU 0.42, every part >= 1.4 mm clear)
+SC_TWIST_B = 0.0                    # ring B turned about its long axis: extra depth per pixel right of its centre
 SC_BOW_A = 0.020                      # handle A bent toward the camera: lift at its ring (m), growing along the shank
 SC_RING_A = (322.0, 1461.0)
 
@@ -269,20 +270,21 @@ LEG_RSCALE, CAM_AZIM_DEG, WOUND_HALFWIDTH = 0.94, -16.5, 0.0019
 
 # Per-stitch fit to the reference strokes (top stitch first): holes in cut coordinates (z up the leg, d across the
 # cut, metres) and the elastica's slack and clamp angles, chosen so each loop's visible centreline lands on the
-# reference's white stroke (chamfer distance: mean px between the two). None falls back to the even layout.
+# reference's white stroke and its cast shadow lands on the reference's '>' shadow (both chamfer distances, mean px;
+# the stroke alone can't show how high a face-on loop stands, its shadow can). None falls back to the even layout.
 REF_STITCHES = [
-    dict(zA=0.34510, dA=-0.00320, zB=0.35080, dB=0.00220, slack=1.62, exit=0, entry=75),   # cost 1.73 px
-    dict(zA=0.33630, dA=-0.00410, zB=0.34280, dB=0.00310, slack=2.16, exit=0, entry=60),   # cost 2.06 px
-    dict(zA=0.33180, dA=-0.00280, zB=0.33360, dB=0.00310, slack=1.59, exit=0, entry=75),   # cost 1.20 px
-    dict(zA=0.32390, dA=-0.00420, zB=0.32550, dB=0.00300, slack=1.51, exit=0, entry=60),   # cost 0.78 px
-    dict(zA=0.31520, dA=-0.00310, zB=0.31720, dB=0.00300, slack=1.70, exit=0, entry=35),   # cost 0.75 px
-    dict(zA=0.30390, dA=-0.00470, zB=0.31160, dB=0.00410, slack=1.45, exit=0, entry=60),   # cost 0.56 px
-    dict(zA=0.29680, dA=-0.00390, zB=0.30360, dB=0.00320, slack=1.24, exit=0, entry=60),   # cost 0.66 px
-    dict(zA=0.28810, dA=-0.00310, zB=0.29560, dB=0.00310, slack=1.25, exit=0, entry=75),   # cost 0.88 px
-    dict(zA=0.28080, dA=-0.00288, zB=0.28723, dB=0.00308, slack=1.25, exit=-15, entry=60),   # cost 0.41 px
-    dict(zA=0.27299, dA=-0.00268, zB=0.27916, dB=0.00363, slack=1.59, exit=0, entry=60),   # cost 0.70 px
-    dict(zA=0.26541, dA=-0.00297, zB=0.27124, dB=0.00309, slack=1.38, exit=0, entry=60),   # cost 0.65 px
-    dict(zA=0.25704, dA=-0.00362, zB=0.26409, dB=0.00322, slack=2.40, exit=25, entry=10),   # cost 2.61 px
+    dict(zA=0.34510, dA=-0.00320, zB=0.35080, dB=0.00220, slack=1.60, exit=25, entry=80),   # stroke 1.82 px, shadow shape 9.6 px
+    dict(zA=0.33630, dA=-0.00410, zB=0.34280, dB=0.00310, slack=1.60, exit=25, entry=60),   # stroke 5.28 px, shadow shape 3.2 px
+    dict(zA=0.33180, dA=-0.00280, zB=0.33360, dB=0.00310, slack=1.90, exit=0, entry=60),   # stroke 1.52 px, shadow shape 14.4 px
+    dict(zA=0.32390, dA=-0.00420, zB=0.32550, dB=0.00300, slack=1.60, exit=0, entry=10),   # stroke 2.90 px, shadow shape 7.7 px
+    dict(zA=0.31520, dA=-0.00310, zB=0.31720, dB=0.00300, slack=2.30, exit=-15, entry=35),   # stroke 2.69 px, shadow shape 15.1 px
+    dict(zA=0.30390, dA=-0.00470, zB=0.31160, dB=0.00410, slack=1.60, exit=-15, entry=35),   # stroke 0.68 px, shadow shape 14.3 px
+    dict(zA=0.29680, dA=-0.00390, zB=0.30360, dB=0.00320, slack=1.40, exit=0, entry=10),   # stroke 0.75 px, shadow shape 5.8 px
+    dict(zA=0.28810, dA=-0.00310, zB=0.29560, dB=0.00310, slack=1.25, exit=25, entry=35),   # stroke 2.38 px, shadow shape 12.4 px
+    dict(zA=0.28080, dA=-0.00288, zB=0.28723, dB=0.00308, slack=1.40, exit=-15, entry=10),   # stroke 0.74 px, shadow shape 8.5 px
+    dict(zA=0.27299, dA=-0.00268, zB=0.27916, dB=0.00363, slack=1.40, exit=50, entry=35),   # stroke 2.80 px, shadow shape 12.9 px
+    dict(zA=0.26541, dA=-0.00297, zB=0.27124, dB=0.00309, slack=1.90, exit=0, entry=35),   # stroke 1.54 px, shadow shape 15.1 px
+    dict(zA=0.25704, dA=-0.00362, zB=0.26409, dB=0.00322, slack=1.60, exit=50, entry=10),   # stroke 2.86 px, shadow shape 10.0 px
 ]
 
 

@@ -167,7 +167,11 @@ class Leg:
         a = self._graded(self.Z0 - 0.012, [(self.Z0 - 0.06, 0.003), (self.Z0 - 0.012, 0.0008)])
         b = self.Z0 - 0.012 + self._graded(self.Z1 - self.Z0 + 0.024, [(1.0, 0.00011)])
         c = self.Z1 + 0.012 + self._graded(0.62 - self.Z1 - 0.012, [(0.06, 0.0008), (1.0, 0.003)])
-        return np.unique(np.concatenate([a, b[1:], c[1:]]))
+        z = np.unique(np.concatenate([a, b[1:], c[1:]]))
+        # the graded runs can end a hair short of their join (0.24600 then 0.24601): a row that close makes a strip of
+        # zero-height faces whose normals shade as a dark line across the leg, so drop near-duplicates
+        keep = np.r_[True, np.diff(z) > 2e-5]
+        return z[keep]
 
     def point(self, th, z, h=0.0):
         """Surface point (undeformed) at angle th, height z, pushed by h along the radial normal."""
