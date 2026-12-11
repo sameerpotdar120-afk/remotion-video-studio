@@ -46,6 +46,9 @@ STUBBLE = float(os.environ.get('SM_STUBBLE', 0.5))   # share of follicles with a
 STREAK = float(os.environ.get('SM_STREAK', 1.5))     # strength of the mottling stretched round the leg
 LEAN_MU = float(os.environ.get('SM_LEAN', 1.571))     # stubble direction from straight down (rad): pi/2 = round the leg
 LEAN_SD = float(os.environ.get('SM_LEAN_SD', 0.40))
+# dashes: the reference's are ~5 px (0.5 mm) long, 1-2 px wide; 0.34 x 0.05 mm vanished at 1x (c1, Dec 11)
+DASH_L = float(os.environ.get('SM_DASH_L', 0.00055))
+DASH_W = float(os.environ.get('SM_DASH_W', 0.00009))
 PIG_BLOB = float(os.environ.get('SM_PIG_BLOB', 0.6))  # strength of the round pigment spots (1.0 read as dirt at 2x)
 
 
@@ -148,8 +151,8 @@ def build(out_dir, seed=11, verbose=True):
     lean = rng.normal(LEAN_MU, LEAN_SD, nf)
     sdir = np.c_[np.sin(lean), -np.cos(lean)]
     dash = rng.random(nf) < STUBBLE / max(0.45, STUBBLE)
-    s_len = rng.lognormal(np.log(0.00034), 0.30, nf) * dash
-    shaft_dark = np.where(dash, rng.uniform(0.35, 0.75, nf), rng.uniform(0.25, 0.55, nf)) * hair
+    s_len = rng.lognormal(np.log(DASH_L), 0.30, nf) * dash
+    shaft_dark = np.where(dash, rng.uniform(0.50, 0.90, nf), rng.uniform(0.25, 0.55, nf)) * hair
     dist, idx = cKDTree(fol).query(Q, k=1, workers=-1)
     dist = dist.reshape(shape).astype(np.float32); idx = idx.reshape(shape)
     r_p = pap_r[idx].astype(np.float32)
@@ -164,7 +167,7 @@ def build(out_dir, seed=11, verbose=True):
     perp = np.abs(vec[..., 0] * sd[..., 1] - vec[..., 1] * sd[..., 0])
     sl = s_len[idx].astype(np.float32)
     # even width, soft round ends (a root taper read as arrowheads at 3x)
-    streak = (np.exp(-(perp / 0.000048) ** 2) * np.clip(along / 0.00006 + 0.5, 0, 1)
+    streak = (np.exp(-(perp / DASH_W) ** 2) * np.clip(along / 0.00006 + 0.5, 0, 1)
               * np.clip((sl - along) / 0.00008, 0, 1)) * hair[idx] * (sl > 0)
     core = np.maximum(core, 0.85 * streak * shaft_dark[idx].astype(np.float32))
     # shaft dots and pigment spots sit in the epidermis, ABOVE the scattering dermis: they go to a separate map

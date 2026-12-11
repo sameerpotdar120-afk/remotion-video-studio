@@ -232,7 +232,7 @@ def _round_corners(P, step=0.00006, sigma=5.0):
     return Q * (1 - w) + S * w
 
 
-def path(sim):
+def path(sim, leg=None, clear=None, keep_r=0.0005):
     """One continuous polyline for the whole thread (so it can be grown along its length when animated).
 
     Everything after the tail is resampled and its corners rounded: Blender bevels a poly path with mitred corners, and where a loop meets
@@ -248,4 +248,18 @@ def path(sim):
     if 'end_stub' in sim:
         parts.append(sim['end_stub'])                              # into the skin at the top stitch's B
     rest = _round_corners(np.vstack([tail[-1:]] + parts))
+    if leg is not None and clear:
+        # smoothing pulls the buried runs back toward the surface (seen as beads ~1 mm past each loop's end: a hidden
+        # run rising to 0.2 mm under the skin with a 0.41 mm tube), so bury again AFTER rounding, except within
+        # keep_r of a hole, where the thread really goes through the surface
+        from scipy.spatial import cKDTree
+        holes = np.vstack([sim['A'], sim['B']])
+        near = cKDTree(holes).query(rest, k=1)[0] < keep_r
+        for _ in range(4):
+            sd = leg.sdf(rest)
+            m = (sd > -clear) & (sd <= 0.0) & ~near
+            m[0] = False
+            if not m.any():
+                break
+            rest[m] = rest[m] - leg.sdf_grad(rest[m]) * (sd[m] + clear)[:, None]
     return np.vstack([tail, rest[1:]])

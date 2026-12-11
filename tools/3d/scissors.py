@@ -14,6 +14,7 @@ Reference measurements (5.6 s frame, 1080x1920, y down):
 from __future__ import annotations
 
 import math
+import os
 import numpy as np
 
 PIVOT = np.array([650.0, 1508.0])
@@ -155,8 +156,10 @@ def ring(spec, s):
     ex, ey = a_c * np.cos(th), b_c * np.sin(th)
     ca, sa = math.cos(ang), math.sin(ang)
     path = np.stack([rc[0] + ca * ex - sa * ey, rc[1] + sa * ex + ca * ey, np.full_like(th, z0)], -1)
-    # flat wire: as wide as measured in the picture, as thick as the plate
-    return tube(path, wire * s, sides=32, flat=(THICK * 0.5) / (wire * s), closed=True)
+    # wire as wide as measured in the picture; thickness: SC_RING_ROUND x its half-width (0 = as thick as the plate).
+    # A flat oval only caught the key as a 1-px line on its sides; the reference's rings show broad highlights there
+    rr = float(os.environ.get('SC_RING_ROUND', 0.0))
+    return tube(path, wire * s, sides=32, flat=max(THICK * 0.5, rr * wire * s) / (wire * s), closed=True)
 
 
 def build(s):

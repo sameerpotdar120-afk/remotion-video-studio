@@ -504,7 +504,7 @@ THREAD_R = float(os.environ.get('THREAD_R', 0.00041))   # p18: 0.29 mm read 6.0 
 sim = suture.simulate(leg, tail_target, tail_via=[J], capsules=capsules, loop_model='elastica', slack=1.5, thread_r=THREAD_R,
                       exit_deg=20.0, entry_deg=40.0)
 print('SIM', round(time.time() - Ts, 1), 's  stretch %', np.round(sim['stretch'] * 100, 2))
-thread_path = suture.path(sim)
+thread_path = suture.path(sim, leg, THREAD_R + 0.00015)
 
 
 def add_curve(name, P, radius, mat):
@@ -577,6 +577,22 @@ def add_sun(name, travel, energy, angle_deg, color):
 KEY_E, FILL_E = float(os.environ.get('KEY_E', 9.5)), float(os.environ.get('FILL_E', 0.45))
 # disc size: the reference's shadow edges blur ~4-6 px where a 1-degree sun gave ~2-3 px
 add_sun('Key', rig.sun_travel_cut(cam), KEY_E, float(os.environ.get('KEY_ANGLE', 2.5)), (1.0, 0.94, 0.86))
+# steel kick: the reference's rings carry broad white highlights on the faces turned to the key (ring A at 9 and 4
+# o'clock), where the 2.5-degree key alone gives a pin-point glint; a broad sun from the key's side, light-linked to the
+# steel only, so the skin's shadows keep the small key's edge
+KICK_E = float(os.environ.get('STEEL_KICK_E', 0.0))
+if KICK_E > 0:
+    kdir = os.environ.get('STEEL_KICK_DIR', 'key')
+    ktravel = rig.sun_travel_cut(cam) if kdir == 'key' else (
+        -np.asarray(rig.STRIP_DIR, float) if kdir == 'strip' else np.array([float(v) for v in kdir.split(',')]))
+    kick = add_sun('SteelKick', ktravel, KICK_E, float(os.environ.get('STEEL_KICK_ANGLE', 20.0)), (1.0, 0.97, 0.94))
+    kc = bpy.data.collections.new('SteelOnly')
+    for o in scn.objects:
+        if o.type == 'MESH' and any(sl.material == mats['steel'] for sl in o.material_slots):
+            kc.objects.link(o)
+    kick.light_linking.receiver_collection = kc
+    kick.data.use_shadow = False
+    print('STEEL_KICK', KICK_E, 'objects', len(kc.objects))
 FILL_COL = tuple(float(v) for v in os.environ.get('FILL_COL', '0.78,0.90,1.20').split(','))
 add_sun('Fill', rig.sun_travel(cam, rig.FILL_AZ, rig.FILL_EL), FILL_E, 35.0, FILL_COL)
 
@@ -612,6 +628,30 @@ rd.film_transparent = True
 rd.image_settings.color_mode = 'RGBA'
 scn.view_settings.view_transform = 'Standard'; scn.view_settings.exposure = float(os.environ.get('EXPOSURE', -1.6))
 rd.filepath = OUT
+if os.environ.get('DEBUG_REFL'):
+    # direction probe: the steel becomes a perfect mirror of a world whose colour IS the direction (rgb = d/2 + 0.5,
+    # linear, no lights, no grade), so a pixel on the steel reads the world direction reflected there: put a light
+    # (or a softbox) in that direction to put a highlight on that spot
+    for o in [o for o in scn.objects if o.type == 'LIGHT']:
+        bpy.data.objects.remove(o)
+    wn = scn.world.node_tree.nodes; wl = scn.world.node_tree.links
+    for n in list(wn):
+        if n.type != 'OUTPUT_WORLD':
+            wn.remove(n)
+    tc = wn.new('ShaderNodeTexCoord'); vm = wn.new('ShaderNodeVectorMath'); vm.operation = 'MULTIPLY_ADD'
+    vm.inputs[1].default_value = (0.5, 0.5, 0.5); vm.inputs[2].default_value = (0.5, 0.5, 0.5)
+    em = wn.new('ShaderNodeBackground')
+    wl.new(tc.outputs['Generated'], vm.inputs[0]); wl.new(vm.outputs['Vector'], em.inputs['Color'])
+    lp = wn.new('ShaderNodeLightPath'); mxw = wn.new('ShaderNodeMixShader'); blk = wn.new('ShaderNodeBackground')
+    blk.inputs['Color'].default_value = (0, 0, 0, 1)                 # only mirror rays see the direction colours
+    wl.new(lp.outputs['Is Glossy Ray'], mxw.inputs['Fac']); wl.new(blk.outputs['Background'], mxw.inputs[1])
+    wl.new(em.outputs['Background'], mxw.inputs[2])
+    wl.new(mxw.outputs['Shader'], [n for n in wn if n.type == 'OUTPUT_WORLD'][0].inputs['Surface'])
+    st = mats['steel'].node_tree.nodes['Principled BSDF']
+    st.inputs['Base Color'].default_value = (1, 1, 1, 1); st.inputs['Roughness'].default_value = 0.0
+    scn.view_settings.view_transform = 'Raw'; scn.view_settings.exposure = 0.0; rd.film_transparent = False
+    rd.image_settings.color_depth = '16'
+    cd.dof.use_dof = False; scn.cycles.use_denoising = False
 print('BUILD', round(time.time() - T0, 1))
 bpy.context.view_layer.update()
 for o in scn.objects:

@@ -50,6 +50,10 @@ Skin
   texture layer with a 5-20 mm mask.
 - **Stubble**: dashes 0.3-0.6 mm, even width with soft ends (a root taper reads as arrowheads), mixed angles,
   brown not black, in a non-scattering pigment layer so subsurface light does not blur them.
+- **Measure direction, not just count and size.** Speck count, length and darkness matched within 10% while the
+  picture still looked wrong: the reference's dashes lie within 30 degrees of horizontal (round the leg), ours spread
+  diagonal to vertical. `tools/3d/specks.py`: dark components > 2:1, angle histogram. Also a dash must be >= 1 px wide at
+  1x to exist at all (0.05 mm vanished; 0.09 mm x 0.55 mm shows), and round blobs read as dirt at 2x.
 - Read texture relative to brightness: matching in absolute terms on the dark side but not the lit side means our
   texture comes from relief and theirs from colour.
 
@@ -68,11 +72,22 @@ Thread
   (0.05-0.4 mm deep), invisible when thin, a bump at 0.41 mm. The real check is per camera ray: tube front
   (depth - r) in front of the skin depth at that pixel while the centre is under the skin. Dive straight down
   along the normal where a loop ends.
+- **Smoothing undoes burying.** Buried runs went back up to 0.2 mm under the skin after the corner rounding (beads
+  ~1 mm past each loop end). Bury again after the last smoothing, except within ~0.5 mm of a hole. Check with
+  `tools/3d/exposed.py` (per-ray test above): 167 exposed points -> 12.
 
 Shadows
 - A thin object's shadow shape depends on how it faces the light, not on its height (height only moves it). A ring
   built from its image outline lies flat (an ellipse in 3D) and casts a wide, open shadow; a real ring is round and
   tilted. Shadow width tells the tilt; the camera alone cannot (a tilt toward or away from it looks the same).
+
+Steel highlights
+- **Probe directions, don't guess them.** `DEBUG_REFL=1` turns the steel into a mirror of a world whose colour is the
+  direction (rgb = d/2 + 0.5, Raw, 16-bit, black for non-glossy rays); the pixel at a reference highlight reads the
+  direction a light must sit in. It showed the reference's ring highlights need light from the far right, where our
+  flat ring face mirrors the same direction everywhere, so no single light (key-side kick, strip-side kick, or that
+  direction, searched offline over a grid) lights only the spots. The ring's face curvature differs: fix the
+  geometry before adding lights. A steel-only light (`STEEL_KICK_*`, Blender light linking) is there when needed.
 - Penumbra = height x tan(light angle). Measure it on the reference before choosing the key's size.
 
 Geometry and camera
@@ -89,6 +104,10 @@ Focus and finish
   reference's fine texture fell ~5x from its focus band to the top of the frame; ours fell 2-3x and was ~30% crisper
   in focus. Set the focus point (`FOCUS_T`) and f-stop from that, then sharpen (`POST_SHARPEN`) only as far as the
   in-focus band needs.
+- **The reference's blur may not be one lens.** Its top is ~1.4x blurrier than a single focus plane allows while the
+  scissor rings, nearer the camera at the bottom, stay crisp (mid-band contrast 4.9 vs our 2.7). Compute the circle of
+  confusion per row from the solved camera before blaming the f-stop; if no (focus, f-stop) fits, render `DOF=0` and
+  blur by row in post (`POST_DOF`), fitted per row band in seconds instead of a 7-minute render per guess.
 - Look at what is around the subject in neighbouring frames (2.5 s showed the shorts and the other leg); out-of-focus
   surroundings and their shadows are part of the match.
 
