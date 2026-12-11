@@ -615,6 +615,19 @@ if KICK_E > 0:
     kick.light_linking.receiver_collection = kc
     kick.data.use_shadow = False
     print('STEEL_KICK', KICK_E, 'objects', len(kc.objects))
+# thread kick: the reference's nylon reads cool white and clipped (median BGR 255,242,239) where ours, lit by the warm
+# key with albedo already at 1, reads 203,208,223. A broad cool sun from beside the camera, light-linked to the thread
+# only and casting no shadow, lifts it without touching the skin or the loops' shadows
+TKICK_E = float(os.environ.get('THREAD_KICK_E', 0.0))
+if TKICK_E > 0:
+    tdir = os.environ.get('THREAD_KICK_DIR', 'cam')
+    ttravel = np.array(f, float) if tdir == 'cam' else np.array([float(v) for v in tdir.split(',')])
+    tkick = add_sun('ThreadKick', ttravel, TKICK_E, float(os.environ.get('THREAD_KICK_ANGLE', 30.0)),
+                    tuple(float(v) for v in os.environ.get('THREAD_KICK_COL', '0.85,0.95,1.0').split(',')))
+    tc = bpy.data.collections.new('ThreadOnly'); tc.objects.link(thr_ob)
+    tkick.light_linking.receiver_collection = tc
+    tkick.data.use_shadow = False
+    print('THREAD_KICK', TKICK_E)
 # flag: a card in the key's path, invisible to the camera, that shades the top right of the leg where the reference
 # is 0.58-0.83 as bright as ours (the shorts' side cuts the key there; our shorts can't, the key rises toward the
 # right). Built from an image-space polygon: each vertex goes to the skin along its pixel ray, then FLAG_D back toward

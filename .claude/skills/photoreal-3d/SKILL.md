@@ -54,6 +54,11 @@ Skin
   picture still looked wrong: the reference's dashes lie within 30 degrees of horizontal (round the leg), ours spread
   diagonal to vertical. `tools/3d/specks.py`: dark components > 2:1, angle histogram. Also a dash must be >= 1 px wide at
   1x to exist at all (0.05 mm vanished; 0.09 mm x 0.55 mm shows), and round blobs read as dirt at 2x.
+- **Vary every repeated mark.** Identical dashes (same length, width, darkness, straight, cut square at their
+  Voronoi cell) read as sprinkles at 2x. Lognormal length (sigma 0.5), width x0.6-1.4, darkness 0.35-0.85, a slight
+  bow (too much reads as commas), and draw each from its two nearest seeds so long ones are not clipped.
+- **A fitted map is blind where it was not measured.** The speck fit skipped the top 300 rows and left those texels
+  at 1.0, so the top kept every speck where the reference is clean. Fill unmeasured texels from the nearest measured.
 - Read texture relative to brightness: matching in absolute terms on the dark side but not the lit side means our
   texture comes from relief and theirs from colour.
 
@@ -75,6 +80,11 @@ Thread
 - **Smoothing undoes burying.** Buried runs went back up to 0.2 mm under the skin after the corner rounding (beads
   ~1 mm past each loop end). Bury again after the last smoothing, except within ~0.5 mm of a hole. Check with
   `tools/3d/exposed.py` (per-ray test above): 167 exposed points -> 12.
+- **Check a fix on every instance, not the one you looked at.** The upper stitches' dash crosses the gap slanted
+  and grey; the lower ones show it as a crisp white bar, level at the loop's right hole. A fix fitted on the top
+  crop was wrong for the bottom: make it vary along the cut.
+- Blender 5 curves have no `use_uv_as_generated`; the evaluated mesh has a `UVMap` with U 0..1 by POINT INDEX and V
+  round the bevel. On an evenly resampled path, index x step = length (the braid ridges use it).
 
 Shadows
 - A thin object's shadow shape depends on how it faces the light, not on its height (height only moves it). A ring
@@ -108,6 +118,15 @@ Focus and finish
   scissor rings, nearer the camera at the bottom, stay crisp (mid-band contrast 4.9 vs our 2.7). Compute the circle of
   confusion per row from the solved camera before blaming the f-stop; if no (focus, f-stop) fits, render `DOF=0` and
   blur by row in post (`POST_DOF`), fitted per row band in seconds instead of a 7-minute render per guess.
+- **Far objects need their own layer.** A blur by screen position left the other leg (2x the focus distance)
+  sharp. Mask what misses the subject (`legmask.py`, rays against the solved geometry), blur it on its own layer
+  normalised by the pixels it can see (else the sky leaks in as a pale fringe at the subject's edge), and lay the
+  near layer over it. Use depth for a thin-lens floor too: a subject's side curves away and blurs at its silhouette.
+- **Match two bands, not one.** A gaussian that matched the fine band left twice the reference's mid-band (1.5-6 px)
+  contrast at the top. A lens disc of equal variance cuts mids harder; what is left after that is content.
+- **Shadows you can't explain: flag them.** The reference's top right is in a shadow our scene can't cast (0.58).
+  A camera-invisible card in the key's path, built from the image-space region (each vertex to the skin along its
+  ray, then back toward the light), puts the shadow exactly there with a penumbra of distance x tan(key angle).
 - Look at what is around the subject in neighbouring frames (2.5 s showed the shorts and the other leg); out-of-focus
   surroundings and their shadows are part of the match.
 
