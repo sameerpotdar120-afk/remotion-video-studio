@@ -1,10 +1,10 @@
 // "Your Second Heart": the inside-the-body 3D world, all made in three.js.
 // Scenes: artery tunnel (down) → vein tunnel (up, against gravity) → the vein between the calf muscles with one-way valves
 // → squeeze (vein pinches, blood shoots up) → relax (valves snap shut) → still (pump stops, blood pools) → clot at a valve.
-// Textures are drawn in code for now; the GPT textures TX01–TX03 drop in later with the same UV layout.
+// Colour maps are the creator's GPT textures TX01–TX03; the bump maps are still drawn in code (fine detail).
 import React, { useMemo } from "react";
 import * as THREE from "three";
-import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, useCurrentFrame, useVideoConfig, staticFile, delayRender, continueRender } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 
@@ -55,6 +55,27 @@ const vesselTex = (seed: number, base: string, blot: string, cap: string, rings:
     for (let k = 0; k < 14; k++) { x += (R() - 0.5) * 40; y += (R() - 0.5) * 40; g.lineTo(x, y); } g.stroke(); }
 }, rx, ry);
 
+// the creator's GPT textures (TX01 muscle, TX02 vein wall, TX03 artery wall), mirrored so the photo tiles without seams
+const TEX_KEYS = ["TX01", "TX02", "TX03"];
+const IMGS: Record<string, HTMLImageElement> = {};
+let texPromise: Promise<void> | null = null;
+const loadTex = () => texPromise ??= Promise.all(TEX_KEYS.map((k) => new Promise<void>((res) => {
+  const im = new Image(); IMGS[k] = im; im.onload = () => res(); im.onerror = () => res(); im.src = staticFile(`calf/${k}.webp`); }))).then(() => undefined);
+// start loading as soon as the bundle runs, and hold rendering until the images are in
+if (typeof document !== "undefined") { const h0 = delayRender("calf textures (preload)"); loadTex().then(() => continueRender(h0)); }
+// re-renders the scene once the images are decoded, and holds the frame capture until then
+const useTexReady = () => {
+  const [ready, setReady] = React.useState(() => TEX_KEYS.every((k) => IMGS[k]?.complete && IMGS[k].naturalWidth > 0));
+  const [h] = React.useState(() => (ready ? null : delayRender("calf textures")));
+  React.useEffect(() => { if (!ready) loadTex().then(() => setReady(true)); }, [ready]);
+  React.useEffect(() => { if (ready && h !== null) continueRender(h); }, [ready, h]);
+  return ready;
+};
+const imgTex = (k: string, rx = 1, ry = 1) => {
+  const t = new THREE.Texture(IMGS[k]); t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace;
+  t.needsUpdate = true; return t;
+};
+
 // soft glow shell (fresnel rim), additive
 const rimMat = (col: string, power = 2.2, strength = 1.2) => new THREE.ShaderMaterial({
   uniforms: { c: { value: new THREE.Color(col) }, p: { value: power }, s: { value: strength } }, transparent: true, depthWrite: false,
@@ -78,15 +99,16 @@ const Tunnel: React.FC<{ t: number; kind: "artery" | "vein"; dur: number; u?: nu
   const art = kind === "artery";
   const curve = useMemo(() => tunnelCurve(art ? 11 : 23, 60), [art]);
   const tube = useMemo(() => new THREE.TubeGeometry(curve, 500, 1.05, 64, false), [curve]);
+  const ready = useTexReady();
   const mat = useMemo(() => {
-    const map = art ? vesselTex(5, "#8e0c14", "rgba(210,40,40,0.35)", "rgba(255,120,110,0.18)", 9, 36, 3)
-      : vesselTex(9, "#1b2f8f", "rgba(90,120,255,0.35)", "rgba(150,190,255,0.18)", 0, 30, 3);
+    if (!ready) return new THREE.MeshBasicMaterial({ color: "#000" });
+    const map = art ? imgTex("TX03", 14, 2) : imgTex("TX02", 12, 2);
     const bump = art ? vesselTex(6, "#777", "rgba(200,200,200,0.3)", "rgba(255,255,255,0.4)", 9, 36, 3)
       : vesselTex(10, "#777", "rgba(200,200,200,0.3)", "rgba(255,255,255,0.5)", 0, 30, 3);
     bump.colorSpace = THREE.NoColorSpace;
     return new THREE.MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 3, roughness: 0.28, metalness: 0.05, side: THREE.BackSide,
       emissive: new THREE.Color(art ? "#3a0206" : "#050b33"), emissiveIntensity: 0.6 });
-  }, [art]);
+  }, [art, ready]);
   // cells drifting with the flow
   const N = 260;
   const cells = useMemo(() => { const R = rng(art ? 77 : 99);
@@ -142,10 +164,11 @@ const Leaflet: React.FC<{ y: number; side: 1 | -1; open: number; mat: THREE.Mate
 
 const Vein: React.FC<{ s: VeinState; t: number }> = ({ s, t }) => {
   const { camera, scene } = useThree();
+  const ready = useTexReady();
   const mats = useMemo(() => {
-    const mt = muscleTex(3), mb = muscleTex(4, true); mb.colorSpace = THREE.NoColorSpace;
+    const mt = ready ? imgTex("TX01", 1, 1) : muscleTex(3), mb = muscleTex(4, true); mb.colorSpace = THREE.NoColorSpace;
     const muscle = new THREE.MeshPhysicalMaterial({ map: mt, bumpMap: mb, bumpScale: 2.2, roughness: 0.38, metalness: 0.0, clearcoat: 0.45, clearcoatRoughness: 0.35, sheen: 0.6, sheenColor: new THREE.Color("#ff9a7a"), emissive: new THREE.Color("#2a0204"), emissiveIntensity: 0.35 });
-    const vt = vesselTex(9, "#2a4ad8", "rgba(110,150,255,0.35)", "rgba(190,215,255,0.5)", 0, 2, 4);
+    const vt = ready ? imgTex("TX02", 1, 2) : vesselTex(9, "#2a4ad8", "rgba(110,150,255,0.35)", "rgba(190,215,255,0.5)", 0, 2, 4);
     const vein = new THREE.MeshStandardMaterial({ map: vt, color: "#7a96ff", transparent: true, opacity: 0.26, roughness: 0.18, side: THREE.DoubleSide, depthWrite: false,
       emissive: new THREE.Color("#0a1a7a"), emissiveIntensity: 0.6 });
     const inner = new THREE.MeshBasicMaterial({ color: "#0c1f86", transparent: true, opacity: 0.9, side: THREE.BackSide, depthWrite: false });
@@ -153,7 +176,7 @@ const Vein: React.FC<{ s: VeinState; t: number }> = ({ s, t }) => {
     const cell = new THREE.MeshStandardMaterial({ color: "#c0121c", roughness: 0.32, emissive: new THREE.Color("#3a0006") });
     const fib = new THREE.LineBasicMaterial({ color: "#ffe6b0", transparent: true, opacity: 0.0 });
     return { muscle, vein, inner, leaf, cell, fib, rim: rimMat("#7fc4ff", 2.0, 1.4) };
-  }, []);
+  }, [ready]);
   // the vein: an open tube whose radius pinches where the muscles squeeze
   const tube = useMemo(() => new THREE.CylinderGeometry(RV, RV, VEIN_H, 64, 140, true), []);
   const base = useMemo(() => Float32Array.from((tube.attributes.position as THREE.BufferAttribute).array), [tube]);
