@@ -48,3 +48,18 @@ in Blender, and it carries into either renderer.
 2. **three.js = the renderer and animator** for the whole video: camera curve, stage blends, effects, VO timing,
    render to frames headless.
 3. **Cycles only for hero frames**, or for everything if a GPU computer is available.
+
+## Running the v2 stitches frame (tools/3d)
+
+Blender 5.3.1 lives in `/opt/blender-5.3.1-linux-x64`. scipy was installed into Blender's own Python (it has numpy
+and scipy but no PIL); `skin_maps.py` and `post.py` need PIL, so run them with the system `python3`.
+
+1. `python3 tools/3d/skin_maps.py`: builds the skin textures (height, albedo, roughness, pigment, follicle list) into
+   `out/3d_cache/` (gitignored, ~25 s). Run it before the scene; `scene_v2.py` refuses to load without them.
+2. `blender -b --factory-startup -P tools/3d/scene_v2.py -- out.png 100 64`: the frame (percent, samples).
+   `BORDER=x0,y0,x1,y1` renders a crop in reference pixels.
+3. `python3 tools/3d/post.py out.png out.jpg`: grade and vignette.
+
+Env knobs, defaults in brackets: `SKIN_RELIEF` (1.3), `SKIN_ROUGH` (1.0), `SKIN_COAT`/`SKIN_COAT_R` (0.20/0.42),
+`SKIN_PIG` (2.2), `HAIR_FRAC` (0.02), `SSS_SCALE` (0.0002), `STEEL_COL` (0.45,0.75,0.88), `STEEL_R` (0.28),
+`STEEL_BEVEL` (0.0012), `FSTOP` (9), `SC_UNION` (1), `EXPOSURE` (-0.4).
