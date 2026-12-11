@@ -69,10 +69,10 @@ cam_ob.matrix_world = Matrix(((r[0], u[0], -f[0], C[0]), (r[1], u[1], -f[1], C[1
 cd.dof.use_dof = True
 # focus: FOCUS_T along the cut (0 bottom, 1 top; 0.5 = the solve's centre). The reference is sharpest at rows
 # ~800-1300 and its fine texture falls ~5x by the top of the frame: shallow focus, set low on the cut
-FOCUS_T = float(os.environ.get('FOCUS_T', 0.5))
+FOCUS_T = float(os.environ.get('FOCUS_T', 0.36))
 Wf = leg.surface_at(0.0, leg.Z0 + FOCUS_T * (leg.Z1 - leg.Z0))
 cd.dof.focus_distance = float((Wf - C) @ f)
-cd.dof.aperture_fstop = float(os.environ.get('FSTOP', 9.0))
+cd.dof.aperture_fstop = float(os.environ.get('FSTOP', 6.0))   # p23: f/5 matched the falloff, ring A too soft
 cd.dof.aperture_blades = 0
 scn.camera = cam_ob
 
@@ -295,7 +295,9 @@ mats = dict(
     skin=skin_material(),
     # (reference: the thread shades like an opaque white cylinder, bright top and a grey underside; subsurface 0.3
     # flattened ours to an even white)
-    thread=principled('Nylon', (0.88, 0.90, 0.93, 1), 0.32, **{'Subsurface Weight': float(os.environ.get('THREAD_SSS', 0.05)), 'Subsurface Scale': 0.0004,
+    # thread colour pre-compensates the skin-fitted grade (r gain 1.11 / power 0.71 warms everything): the reference's
+    # thread reads neutral (210,206,212), ours read pink (215,194,194) and ~8 % dim from (0.88,0.90,0.93)
+    thread=principled('Nylon', tuple(float(v) for v in os.environ.get('THREAD_COL', '0.74,1.0,0.95').split(',')) + (1,), 0.32, **{'Subsurface Weight': float(os.environ.get('THREAD_SSS', 0.05)), 'Subsurface Scale': 0.0004,
                                                                  'Coat Weight': 0.25, 'Coat Roughness': 0.2}),
     steel=principled('Steel', tuple(float(v) for v in os.environ.get('STEEL_COL', '0.45,0.75,1.0').split(',')) + (1,),
                      float(os.environ.get('STEEL_R', 0.28)), 1.0),   # graded: (104,115,153) vs ref (105,121,152)
@@ -413,12 +415,13 @@ leg_ob.data.materials.append(mats['skin'])
 # (reference 5.6 s: a dark, out-of-focus fabric edge over the leg's top right, light grey where it is lit; 2.5 s shows
 # they are light grey shorts whose hem sits just above the knee and drops at the back)
 if os.environ.get('SHORTS', '1') == '1':
-    # hem fitted to the reference's dark edge (860,0) -> lowest ~(980,160) -> (1080,60): 10.6 px mean miss
-    SH_Z = float(os.environ.get('SH_Z', 0.4612))        # hem height away from the dip
-    SH_DROP = float(os.environ.get('SH_DROP', 0.0496))  # how far it dips
-    SH_BACK = float(os.environ.get('SH_BACK', 1.783))   # where it is lowest, radians from the cut line (+ = right)
-    SH_W = float(os.environ.get('SH_W', 0.419))         # width of the dip (radians)
-    SH_F = float(os.environ.get('SH_F', 0.0174))        # flare: gap between skin and cloth at the hem (m)
+    # hem fitted to the reference's dark edge (860,0) -> lowest ~(980,160) -> (1080,60), scoring only the part of
+    # the hem that faces the camera (a fit over the whole ring matched through points hidden behind the leg): 7.1 px
+    SH_Z = float(os.environ.get('SH_Z', 0.4034))        # hem height away from the dip
+    SH_DROP = float(os.environ.get('SH_DROP', 0.0203))  # how far it dips
+    SH_BACK = float(os.environ.get('SH_BACK', 0.680))   # where it is lowest, radians from the cut line (+ = right)
+    SH_W = float(os.environ.get('SH_W', 0.215))         # width of the dip (radians)
+    SH_F = float(os.environ.get('SH_F', 0.0157))        # flare: gap between skin and cloth at the hem (m)
     tc = float(leg.centre(0.44))
     ths = np.linspace(-np.pi, np.pi, 361)[:-1] + tc
     ss = np.linspace(0.0, 1.0, 40)
@@ -442,6 +445,30 @@ if os.environ.get('SHORTS', '1') == '1':
                     0.85, 0.0, **{'Sheen Weight': 0.6, 'Sheen Roughness': 0.5})
     sh_ob.data.materials.append(cm)
     Pp = project(G[0][::10])
+    # the other leg, far behind and out of focus (reference: grey shorts from (1000,100) to (1080,480) at the right
+    # edge, a pink knee patch below them at ~(1070,390), sky everywhere else); a thigh in shorts, then the knee
+    # turning off to the right
+    if os.environ.get('OTHER_LEG', '1') == '1':
+        OL_D = float(os.environ.get('OL_D', 0.95))
+        s_ol = OL_D / rig.F_PX
+        R_sh, R_k = 0.085, 0.055
+        def edge_x(y):
+            return 1000.0 + (y - 100.0) * 80.0 / 380.0
+        def tube(name, ys, rads, xshift, mat):
+            rings = []
+            for y, rr in zip(ys, rads):
+                ctr = ray_point(edge_x(y) + rr / s_ol + xshift(y), y, OL_D + rr)
+                tt = np.linspace(0, 2 * np.pi, 72, endpoint=False)
+                rings.append(ctr + rr * (np.cos(tt)[:, None] * cam.r + np.sin(tt)[:, None] * cam.f))
+            ob = mesh_from_grid(name, np.array(rings), wrap_k=True)
+            ob.data.materials.append(mat)
+            return ob
+        ys = np.linspace(-900, 400, 30)
+        tube('OtherShorts', ys, np.full(len(ys), R_sh) * (1 + 0.08 * (ys - 400) / -1300), lambda y: 0.0 * y, cm)
+        yk = np.linspace(360, 1500, 30)
+        # the knee and shin go off to the right (the far leg steps back): shift grows below the hem
+        tube('OtherKnee', yk, np.full(len(yk), R_k), lambda y: 0.35 * np.maximum(y - 380, 0) + (R_sh - R_k) / s_ol,
+             mats['skin'])
     print('SHORTS hem proj x', Pp[:, 0].round().astype(int).tolist()[:36], 'y', Pp[:, 1].round().astype(int).tolist()[:36])
 
 
@@ -539,7 +566,8 @@ def add_sun(name, travel, energy, angle_deg, color):
 
 
 KEY_E, FILL_E = float(os.environ.get('KEY_E', 9.5)), float(os.environ.get('FILL_E', 0.45))
-add_sun('Key', rig.sun_travel_cut(cam), KEY_E, 1.0, (1.0, 0.94, 0.86))
+# disc size: the reference's shadow edges blur ~4-6 px where a 1-degree sun gave ~2-3 px
+add_sun('Key', rig.sun_travel_cut(cam), KEY_E, float(os.environ.get('KEY_ANGLE', 2.5)), (1.0, 0.94, 0.86))
 FILL_COL = tuple(float(v) for v in os.environ.get('FILL_COL', '0.78,0.90,1.20').split(','))
 add_sun('Fill', rig.sun_travel(cam, rig.FILL_AZ, rig.FILL_EL), FILL_E, 35.0, FILL_COL)
 

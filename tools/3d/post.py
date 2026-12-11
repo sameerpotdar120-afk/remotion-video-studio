@@ -14,7 +14,7 @@ GRADE = {  # linear-light (gain, offset, power) per channel, fitted on skin cell
     # the reference holds ~1.31; the steel's blue comes from STEEL_COL instead)
     'r': (1.1124, 0.0, 0.7074), 'g': (0.8851, 0.0, 0.6784), 'b': (0.9494, 0.0, 0.7399),
 }
-BG_A, BG_B = (138, 197, 241), (162, 219, 255)
+BG_A, BG_B = (132, 192, 251), (148, 208, 255)   # the reference's sky: saturated, (131-157, 190-212, 245-255)
 
 
 import os
@@ -42,11 +42,12 @@ def finish(src, dst, vig=0.22, grade=GRADE, sharpen=SHARPEN):
     y, x = np.mgrid[0:h, 0:w]
     t = np.clip(((x / w) + (y / h)) / 2, 0, 1)[..., None]
     bg = (np.array(BG_A) / 255) * (1 - t) + (np.array(BG_B) / 255) * t
-    out = rgb * a + bg * (1 - a)
     r = np.sqrt(((x - w / 2) / (w / 2)) ** 2 + ((y - h / 2) / (h / 2)) ** 2)
     # the reference darkens toward the bottom corners (ratio ~0.8 there) but not the top ones: weight by height
     vb = float(os.environ.get('VIG_BOT', 0.8))
-    out = out * (1 - vig * (1 + vb * (y / h) ** 2) * np.clip((r - 0.6) / 0.8, 0, 1) ** 1.6)[..., None]
+    # the vignette darkens the subject only: the reference's sky stays bright blue into the bottom corners
+    rgb = rgb * (1 - vig * (1 + vb * (y / h) ** 2) * np.clip((r - 0.6) / 0.8, 0, 1) ** 1.6)[..., None]
+    out = rgb * a + bg * (1 - a)
     Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)).save(dst, quality=95)
 
 
