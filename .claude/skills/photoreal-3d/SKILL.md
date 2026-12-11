@@ -166,3 +166,6 @@ Compute
   stitch's fitted angles for a test).
 - **Count AND size the specks per side.** Totals matched while the reference had 2x as many specks at half the length
   (left of the cut 25.6/1e4 px, 3.5 px long, ours 13.2 at 7.2): shorter dashes (0.33 mm) on 90% of follicles.
+- **A fitted elastica can be bistable: don't hand-tune one angle.** Stitch 9's end angle (side_b -34) moved to -26,
+  -42 or -5 and the loop jumped to a different branch each time (a hook, an S, a flat arc). Refit with the scoring
+  tool (centreline + shadow chamfer) or leave the fitted value; a 5 px jog beats a wrong loop.
