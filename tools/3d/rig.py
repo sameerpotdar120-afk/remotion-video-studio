@@ -290,22 +290,24 @@ REF_SIL_TAB = (np.linspace(0.18, 0.42, 13),
                          -0.00171, -0.00171, -0.00171, -0.00171]))
 
 # Per-stitch fit to the reference strokes (top stitch first): holes in cut coordinates (z up the leg, d across the
-# cut, metres) and the elastica's slack and clamp angles, chosen so each loop's visible centreline lands on the
-# reference's white stroke and its cast shadow lands on the reference's '>' shadow (both chamfer distances, mean px;
-# the stroke alone can't show how high a face-on loop stands, its shadow can). None falls back to the even layout.
+# cut, metres) and the elastica's slack, clamp angles and twist, chosen so each loop's visible centreline lands on the
+# reference's white stroke and its cast shadow on the reference's '>' shadow (chamfer distances, mean px; the stroke
+# alone can't show how high a face-on loop stands, its shadow can). The clamp angles (from the skin normal) are kept
+# at 45 deg or more: the reference's loop ends taper to points, so the thread leaves and enters the skin low, where
+# upright exits (the earlier 0-25 deg fit) showed round ends. twist turns the loop's plane about its chord (deg).
 REF_STITCHES = [
-    dict(zA=0.34510, dA=-0.00320, zB=0.35080, dB=0.00220, slack=1.60, exit=25, entry=80),   # stroke 1.82 px, shadow shape 9.6 px
-    dict(zA=0.33630, dA=-0.00410, zB=0.34280, dB=0.00310, slack=1.60, exit=25, entry=60),   # stroke 5.28 px, shadow shape 3.2 px
-    dict(zA=0.33180, dA=-0.00280, zB=0.33360, dB=0.00310, slack=1.90, exit=0, entry=60),   # stroke 1.52 px, shadow shape 14.4 px
-    dict(zA=0.32390, dA=-0.00420, zB=0.32550, dB=0.00300, slack=1.60, exit=0, entry=10),   # stroke 2.90 px, shadow shape 7.7 px
-    dict(zA=0.31520, dA=-0.00310, zB=0.31720, dB=0.00300, slack=2.30, exit=-15, entry=35),   # stroke 2.69 px, shadow shape 15.1 px
-    dict(zA=0.30390, dA=-0.00470, zB=0.31160, dB=0.00410, slack=1.60, exit=-15, entry=35),   # stroke 0.68 px, shadow shape 14.3 px
-    dict(zA=0.29680, dA=-0.00390, zB=0.30360, dB=0.00320, slack=1.40, exit=0, entry=10),   # stroke 0.75 px, shadow shape 5.8 px
-    dict(zA=0.28810, dA=-0.00310, zB=0.29560, dB=0.00310, slack=1.25, exit=25, entry=35),   # stroke 2.38 px, shadow shape 12.4 px
-    dict(zA=0.28080, dA=-0.00288, zB=0.28723, dB=0.00308, slack=1.40, exit=-15, entry=10),   # stroke 0.74 px, shadow shape 8.5 px
-    dict(zA=0.27299, dA=-0.00268, zB=0.27916, dB=0.00363, slack=1.40, exit=50, entry=35),   # stroke 2.80 px, shadow shape 12.9 px
-    dict(zA=0.26541, dA=-0.00297, zB=0.27124, dB=0.00309, slack=1.90, exit=0, entry=35),   # stroke 1.54 px, shadow shape 15.1 px
-    dict(zA=0.25704, dA=-0.00362, zB=0.26409, dB=0.00322, slack=1.60, exit=50, entry=10),   # stroke 2.86 px, shadow shape 10.0 px
+    dict(zA=0.34510, dA=-0.00320, zB=0.35080, dB=0.00220, slack=1.61, exit=47, entry=88, twist=-12),   # stroke 2.49 px, shadow shape 9.0 px
+    dict(zA=0.33630, dA=-0.00410, zB=0.34280, dB=0.00310, slack=1.72, exit=45, entry=86, twist=-10),   # stroke 1.56 px, shadow shape 5.3 px
+    dict(zA=0.33180, dA=-0.00280, zB=0.33360, dB=0.00310, slack=1.76, exit=45, entry=88, twist=0),   # stroke 2.96 px, shadow shape 9.3 px
+    dict(zA=0.32390, dA=-0.00420, zB=0.32550, dB=0.00300, slack=1.57, exit=46, entry=64, twist=-1),   # stroke 1.41 px, shadow shape 10.1 px
+    dict(zA=0.31520, dA=-0.00310, zB=0.31720, dB=0.00300, slack=2.41, exit=45, entry=88, twist=4),   # stroke 2.33 px, shadow shape 8.1 px
+    dict(zA=0.30390, dA=-0.00470, zB=0.31160, dB=0.00410, slack=1.36, exit=53, entry=71, twist=-4),   # stroke 0.62 px, shadow shape 15.7 px
+    dict(zA=0.29680, dA=-0.00390, zB=0.30360, dB=0.00320, slack=1.44, exit=80, entry=67, twist=-6),   # stroke 1.47 px, shadow shape 4.7 px
+    dict(zA=0.28810, dA=-0.00310, zB=0.29560, dB=0.00310, slack=1.40, exit=62, entry=82, twist=-16),   # stroke 0.78 px, shadow shape 14.2 px
+    dict(zA=0.28080, dA=-0.00288, zB=0.28723, dB=0.00308, slack=1.35, exit=69, entry=72, twist=-14),   # stroke 0.70 px, shadow shape 9.3 px
+    dict(zA=0.27299, dA=-0.00268, zB=0.27916, dB=0.00363, slack=1.55, exit=82, entry=74, twist=-12),   # stroke 0.88 px, shadow shape 15.1 px
+    dict(zA=0.26541, dA=-0.00297, zB=0.27124, dB=0.00309, slack=1.94, exit=53, entry=84, twist=-7),   # stroke 1.22 px, shadow shape 18.7 px
+    dict(zA=0.25704, dA=-0.00362, zB=0.26409, dB=0.00322, slack=1.14, exit=86, entry=83, twist=-2),   # stroke 4.04 px, shadow shape 10.0 px
 ]
 
 

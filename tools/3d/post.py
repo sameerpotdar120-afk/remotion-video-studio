@@ -17,7 +17,7 @@ GRADE = {  # linear-light (gain, offset, power) per channel, fitted on skin cell
 BG_A, BG_B = (138, 197, 241), (162, 219, 255)
 
 
-SHARPEN = None
+SHARPEN = (1.0, 1.0)   # the reference was sharpened (thin dark outlines on the thread); ours read ~35% softer
 
 
 def finish(src, dst, vig=0.22, grade=GRADE, sharpen=SHARPEN):

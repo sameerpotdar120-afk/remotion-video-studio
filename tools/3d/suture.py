@@ -72,8 +72,14 @@ def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, caps
                 up = _unit(np.cos(tw) * up + np.sin(tw) * side)
             slacks.append(sl)
             ea, eb = np.radians(e0), np.radians(e1)
-            d0 = _unit(np.cos(ea) * up + np.sin(ea) * ch)
-            d1 = _unit(-np.cos(eb) * up + np.sin(eb) * ch)
+            # sideways angles at each end (deg, about the normal): a whip stitch is pulled along the cut, so the
+            # thread leaves A and enters B turned along it; with the two turned opposite ways the loop is no longer
+            # planar and reads as the reference's S
+            pa = np.radians(tab[i].get('side_a', 0.0)) if tab else 0.0
+            pb = np.radians(tab[i].get('side_b', 0.0)) if tab else 0.0
+            side = np.cross(ch, up)
+            d0 = _unit(np.cos(ea) * up + np.sin(ea) * (np.cos(pa) * ch + np.sin(pa) * side))
+            d1 = _unit(-np.cos(eb) * up + np.sin(eb) * (np.cos(pb) * ch + np.sin(pb) * side))
             loops_x.append(elastica(A[i], d0, B[i], d1, chord[i] * sl, N=30, radius=thread_r, leg=leg,
                                     weight=3e-4))
         class _L:                                # same interface as Ropes for the rest of this function

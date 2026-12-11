@@ -286,7 +286,9 @@ def hair_material():
 
 mats = dict(
     skin=skin_material(),
-    thread=principled('Nylon', (0.90, 0.92, 0.95, 1), 0.30, **{'Subsurface Weight': 0.3, 'Subsurface Scale': 0.0004,
+    # (reference: the thread shades like an opaque white cylinder, bright top and a grey underside; subsurface 0.3
+    # flattened ours to an even white)
+    thread=principled('Nylon', (0.88, 0.90, 0.93, 1), 0.32, **{'Subsurface Weight': float(os.environ.get('THREAD_SSS', 0.05)), 'Subsurface Scale': 0.0004,
                                                                  'Coat Weight': 0.25, 'Coat Roughness': 0.2}),
     steel=principled('Steel', tuple(float(v) for v in os.environ.get('STEEL_COL', '0.45,0.75,1.0').split(',')) + (1,),
                      float(os.environ.get('STEEL_R', 0.28)), 1.0),   # graded: (104,115,153) vs ref (105,121,152)
@@ -517,7 +519,7 @@ if STRIP_E > 0:
 rd = scn.render
 rd.engine = 'CYCLES'; scn.cycles.device = 'CPU'
 scn.cycles.samples = SAMPLES; scn.cycles.use_adaptive_sampling = True; scn.cycles.adaptive_threshold = 0.012
-scn.cycles.use_denoising = True
+scn.cycles.use_denoising = os.environ.get('DENOISE', '1') != '0'
 # pixel filter: Cycles' default 1.5 px Blackman-Harris plus the denoiser left edges ~30% softer than the reference's
 scn.cycles.filter_width = float(os.environ.get('FILTER_W', 1.5))
 scn.cycles.max_bounces = 10; scn.cycles.caustics_reflective = False; scn.cycles.caustics_refractive = False
