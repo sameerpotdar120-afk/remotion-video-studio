@@ -1,0 +1,141 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const Q = new URLSearchParams(location.search);
+const SSS = Q.get('sss') === '1';          // three.js-only skin trick (wrap lighting + red terminator)
+const SC = Number(Q.get('scale') || 1), W = 1080 * SC, H = 1920 * SC;
+const log = (...a) => { (window.__log ||= []).push(a.join(' ')); };
+
+const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NoToneMapping;          // Blender "Standard"
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+// studio-blue diagonal gradient, same colours as the Blender post step
+{
+  const c = document.createElement('canvas'); c.width = 270; c.height = 480;
+  const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 270, 480);
+  gr.addColorStop(0, 'rgb(138,197,241)'); gr.addColorStop(1, 'rgb(162,219,255)');
+  g.fillStyle = gr; g.fillRect(0, 0, 270, 480);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; scene.background = t;
+}
+const EXP = Math.pow(2, -0.2);                       // Blender exposure -0.2
+// world light: uniform grey env radiance 0.22*(0.6,0.62,0.68)  -> irradiance pi*L
+const amb = new THREE.AmbientLight(new THREE.Color(0.6, 0.62, 0.68), Math.PI * 0.22 * EXP); scene.add(amb);
+// uniform grey environment for metal reflections (what Blender's non-camera rays saw)
+{
+  const pm = new THREE.PMREMGenerator(renderer);
+  const es = new THREE.Scene(); es.background = new THREE.Color(0.6 * 0.22, 0.62 * 0.22, 0.68 * 0.22);
+  scene.environment = pm.fromScene(es).texture; scene.environmentIntensity = EXP;
+}
+// key sun: Blender light points along (0.62,0.55,-0.56) in Blender Z-up -> three Y-up: (x, z, -y)
+const dirB = new THREE.Vector3(0.62, 0.55, -0.56).normalize();
+const dir = new THREE.Vector3(dirB.x, dirB.z, -dirB.y);
+const sun = new THREE.DirectionalLight(new THREE.Color(1.0, 0.95, 0.88), 5.5 * EXP);
+const target = new THREE.Vector3(0.002, 0.284, 0.053);   // wound centre in three coords
+sun.position.copy(target).addScaledVector(dir, -0.5); sun.target.position.copy(target);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -0.12, right: 0.12, top: 0.16, bottom: -0.16, near: 0.2, far: 0.9 });
+sun.shadow.bias = -0.00002; sun.shadow.normalBias = 0.00015; sun.shadow.radius = 2.5;
+scene.add(sun, sun.target);
+const fill = new THREE.DirectionalLight(new THREE.Color(0.85, 0.9, 1.0), 0.35 * EXP);
+fill.position.set(0.45, 0.35, 0.35); scene.add(fill);
+
+const tl = new THREE.TextureLoader();
+const tex = (u, srgb) => new Promise(r => tl.load(u, t => { t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8; r(t); }));
+
+const t0 = performance.now();
+const [gltf, alb, nrm, rgh, ao, hair] = await Promise.all([
+  new GLTFLoader().loadAsync('../web/scene.glb'),
+  tex('../web/leg_albedo.png', true), tex('../web/leg_normal.png', false), tex('../web/leg_rough.png', false), tex('../web/leg_ao.png', false),
+  fetch('../web/hair.json').then(r => r.json()),
+]);
+log('LOAD_MS', Math.round(performance.now() - t0));
+scene.add(gltf.scene);
+
+let cam = gltf.cameras[0];
+cam.aspect = W / H; cam.updateProjectionMatrix();
+
+const skin = new THREE.MeshPhysicalMaterial({
+  map: alb, normalMap: nrm, roughnessMap: rgh, ...(Q.get('ao') === '1' ? { aoMap: ao, aoMapIntensity: 1 } : {}), roughness: 1, metalness: 0,
+  specularIntensity: 0.9, sheen: 0.08, sheenRoughness: 0.35, sheenColor: new THREE.Color(1, 0.85, 0.75),
+});
+if (SSS) {
+  // cheap skin: wrap diffuse lighting so light bleeds past the terminator, tinted red (pre-integrated-skin idea)
+  skin.onBeforeCompile = (sh) => {
+    let chunk = THREE.ShaderChunk.lights_physical_pars_fragment;
+    const line = 'reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );';
+    if (!chunk.includes(line)) throw new Error('chunk changed');
+    chunk = `vec3 skinWrap(vec3 n, vec3 l, vec3 c){
+  float d = dot(n, l);
+  vec3 w = vec3(0.45, 0.18, 0.10);
+  vec3 k = clamp((vec3(d) + w) / (1.0 + w), 0.0, 1.0);
+  return k * k * c;
+}
+` + chunk.replace(line, 'reflectedLight.directDiffuse += skinWrap( geometryNormal, directLight.direction, directLight.color ) * diffuseBRDF * ( 1.0 - F );');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_pars_fragment>', chunk);
+  };
+}
+gltf.scene.traverse(o => {
+  if (!o.isMesh) return;
+  o.castShadow = true; o.receiveShadow = true;
+  if (o.name === 'Leg') o.material = skin;
+});
+
+// hair: thin 4-sided tubes along each 4-point strand
+{
+  const n = hair.n, per = hair.per, P = hair.p, radii = [0.000065, 0.000055, 0.000045, 0.00002];
+  const SIDES = 4, pos = [], idx = [];
+  const v = (i) => new THREE.Vector3(P[3 * i], P[3 * i + 2], -P[3 * i + 1]);    // Z-up -> Y-up
+  for (let h = 0; h < n; h++) {
+    const pts = []; for (let k = 0; k < per; k++) pts.push(v(h * per + k));
+    const base = pos.length / 3;
+    for (let k = 0; k < per; k++) {
+      const t = (k < per - 1 ? pts[k + 1].clone().sub(pts[k]) : pts[k].clone().sub(pts[k - 1])).normalize();
+      const a = new THREE.Vector3(0, 1, 0).cross(t); if (a.lengthSq() < 1e-6) a.set(1, 0, 0); a.normalize();
+      const b = t.clone().cross(a).normalize();
+      for (let s = 0; s < SIDES; s++) {
+        const ang = s / SIDES * Math.PI * 2, r = radii[k];
+        const p = pts[k].clone().addScaledVector(a, Math.cos(ang) * r).addScaledVector(b, Math.sin(ang) * r);
+        pos.push(p.x, p.y, p.z);
+      }
+    }
+    for (let k = 0; k < per - 1; k++) for (let s = 0; s < SIDES; s++) {
+      const i0 = base + k * SIDES + s, i1 = base + k * SIDES + (s + 1) % SIDES, j0 = i0 + SIDES, j1 = i1 + SIDES;
+      idx.push(i0, j0, i1, i1, j0, j1);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.06, 0.035, 0.025), roughness: 0.4 });
+  const mesh = new THREE.Mesh(g, m); mesh.castShadow = true; scene.add(mesh);
+}
+
+const rt = new THREE.WebGLRenderTarget(W, H, { samples: 4, type: THREE.HalfFloatType });
+const composer = new EffectComposer(renderer, rt);
+composer.addPass(new RenderPass(scene, cam));
+const bokeh = new BokehPass(scene, cam, { focus: 0.216, aperture: Number(Q.get('ap') || 0.012), maxblur: 0.006 });
+composer.addPass(bokeh);
+composer.addPass(new OutputPass());
+
+const gl = renderer.getContext(), px = new Uint8Array(4);
+for (let f = 0; f < 4; f++) {
+  cam.position.x += f * 1e-5;                         // a real (tiny) camera move each frame
+  const t = performance.now(); composer.render(); gl.readPixels(10, 10, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  log('FRAME_MS', f, Math.round(performance.now() - t));
+}
+cam.position.x -= 6e-5; composer.render();
+window.__done = true;
+</script></body></html>

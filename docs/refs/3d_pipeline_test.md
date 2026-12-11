@@ -1,0 +1,50 @@
+# 3D pipeline test: Blender alone vs Blender models rendered in three.js (Dec 11)
+
+Question from the creator: can we build models in Blender and then enhance them in three.js to reach the quality of
+the "How Stitches Work" reference (`3d_stitches_analysis.md`)?
+
+Test: one frame, the reference's 5.6 s moment (calf, stitched wound, white thread, scissors), built entirely from code
+in Blender 5.3.1 (procedural skin, no outside textures or models), then rendered three ways at 1080x1920 on this
+machine (4 CPU cores, 15 GB RAM, **no graphics card**). Scripts: `tools/3d_test/`. Renders stay out of git.
+
+## Results
+
+| Route | Time per frame (here, no GPU) | Look |
+|---|---|---|
+| Blender Cycles, 64 samples + denoise | **407 s** | best: soft skin glow (subsurface), soft contact shadows, clean fine hair |
+| Blender EEVEE (its real-time engine) | 175 s | worse: lost the thread contact shadows and the depth in the wound |
+| Blender model → baked textures → three.js | **2.7 s** (no anti-aliasing), **7 s** with 2× supersampling | very close to Cycles once AO is baked and a skin-wrap shader is added; slightly harder skin, harsher hair on the leg's edges |
+
+For a 31 s video at 30 fps (930 frames): Cycles ≈ 105 h here, three.js ≈ 42 min (1x) or ≈ 1 h 50 (2× supersampled).
+A desktop graphics card would cut both a lot; we have not measured one.
+
+What the three.js route needed to get close:
+- bake the Blender skin to 4K textures (colour, normal, roughness: ~50 s each) and ambient occlusion (2K, ~3 min);
+- export the models as GLB (curves converted to meshes; hair as point lists rebuilt as tubes in three.js);
+- match the light by numbers (sun 5.5 at the same direction, grey ambient, Blender "Standard" colour);
+- PCF soft shadow map 4096 (the thread shadows came out as crisp as the reference's), Bokeh depth of field;
+- a skin "wrap lighting" shader (red light bleeds past the shadow line) because three.js has no real subsurface;
+- 2× supersampling to stop the hair and wound edges from going jagged.
+
+## Verdict on the idea
+
+three.js does **not** add quality on top of Blender. The best it does is match Blender after Blender's work has been
+baked into textures; Cycles still renders skin a little better (real subsurface, softer bounce light). What three.js
+adds is **speed** (60–150× here) and **code-driven animation** in the browser, the same way we already time
+everything to the VO.
+
+The catch: anything that changes over time must be prepared for three.js, either as shape keys exported as morph
+targets (wound closing, swelling, scar) or as several baked texture states that the shader blends (open wound →
+inflamed → collagen → scar). Glowing vessels, particles and overlays are easy in three.js directly.
+
+The gap to the reference is now mostly **art, not the engine**: both our renders have darker, more orange skin with
+too-visible long hairs, while the reference has lighter peach skin with large pale and red patches, short stubble
+marks, a broad highlight band down the leg, and brighter, more reflective scissors. That is texture and lighting work
+in Blender, and it carries into either renderer.
+
+## Suggested pipeline
+
+1. **Blender = the workshop:** model, sculpt, shape keys for every stage, bake textures and AO per stage.
+2. **three.js = the renderer and animator** for the whole video: camera curve, stage blends, effects, VO timing,
+   render to frames headless.
+3. **Cycles only for hero frames**, or for everything if a GPU computer is available.
