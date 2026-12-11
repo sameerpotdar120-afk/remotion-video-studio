@@ -68,7 +68,7 @@ cam_ob = bpy.data.objects.new('Cam', cd); scn.collection.objects.link(cam_ob)
 cam_ob.matrix_world = Matrix(((r[0], u[0], -f[0], C[0]), (r[1], u[1], -f[1], C[1]), (r[2], u[2], -f[2], C[2]), (0, 0, 0, 1)))
 cd.dof.use_dof = True
 cd.dof.focus_distance = float((Wc - C) @ f)
-cd.dof.aperture_fstop = 9.0
+cd.dof.aperture_fstop = float(os.environ.get('FSTOP', 9.0))
 cd.dof.aperture_blades = 0
 scn.camera = cam_ob
 
@@ -259,11 +259,18 @@ mats = dict(
     skin=skin_material(),
     thread=principled('Nylon', (0.90, 0.92, 0.95, 1), 0.30, **{'Subsurface Weight': 0.3, 'Subsurface Scale': 0.0004,
                                                                  'Coat Weight': 0.25, 'Coat Roughness': 0.2}),
-    steel=principled('Steel', (0.17, 0.25, 0.32, 1), 0.20, 1.0),     # graded median lands on the reference's (98,115,147)
+    steel=principled('Steel', tuple(float(v) for v in os.environ.get('STEEL_COL', '0.45,0.75,0.88').split(',')) + (1,),
+                     float(os.environ.get('STEEL_R', 0.28)), 1.0),   # graded: (104,115,153) vs ref (105,121,152)
     gold=principled('Brass', (1.0, 0.74, 0.34, 1), 0.24, 1.0),
     brass_dark=principled('BrassDark', (0.55, 0.36, 0.12, 1), 0.45, 1.0),
     hair=hair_material(),
 )
+# rounded edges catch the softbox band as thin bright lines (the reference's steel edges): a shading bevel, since the
+# plate mesh's own edge rounding is coarser than the highlight
+_st = mats['steel'].node_tree
+_bv = _st.nodes.new('ShaderNodeBevel'); _bv.samples = 8
+_bv.inputs['Radius'].default_value = float(os.environ.get('STEEL_BEVEL', 0.0012))
+_st.links.new(_bv.outputs['Normal'], _st.nodes['Principled BSDF'].inputs['Normal'])
 
 # =========================================================== scissors: built from the reference's pixel measurements
 import scissors as SC
@@ -304,12 +311,34 @@ def plate_mesh(name, outline, z0, thick):
     return ob
 
 
+def fuse_half(key, pl, rg, voxel=0.00010):
+    """Plate + ring as ONE forged piece: a voxel union (so the shank flows into the ring without the ledge two
+    overlapping meshes leave), lightly smoothed. Voxel 0.1 mm keeps the 1.6 mm plate's edges and the blade line."""
+    import bmesh
+    dg = bpy.context.evaluated_depsgraph_get()
+    bm = bmesh.new()
+    for ob in (pl, rg):
+        ev = ob.evaluated_get(dg); me = ev.to_mesh(); bm.from_mesh(me); ev.to_mesh_clear()
+    me = bpy.data.meshes.new(key + '_half'); bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new(key + '_half', me); scn.collection.objects.link(ob)
+    for o in (pl, rg):
+        bpy.data.objects.remove(o, do_unlink=True)
+    rm = ob.modifiers.new('fuse', 'REMESH'); rm.mode = 'VOXEL'; rm.voxel_size = voxel; rm.adaptivity = 0.0
+    rm.use_smooth_shade = True
+    sm = ob.modifiers.new('soften', 'CORRECTIVE_SMOOTH'); sm.iterations = 4; sm.factor = 0.5
+    sm.smooth_type = 'SIMPLE'; sm.use_only_smooth = True if hasattr(sm, 'use_only_smooth') else False
+    return ob
+
+
 for key, spec in SC.HALVES.items():
     z0 = spec['layer'] * SC.LAYER_Z
     pl = plate_mesh(key + '_plate', plates[key], z0, SC.THICK)
-    pl.data.materials.append(mats['steel']); to_pose(pl, key)
     rg = mesh_from_grid(key + '_ring', rings[key], wrap_k=True)
-    rg.data.materials.append(mats['steel']); to_pose(rg, key)
+    if os.environ.get('SC_UNION', '1') == '1':
+        pl = fuse_half(key, pl, rg)
+    else:
+        rg.data.materials.append(mats['steel']); to_pose(rg, key)
+    pl.data.materials.append(mats['steel']); to_pose(pl, key)
 # flat brass screw head on the front plate, slightly domed, with an engraved cross
 zf = SC.LAYER_Z + SC.THICK / 2
 bpy.ops.mesh.primitive_cylinder_add(radius=dims['screw_r'], depth=0.0005, vertices=96, location=(0, 0, zf + 0.00025))

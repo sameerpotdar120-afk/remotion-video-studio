@@ -20,7 +20,9 @@ PIVOT = np.array([650.0, 1508.0])
 HALVES = {
     # tip, ring centre, ring outer size (w, h) as seen, layer (-1 back, +1 front), edge side (+1 = CCW side)
     'A': dict(tip=(990.0, 1475.0), ring=(322.0, 1461.0), ring_wh=(176.0, 142.0), layer=-1, edge=+1),
-    'B': dict(tip=(922.0, 1248.0), ring=(434.0, 1793.0), ring_wh=(158.0, 155.0), layer=+1, edge=-1),  # traced: 356-513 x 1715-1870
+    # ring B: traced 354-515 x 1715-1875 with a ~22 px wire; the ring is tilted, so as built its picture is squashed
+    # (158x155 rendered 153x130): the built size is set so the render lands on the traced box
+    'B': dict(tip=(922.0, 1248.0), ring=(434.0, 1797.0), ring_wh=(166.0, 191.0), layer=+1, edge=-1, wire=16.0),
 }
 # Each half's plate outline traced from the reference's steel pixels (5.6 s frame, rows/columns every 15-20 px:
 # blue-grey pixels, b > r + 12, not sky, not the white thread). Half A (back): ring A's shank, widening toward the
@@ -37,8 +39,8 @@ TRACED = {
     'B': [(922, 1244), (916, 1260), (903, 1275), (887, 1290), (875, 1305), (859, 1320), (847, 1335), (831, 1350),
           (819, 1365), (805, 1380), (791, 1395), (777, 1410), (763, 1425), (750, 1440), (744, 1455), (735, 1470),
           (720, 1485), (700, 1500), (685, 1515), (675, 1530), (665, 1540), (643, 1560), (623, 1580), (607, 1600),
-          (589, 1620), (569, 1640), (547, 1660), (521, 1680), (491, 1700), (480, 1716), (486, 1730), (474, 1738),
-          (436, 1738), (420, 1730), (426, 1716), (454, 1700), (480, 1680), (504, 1660), (524, 1640), (552, 1620), (562, 1600), (568, 1580),
+          (589, 1620), (569, 1640), (547, 1660), (521, 1680), (491, 1700), (482, 1704), (480, 1712), (464, 1717),
+          (446, 1717), (434, 1712), (440, 1704), (454, 1700), (480, 1680), (504, 1660), (524, 1640), (552, 1620), (562, 1600), (568, 1580),
           (576, 1560), (584, 1540), (592, 1520), (605, 1500), (625, 1480), (645, 1462), (656, 1455), (672, 1440),
           (688, 1425), (704, 1410), (724, 1395), (738, 1380), (756, 1365), (772, 1350), (792, 1335), (808, 1320),
           (828, 1305), (848, 1290), (870, 1275), (892, 1260), (912, 1248)],
@@ -146,14 +148,15 @@ def ring(spec, s):
     g = rc / np.linalg.norm(rc)
     ang = math.atan2(g[1], g[0])
     a_out, b_out = ring_semi_axes(spec['ring_wh'][0], spec['ring_wh'][1], ang)
-    a_c, b_c = (a_out - WIRE_PX) * s, (b_out - WIRE_PX) * s
+    wire = spec.get('wire', WIRE_PX)
+    a_c, b_c = (a_out - wire) * s, (b_out - wire) * s
     z0 = spec['layer'] * LAYER_Z
     th = np.linspace(0, 2 * np.pi, 180, endpoint=False)
     ex, ey = a_c * np.cos(th), b_c * np.sin(th)
     ca, sa = math.cos(ang), math.sin(ang)
     path = np.stack([rc[0] + ca * ex - sa * ey, rc[1] + sa * ex + ca * ey, np.full_like(th, z0)], -1)
     # flat wire: as wide as measured in the picture, as thick as the plate
-    return tube(path, WIRE_PX * s, sides=32, flat=(THICK * 0.5) / (WIRE_PX * s), closed=True)
+    return tube(path, wire * s, sides=32, flat=(THICK * 0.5) / (wire * s), closed=True)
 
 
 def build(s):
