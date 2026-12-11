@@ -19,7 +19,7 @@ BG_A, BG_B = (132, 192, 251), (148, 208, 255)   # the reference's sky: saturated
 
 import os
 # the reference was sharpened (thin dark outlines on the thread); POST_SHARPEN='amount,radius' (0 = off)
-SHARPEN = tuple(float(v) for v in os.environ.get('POST_SHARPEN', '1.0,1.0').split(','))
+SHARPEN = tuple(float(v) for v in os.environ.get('POST_SHARPEN', '1.25,1.0').split(','))   # fitted with POST_DOF (p28)
 if SHARPEN[0] <= 0:
     SHARPEN = None
 
@@ -27,10 +27,17 @@ if SHARPEN[0] <= 0:
 # depth of field in post: POST_DOF='y:sigma,y:sigma,...' (reference px, gaussian sigma, linear between knots), for a
 # render made with DOF=0. The reference's blur is not one lens: its top is ~1.4x blurrier than a single focus plane
 # allows while the scissor rings at the bottom (nearer the camera) stay crisp, so the blur follows the frame's height
-DOF_KNOTS = [tuple(float(v) for v in k.split(':')) for k in os.environ.get('POST_DOF', '').split(',') if k]
+# fitted on p28 (DOF=0) against the reference's per-row fine and mid contrast (score 7.8 -> 3.9); POST_DOF='' = off
+DOF_KNOTS = [tuple(float(v) for v in k.split(':')) for k in os.environ.get(
+    'POST_DOF', '0:2.75,300:2.60,600:1.15,900:0.45,1200:0.75,1500:1.20,1920:1.00').split(',') if k]
 
 
-DOF_KNOTS_R = [tuple(float(v) for v in k.split(':')) for k in os.environ.get('POST_DOF_R', '').split(',') if k]
+DOF_KNOTS_R = [tuple(float(v) for v in k.split(':')) for k in os.environ.get(
+    'POST_DOF_R', '0:2.55,300:2.80,600:1.85,900:1.15,1200:0.75,1500:0.50,1920:1.00').split(',') if k]
+_MAPS = os.environ.get('SKIN_MAPS', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'out', '3d_cache_v7'))
+for _k, _f in (('POST_FAR_MASK', 'legmask.png'), ('POST_DOF_DEPTH', 'legmask_depth.npz')):   # legmask.py writes both
+    if _k not in os.environ and os.path.exists(os.path.join(_MAPS, _f)):
+        os.environ[_k] = os.path.join(_MAPS, _f)
 DOF_X = tuple(float(v) for v in os.environ.get('POST_DOF_X', '300,750').split(','))
 
 
@@ -55,11 +62,32 @@ def sigma_map(h, w, knots, knots_r=None, xs=DOF_X):
     return sl[:, None] * (1 - t[None]) + sr[:, None] * t[None]
 
 
+def depth_floor(h, w):
+    """Thin-lens blur floor from legmask.py's depth: sigma = K |d - df| / d (reference px), where the ray meets the leg.
+    The leg's right side curves away to ~2x the depth off-focus of the column the knots were fitted on, and the
+    reference blurs its silhouette over ~20 px; a blur by x and y alone left it sharp."""
+    path = os.environ.get('POST_DOF_DEPTH')
+    if not path:
+        return None
+    from scipy.ndimage import zoom
+    z = np.load(path); dep = z['depth']; st = int(z['step'])
+    k = float(os.environ.get('POST_DOF_K', 48.0))   # 57 = f/6 at the solved focus; 48 keeps the fitted top; df = float(os.environ.get('POST_DOF_DF', 0.4857))
+    sig = np.where(np.isfinite(dep), k * np.abs(dep - df) / np.where(np.isfinite(dep), dep, 1.0), 0.0)
+    sig = zoom(sig, (1920 / sig.shape[0], 1080 / sig.shape[1]), order=1)[:1920, :1080]
+    if os.environ.get('POST_Y0'):
+        y0, x0 = int(float(os.environ['POST_Y0'])), int(float(os.environ.get('POST_X0', 0)))
+        return sig[y0:y0 + h, x0:x0 + w]
+    return zoom(sig, (h / 1920, w / 1080), order=1)[:h, :w] * h / 1920
+
+
 def row_blur(rgb, a, knots, knots_r=None):
     """Blur premultiplied linear rgb + alpha by a per-pixel sigma (sigma_map), blending a ladder of blur levels."""
     from scipy.ndimage import gaussian_filter
     h, w = rgb.shape[:2]
     sig = sigma_map(h, w, knots, knots_r)
+    fl = depth_floor(h, w)
+    if fl is not None:
+        sig = np.maximum(sig, fl)
     step = 0.25
     levels = np.arange(0.0, sig.max() + step, step)
     pm = np.concatenate([rgb * a, a], -1)
@@ -87,7 +115,31 @@ def finish(src, dst, vig=0.22, grade=GRADE, sharpen=SHARPEN):
         g, o, p = (tuple(grade[k]) + (1.0,))[:3]       # gain, offset, power (power grades keep black black)
         lin[..., c] = np.clip(g * np.clip(lin[..., c], 0, None) ** p + o * a[..., 0], 0, None)
     if DOF_KNOTS:
-        lin, a = row_blur(lin, a, DOF_KNOTS, DOF_KNOTS_R)
+        far = None
+        if os.environ.get('POST_FAR_MASK') and not os.environ.get('POST_Y0'):
+            # far objects (the other leg and its shorts, ~2x the focus distance): opaque pixels whose ray misses our
+            # leg (legmask.py), above POST_FAR_YMAX; blurred on their own layer and laid under the near layer, so the
+            # near leg does not bleed into them
+            lm = np.asarray(Image.open(os.environ['POST_FAR_MASK']).convert('L').resize((w, h)), np.float32) / 255
+            ymax = float(os.environ.get('POST_FAR_YMAX', 1300)) * h / 1920
+            far = (1 - lm) * (np.arange(h)[:, None] < ymax)
+        if far is not None:
+            from scipy.ndimage import gaussian_filter
+            fs = float(os.environ.get('POST_FAR_SIGMA', 14)) * h / 1920
+            fa = a[..., 0] * far
+            # behind the leg is unknown, not empty: normalise the far layer's blur by the pixels it can see (else
+            # its alpha thins at the leg's edge and the sky shows as a pale fringe)
+            known = np.maximum(gaussian_filter(1 - lm, fs), 1e-4)
+            fb = np.maximum(gaussian_filter(fa, fs), 1e-6)
+            fcol = np.stack([gaussian_filter(lin[..., c] * fa, fs) for c in range(3)], -1) / fb[..., None]
+            falpha = np.clip(fb / known, 0, 1)
+            fpm = np.concatenate([fcol * falpha[..., None], falpha[..., None]], -1)
+            na = a * (1 - far)[..., None]
+            nl, na2 = row_blur(lin, na, DOF_KNOTS, DOF_KNOTS_R)
+            a = na2 + fpm[..., 3:] * (1 - na2)
+            lin = (nl * na2 + fpm[..., :3] * (1 - na2)) / np.maximum(a, 1e-5)
+        else:
+            lin, a = row_blur(lin, a, DOF_KNOTS, DOF_KNOTS_R)
     rgb = np.clip(lin, 0, None) ** (1 / 2.2)
     if sharpen:                                      # unsharp mask on the graded image (amount, radius px)
         from scipy.ndimage import gaussian_filter

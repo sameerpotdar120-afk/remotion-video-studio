@@ -66,7 +66,7 @@ cd = bpy.data.cameras.new('Cam'); cd.lens = LENS; cd.sensor_fit = 'VERTICAL'; cd
 cd.clip_start = 0.002
 cam_ob = bpy.data.objects.new('Cam', cd); scn.collection.objects.link(cam_ob)
 cam_ob.matrix_world = Matrix(((r[0], u[0], -f[0], C[0]), (r[1], u[1], -f[1], C[1]), (r[2], u[2], -f[2], C[2]), (0, 0, 0, 1)))
-cd.dof.use_dof = os.environ.get('DOF', '1') != '0'      # DOF=0: all sharp, blur in post (post.py POST_DOF)
+cd.dof.use_dof = os.environ.get('DOF', '0') != '0'      # default all sharp: post.py blurs by row, side and depth (DOF=1: lens)
 # focus: FOCUS_T along the cut (0 bottom, 1 top; 0.5 = the solve's centre). The reference is sharpest at rows
 # ~800-1300 and its fine texture falls ~5x by the top of the frame: shallow focus, set low on the cut
 FOCUS_T = float(os.environ.get('FOCUS_T', 0.36))
@@ -445,8 +445,9 @@ if os.environ.get('SHORTS', '1') == '1':
     so = sh_ob.modifiers.new('cloth', 'SOLIDIFY'); so.thickness = 0.0025; so.offset = 1.0
     sv_ = sh_ob.modifiers.new('soft', 'SUBSURF'); sv_.levels = 1; sv_.render_levels = 2
     # (the visible part of our own hem is its shaded underside: reference (31-44, 28-43, 36-52))
-    cm = principled('Cotton', tuple(float(v) for v in os.environ.get('SH_COL', '0.13,0.13,0.16').split(',')) + (1,),
-                    0.85, 0.0, **{'Sheen Weight': 0.6, 'Sheen Roughness': 0.5})
+    # reference: near-black (20-28, 15-25, 20-32) all over; sheen 0.6 under the grazing key lit it pale grey (64)
+    cm = principled('Cotton', tuple(float(v) for v in os.environ.get('SH_COL', '0.05,0.05,0.065').split(',')) + (1,),
+                    0.9, 0.0, **{'Sheen Weight': float(os.environ.get('SH_SHEEN', 0.12)), 'Sheen Roughness': 0.5})
     sh_ob.data.materials.append(cm)
     Pp = project(G[0][::10])
     # the other leg, far behind and out of focus (reference: grey shorts from (1000,100) to (1080,480) at the right

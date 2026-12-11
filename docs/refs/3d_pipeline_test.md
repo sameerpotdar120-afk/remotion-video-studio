@@ -54,11 +54,21 @@ in Blender, and it carries into either renderer.
 Blender 5.3.1 lives in `/opt/blender-5.3.1-linux-x64`. scipy was installed into Blender's own Python (it has numpy
 and scipy but no PIL); `skin_maps.py` and `post.py` need PIL, so run them with the system `python3`.
 
-1. `python3 tools/3d/skin_maps.py`: builds the skin textures (height, albedo, roughness, pigment, follicle list) into
-   `out/3d_cache/` (gitignored, ~25 s). Run it before the scene; `scene_v2.py` refuses to load without them.
-2. `blender -b --factory-startup -P tools/3d/scene_v2.py -- out.png 100 64`: the frame (percent, samples).
-   `BORDER=x0,y0,x1,y1` renders a crop in reference pixels.
-3. `python3 tools/3d/post.py out.png out.jpg`: grade and vignette.
+1. `python3 tools/3d/skin_maps.py out/3d_cache_v7`: builds the skin textures (height, albedo, roughness, pigment,
+   follicle list) into that folder (gitignored, ~37 s). Run it before the scene; `scene_v2.py` refuses to load without
+   them. Point the scene and post at it with `SKIN_MAPS=out/3d_cache_v7`.
+2. `python3 tools/3d/fit_skin_tone.py <reference.png> <our.jpg> --update [--only=tone|speck]`: refits the broad tone
+   map (`skin_ery.png`) and the speck-density map (`skin_speck.png`) in `SKIN_MAPS` from a full-resolution render.
+3. `python3 tools/3d/legmask.py $SKIN_MAPS/legmask.png 2`: which pixels see the leg and their depth (~60 s, once per
+   camera solve); post.py uses it for the far-object blur and the thin-lens floor.
+4. `blender -b --factory-startup -P tools/3d/scene_v2.py -- out.png 100 64`: the frame (percent, samples), all sharp
+   by default (`DOF=1` for Blender's lens). `BORDER=x0,y0,x1,y1` renders a crop in reference pixels.
+5. `python3 tools/3d/post.py out.png out.jpg`: grade, focus (blur by row, side and depth, far objects on their own
+   layer), sharpen, sky, vignette. For a crop, pass `POST_Y0`/`POST_X0` (its top-left in reference pixels).
+
+Measuring: `measure.py` (lightness and texture per column), `specks.py` (dark speck count, length, angle),
+`exposed.py <DEBUG_THREAD dump>` (thread points under the skin the camera can see). `DEBUG_THREAD=<npz>` dumps the
+thread path and stops; `DEBUG_REFL=1` renders the steel as a direction probe (see the photoreal-3d skill).
 
 Env knobs, defaults in brackets: `SKIN_RELIEF` (1.3), `SKIN_ROUGH` (1.0), `SKIN_COAT`/`SKIN_COAT_R` (0.08/0.42),
 `SKIN_SPEC` (0.2), `SKIN_SHEEN` (0), `SKIN_PIG` (2.2), `HAIR_FRAC` (0.02), `SSS_SCALE` (0.0002), `WOUND_SPEC` (0.05),
@@ -66,6 +76,17 @@ Env knobs, defaults in brackets: `SKIN_RELIEF` (1.3), `SKIN_ROUGH` (1.0), `SKIN_
 `WOUND_W` (0.0014, the visible gap half-width, applied after the camera solve), `KEY_E` (9.5), `FILL_E` (0.45),
 `FILL_COL` (0.78,0.90,1.20), `STRIP_E` (120, a glossy-only strip light), `WORLD_E` (0.22), `FSTOP` (9), `SC_UNION` (1),
 `EXPOSURE` (-1.6: at -0.4 the lit skin clipped red at 1.0 in the raw render).
+
+Added in the Dec 11 matching rounds: skin maps `SM_BUMPS` (0.22), `SM_STUBBLE` (0.5), `SM_STREAK` (1.5), `SM_LEAN`
+(1.571, stubble round the leg), `SM_LEAN_SD` (0.40), `SM_DASH_L`/`SM_DASH_W` (0.00055/0.00009), `SM_PIG_BLOB` (0.6);
+`SKIN_SPECK` (1), `SPECK_ALB` (0); cut `PUCKER_L`/`PUCKER_R` (0.00005/0); camera `DOF` (0), `FOCUS_T` (0.36), `FSTOP`
+(6, with DOF=1); `KEY_ANGLE` (2.5); thread `THREAD_R` (0.00041), `THREAD_COL` (0.72,1.0,1.0), `THREAD_SHEEN` (0.6),
+`SUT_DASH_RISE` (0.3), `SUT_DASH_DEPTH` (0.85); shorts `SHORTS` (1), `SH_Z`/`SH_DROP`/`SH_BACK`/`SH_W`/`SH_F` (hem fit),
+`SH_COL` (0.05,0.05,0.065), `SH_SHEEN` (0.12); `OTHER_LEG` (1), `OL_D` (0.95), `OL_SHIFT` (75); steel
+`STEEL_KICK_E` (0, a steel-only light), `STEEL_KICK_ANGLE` (20), `STEEL_KICK_DIR` (key|strip|x,y,z), `SC_RING_ROUND`
+(0). Post: `POST_DOF`/`POST_DOF_R` (fitted knots, '' = off), `POST_DOF_X` (300,750), `POST_DOF_K` (48),
+`POST_DOF_DF` (0.4857), `POST_FAR_MASK`/`POST_DOF_DEPTH` (from `SKIN_MAPS`), `POST_FAR_SIGMA` (14),
+`POST_FAR_YMAX` (1300), `POST_SHARPEN` (1.25,1.0), `VIG_BOT` (0.8).
 
 The grade in `post.py` is fitted on skin cells only of a render at these defaults. If you change the light or the
 exposure, refit it: a gain/offset grade lifts the blacks, and fitting the steel with the skin turns dim skin yellow.
