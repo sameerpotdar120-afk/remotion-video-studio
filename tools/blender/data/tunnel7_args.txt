@@ -1,1 +1,0 @@
---pcol 0.42 0.33 0.24 --puffs 150 --pdens 0.06 --pgrow 1.4
