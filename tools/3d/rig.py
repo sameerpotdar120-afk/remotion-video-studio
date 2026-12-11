@@ -314,6 +314,14 @@ REF_STITCHES = [
 ]
 
 
+# per-stitch overrides for tests: REF_ST='9:side_b=-5,entry=70;3:slack=1.8' (stitch index from the top)
+for _it in filter(None, __import__('os').environ.get('REF_ST', '').split(';')):
+    _i, _kv = _it.split(':')
+    for _p in _kv.split(','):
+        _k, _v = _p.split('=')
+        REF_STITCHES[int(_i)][_k] = float(_v)
+
+
 def setup(Leg, plan, **leg_kw):
     """Build the leg, plan the stitches, and fit camera + cut line to the reference. Returns (leg, cam)."""
     kw = dict(rscale=LEG_RSCALE, wound_halfwidth=WOUND_HALFWIDTH); kw.update(leg_kw)

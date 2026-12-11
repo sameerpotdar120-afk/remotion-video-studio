@@ -529,6 +529,18 @@ def add_curve(name, P, radius, mat):
 
 
 thr_ob = add_curve('Thread', thread_path, THREAD_R, mats['thread'])
+# taper where the thread goes through the skin: every loop's end comes in foreshortened (2.6-5 px per mm against
+# ~10.7 side-on), so the half of the tube still above the surface showed as a round cap (a 'ball' on the loop's end at
+# 6x). The reference's ends taper to points, as the skin closes over a thread entering at a slant: the radius runs
+# from full at +0.5 r above the skin down to THREAD_TAPER_MIN at -r
+TAPER = float(os.environ.get('THREAD_TAPER', 0.0))
+if TAPER > 0:
+    sdr = leg.sdf(thread_path) / THREAD_R
+    fr = np.clip((sdr + 1.0) / 1.5, 0.0, 1.0)
+    rmin = float(os.environ.get('THREAD_TAPER_MIN', 0.3))
+    fr = 1.0 - TAPER * (1.0 - (rmin + (1.0 - rmin) * fr))
+    thr_ob.data.splines[0].points.foreach_set('radius', fr.astype(np.float32))
+    print('THREAD_TAPER', TAPER, 'tapered pts', int((fr < 0.99).sum()))
 # braid: the reference's thread shows fine diagonal ridges where it is sharp (bottom loops); a helical bump from the
 # curve's own UV (U along the length, V round the bevel)
 BRAID = float(os.environ.get('THREAD_BRAID', 0.25))

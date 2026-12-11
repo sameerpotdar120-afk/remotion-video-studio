@@ -269,10 +269,18 @@ def path(sim, leg=None, clear=None, keep_r=0.0005):
     if leg is not None and clear:
         # smoothing pulls the buried runs back toward the surface (seen as beads ~1 mm past each loop's end: a hidden
         # run rising to 0.2 mm under the skin with a 0.41 mm tube), so bury again AFTER rounding, except within
-        # keep_r of a hole, where the thread really goes through the surface
-        from scipy.spatial import cKDTree
-        holes = np.vstack([sim['A'], sim['B']])
-        near = cKDTree(holes).query(rest, k=1)[0] < keep_r
+        # keep_r (along the thread) of where it really crosses the surface. (Not within keep_r of a hole: a loop that
+        # had already gone under 0.5 mm before its hole was buried to -0.53 mm, then climbed back to -0.18 mm at the
+        # hole, and the top of the 0.36 mm tube showed as a knob on the loop's end)
+        sd0 = leg.sdf(rest)
+        s_arc = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(rest, axis=0), axis=1))]
+        cross = np.nonzero(np.sign(sd0[:-1]) != np.sign(sd0[1:]))[0]
+        near = np.zeros(len(rest), bool)
+        if len(cross):
+            sc = 0.5 * (s_arc[cross] + s_arc[cross + 1])
+            k = np.searchsorted(sc, s_arc)
+            dl = np.abs(s_arc - sc[np.clip(k - 1, 0, len(sc) - 1)]); dr = np.abs(sc[np.clip(k, 0, len(sc) - 1)] - s_arc)
+            near = np.minimum(dl, dr) < keep_r
         for _ in range(4):
             sd = leg.sdf(rest)
             m = (sd > -clear) & (sd <= 0.0) & ~near

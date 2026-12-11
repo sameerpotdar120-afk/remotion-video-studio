@@ -147,3 +147,22 @@ Compute
 - Build alternative caches with `SKIN_MAPS=out/3d_cache_vN` instead of overwriting the working one.
 - Cycles 64 spp + denoise at 1080x1920 is ~6-7.5 min here: a 30 s, 30 fps shot is ~90 h per pass. For motion plan
   baked textures + a fast renderer (see `docs/refs/3d_pipeline_test.md`) or a GPU.
+- **A soft edge is not always blur.** The thread looked thin and soft; its 10-90 edge rise was 3-3.9 px even in the
+  raw render (no post blur) against the reference's 1.5-2.4. A Lambert tube darkens toward its silhouette; the
+  reference's tube stays bright to the edge and clips, so its outline is hard. Measure the raw render before blaming
+  the lens. A light linked to one object (`THREAD_KICK_E`, from beside the camera, no shadow) is the artist's fix.
+- **FWHM lies when brightness differs.** Ours measured 7.75 px against 6.0 yet LOOKED thinner, being dimmer and
+  softer. Match the brightness first, then the width (`b3d/fit/thrw.py`-style profiles across the skeleton).
+- **Thin translucent things cast light shadows.** Opaque thread gave loop shadows at 0.59 of the lit skin, the
+  reference 0.70-0.77: nylon passes light. `THREAD_SHADOW_T` (transparent on shadow rays only) matched it at 0.45.
+- **A surface-texture bump must survive the viewing scale.** The braid ridges read as a lumpy, wobbly thread at 2x;
+  the reference is smooth monofilament. Turn a detail off and compare before keeping it.
+- **Exemptions by distance go wrong; use the path.** Re-burying hidden thread except within 0.5 mm of a hole left a
+  loop that went under early climbing back up at its hole: a knob. Exempt only the run within keep_r of arc length
+  from where the path really crosses the surface.
+- **A tube entering a surface end-on shows a round cap.** Every loop's last 1.5 mm came in foreshortened (2.6-5 px per
+  mm against 10.7 side-on), so the half-buried tube read as a ball. Taper the radius with depth (`THREAD_TAPER`): the
+  skin closing over a slanted thread looks like that in the reference. Check per instance (`REF_ST` overrides one
+  stitch's fitted angles for a test).
+- **Count AND size the specks per side.** Totals matched while the reference had 2x as many specks at half the length
+  (left of the cut 25.6/1e4 px, 3.5 px long, ours 13.2 at 7.2): shorter dashes (0.33 mm) on 90% of follicles.

@@ -86,7 +86,10 @@ Added in the Dec 11 matching rounds: skin maps `SM_BUMPS` (0.22), `SM_STUBBLE` (
 `STEEL_KICK_E` (0, a steel-only light), `STEEL_KICK_ANGLE` (20), `STEEL_KICK_DIR` (key|strip|x,y,z), `SC_RING_ROUND`
 (0); shadow flag `FLAG` (image-space polygon `x,y;x,y;...`, '' = off), `FLAG_D` (0.15 m toward the key),
 `FLAG_DENSITY` (0.85); thread braid `THREAD_BRAID` (0.25, bump strength), `THREAD_PITCH` (0.00045 m per twist); thread kick `THREAD_KICK_E` (0, a
-thread-only cool sun), `THREAD_KICK_DIR` (cam|x,y,z), `THREAD_KICK_ANGLE` (30), `THREAD_KICK_COL` (0.85,0.95,1.0).
+thread-only cool sun), `THREAD_KICK_DIR` (cam|x,y,z), `THREAD_KICK_ANGLE` (30), `THREAD_KICK_COL` (0.85,0.95,1.0);
+`THREAD_SHADOW_T` (0, share of light the thread passes on shadow rays), `THREAD_TAPER`/`THREAD_TAPER_MIN` (0/0.3, radius
+by depth at the holes), `SUT_DASH_DEPTH_LOW` (0.85, lower stitches' crossing depth), `REF_ST` (per-stitch overrides,
+'9:side_b=-5;3:slack=1.8').
 Post: `POST_KERNEL` (disc|gauss), `POST_DOF`/`POST_DOF_R` (fitted knots, '' = off), `POST_DOF_X` (300,750), `POST_DOF_K` (48),
 `POST_DOF_DF` (0.4857), `POST_FAR_MASK`/`POST_DOF_DEPTH` (from `SKIN_MAPS`), `POST_FAR_SIGMA` (14),
 `POST_FAR_YMAX` (1300), `POST_SHARPEN` (1.25,1.0), `VIG_BOT` (0.8).
