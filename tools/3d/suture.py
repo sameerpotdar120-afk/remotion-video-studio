@@ -52,6 +52,7 @@ def _bury(P, leg, clear, step=0.0001):
     return Q
 
 
+DASH_DEPTH = float(os.environ.get('SUT_DASH_DEPTH', 0.85))   # dash depth in the gap, x cut depth (0.72 read white)
 DASH_RISE = float(os.environ.get('SUT_DASH_RISE', 0.3))   # where the under-cut dash crosses the gap (0 = level at B)
 
 
@@ -142,7 +143,7 @@ def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, caps
     for i in range(1, n_st):
         zB, dB_ = H[2 * i + 1]; zA2, dA2 = H[2 * i - 2]
         w = float(leg.halfwidth(zB))
-        sub = leg.D * 0.72                       # deep in the gap: the left lip shades it grey, as in the reference
+        sub = leg.D * DASH_DEPTH                 # deep in the gap: the left lip shades it grey, as in the reference
         def under(d, z, s):
             # s below the skin as cut (the real surface, walls included), or below the uncut level inside the gap
             p, nn, aa, uu = leg.frame_at(d, z)

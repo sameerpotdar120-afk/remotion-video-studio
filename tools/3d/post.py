@@ -30,36 +30,50 @@ if SHARPEN[0] <= 0:
 DOF_KNOTS = [tuple(float(v) for v in k.split(':')) for k in os.environ.get('POST_DOF', '').split(',') if k]
 
 
-def row_blur(rgb, a, knots):
-    """Blur premultiplied linear rgb + alpha by a sigma that varies with the row (interpolated between levels)."""
-    from scipy.ndimage import gaussian_filter
-    h = rgb.shape[0]
-    ys, ss = np.array([k[0] for k in knots]), np.array([k[1] for k in knots])
-    if os.environ.get('POST_Y0'):         # a BORDER crop at full scale: its row 0 is reference row POST_Y0
-        sig = np.interp(float(os.environ['POST_Y0']) + np.arange(h), ys, ss)
+DOF_KNOTS_R = [tuple(float(v) for v in k.split(':')) for k in os.environ.get('POST_DOF_R', '').split(',') if k]
+DOF_X = tuple(float(v) for v in os.environ.get('POST_DOF_X', '300,750').split(','))
+
+
+def sigma_map(h, w, knots, knots_r=None, xs=DOF_X):
+    """Gaussian sigma per pixel: knots by reference row at x <= xs[0], knots_r at x >= xs[1], linear between
+    (the right of the leg is deeper, so blurrier off the focus band than the left)."""
+    def prof(kn):
+        ys, ss = np.array([k[0] for k in kn]), np.array([k[1] for k in kn])
+        if os.environ.get('POST_Y0'):     # a BORDER crop at full scale: its row 0 is reference row POST_Y0
+            return np.interp(float(os.environ['POST_Y0']) + np.arange(h), ys, ss)
+        return np.interp(np.arange(h), ys * h / 1920, ss * h / 1920)
+    sl = prof(knots)
+    if not knots_r:
+        return np.repeat(sl[:, None], w, 1)
+    sr = prof(knots_r)
+    x0 = float(os.environ.get('POST_X0', 0))
+    if not os.environ.get('POST_Y0'):
+        x_ref = np.arange(w) * 1080 / w
     else:
-        sig = np.interp(np.arange(h), ys * h / 1920, ss * h / 1920)
-    levels = np.unique(np.r_[0.0, np.arange(0.25, sig.max() + 0.5, 0.25)])
+        x_ref = x0 + np.arange(w)
+    t = np.clip((x_ref - xs[0]) / (xs[1] - xs[0]), 0, 1)
+    return sl[:, None] * (1 - t[None]) + sr[:, None] * t[None]
+
+
+def row_blur(rgb, a, knots, knots_r=None):
+    """Blur premultiplied linear rgb + alpha by a per-pixel sigma (sigma_map), blending a ladder of blur levels."""
+    from scipy.ndimage import gaussian_filter
+    h, w = rgb.shape[:2]
+    sig = sigma_map(h, w, knots, knots_r)
+    step = 0.25
+    levels = np.arange(0.0, sig.max() + step, step)
     pm = np.concatenate([rgb * a, a], -1)
     out = np.zeros_like(pm)
-    lo = np.clip(np.searchsorted(levels, sig, 'right') - 1, 0, len(levels) - 1)
-    for i, s in enumerate(levels):
-        rows = (lo == i) | (lo == i - 1)
-        if not rows.any():
+    for s in levels:
+        wgt = np.clip(1.0 - np.abs(sig - s) / step, 0, 1)     # tent weights: neighbouring levels sum to 1
+        if not wgt.any():
             continue
-        r0, r1 = np.nonzero(rows)[0][[0, -1]]
+        rows = np.nonzero(wgt.any(1))[0]
         pad = int(4 * s) + 2
-        ya, yb = max(r0 - pad, 0), min(r1 + pad + 1, h)
+        ya, yb = max(rows[0] - pad, 0), min(rows[-1] + pad + 1, h)
         blk = pm[ya:yb] if s == 0 else np.stack([gaussian_filter(pm[ya:yb, :, c], s) for c in range(4)], -1)
-        nxt = levels[min(i + 1, len(levels) - 1)]
-        for y in range(r0, r1 + 1):
-            if lo[y] == i:          # weight of this level for rows whose sigma lies in [s, nxt)
-                wgt = 1.0 - (sig[y] - s) / max(nxt - s, 1e-6) if nxt > s else 1.0
-            elif lo[y] == i - 1:    # upper neighbour of the previous level
-                prev = levels[i - 1]; wgt = (sig[y] - prev) / max(s - prev, 1e-6)
-            else:
-                continue
-            out[y] += wgt * blk[y - ya]
+        r0, r1 = rows[0], rows[-1] + 1
+        out[r0:r1] += wgt[r0:r1, :, None] * blk[r0 - ya:r1 - ya]
     a2 = out[..., 3:]
     return out[..., :3] / np.maximum(a2, 1e-5), a2
 
@@ -73,7 +87,7 @@ def finish(src, dst, vig=0.22, grade=GRADE, sharpen=SHARPEN):
         g, o, p = (tuple(grade[k]) + (1.0,))[:3]       # gain, offset, power (power grades keep black black)
         lin[..., c] = np.clip(g * np.clip(lin[..., c], 0, None) ** p + o * a[..., 0], 0, None)
     if DOF_KNOTS:
-        lin, a = row_blur(lin, a, DOF_KNOTS)
+        lin, a = row_blur(lin, a, DOF_KNOTS, DOF_KNOTS_R)
     rgb = np.clip(lin, 0, None) ** (1 / 2.2)
     if sharpen:                                      # unsharp mask on the graded image (amount, radius px)
         from scipy.ndimage import gaussian_filter
