@@ -151,8 +151,12 @@ def build(out_dir, seed=11, verbose=True):
     lean = rng.normal(LEAN_MU, LEAN_SD, nf)
     sdir = np.c_[np.sin(lean), -np.cos(lean)]
     dash = rng.random(nf) < STUBBLE / max(0.45, STUBBLE)
-    s_len = rng.lognormal(np.log(DASH_L), 0.30, nf) * dash
-    shaft_dark = np.where(dash, rng.uniform(0.50, 0.90, nf), rng.uniform(0.25, 0.55, nf)) * hair
+    # varied like real stubble (identical crisp rectangles read as sprinkles at 2x, p30): length, width, darkness,
+    # a slight curve
+    s_len = rng.lognormal(np.log(DASH_L), 0.50, nf) * dash
+    s_wid = rng.uniform(0.6, 1.4, nf)
+    s_curv = rng.normal(0.0, 250.0, nf)                  # 1/m: a slight bow (600 read as commas)
+    shaft_dark = np.where(dash, rng.uniform(0.35, 0.85, nf), rng.uniform(0.25, 0.55, nf)) * hair
     dist, idx = cKDTree(fol).query(Q, k=1, workers=-1)
     dist = dist.reshape(shape).astype(np.float32); idx = idx.reshape(shape)
     r_p = pap_r[idx].astype(np.float32)
@@ -161,15 +165,19 @@ def build(out_dir, seed=11, verbose=True):
     H += -0.000030 * ring[idx] * np.exp(-(dist / 0.00015) ** 2)                         # open pore in the ring
     core = np.exp(-(dist / shaft_r[idx].astype(np.float32)) ** 2 * 1.6) * shaft_dark[idx].astype(np.float32)
     halo = np.exp(-(dist / 0.00014) ** 2) * hair[idx]
-    vec = (Q - fol[idx.ravel()]).reshape(shape + (2,)).astype(np.float32)
-    sd = sdir[idx].astype(np.float32)
-    along = vec[..., 0] * sd[..., 0] + vec[..., 1] * sd[..., 1]
-    perp = np.abs(vec[..., 0] * sd[..., 1] - vec[..., 1] * sd[..., 0])
-    sl = s_len[idx].astype(np.float32)
-    # even width, soft round ends (a root taper read as arrowheads at 3x)
-    streak = (np.exp(-(perp / DASH_W) ** 2) * np.clip(along / 0.00006 + 0.5, 0, 1)
-              * np.clip((sl - along) / 0.00008, 0, 1)) * hair[idx] * (sl > 0)
-    core = np.maximum(core, 0.85 * streak * shaft_dark[idx].astype(np.float32))
+    # two nearest follicles: a long dash ran past its own cell and was cut square at the edge
+    _, idx2 = cKDTree(fol).query(Q, k=2, workers=-1)
+    for j in range(2):
+        ij = idx2[:, j].reshape(shape)
+        vec = (Q - fol[ij.ravel()]).reshape(shape + (2,)).astype(np.float32)
+        sd = sdir[ij].astype(np.float32)
+        along = vec[..., 0] * sd[..., 0] + vec[..., 1] * sd[..., 1]
+        perp = np.abs(vec[..., 0] * sd[..., 1] - vec[..., 1] * sd[..., 0] - s_curv[ij].astype(np.float32) * along ** 2)
+        sl = s_len[ij].astype(np.float32)
+        # soft round ends (a root taper read as arrowheads at 3x)
+        streak = (np.exp(-(perp / (DASH_W * s_wid[ij].astype(np.float32))) ** 2)
+                  * np.clip(along / 0.00012 + 0.5, 0, 1) * np.clip((sl - along) / 0.00015, 0, 1)) * hair[ij] * (sl > 0)
+        core = np.maximum(core, 0.85 * streak * shaft_dark[ij].astype(np.float32))
     # shaft dots and pigment spots sit in the epidermis, ABOVE the scattering dermis: they go to a separate map
     # (skin_pig) that scene_v2 lays on as a non-scattering layer, so subsurface light does not blur them away
     # pigmented follicle spots: soft, irregular brown blobs 0.2-0.5 mm round about half the follicles (what reads as

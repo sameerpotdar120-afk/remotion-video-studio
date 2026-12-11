@@ -178,7 +178,9 @@ def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, caps
         # the crossing slants up toward A_{i-1}: the reference shows each grey dash in the gap ~30% of the way from
         # the loop's right end to the next stitch's left hole (a level crossing at B's height lay right under its
         # own loop, a bright second strand on every stitch at 6x)
-        dz = zA2 - zB
+        # ...but only on the upper stitches: lower down the reference shows each dash as a crisp white bar level
+        # across the gap at B's height, so the rise fades out from stitch ~2 to ~6 (counted from the top)
+        dz = (zA2 - zB) * float(np.clip((5.5 - i) / 3.0, 0.0, 1.0))
         pts = [B[i], B_in, under(dB_ - 0.35 * (dB_ - wB), zB + 0.05 * dz, 0.0010),
                under(w + 0.5 * leg.EDGE_R, zB + DASH_RISE * 0.5 * dz, 0.0008),
                under(w, zB + DASH_RISE * 0.7 * dz, sub), under(0.0, zB + DASH_RISE * dz, sub),

@@ -520,13 +520,16 @@ def add_curve(name, P, radius, mat):
 thr_ob = add_curve('Thread', thread_path, THREAD_R, mats['thread'])
 # braid: the reference's thread shows fine diagonal ridges where it is sharp (bottom loops); a helical bump from the
 # curve's own UV (U along the length, V round the bevel)
-BRAID = float(os.environ.get('THREAD_BRAID', 0.35))
+BRAID = float(os.environ.get('THREAD_BRAID', 0.25))
 if BRAID > 0:
-    thr_ob.data.use_uv_as_generated = True
-    Lthr = float(np.linalg.norm(np.diff(thread_path, axis=0), axis=1).sum())
+    # (Blender 5 curves: the evaluated mesh's 'UVMap' runs U 0..1 by POINT INDEX, V round the bevel; the path is
+    # resampled evenly, so index x median step = length)
+    segs = np.linalg.norm(np.diff(thread_path, axis=0), axis=1)
+    Lthr = float(len(segs) * np.median(segs))
     pitch = float(os.environ.get('THREAD_PITCH', 0.00045))
     tn = mats['thread'].node_tree.nodes; tl = mats['thread'].node_tree.links
-    tco = tn.new('ShaderNodeTexCoord'); sep = tn.new('ShaderNodeSeparateXYZ'); tl.new(tco.outputs['Generated'], sep.inputs[0])
+    tco = tn.new('ShaderNodeUVMap'); tco.uv_map = 'UVMap'
+    sep = tn.new('ShaderNodeSeparateXYZ'); tl.new(tco.outputs['UV'], sep.inputs[0])
     m1 = tn.new('ShaderNodeMath'); m1.operation = 'MULTIPLY'; m1.inputs[1].default_value = 2 * math.pi * Lthr / pitch
     tl.new(sep.outputs['X'], m1.inputs[0])
     m2 = tn.new('ShaderNodeMath'); m2.operation = 'MULTIPLY_ADD'; m2.inputs[1].default_value = 2 * math.pi * 3.0
