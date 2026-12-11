@@ -54,6 +54,7 @@ def _bury(P, leg, clear, step=0.0001):
 
 DASH_DEPTH = float(os.environ.get('SUT_DASH_DEPTH', 0.85))   # dash depth in the gap, x cut depth (0.72 read white)
 DASH_RISE = float(os.environ.get('SUT_DASH_RISE', 0.3))   # where the under-cut dash crosses the gap (0 = level at B)
+DASH_DEPTH_LOW = float(os.environ.get('SUT_DASH_DEPTH_LOW', 0.85))   # the lower stitches' depth (white bars near the top)
 
 
 def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, capsules=(), steps=260, iters=24,
@@ -143,7 +144,11 @@ def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, caps
     for i in range(1, n_st):
         zB, dB_ = H[2 * i + 1]; zA2, dA2 = H[2 * i - 2]
         w = float(leg.halfwidth(zB))
-        sub = leg.D * DASH_DEPTH                 # deep in the gap: the left lip shades it grey, as in the reference
+        # deep in the gap on the upper stitches: the left lip shades it grey, as in the reference; lower down the
+        # reference's dashes are crisp white bars wall to wall, near the top of the gap (deep, the walls cut ours to
+        # broken pills and dots)
+        fade = float(np.clip((5.5 - i) / 3.0, 0.0, 1.0))
+        sub = leg.D * (DASH_DEPTH_LOW + (DASH_DEPTH - DASH_DEPTH_LOW) * fade)
         def under(d, z, s):
             # s below the skin as cut (the real surface, walls included), or below the uncut level inside the gap
             p, nn, aa, uu = leg.frame_at(d, z)
@@ -180,7 +185,7 @@ def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, caps
         # own loop, a bright second strand on every stitch at 6x)
         # ...but only on the upper stitches: lower down the reference shows each dash as a crisp white bar level
         # across the gap at B's height, so the rise fades out from stitch ~2 to ~6 (counted from the top)
-        dz = (zA2 - zB) * float(np.clip((5.5 - i) / 3.0, 0.0, 1.0))
+        dz = (zA2 - zB) * fade
         pts = [B[i], B_in, under(dB_ - 0.35 * (dB_ - wB), zB + 0.05 * dz, 0.0010),
                under(w + 0.5 * leg.EDGE_R, zB + DASH_RISE * 0.5 * dz, 0.0008),
                under(w, zB + DASH_RISE * 0.7 * dz, sub), under(0.0, zB + DASH_RISE * dz, sub),

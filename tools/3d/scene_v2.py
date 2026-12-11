@@ -308,6 +308,17 @@ mats = dict(
     brass_dark=principled('BrassDark', (0.55, 0.36, 0.12, 1), 0.45, 1.0),
     hair=hair_material(),
 )
+# nylon lets light through: the reference's loop shadows bottom out at 0.77 of the lit skin, ours (opaque) at 0.59.
+# On shadow rays only, the thread turns partly transparent (camera and glossy rays still see the opaque white tube)
+THREAD_SHADOW_T = float(os.environ.get('THREAD_SHADOW_T', 0.0))
+if THREAD_SHADOW_T > 0:
+    _tN = mats['thread'].node_tree.nodes; _tL = mats['thread'].node_tree.links
+    _out = _tN['Material Output']; _bs = _tN['Principled BSDF']
+    _lp = _tN.new('ShaderNodeLightPath'); _tr = _tN.new('ShaderNodeBsdfTransparent'); _mx = _tN.new('ShaderNodeMixShader')
+    _mth = _tN.new('ShaderNodeMath'); _mth.operation = 'MULTIPLY'; _mth.inputs[1].default_value = THREAD_SHADOW_T
+    _tL.new(_lp.outputs['Is Shadow Ray'], _mth.inputs[0]); _tL.new(_mth.outputs[0], _mx.inputs['Fac'])
+    _tL.new(_bs.outputs['BSDF'], _mx.inputs[1]); _tL.new(_tr.outputs['BSDF'], _mx.inputs[2])
+    _tL.new(_mx.outputs['Shader'], _out.inputs['Surface'])
 # rounded edges catch the softbox band as thin bright lines (the reference's steel edges): a shading bevel, since the
 # plate mesh's own edge rounding is coarser than the highlight
 _st = mats['steel'].node_tree
