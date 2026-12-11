@@ -34,8 +34,11 @@ def row_blur(rgb, a, knots):
     """Blur premultiplied linear rgb + alpha by a sigma that varies with the row (interpolated between levels)."""
     from scipy.ndimage import gaussian_filter
     h = rgb.shape[0]
-    ys, ss = np.array([k[0] for k in knots]) * h / 1920, np.array([k[1] for k in knots]) * h / 1920
-    sig = np.interp(np.arange(h), ys, ss)
+    ys, ss = np.array([k[0] for k in knots]), np.array([k[1] for k in knots])
+    if os.environ.get('POST_Y0'):         # a BORDER crop at full scale: its row 0 is reference row POST_Y0
+        sig = np.interp(float(os.environ['POST_Y0']) + np.arange(h), ys, ss)
+    else:
+        sig = np.interp(np.arange(h), ys * h / 1920, ss * h / 1920)
     levels = np.unique(np.r_[0.0, np.arange(0.25, sig.max() + 0.5, 0.25)])
     pm = np.concatenate([rgb * a, a], -1)
     out = np.zeros_like(pm)

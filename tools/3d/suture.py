@@ -8,6 +8,7 @@ higher. The thread ends (knotted under the skin) at the top stitch's B.
 """
 from __future__ import annotations
 
+import os
 import numpy as np
 from rope import Ropes, _unit, elastica
 
@@ -49,6 +50,9 @@ def _bury(P, leg, clear, step=0.0001):
             break
         Q[m] = Q[m] - leg.sdf_grad(Q[m]) * (sd[m] + clear)[:, None]
     return Q
+
+
+DASH_RISE = float(os.environ.get('SUT_DASH_RISE', 0.3))   # where the under-cut dash crosses the gap (0 = level at B)
 
 
 def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, capsules=(), steps=260, iters=24,
@@ -170,10 +174,16 @@ def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, caps
         # straight down along the normal: heading on along the loop first ran the thick tube just under the skin
         # past the rim (invisible with a hair-thin thread, a ball at 0.41 mm)
         B_in = sunk(B[i] - nB * 0.0012, 0.0012); A_in = sunk(A[i - 1] - nA * 0.0012, 0.0012)
-        pts = [B[i], B_in, under(dB_ - 0.35 * (dB_ - wB), zB, 0.0010),
-               under(w + 0.5 * leg.EDGE_R, zB, 0.0008),
-               under(w, zB, sub), under(0.0, zB, sub), under(-w, zB, sub),
-               under(-w - 0.0012, zB + 0.0005, 0.0018), under(0.5 * (dA2 - w), 0.5 * (zB + zA2), 0.0015),
+        # the crossing slants up toward A_{i-1}: the reference shows each grey dash in the gap ~30% of the way from
+        # the loop's right end to the next stitch's left hole (a level crossing at B's height lay right under its
+        # own loop, a bright second strand on every stitch at 6x)
+        dz = zA2 - zB
+        pts = [B[i], B_in, under(dB_ - 0.35 * (dB_ - wB), zB + 0.05 * dz, 0.0010),
+               under(w + 0.5 * leg.EDGE_R, zB + DASH_RISE * 0.5 * dz, 0.0008),
+               under(w, zB + DASH_RISE * 0.7 * dz, sub), under(0.0, zB + DASH_RISE * dz, sub),
+               under(-w, zB + DASH_RISE * 1.3 * dz, sub),
+               under(-w - 0.0012, zB + max(DASH_RISE * 1.5, 0.0) * dz + 0.0005 * (DASH_RISE == 0), 0.0018),
+               under(0.5 * (dA2 - w), zB + max(0.5, DASH_RISE * 1.8) * dz, 0.0015),
                A_in, A[i - 1]]
         D = _bury(np.array(pts), leg, thread_r + 0.00015)
         D[0], D[-1] = B[i], A[i - 1]                 # the holes themselves stay where the loops end and begin
