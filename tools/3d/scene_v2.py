@@ -3,7 +3,7 @@
 Run: blender -b --factory-startup -P tools/3d/scene_v2.py -- <out.png> <res%> <samples> [save.blend]
 Matches the reference moment ~5.6 s (thread pulled tight, scissors about to snip the tail).
 """
-import sys, os, math, time
+import sys, os, math, time, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import bpy
@@ -150,26 +150,36 @@ class NB:
             sock.default_value = v
 
 
+SKIN_DIR = os.path.abspath(os.environ.get('SKIN_MAPS', os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                                                   '..', '..', 'out', '3d_cache')))
+SKIN_META = json.load(open(os.path.join(SKIN_DIR, 'skin_meta.json')))   # run tools/3d/skin_maps.py first
+
+
+def skin_map(N, L, name, interp='Linear'):
+    """Image node for one of skin_maps' textures on the leg's 'SkinUV' (values are data, not colour)."""
+    im = bpy.data.images.load(os.path.join(SKIN_DIR, name)); im.colorspace_settings.name = 'Non-Color'
+    t = N.new('ShaderNodeTexImage'); t.image = im; t.interpolation = interp; t.extension = 'EXTEND'
+    uv = N.new('ShaderNodeUVMap'); uv.uv_map = 'SkinUV'; L.new(uv.outputs['UV'], t.inputs['Vector'])
+    return t
+
+
 def skin_material():
     m, N, L = new_mat('Skin')
     b = N['Principled BSDF']; nb = NB(N, L)
+    alb_t = skin_map(N, L, 'skin_albedo.png')
+    hgt_t = skin_map(N, L, 'skin_height.png', 'Cubic')
+    rgh_t = skin_map(N, L, 'skin_rough.png')
+    pig_t = skin_map(N, L, 'skin_pig.png')
     base = (0.50, 0.205, 0.088, 1)
     # broad blood/pigment patches (2-6 cm), paler patches, mid mottling (2-8 mm), freckles, follicles
-    hemo = nb.ramp(nb.noise(16, 3, 0.5, 0.3).outputs['Fac'], [(0.40, (1.03, 1.02, 1.02)), (0.68, (1.0, 0.78, 0.74))])
+    hemo = nb.ramp(nb.noise(16, 3, 0.5, 0.3).outputs['Fac'], [(0.40, (1.02, 1.01, 1.01)), (0.68, (1.0, 0.88, 0.85))])
     pale = nb.ramp(nb.noise(6.5, 2, 0.5).outputs['Fac'], [(0.45, (0, 0, 0)), (0.70, (1, 1, 1))])
     col = nb.mix(base, hemo, 1.0, 'MULTIPLY')
     col = nb.mix(col, (0.56, 0.31, 0.19, 1), nb.math('MULTIPLY', pale, 0.40))
-    mott = nb.ramp(nb.noise(150, 6, 0.62, 0.15).outputs['Fac'], [(0.22, (0.74, 0.70, 0.68)), (0.78, (1.14, 1.12, 1.10))])
-    mott2 = nb.ramp(nb.noise(55, 4, 0.6, 0.2).outputs['Fac'], [(0.3, (0.88, 0.86, 0.86)), (0.7, (1.08, 1.06, 1.04))])
-    col = nb.mix(col, mott2, 1.0, 'MULTIPLY')
-    col = nb.mix(col, mott, 1.0, 'MULTIPLY')
-    fr = nb.voronoi(240)
-    fr_keep = nb.ramp(fr.outputs['Color'], [(0.80, (0, 0, 0)), (0.81, (1, 1, 1))])
-    fr_dot = nb.ramp(fr.outputs['Distance'], [(0.07, (1, 1, 1)), (0.16, (0, 0, 0))])
-    col = nb.mix(col, (0.30, 0.15, 0.08, 1), nb.math('MULTIPLY', nb.math('MULTIPLY', fr_keep, fr_dot), 0.55))
-    fol = nb.voronoi(560)
-    fol_dot = nb.ramp(fol.outputs['Distance'], [(0.06, (1, 1, 1)), (0.16, (0, 0, 0))])
-    col = nb.mix(col, (0.12, 0.07, 0.05, 1), nb.math('MULTIPLY', fol_dot, 0.75))
+    # mottling, follicle specks and stubble, freckles, furrow cavities, dry scale: skin_maps (physical scale)
+    albv = N.new('ShaderNodeVectorMath'); albv.operation = 'SCALE'; L.new(alb_t.outputs['Color'], albv.inputs[0])
+    albv.inputs['Scale'].default_value = SKIN_META['ALB_SCALE']
+    col = nb.mix(col, albv.outputs['Vector'], 1.0, 'MULTIPLY')
     # wound rim inflammation
     red = nb.attr('redness')
     col = nb.mix(col, nb.mix(col, (1.0, 0.70, 0.66, 1), 1.0, 'MULTIPLY'), nb.math('MULTIPLY', red, 0.25))
@@ -183,41 +193,42 @@ def skin_material():
     col = nb.mix(col, wcol, wc)
     L.new(col, b.inputs['Base Color'])
     # surface response
-    rough_n = nb.noise(90, 3).outputs['Fac']
-    sk_r = nb.maprange(rough_n, 0.3, 0.7, 0.52, 0.66)
+    sk_r = nb.math('MULTIPLY', rgh_t.outputs['Color'], float(os.environ.get('SKIN_ROUGH', 1.0)))
     L.new(nb.math('ADD', nb.math('MULTIPLY', sk_r, nb.math('SUBTRACT', 1.0, wc)), nb.math('MULTIPLY', wc, 0.14)), b.inputs['Roughness'])
-    L.new(nb.maprange(wc, 0, 1, 0.04, 0.45), b.inputs['Coat Weight'])
-    L.new(nb.maprange(wc, 0, 1, 0.38, 0.16), b.inputs['Coat Roughness'])
+    # coat = the thin sebum film: a second, broader specular lobe that follows the skin relief (its normal is linked
+    # below; left on the smooth geometric normal it reads as a glass varnish over the texture)
+    L.new(nb.maprange(wc, 0, 1, float(os.environ.get('SKIN_COAT', 0.20)), 0.45), b.inputs['Coat Weight'])
+    L.new(nb.maprange(wc, 0, 1, float(os.environ.get('SKIN_COAT_R', 0.42)), 0.16), b.inputs['Coat Roughness'])
     L.new(nb.maprange(wc, 0, 1, 1.0, 0.15), b.inputs['Subsurface Weight'])
     b.inputs['Subsurface Radius'].default_value = (3.67, 1.37, 0.68)
     # real skin's mean free path (mm) blurs sub-mm shadows and relief at this macro scale; the reference keeps them crisp
-    b.inputs['Subsurface Scale'].default_value = float(os.environ.get('SSS_SCALE', 0.0003))
+    b.inputs['Subsurface Scale'].default_value = float(os.environ.get('SSS_SCALE', 0.0002))
     b.subsurface_method = 'RANDOM_WALK_SKIN'
     b.inputs['Subsurface IOR'].default_value = 1.4
     b.inputs['Specular IOR Level'].default_value = 0.38
     b.inputs['Sheen Weight'].default_value = 0.05
     # relief: skin lines (cell edges), pores, fine grain, soft lumps, the odd raised bump, wet tissue inside the cut
-    lines = nb.voronoi(950, 'DISTANCE_TO_EDGE', 1.0, stretch=(1.0, 1.0, 0.55)).outputs['Distance']
-    lines_h = nb.maprange(lines, 0.0, 0.08, 0.0, 1.0)
-    pores = nb.maprange(nb.voronoi(1150).outputs['Distance'], 0.0, 0.22, 0.0, 1.0)
+    # relief at physical scale from skin_maps (skin lines, follicle pits and papules, orange peel, undulation), in
+    # metres: height value x H_RANGE (centred), faded out inside the cut; plus sub-texel grain for the specular
+    skin_h = nb.math('MULTIPLY', nb.math('SUBTRACT', hgt_t.outputs['Color'], 0.5), nb.math('SUBTRACT', 1.0, wc))
+    nrm = nb.bump(skin_h, float(os.environ.get('SKIN_RELIEF', 1.3)), SKIN_META['H_RANGE'])
     grain = nb.noise(4200, 2, 0.5).outputs['Fac']
-    lumps = nb.noise(320, 3, 0.55).outputs['Fac']
-    pim = nb.voronoi(55)
-    pim_h = nb.math('MULTIPLY', nb.ramp(pim.outputs['Distance'], [(0.0, (1, 1, 1)), (0.06, (0, 0, 0))]),
-                    nb.ramp(pim.outputs['Color'], [(0.90, (0, 0, 0)), (0.91, (1, 1, 1))]))
-    nrm = nb.bump(lumps, 0.8, 0.0004)
-    peel = nb.noise(1000, 3, 0.6).outputs['Fac']
-    nrm = nb.bump(peel, 1.0, 0.0002, nrm)
-    nrm = nb.bump(lines_h, 0.55, 0.00006, nrm)
-    nrm = nb.bump(pores, 0.6, 0.00012, nrm)
-    nrm = nb.bump(grain, 0.16, 0.00002, nrm)
-    nrm = nb.bump(pim_h, 0.5, 0.00025, nrm)
-    pap = nb.voronoi(1350)
-    pap_h = nb.math('MULTIPLY', nb.ramp(pap.outputs['Distance'], [(0.0, (1, 1, 1)), (0.30, (0, 0, 0))]),
-                    nb.ramp(pap.outputs['Color'], [(0.45, (0, 0, 0)), (0.46, (1, 1, 1))]))
-    nrm = nb.bump(pap_h, 0.9, 0.00016, nrm)
+    nrm = nb.bump(grain, 0.02, 0.00002, nrm)
     nrm = nb.bump(nb.math('MULTIPLY', tissue_n, wc), 0.5, 0.00015, nrm)
-    L.new(nrm, b.inputs['Normal'])
+    L.new(nrm, b.inputs['Normal']); L.new(nrm, b.inputs['Coat Normal'])
+    # epidermal pigment (follicle dots, brown spots): a non-scattering brown layer mixed over the skin by skin_pig, so
+    # the dermis' subsurface light can't wash it out (melanin sits above it in real skin)
+    sp = N.new('ShaderNodeBsdfPrincipled')
+    L.new(nb.mix(col, (0.40, 0.27, 0.21, 1), 1.0, 'MULTIPLY'), sp.inputs['Base Color'])
+    L.new(sk_r, sp.inputs['Roughness']); L.new(nrm, sp.inputs['Normal']); L.new(nrm, sp.inputs['Coat Normal'])
+    sp.inputs['Specular IOR Level'].default_value = 0.38
+    sp.inputs['Coat Weight'].default_value = float(os.environ.get('SKIN_COAT', 0.20))
+    sp.inputs['Coat Roughness'].default_value = float(os.environ.get('SKIN_COAT_R', 0.42))
+    mx = N.new('ShaderNodeMixShader')
+    L.new(nb.math('MULTIPLY', nb.math('MULTIPLY', pig_t.outputs['Color'], float(os.environ.get('SKIN_PIG', 2.2))),
+                  nb.math('SUBTRACT', 1.0, wc)), mx.inputs['Fac'])
+    L.new(b.outputs['BSDF'], mx.inputs[1]); L.new(sp.outputs['BSDF'], mx.inputs[2])
+    L.new(mx.outputs['Shader'], N['Material Output'].inputs['Surface'])
     return m
 
 
@@ -331,6 +342,22 @@ M = leg.build()
 leg_ob = mesh_from_grid('Leg', M['P'], wrap_k=True, attrs=M['masks'])
 leg_ob.data.materials.append(mats['skin'])
 
+
+def skin_uv(P):
+    """skin_maps' UV: arc length around the leg from TH0 (m, at the local radius) and height, normalised."""
+    ax, ay = leg.axis(P[:, 2])
+    th = np.arctan2(P[:, 1] - ay, P[:, 0] - ax)
+    th = SKIN_META['TH0'] + np.mod(th - SKIN_META['TH0'], 2 * np.pi)
+    u = (th - SKIN_META['TH0']) * leg.radius(th, P[:, 2]) / SKIN_META['U_SPAN']
+    v = (P[:, 2] - SKIN_META['V0']) / SKIN_META['V_SPAN']
+    return np.c_[u, v]
+
+
+me = leg_ob.data
+uvl = me.uv_layers.new(name='SkinUV')
+lv = np.zeros(len(me.loops), np.int32); me.loops.foreach_get('vertex_index', lv)
+uvl.data.foreach_set('uv', skin_uv(M['P'].reshape(-1, 3))[lv].astype(np.float32).ravel())
+
 # =========================================================== thread physics
 # the taut tail presses on the FRONT blade's cutting edge where it appears from behind it (730, 1457 px), just
 # behind that blade's back face, then runs across the open jaws to the needle off-frame right
@@ -356,7 +383,14 @@ def add_curve(name, P, radius, mat):
 add_curve('Thread', thread_path, 0.00052, mats['thread'])
 
 # =========================================================== hair
-HP, HR = leg.hair()
+# hairs grow from skin_maps' follicles (2 % of those with a shaft: the reference leg is nearly bare, its stubble
+# reads as dark specks, which the albedo map carries)
+F = np.load(os.path.join(SKIN_DIR, 'follicles.npz'))
+sel = F['hair'] & (np.random.default_rng(5).random(len(F['u'])) < float(os.environ.get('HAIR_FRAC', 0.02)))
+fz = F['v'][sel]; fth = np.full(sel.sum(), -1.9)
+for _ in range(4):                                   # invert u = (th - TH0) R(th, z)
+    fth = SKIN_META['TH0'] + F['u'][sel] / leg.radius(fth, fz)
+HP, HR = leg.hair(roots=(fth, fz, F['lean'][sel]))
 hc = bpy.data.hair_curves.new('LegHair'); hc.add_curves([HP.shape[1]] * len(HP))
 hc.position_data.foreach_set('vector', HP.reshape(-1, 3).astype(np.float32).ravel())
 ra = hc.attributes.new('radius', 'FLOAT', 'POINT')
@@ -411,6 +445,11 @@ scn.cycles.samples = SAMPLES; scn.cycles.use_adaptive_sampling = True; scn.cycle
 scn.cycles.use_denoising = True
 scn.cycles.max_bounces = 10; scn.cycles.caustics_reflective = False; scn.cycles.caustics_refractive = False
 rd.resolution_x, rd.resolution_y, rd.resolution_percentage = W_PX, H_PX, RES
+if os.environ.get('BORDER'):                       # x0,y0,x1,y1 in reference pixels (1080x1920, y down): crop render
+    x0, y0, x1, y1 = (float(v) for v in os.environ['BORDER'].split(','))
+    rd.use_border = True; rd.use_crop_to_border = True
+    rd.border_min_x, rd.border_max_x = x0 / W_PX, x1 / W_PX
+    rd.border_min_y, rd.border_max_y = 1 - y1 / H_PX, 1 - y0 / H_PX
 rd.film_transparent = True
 rd.image_settings.color_mode = 'RGBA'
 scn.view_settings.view_transform = 'Standard'; scn.view_settings.exposure = float(os.environ.get('EXPOSURE', -0.4))

@@ -245,22 +245,26 @@ class Leg:
         return p, n, a, u
 
     # ------------------------------------------------------------------ hair groom
-    def hair(self, density_cm2=26.0, keep_out=0.0045):
-        """Short leg hairs lying down the leg, each a 5-point curve resting on the skin (cantilever that bends down)."""
+    def hair(self, density_cm2=26.0, keep_out=0.0045, roots=None):
+        """Short leg hairs lying down the leg, each a 5-point curve resting on the skin (cantilever that bends down).
+        roots: optional (th, z, lean) arrays, e.g. the follicles of skin_maps, so hairs grow where the specks are."""
         rng = self.rng
-        area_th = (-pi / 2 - 1.5, -pi / 2 + 1.5)
-        z_rng = (0.10, 0.52)
-        circ = (area_th[1] - area_th[0]) * 0.05
-        n = int(density_cm2 * circ * (z_rng[1] - z_rng[0]) * 1e4)
-        th = rng.uniform(*area_th, n); z = rng.uniform(*z_rng, n)
+        if roots is not None:
+            th, z, lean_r = (np.asarray(a, float) for a in roots)
+        else:
+            area_th = (-pi / 2 - 1.5, -pi / 2 + 1.5)
+            z_rng = (0.10, 0.52)
+            circ = (area_th[1] - area_th[0]) * 0.05
+            n = int(density_cm2 * circ * (z_rng[1] - z_rng[0]) * 1e4)
+            th = rng.uniform(*area_th, n); z = rng.uniform(*z_rng, n); lean_r = rng.normal(0.30, 0.30, n)
         R = self.radius(th, z)
         d = np.angle(np.exp(1j * (th - self.centre(z)))) * R
         keep = ~((z > self.Z0 - 0.006) & (z < self.Z1 + 0.006) & (np.abs(d) < keep_out + self.halfwidth(z)))
-        th, z = th[keep], z[keep]; n = len(th)
+        th, z, lean_r = th[keep], z[keep], lean_r[keep]; n = len(th)
         root = self.point(th, z, -0.00005)
         nrm = root - np.stack([*self.axis(z), z], -1); nrm[..., 2] = 0; nrm /= np.linalg.norm(nrm, axis=-1, keepdims=True)
         tan_th = np.stack([-np.sin(th), np.cos(th), np.zeros(n)], -1)
-        lean = rng.normal(0.30, 0.30, n)[:, None]                  # hair stream turns slightly sideways
+        lean = lean_r[:, None]                                       # hair stream turns slightly sideways
         down = np.array([0, 0, -1.0])
         dirv = down * np.cos(lean) + tan_th * np.sin(lean)
         L = rng.lognormal(np.log(0.0012), 0.35, n)[:, None]
