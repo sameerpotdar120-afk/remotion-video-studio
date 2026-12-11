@@ -148,6 +148,12 @@ def main():
     ys2, xs2 = np.nonzero(okc[::STEP, ::STEP]); ys2 *= STEP; xs2 *= STEP
     S_, cnt2, cw2 = splat(leg, cam, meta, xs2, ys2, ratio[ys2, xs2][:, None])
     print('speck ratio p5-p95 %.2f-%.2f' % tuple(np.percentile(S_[..., 0][cw2 > 0.5], [5, 95])))
+    # texels it could not measure (the top 300 rows are left out: shorts shadow, heavy blur) took 1.0, full specks,
+    # so the top of the leg kept every speck where the reference is clean: give them their nearest measured value
+    if '--no-fill' not in sys.argv:
+        _, (iy, ix) = ndi.distance_transform_edt(cw2 <= 0.5, return_indices=True)
+        S_ = S_[iy, ix]
+        print('speck: filled', int((cw2 <= 0.5).sum()), 'unmeasured texels from their nearest measured one')
     save_map(S_, 'skin_speck.png', update)
 
 

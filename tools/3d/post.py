@@ -29,11 +29,11 @@ if SHARPEN[0] <= 0:
 # allows while the scissor rings at the bottom (nearer the camera) stay crisp, so the blur follows the frame's height
 # fitted on p28 (DOF=0) against the reference's per-row fine and mid contrast (score 7.8 -> 3.9); POST_DOF='' = off
 DOF_KNOTS = [tuple(float(v) for v in k.split(':')) for k in os.environ.get(
-    'POST_DOF', '0:2.75,300:2.60,600:1.15,900:0.45,1200:0.75,1500:1.20,1920:1.00').split(',') if k]
+    'POST_DOF', '0:2.75,300:2.40,600:1.15,900:0.45,1200:0.55,1500:1.00,1920:0.80').split(',') if k]
 
 
 DOF_KNOTS_R = [tuple(float(v) for v in k.split(':')) for k in os.environ.get(
-    'POST_DOF_R', '0:2.55,300:2.80,600:1.85,900:1.15,1200:0.75,1500:0.50,1920:1.00').split(',') if k]
+    'POST_DOF_R', '0:3.25,300:2.60,600:1.85,900:1.15,1200:0.75,1500:0.30,1920:1.00').split(',') if k]
 _MAPS = os.environ.get('SKIN_MAPS', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'out', '3d_cache_v7'))
 for _k, _f in (('POST_FAR_MASK', 'legmask.png'), ('POST_DOF_DEPTH', 'legmask_depth.npz')):   # legmask.py writes both
     if _k not in os.environ and os.path.exists(os.path.join(_MAPS, _f)):
@@ -81,7 +81,7 @@ def depth_floor(h, w):
     return zoom(sig, (h / 1920, w / 1080), order=1)[:h, :w] * h / 1920
 
 
-KERNEL = os.environ.get('POST_KERNEL', 'gauss')
+KERNEL = os.environ.get('POST_KERNEL', 'disc')   # fitted with the knots above (p29: 3.79 vs gauss 3.94)
 
 
 def _blur(x, s):
