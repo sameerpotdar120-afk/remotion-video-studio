@@ -152,7 +152,7 @@ Compute
   reference's tube stays bright to the edge and clips, so its outline is hard. Measure the raw render before blaming
   the lens. A light linked to one object (`THREAD_KICK_E`, from beside the camera, no shadow) is the artist's fix.
 - **FWHM lies when brightness differs.** Ours measured 7.75 px against 6.0 yet LOOKED thinner, being dimmer and
-  softer. Match the brightness first, then the width (`b3d/fit/thrw.py`-style profiles across the skeleton).
+  softer. Match the brightness first, then the width (`tools/3d/thread_width.py`: FWHM and peak per loop).
 - **Thin translucent things cast light shadows.** Opaque thread gave loop shadows at 0.59 of the lit skin, the
   reference 0.70-0.77: nylon passes light. `THREAD_SHADOW_T` (transparent on shadow rays only) matched it at 0.45.
 - **A surface-texture bump must survive the viewing scale.** The braid ridges read as a lumpy, wobbly thread at 2x;
@@ -169,3 +169,8 @@ Compute
 - **A fitted elastica can be bistable: don't hand-tune one angle.** Stitch 9's end angle (side_b -34) moved to -26,
   -42 or -5 and the loop jumped to a different branch each time (a hook, an S, a flat arc). Refit with the scoring
   tool (centreline + shadow chamfer) or leave the fitted value; a 5 px jog beats a wrong loop.
+- **Fit a pose to its shadow with a cheap model, validated on your own render.** `tools/3d/shadow_fit.py` casts the
+  scissors' points along the key in numpy (1.4 s per pose) and scores the IoU against a shadow mask; it matched our
+  render at 0.40 around ring B and showed the fitted pose (9 mm up, no twist) was already the best (0.41, 0.43 at
+  most). When no pose parameter moves the score, the gap is in the shape (a ring bent out of its plane), not the pose:
+  stop tuning the pose.
