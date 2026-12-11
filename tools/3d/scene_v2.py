@@ -594,6 +594,28 @@ if KICK_E > 0:
     kick.light_linking.receiver_collection = kc
     kick.data.use_shadow = False
     print('STEEL_KICK', KICK_E, 'objects', len(kc.objects))
+# flag: a card in the key's path, invisible to the camera, that shades the top right of the leg where the reference
+# is 0.58-0.83 as bright as ours (the shorts' side cuts the key there; our shorts can't, the key rises toward the
+# right). Built from an image-space polygon: each vertex goes to the skin along its pixel ray, then FLAG_D back toward
+# the key, so the shadow lands on that polygon and its edge softens by FLAG_D x tan(KEY_ANGLE)
+FLAG = os.environ.get('FLAG', '520,-120;1150,-120;1150,430;780,430')
+if FLAG:
+    fpx = np.array([[float(v) for v in q.split(',')] for q in FLAG.split(';')])
+    fd = cam.skin_depth(leg, np.clip(fpx[:, 0], 0, 1079), np.clip(fpx[:, 1], 0, 1919), d0=0.40)
+    fd = np.where(np.isfinite(fd) & (fd < 0.6), fd, 0.52)
+    ktr = np.asarray(rig.sun_travel_cut(cam), float); ktr /= np.linalg.norm(ktr)
+    fw = cam.ray_point(fpx[:, 0], fpx[:, 1], fd) - ktr * float(os.environ.get('FLAG_D', 0.15))
+    fme = bpy.data.meshes.new('Flag'); fme.from_pydata([tuple(v) for v in fw], [], [list(range(len(fw)))])
+    flag = bpy.data.objects.new('Flag', fme); scn.collection.objects.link(flag)
+    fmat, fN, fL = new_mat('FlagMat')
+    tr = fN.new('ShaderNodeBsdfTransparent'); df_ = fN.new('ShaderNodeBsdfDiffuse'); mxf = fN.new('ShaderNodeMixShader')
+    df_.inputs['Color'].default_value = (0.02, 0.02, 0.02, 1)
+    mxf.inputs['Fac'].default_value = float(os.environ.get('FLAG_DENSITY', 0.85))   # share of the key it stops
+    fL.new(tr.outputs['BSDF'], mxf.inputs[1]); fL.new(df_.outputs['BSDF'], mxf.inputs[2])
+    fL.new(mxf.outputs['Shader'], fN['Material Output'].inputs['Surface'])
+    flag.data.materials.append(fmat)
+    flag.visible_camera = False; flag.visible_glossy = False; flag.visible_transmission = False
+    print('FLAG', fpx.tolist(), 'depths', np.round(fd, 3).tolist())
 FILL_COL = tuple(float(v) for v in os.environ.get('FILL_COL', '0.78,0.90,1.20').split(','))
 add_sun('Fill', rig.sun_travel(cam, rig.FILL_AZ, rig.FILL_EL), FILL_E, 35.0, FILL_COL)
 

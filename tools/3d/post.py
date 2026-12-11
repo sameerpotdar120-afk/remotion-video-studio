@@ -71,13 +71,34 @@ def depth_floor(h, w):
         return None
     from scipy.ndimage import zoom
     z = np.load(path); dep = z['depth']; st = int(z['step'])
-    k = float(os.environ.get('POST_DOF_K', 48.0))   # 57 = f/6 at the solved focus; 48 keeps the fitted top; df = float(os.environ.get('POST_DOF_DF', 0.4857))
+    k = float(os.environ.get('POST_DOF_K', 48.0))   # 57 = f/6 at the solved focus; 48 keeps the fitted top
+    df = float(os.environ.get('POST_DOF_DF', 0.4857))
     sig = np.where(np.isfinite(dep), k * np.abs(dep - df) / np.where(np.isfinite(dep), dep, 1.0), 0.0)
     sig = zoom(sig, (1920 / sig.shape[0], 1080 / sig.shape[1]), order=1)[:1920, :1080]
     if os.environ.get('POST_Y0'):
         y0, x0 = int(float(os.environ['POST_Y0'])), int(float(os.environ.get('POST_X0', 0)))
         return sig[y0:y0 + h, x0:x0 + w]
     return zoom(sig, (h / 1920, w / 1080), order=1)[:h, :w] * h / 1920
+
+
+KERNEL = os.environ.get('POST_KERNEL', 'gauss')
+
+
+def _blur(x, s):
+    """Blur one channel by 'sigma' s: a gaussian, or a lens disc of the same variance (radius 2 s). A lens' disc kills
+    mid frequencies harder than a gaussian that leaves the same fine contrast: the reference's top kept its fine
+    contrast with half our mid (1.5-6 px) contrast under a gaussian."""
+    from scipy.ndimage import gaussian_filter
+    if KERNEL != 'disc' or s < 0.5:
+        return gaussian_filter(x, s)
+    from scipy.signal import fftconvolve
+    R = 2.0 * s
+    n = int(np.ceil(R)) + 1
+    yy, xx = np.mgrid[-n:n + 1, -n:n + 1]
+    k = np.clip(R + 0.5 - np.hypot(yy, xx), 0, 1)        # antialiased disc
+    k /= k.sum()
+    xp = np.pad(x, n, mode='reflect')
+    return fftconvolve(xp, k, mode='same')[n:-n, n:-n]
 
 
 def row_blur(rgb, a, knots, knots_r=None):
@@ -99,7 +120,7 @@ def row_blur(rgb, a, knots, knots_r=None):
         rows = np.nonzero(wgt.any(1))[0]
         pad = int(4 * s) + 2
         ya, yb = max(rows[0] - pad, 0), min(rows[-1] + pad + 1, h)
-        blk = pm[ya:yb] if s == 0 else np.stack([gaussian_filter(pm[ya:yb, :, c], s) for c in range(4)], -1)
+        blk = pm[ya:yb] if s == 0 else np.stack([_blur(pm[ya:yb, :, c], s) for c in range(4)], -1)
         r0, r1 = rows[0], rows[-1] + 1
         out[r0:r1] += wgt[r0:r1, :, None] * blk[r0 - ya:r1 - ya]
     a2 = out[..., 3:]

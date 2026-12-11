@@ -19,7 +19,9 @@ def stats(path, box, thr=0.10):
         L = 4 * np.sqrt(max(w[1], 1e-6)); Wd = 4 * np.sqrt(max(w[0], 1e-6))
         ang = np.degrees(np.arctan2(v[1, 1], v[0, 1])) % 180
         out.append((len(ys), L, Wd, ang, d[sl][lab[sl] == i].mean()))
-    o = np.array(out)
+    o = np.array(out).reshape(-1, 5)
+    if not len(o):
+        print(f'{path.split("/")[-1]:12s} n/1e4px   0.0 cover {m.mean()*100:4.1f}%'); return
     area = (box[2]-box[0])*(box[3]-box[1])/1e4
     el = o[o[:,1] > 2*o[:,2]] if len(o) else o
     print(f'{path.split("/")[-1]:12s} n/1e4px {len(o)/area:5.1f} cover {m.mean()*100:4.1f}%  len p50 {np.median(o[:,1]):4.1f} p90 {np.percentile(o[:,1],90):4.1f}'
