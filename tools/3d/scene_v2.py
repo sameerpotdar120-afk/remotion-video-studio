@@ -187,26 +187,28 @@ def skin_material():
     wd = nb.attr('wdepth'); wc = nb.attr('wcut')
     tissue_n = nb.noise(900, 6, 0.7, 0.4).outputs['Fac']
     # (reference: the sloped right wall reads as pale cut skin for most of its height, the floor dark maroon)
-    wcol = nb.ramp(wd, [(0.0, (0.60, 0.38, 0.27)), (0.45, (0.55, 0.30, 0.21)), (0.66, (0.40, 0.08, 0.05)),
-                        (1.0, (0.25, 0.03, 0.02))])
+    # (reference, row 990: the lip keeps the skin's colour, the wall turns dark within a few px and the gap's core is
+    # near-black maroon, graded ~(30-49, 0, 0); no pale band, no lit floor)
+    wcol = nb.ramp(wd, [(0.0, (0.50, 0.26, 0.16)), (0.15, (0.40, 0.15, 0.09)), (0.35, (0.18, 0.03, 0.02)),
+                        (1.0, (0.06, 0.004, 0.004))])
     wcol = nb.mix(wcol, nb.ramp(tissue_n, [(0.3, (0.75, 0.70, 0.70)), (0.7, (1.15, 1.1, 1.1))]), 1.0, 'MULTIPLY')
     col = nb.mix(col, wcol, wc)
     L.new(col, b.inputs['Base Color'])
     # surface response
     sk_r = nb.math('MULTIPLY', rgh_t.outputs['Color'], float(os.environ.get('SKIN_ROUGH', 1.0)))
-    L.new(nb.math('ADD', nb.math('MULTIPLY', sk_r, nb.math('SUBTRACT', 1.0, wc)), nb.math('MULTIPLY', wc, 0.14)), b.inputs['Roughness'])
+    L.new(nb.math('ADD', nb.math('MULTIPLY', sk_r, nb.math('SUBTRACT', 1.0, wc)), nb.math('MULTIPLY', wc, 0.30)), b.inputs['Roughness'])
     # coat = the thin sebum film: a second, broader specular lobe that follows the skin relief (its normal is linked
     # below; left on the smooth geometric normal it reads as a glass varnish over the texture)
-    L.new(nb.maprange(wc, 0, 1, float(os.environ.get('SKIN_COAT', 0.20)), 0.45), b.inputs['Coat Weight'])
-    L.new(nb.maprange(wc, 0, 1, float(os.environ.get('SKIN_COAT_R', 0.42)), 0.16), b.inputs['Coat Roughness'])
+    L.new(nb.maprange(wc, 0, 1, float(os.environ.get('SKIN_COAT', 0.20)), 0.20), b.inputs['Coat Weight'])
+    L.new(nb.maprange(wc, 0, 1, float(os.environ.get('SKIN_COAT_R', 0.42)), 0.30), b.inputs['Coat Roughness'])
     L.new(nb.maprange(wc, 0, 1, 1.0, 0.15), b.inputs['Subsurface Weight'])
     b.inputs['Subsurface Radius'].default_value = (3.67, 1.37, 0.68)
     # real skin's mean free path (mm) blurs sub-mm shadows and relief at this macro scale; the reference keeps them crisp
     b.inputs['Subsurface Scale'].default_value = float(os.environ.get('SSS_SCALE', 0.0002))
     b.subsurface_method = 'RANDOM_WALK_SKIN'
     b.inputs['Subsurface IOR'].default_value = 1.4
-    b.inputs['Specular IOR Level'].default_value = 0.38
-    b.inputs['Sheen Weight'].default_value = 0.05
+    b.inputs['Specular IOR Level'].default_value = float(os.environ.get('SKIN_SPEC', 0.38))
+    b.inputs['Sheen Weight'].default_value = float(os.environ.get('SKIN_SHEEN', 0.05))
     # relief: skin lines (cell edges), pores, fine grain, soft lumps, the odd raised bump, wet tissue inside the cut
     # relief at physical scale from skin_maps (skin lines, follicle pits and papules, orange peel, undulation), in
     # metres: height value x H_RANGE (centred), faded out inside the cut; plus sub-texel grain for the specular
@@ -221,7 +223,7 @@ def skin_material():
     sp = N.new('ShaderNodeBsdfPrincipled')
     L.new(nb.mix(col, (0.40, 0.27, 0.21, 1), 1.0, 'MULTIPLY'), sp.inputs['Base Color'])
     L.new(sk_r, sp.inputs['Roughness']); L.new(nrm, sp.inputs['Normal']); L.new(nrm, sp.inputs['Coat Normal'])
-    sp.inputs['Specular IOR Level'].default_value = 0.38
+    sp.inputs['Specular IOR Level'].default_value = float(os.environ.get('SKIN_SPEC', 0.38))
     sp.inputs['Coat Weight'].default_value = float(os.environ.get('SKIN_COAT', 0.20))
     sp.inputs['Coat Roughness'].default_value = float(os.environ.get('SKIN_COAT_R', 0.42))
     mx = N.new('ShaderNodeMixShader')
@@ -394,7 +396,9 @@ dJ = pose.plane_depth(732, 1457) + 0.0006
 J = ray_point(732, 1457, dJ)
 tail_target = ray_point(1420, 1466, dJ + 0.002)
 Ts = time.time()
-sim = suture.simulate(leg, tail_target, tail_via=[J], capsules=capsules, loop_model='elastica', slack=1.5,
+# thread radius: the reference's strokes are ~6 px wide where ours were 11 at 0.52 mm
+THREAD_R = float(os.environ.get('THREAD_R', 0.00029))
+sim = suture.simulate(leg, tail_target, tail_via=[J], capsules=capsules, loop_model='elastica', slack=1.5, thread_r=THREAD_R,
                       exit_deg=20.0, entry_deg=40.0)
 print('SIM', round(time.time() - Ts, 1), 's  stretch %', np.round(sim['stretch'] * 100, 2))
 thread_path = suture.path(sim)
@@ -409,7 +413,7 @@ def add_curve(name, P, radius, mat):
     return ob
 
 
-add_curve('Thread', thread_path, 0.00052, mats['thread'])
+add_curve('Thread', thread_path, THREAD_R, mats['thread'])
 
 # =========================================================== hair
 # hairs grow from skin_maps' follicles (2 % of those with a shaft: the reference leg is nearly bare, its stubble
@@ -466,6 +470,20 @@ def add_sun(name, travel, energy, angle_deg, color):
 KEY_E, FILL_E = float(os.environ.get('KEY_E', 9.5)), float(os.environ.get('FILL_E', 0.8))
 add_sun('Key', rig.sun_travel_cut(cam), KEY_E, 1.0, (1.0, 0.94, 0.86))
 add_sun('Fill', rig.sun_travel(cam, rig.FILL_AZ, rig.FILL_EL), FILL_E, 35.0, (0.96, 0.97, 1.0))
+
+# strip softbox seen only in reflections: the reference's bright band down the lit side (x ~230) is a mirror image of a
+# tall light (its skin there reflects the view ray toward rig.STRIP_DIR), not diffuse key light; diffuse key + ambient
+# alone explains the rest of the profile
+STRIP_E = float(os.environ.get('STRIP_E', 40.0))
+if STRIP_E > 0:
+    sd = np.asarray(rig.STRIP_DIR, float); sd /= np.linalg.norm(sd)
+    la = bpy.data.lights.new('Strip', 'AREA'); la.shape = 'RECTANGLE'
+    la.size, la.size_y = rig.STRIP_W, rig.STRIP_L; la.energy = STRIP_E; la.color = (1.0, 0.97, 0.93)
+    so = bpy.data.objects.new('Strip', la); scn.collection.objects.link(so)
+    c0 = np.array([0.0, 0.0, 0.30]); so.location = Vector((c0 + rig.STRIP_DIST * sd).tolist())
+    so.rotation_euler = Vector((-sd).tolist()).to_track_quat('-Z', 'Z').to_euler()   # long side along the leg
+    so.visible_diffuse = False; so.visible_transmission = False; so.visible_volume_scatter = False
+    so.visible_glossy = True; so.visible_camera = False
 
 # =========================================================== render
 rd = scn.render

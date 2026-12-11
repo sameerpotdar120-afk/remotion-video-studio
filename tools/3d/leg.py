@@ -11,6 +11,9 @@ import numpy as np
 from math import pi
 
 
+SIL_TH_L, SIL_TH_R, SIL_SIG = 2.83, -0.52, 0.55   # leg angles that form the picture's left / right edges
+
+
 def smoothstep(e0, e1, x):
     t = np.clip((x - e0) / (e1 - e0), 0.0, 1.0)
     return t * t * (3.0 - 2.0 * t)
@@ -34,6 +37,9 @@ class Leg:
         self.zs = None
         self.holes = []                      # (z, side) of every place the thread pierces the skin
         self.crease = 0.0                    # optional ridge along the cut (off: the shading step is the light falloff)
+        self.shelf = None                    # optional swell right of the cut (see radius)
+        self.rshape = None                   # optional shape table right of the cut (see radius)
+        self.sil_tab = None                  # optional (z knots, left dR, right dR) silhouette correction
         self.centre_tab = None               # optional (z, theta) table for the cut's line, e.g. fitted to a frame
 
     # ------------------------------------------------------------------ shape
@@ -59,6 +65,26 @@ class Leg:
              + bump(pi / 2, 0.30, 0.25, 0.25, -0.03))           # shin is flatter at the front
         ell = 1.0 / np.sqrt((np.cos(th) / 1.05) ** 2 + (np.sin(th) / 0.95) ** 2)
         R = self.rscale * b * ell * (1.0 + g)
+        if self.shelf is not None:
+            # a broad swell on the calf right of the cut (fitted to the reference's shading there): (th0, sigma, amp m,
+            # z0, z half-width)
+            t0, sg, amp, z0, zh = self.shelf
+            dth = np.angle(np.exp(1j * (th - t0)))
+            R = R + amp * np.exp(-(dth / sg) ** 2) * np.exp(-np.maximum(np.abs(z - z0) - zh, 0) ** 2 / 0.03 ** 2)
+        if self.rshape is not None:
+            # calf shape right of the cut, fitted to the reference's shading (rig.REF_RSHAPE): gaussian ridges at fixed
+            # angles from the cut's line, amplitudes (m) per z knot
+            zk, dk, A, sg = self.rshape
+            dth = np.angle(np.exp(1j * (th - self.centre(z))))
+            for k, d0 in enumerate(dk):
+                R = R + np.interp(z, zk, A[:, k]) * np.exp(-((dth - d0) / sg) ** 2)
+        if self.sil_tab is not None:
+            # outline correction fitted to the reference silhouette (rig.REF_SIL_TAB): radius added (m) on the two
+            # sides that form the picture's left and right edges, ~1.5 rad from the cut, so the cut itself is untouched
+            zk, dl, dr = self.sil_tab
+            for th0, dk in ((SIL_TH_L, dl), (SIL_TH_R, dr)):
+                dth = np.angle(np.exp(1j * (th - th0)))
+                R = R + np.interp(z, zk, dk) * np.exp(-(dth / SIL_SIG) ** 2)
         if self.crease:
             # a soft tent along the cut's line: both sides fall away from it, fading out over ~4 cm and past the ends
             s = np.angle(np.exp(1j * (th - self.centre(z)))) * 0.05

@@ -178,6 +178,9 @@ FILL_AZ, FILL_EL = -35.0, 20.0
 # reference's loop shadows: each is a 'D' whose two arms (the shadows of the loop's legs) run level across the
 # image; -3 deg (slightly upward along the leg) puts a post's shadow 2.5 deg below level in the picture
 SUN_INC, SUN_TILT = 60.0, -3.0
+# strip softbox (specular only): where the lit side's mirror rays point at the reference's highlight band (x 215-245,
+# rows 620-1340; tools: fit/stripdir.py); a tall strip covers the band's change of angle down the leg
+STRIP_DIR, STRIP_DIST, STRIP_W, STRIP_L = (-0.9766, 0.0798, 0.1995), 2.0, 0.15, 1.2
 
 
 def sun_travel_cut(cam, inc=SUN_INC, tilt=SUN_TILT):
@@ -266,7 +269,16 @@ class ScissorPose:
 
 
 # ---------------------------------------------------------------- one call: leg + camera fitted to the reference
-LEG_RSCALE, CAM_AZIM_DEG, WOUND_HALFWIDTH = 0.94, -16.5, 0.0019
+LEG_RSCALE, CAM_AZIM_DEG, WOUND_HALFWIDTH = 0.94, -16.5, float(__import__('os').environ.get('WOUND_W', 0.0013))
+# (gap half-width: 1.9 mm read ~45 px wide at row 990 where the reference's wall + core is ~31 px)
+# outline correction (leg.sil_tab): radius offsets (m) on the sides forming the picture's left / right edges, fitted
+# to where the reference's skin meets the blue background every 75 px from y 500 to 1850 (within ~2 px): the leg sat
+# ~55 px too far left and lacked the calf's bulge on the right
+REF_SIL_TAB = (np.linspace(0.18, 0.42, 13),
+               np.array([-0.00736, -0.00736, -0.00736, -0.007, -0.00577, -0.0057, -0.00608, -0.00575, -0.00585,
+                         -0.00448, -0.00343, -0.00343, -0.00343]),
+               np.array([-0.00254, -0.00254, -0.00254, 0.00157, 0.00531, 0.0067, 0.00611, 0.00426, 0.00107,
+                         -0.00171, -0.00171, -0.00171, -0.00171]))
 
 # Per-stitch fit to the reference strokes (top stitch first): holes in cut coordinates (z up the leg, d across the
 # cut, metres) and the elastica's slack and clamp angles, chosen so each loop's visible centreline lands on the
@@ -294,6 +306,7 @@ def setup(Leg, plan, **leg_kw):
     leg = Leg(**kw)
     if REF_STITCHES:
         leg.stitch_table = REF_STITCHES
+    leg.sil_tab = REF_SIL_TAB
     plan(leg); leg.build()
     az = math.radians(CAM_AZIM_DEG)
     for _ in range(2):

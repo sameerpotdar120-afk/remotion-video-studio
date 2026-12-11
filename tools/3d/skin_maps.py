@@ -34,7 +34,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 TEXEL = 0.00007
-TH0, U_SPAN = -3.55, 0.172          # th from TH0, arc length span (m): covers the visible side with margin
+TH0, U_SPAN = -3.55, 0.186          # th from TH0, arc length span (m): covers the visible side with margin
 V0, V_SPAN = 0.19, 0.25             # z range
 ALB_SCALE = 1.3                     # albedo multiplier stored as value / ALB_SCALE
 H_RANGE = 0.00060                   # height stored over [-H_RANGE/2, +H_RANGE/2]
