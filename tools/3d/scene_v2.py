@@ -185,21 +185,30 @@ def skin_material():
     col = nb.mix(col, nb.mix(col, (1.0, 0.70, 0.66, 1), 1.0, 'MULTIPLY'), nb.math('MULTIPLY', red, 0.25))
     # the cut: pale cut epidermis -> dermis -> dark wet blood at the bottom
     wd = nb.attr('wdepth'); wc = nb.attr('wcut')
+    # the rim's top keeps skin (SSS, colour): the reference's right lip reads (225,167,147) right up to the gap, so the
+    # wound treatment only starts once the wall has dropped a little
+    wc = nb.math('MULTIPLY', wc, nb.maprange(wd, 0.02, 0.10, 0.0, 1.0))
     tissue_n = nb.noise(900, 6, 0.7, 0.4).outputs['Fac']
     # (reference: the sloped right wall reads as pale cut skin for most of its height, the floor dark maroon)
     # (reference, row 990: the lip keeps the skin's colour, the wall turns dark within a few px and the gap's core is
     # near-black maroon, graded ~(30-49, 0, 0); no pale band, no lit floor)
-    wcol = nb.ramp(wd, [(0.0, (0.50, 0.26, 0.16)), (0.15, (0.40, 0.15, 0.09)), (0.35, (0.18, 0.03, 0.02)),
-                        (1.0, (0.06, 0.004, 0.004))])
+    # (reference, c-crops: the lit top of the right wall is the bright rim, pale pink ~(225,167,147) graded, b/r 0.65
+    # against the skin's 0.5, then within ~2 px it is near-black maroon: cut dermis on top, blood below)
+    wcol = nb.ramp(wd, [(0.0, (0.60, 0.38, 0.31)), (0.45, (0.54, 0.31, 0.25)), (0.52, (0.13, 0.018, 0.012)),
+                        (1.0, (0.05, 0.002, 0.002))])
     wcol = nb.mix(wcol, nb.ramp(tissue_n, [(0.3, (0.75, 0.70, 0.70)), (0.7, (1.15, 1.1, 1.1))]), 1.0, 'MULTIPLY')
+    # blood pools and clots: the reference's gap is blotchy (patches from ~(60,27,26) to (30,0,0)), never an even tube
+    clot_n = nb.noise(float(os.environ.get('CLOT_SCALE', 260)), 3, 0.6, 0.6).outputs['Fac']
+    wcol = nb.mix(wcol, nb.ramp(clot_n, [(0.38, (0.50, 0.42, 0.45)), (0.62, (1.45, 1.35, 1.45))]),
+                  nb.maprange(wd, 0.45, 0.6, 0.0, 1.0), 'MULTIPLY')
     col = nb.mix(col, wcol, wc)
     L.new(col, b.inputs['Base Color'])
     # surface response
     sk_r = nb.math('MULTIPLY', rgh_t.outputs['Color'], float(os.environ.get('SKIN_ROUGH', 1.0)))
-    L.new(nb.math('ADD', nb.math('MULTIPLY', sk_r, nb.math('SUBTRACT', 1.0, wc)), nb.math('MULTIPLY', wc, 0.30)), b.inputs['Roughness'])
+    L.new(nb.math('ADD', nb.math('MULTIPLY', sk_r, nb.math('SUBTRACT', 1.0, wc)), nb.math('MULTIPLY', wc, 0.50)), b.inputs['Roughness'])
     # coat = the thin sebum film: a second, broader specular lobe that follows the skin relief (its normal is linked
     # below; left on the smooth geometric normal it reads as a glass varnish over the texture)
-    L.new(nb.maprange(wc, 0, 1, float(os.environ.get('SKIN_COAT', 0.20)), 0.20), b.inputs['Coat Weight'])
+    L.new(nb.maprange(wc, 0, 1, float(os.environ.get('SKIN_COAT', 0.08)), 0.02), b.inputs['Coat Weight'])
     L.new(nb.maprange(wc, 0, 1, float(os.environ.get('SKIN_COAT_R', 0.42)), 0.30), b.inputs['Coat Roughness'])
     L.new(nb.maprange(wc, 0, 1, 1.0, 0.15), b.inputs['Subsurface Weight'])
     b.inputs['Subsurface Radius'].default_value = (3.67, 1.37, 0.68)
@@ -207,8 +216,10 @@ def skin_material():
     b.inputs['Subsurface Scale'].default_value = float(os.environ.get('SSS_SCALE', 0.0002))
     b.subsurface_method = 'RANDOM_WALK_SKIN'
     b.inputs['Subsurface IOR'].default_value = 1.4
-    b.inputs['Specular IOR Level'].default_value = float(os.environ.get('SKIN_SPEC', 0.38))
-    b.inputs['Sheen Weight'].default_value = float(os.environ.get('SKIN_SHEEN', 0.05))
+    # deep in the cut the reference is pure maroon (g, b ~2): no white sheen down the floor
+    L.new(nb.maprange(wd, 0.4, 0.8, float(os.environ.get('SKIN_SPEC', 0.2)), float(os.environ.get('WOUND_SPEC', 0.05))),
+          b.inputs['Specular IOR Level'])
+    b.inputs['Sheen Weight'].default_value = float(os.environ.get('SKIN_SHEEN', 0.0))
     # relief: skin lines (cell edges), pores, fine grain, soft lumps, the odd raised bump, wet tissue inside the cut
     # relief at physical scale from skin_maps (skin lines, follicle pits and papules, orange peel, undulation), in
     # metres: height value x H_RANGE (centred), faded out inside the cut; plus sub-texel grain for the specular
@@ -223,8 +234,8 @@ def skin_material():
     sp = N.new('ShaderNodeBsdfPrincipled')
     L.new(nb.mix(col, (0.40, 0.27, 0.21, 1), 1.0, 'MULTIPLY'), sp.inputs['Base Color'])
     L.new(sk_r, sp.inputs['Roughness']); L.new(nrm, sp.inputs['Normal']); L.new(nrm, sp.inputs['Coat Normal'])
-    sp.inputs['Specular IOR Level'].default_value = float(os.environ.get('SKIN_SPEC', 0.38))
-    sp.inputs['Coat Weight'].default_value = float(os.environ.get('SKIN_COAT', 0.20))
+    sp.inputs['Specular IOR Level'].default_value = float(os.environ.get('SKIN_SPEC', 0.2))
+    sp.inputs['Coat Weight'].default_value = float(os.environ.get('SKIN_COAT', 0.08))
     sp.inputs['Coat Roughness'].default_value = float(os.environ.get('SKIN_COAT_R', 0.42))
     mx = N.new('ShaderNodeMixShader')
     L.new(nb.math('MULTIPLY', nb.math('MULTIPLY', pig_t.outputs['Color'], float(os.environ.get('SKIN_PIG', 2.2))),
@@ -261,7 +272,7 @@ mats = dict(
     skin=skin_material(),
     thread=principled('Nylon', (0.90, 0.92, 0.95, 1), 0.30, **{'Subsurface Weight': 0.3, 'Subsurface Scale': 0.0004,
                                                                  'Coat Weight': 0.25, 'Coat Roughness': 0.2}),
-    steel=principled('Steel', tuple(float(v) for v in os.environ.get('STEEL_COL', '0.45,0.75,0.88').split(',')) + (1,),
+    steel=principled('Steel', tuple(float(v) for v in os.environ.get('STEEL_COL', '0.45,0.75,1.0').split(',')) + (1,),
                      float(os.environ.get('STEEL_R', 0.28)), 1.0),   # graded: (104,115,153) vs ref (105,121,152)
     gold=principled('Brass', (1.0, 0.74, 0.34, 1), 0.24, 1.0),
     brass_dark=principled('BrassDark', (0.55, 0.36, 0.12, 1), 0.45, 1.0),
@@ -467,14 +478,15 @@ def add_sun(name, travel, energy, angle_deg, color):
     return ob
 
 
-KEY_E, FILL_E = float(os.environ.get('KEY_E', 9.5)), float(os.environ.get('FILL_E', 0.8))
+KEY_E, FILL_E = float(os.environ.get('KEY_E', 9.5)), float(os.environ.get('FILL_E', 0.45))
 add_sun('Key', rig.sun_travel_cut(cam), KEY_E, 1.0, (1.0, 0.94, 0.86))
-add_sun('Fill', rig.sun_travel(cam, rig.FILL_AZ, rig.FILL_EL), FILL_E, 35.0, (0.96, 0.97, 1.0))
+FILL_COL = tuple(float(v) for v in os.environ.get('FILL_COL', '0.78,0.90,1.20').split(','))
+add_sun('Fill', rig.sun_travel(cam, rig.FILL_AZ, rig.FILL_EL), FILL_E, 35.0, FILL_COL)
 
 # strip softbox seen only in reflections: the reference's bright band down the lit side (x ~230) is a mirror image of a
 # tall light (its skin there reflects the view ray toward rig.STRIP_DIR), not diffuse key light; diffuse key + ambient
 # alone explains the rest of the profile
-STRIP_E = float(os.environ.get('STRIP_E', 40.0))
+STRIP_E = float(os.environ.get('STRIP_E', 120.0))
 if STRIP_E > 0:
     sd = np.asarray(rig.STRIP_DIR, float); sd /= np.linalg.norm(sd)
     la = bpy.data.lights.new('Strip', 'AREA'); la.shape = 'RECTANGLE'
@@ -499,7 +511,7 @@ if os.environ.get('BORDER'):                       # x0,y0,x1,y1 in reference pi
     rd.border_min_y, rd.border_max_y = 1 - y1 / H_PX, 1 - y0 / H_PX
 rd.film_transparent = True
 rd.image_settings.color_mode = 'RGBA'
-scn.view_settings.view_transform = 'Standard'; scn.view_settings.exposure = float(os.environ.get('EXPOSURE', -0.4))
+scn.view_settings.view_transform = 'Standard'; scn.view_settings.exposure = float(os.environ.get('EXPOSURE', -1.6))
 rd.filepath = OUT
 print('BUILD', round(time.time() - T0, 1))
 bpy.context.view_layer.update()

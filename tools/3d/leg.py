@@ -27,9 +27,18 @@ class Leg:
         self.Z0, self.Z1 = 0.258, 0.353      # cut runs 9.5 cm
         self.W = wound_halfwidth             # half the gap width, middle of the cut
         self.D = depth                       # depth of the cut
-        self.EDGE = 0.00028                  # rounding of the cut edge (left wall: steep)
-        self.EDGE_R = 0.0007                 # right wall slopes a little, so its rim catches the light
+        # each side of the cut is a steep wall (EDGE / EDGE_R wide) topped by a quarter-round shoulder (SHOULDER_L / _R).
+        # A smoothstep wall alone leaves a corner only ~0.05 mm round, which the camera never sees lit. In the reference
+        # the right lip is brightest right at the gap and fades to plain skin over ~0.7 mm (a shoulder facing the key),
+        # and the left lip darkens over ~1-2 mm into the gap (a shoulder facing away from it).
+        self.EDGE = 0.0003                   # left wall width
+        self.EDGE_R = 0.00015                # right wall width
+        self.SHOULDER_L = 0.0015
+        self.SHOULDER_R = 0.0006
         self.LIP = 0.00022                   # lips rise a little (swelling + stitches pressing them)
+        self.LIP_L = 0.0                     # left lip ridge, relative to LIP (a left ridge lit a band the frame lacks)
+        self.LIP_R = 0.5                     # right lip ridge: broad, so its far slope doesn't darken a band
+        self.LIP_R_W = 0.0025
         self.n_st = n_stitches
         self.hole_off = 0.0029               # needle holes this far outside each edge
         self.R_REF = 0.055
@@ -142,12 +151,21 @@ class Leg:
         depth = self.D * np.sin(pi * t) ** 0.35
         # the cut: steep walls with a rounded edge, a slightly rounded floor
         edge = np.where(d > 0, self.EDGE_R, self.EDGE)
-        wall = 1.0 - smoothstep(w, w + edge, ad)
+        rs = np.minimum(np.where(d > 0, self.SHOULDER_R, self.SHOULDER_L), 0.5 * depth)
+        x = ad - w                                            # outward from the wall's foot
+        wall = 1.0 - smoothstep(0.0, edge, x)                 # 1 on the floor, 0 once the wall reaches the shoulder
         floor = 1.0 - 0.25 * (ad / np.maximum(w, 1e-6)) ** 2
-        cut = -depth * wall * np.clip(floor, 0.6, 1.0)
+        xs = np.clip(x - edge, 0.0, rs)
+        shoulder = -rs + np.sqrt(np.maximum(rs ** 2 - (rs - xs) ** 2, 0.0))   # -rs (vertical) .. 0 (flat skin)
+        # (the floor term must not depend on rs: each side has its own rs, and a step at d=0 tilts the normal there,
+        # which the camera, key light and scissors are all solved from)
+        cut = np.where(x < edge, -depth * np.clip(floor, 0.6, 1.0) * wall - rs * (1.0 - wall), shoulder)
         cut = np.where(inz, cut, 0.0)
         # lips: a soft ridge on both sides, higher where a stitch presses them together
-        ridge = np.exp(-((ad - w - np.where(d > 0, self.EDGE_R, 0.0) - 0.0007) / 0.0011) ** 2)
+        ridge = np.where(d > 0,
+                         self.LIP_R * np.exp(-((ad - w - self.EDGE_R - self.SHOULDER_R) / self.LIP_R_W) ** 2),
+                         self.LIP_L * np.exp(-((ad - w - 0.0007) / 0.0011) ** 2))
+        ridge = ridge * (1.0 - wall)                          # the lips sit outside the wall, never on the floor
         lip_amp = self.LIP * np.sin(pi * t) ** 0.3
         if self.zs is not None:
             near = np.zeros_like(z)

@@ -1,15 +1,18 @@
 """Finish a stitches render: colour grade fitted to the reference, studio-blue backdrop, light vignette.
 
 Run: python3 tools/3d/post.py <render.png (RGBA, transparent film)> <out.jpg> [vignette 0..1]
-The grade is a per-channel gain/offset in linear light, fitted on matched skin regions (lit, mid, shadow) of our
-render against the reference frame; the backdrop is the reference's diagonal blue gradient.
+The grade is a per-channel gain and power in linear light (out = gain * x ** power, so black stays black), fitted on
+matched skin cells, the steel and the cut's core of our render against the reference frame; the backdrop is the
+reference's diagonal blue gradient.
 """
 import sys
 import numpy as np
 from PIL import Image
 
-GRADE = {  # linear-light gain, offset per channel (fitted: tools/3d/fit_grade.py)
-    'r': (0.6712, 0.067), 'g': (0.7305, 0.0315), 'b': (0.9674, -0.0025),  # fitted on the EXPOSURE=-0.4 render
+GRADE = {  # linear-light (gain, offset, power) per channel, fitted on skin cells only of the scene_v2 defaults render
+    # (fitting the steel too pushed blue's power to 0.92 against green's 0.68, so dim skin turned yellow: g/b 1.48 where
+    # the reference holds ~1.31; the steel's blue comes from STEEL_COL instead)
+    'r': (1.1124, 0.0, 0.7074), 'g': (0.8851, 0.0, 0.6784), 'b': (0.9494, 0.0, 0.7399),
 }
 BG_A, BG_B = (138, 197, 241), (162, 219, 255)
 
@@ -20,8 +23,8 @@ def finish(src, dst, vig=0.22, grade=GRADE):
     rgb, a = im[..., :3], im[..., 3:]
     lin = rgb ** 2.2
     for c, k in enumerate('rgb'):
-        g, o = grade[k]
-        lin[..., c] = np.clip(lin[..., c] * g + o * a[..., 0], 0, None)
+        g, o, p = (tuple(grade[k]) + (1.0,))[:3]       # gain, offset, power (power grades keep black black)
+        lin[..., c] = np.clip(g * np.clip(lin[..., c], 0, None) ** p + o * a[..., 0], 0, None)
     rgb = lin ** (1 / 2.2)
     y, x = np.mgrid[0:h, 0:w]
     t = np.clip(((x / w) + (y / h)) / 2, 0, 1)[..., None]

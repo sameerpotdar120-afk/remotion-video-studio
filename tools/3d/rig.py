@@ -269,8 +269,17 @@ class ScissorPose:
 
 
 # ---------------------------------------------------------------- one call: leg + camera fitted to the reference
-LEG_RSCALE, CAM_AZIM_DEG, WOUND_HALFWIDTH = 0.94, -16.5, float(__import__('os').environ.get('WOUND_W', 0.0013))
-# (gap half-width: 1.9 mm read ~45 px wide at row 990 where the reference's wall + core is ~31 px)
+LEG_RSCALE, CAM_AZIM_DEG, WOUND_HALFWIDTH = 0.94, -16.5, 0.0019
+# visible gap half-width, applied AFTER the camera and cut line are solved with WOUND_HALFWIDTH (the solve back-projects
+# the reference's gap centre, so changing the width there moves the camera and every fitted stitch): 1.9 mm read
+# ~45 px wide at row 990 where the reference's wall + dark core is ~31 px
+WOUND_W_VIS = float(__import__('os').environ.get('WOUND_W', 0.0014))
+# calf shape right of the cut (leg.rshape), fitted to the reference's shading there (key n.l x 0.302 + 0.060 ambient,
+# the model that fits the lit side): the skin stays evenly lit out to x ~800, then turns over at a sharper edge
+REF_RSHAPE = (np.array([0.24, 0.30, 0.36]), np.array([0.40, 0.58, 0.76, 0.94, 1.12, 1.30]),
+              np.array([[-0.30, 0.17, 0.96, 0.08, 0.00, 0.00],
+                        [0.39, 1.21, 0.62, 0.03, 0.01, 0.07],
+                        [0.09, 0.08, -0.06, 0.00, 0.02, 0.05]]) * 1e-3, 0.13)
 # outline correction (leg.sil_tab): radius offsets (m) on the sides forming the picture's left / right edges, fitted
 # to where the reference's skin meets the blue background every 75 px from y 500 to 1850 (within ~2 px): the leg sat
 # ~55 px too far left and lacked the calf's bulge on the right
@@ -307,8 +316,12 @@ def setup(Leg, plan, **leg_kw):
     if REF_STITCHES:
         leg.stitch_table = REF_STITCHES
     leg.sil_tab = REF_SIL_TAB
+    leg.rshape = REF_RSHAPE
     plan(leg); leg.build()
     az = math.radians(CAM_AZIM_DEG)
     for _ in range(2):
         cam = solve_camera(leg, az); fit_centre(leg, cam); leg.build()
-    return leg, solve_camera(leg, az)
+    cam = solve_camera(leg, az)
+    if WOUND_W_VIS and abs(WOUND_W_VIS - leg.W) > 1e-9:
+        leg.W = WOUND_W_VIS; leg.build()
+    return leg, cam
