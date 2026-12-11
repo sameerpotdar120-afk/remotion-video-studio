@@ -31,7 +31,7 @@ import rig  # noqa: E402
 import suture  # noqa: E402
 from leg import Leg  # noqa: E402
 
-CACHE = os.path.join(HERE, '..', '..', 'out', '3d_cache')
+CACHE = os.environ.get('SKIN_MAPS', os.path.join(HERE, '..', '..', 'out', '3d_cache'))
 NU, NV = 96, 128                       # UV texels (~2 mm each)
 SIG_C, SIG_L = 20.0, 50.0              # image-space smoothing (px) for colour and for lightness
 STEP = 4                               # sample every STEP px

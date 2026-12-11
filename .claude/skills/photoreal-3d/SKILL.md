@@ -1,0 +1,81 @@
+---
+name: photoreal-3d
+description: Build photoreal 3D shots in Blender (Cycles, headless, CPU) from code and match them to a reference frame until they are indistinguishable, or better. Covers the work loop (crop test, measure, look at 2-4x, fix one cause, full render, compare side by side), the measuring tools, procedural skin at physical scale, a solved camera and lights, thread physics, grading, and a log of mistakes so they are not made twice. Use for "make this 3D shot look real", "match this reference frame", "photoreal render", "medical/body 3D explainer", "fix the skin/steel/light", or any Blender-from-code work in this repo.
+---
+
+# Photoreal 3D: match a reference, then beat it
+
+Built on the 5.6 s frame of a stitches explainer (calf, sutured cut, white thread, scissors), rebuilt from code in
+Blender 5.3.1 on a 4-core CPU with no GPU. The code is `tools/3d/`; the run notes and knobs are
+`docs/refs/3d_pipeline_test.md`. Renders, reference frames and comparisons stay out of git (public repo).
+
+## The loop
+
+Never tune blind and never trust one number. Each round:
+
+1. **Look first, at 2x and 4x**, reference and ours side by side, in 3-4 regions (lit side, shaded side, next to the
+   main subject, the far edge). Write down what the reference is made of (dashes? bumps? patches? folds?), with sizes
+   in pixels and millimetres. A whole-frame view hides character: our skin matched in colour while reading as stucco.
+2. **Measure** the same crop: `python3 tools/3d/measure.py ref.png ours.jpg x0,y0,x1,y1` (lightness, fine and mid
+   texture per 50-px column). Fit tools for specific things: `fit_skin_tone.py` (tone and speck maps), `fit_grade.py`.
+3. **Find the one cause**, not a symptom. Ask what produces the difference (relief or colour? light or albedo? one
+   map doing two jobs?). Fix that, with a comment in the code saying what the reference showed.
+4. **Crop test**: `BORDER=x0,y0,x1,y1` renders only that box (~2.5 min against ~6-7.5 min for 1080x1920 at 64 spp).
+5. **Full render in the background** (`run_in_background`: a full frame can pass the 10-min foreground limit), grade
+   with `post.py`, refit the per-frame maps if the base changed, and compare side by side again.
+6. **Log the lesson** below if it cost a round. Commit the code (never the renders).
+
+Done means: at phone size nobody can pick which is ours, and at 2x every region has the same ingredients at the same
+size and strength. "Better" means beyond that: higher resolution, cleaner physics, no compression mush.
+
+## Generalisable vs fitted
+
+Keep them apart and say which is which when reporting quality.
+- **Carries to any shot:** the skin shader and maps (`skin_maps.py`, physical scale), cut geometry (`leg.py`), thread
+  simulation (`rope.py`, `suture.py`), steel, the light rig, grading method.
+- **Fitted to one frame:** camera solve, leg outline tables, the loop table (`rig.py REF_STITCHES`), the tone and
+  speck maps. They will not transfer to a new angle; refit or drop them.
+
+## Mistakes log (do not repeat)
+
+Skin
+- **Detail at a distance is colour, not relief.** The reference's skin is nearly flat; its detail is stubble dashes,
+  mottling stretched round the leg, pale flakes, pigment dots. 1-3 mm bumps under a grazing key read as orange peel,
+  and sharpening doubles it. Keep coarse relief small (`SM_BUMPS` ~0.2-0.3).
+- **One map, one job.** The speck-density map was also flattening all fine albedo, so the "clean" side lost its
+  mottling and no amount of extra mottling showed. It now thins only the pigment layer (`SPECK_ALB=0`).
+- **Dark specks on the shaded side can be relief shadows**, not pigment. Check by lowering relief before thinning
+  pigment.
+- **Even noise reads as a material** (brushed wood, sandpaper). Real skin texture comes in patches: gate every
+  texture layer with a 5-20 mm mask.
+- **Stubble**: dashes 0.3-0.6 mm, even width with soft ends (a root taper reads as arrowheads), mixed angles,
+  brown not black, in a non-scattering pigment layer so subsurface light does not blur them.
+- Read texture relative to brightness: matching in absolute terms on the dark side but not the lit side means our
+  texture comes from relief and theirs from colour.
+
+Geometry and camera
+- **Never let a per-side parameter cross the centre line.** A step at the cut's centre tilted the normal the camera,
+  key light and scissors are solved from (NaN scissors). Per-side terms must be masked to their side.
+- New relief near a solved feature must be zero where the solve samples (folds start outside the wall).
+
+Wound
+- Keep the lit wall pale pink (cut dermis) down to the shadow line, then near-black maroon; a colour ramp that
+  darkens the visible wall makes a dark band on the rim. Kill the specular and coat deep in the gap.
+
+Light and grade
+- **Fit the grade on skin only.** Fitting the steel with it turned dim skin yellow; give the steel its own colour.
+- A gain/offset grade lifts blacks; use a power grade (gain * x^power).
+- If the light or exposure changes, refit the grade and the tone map.
+
+Thread
+- Fit loops to the reference strokes' **centrelines** (medial axis), not a stroke-mask distance: straight lines
+  score zero against a mask and the S shape is lost.
+- Hard contact from the second rope point makes sharp kinks at the holes; ease contact in over a few points.
+- A bend penalty in the fit trades a little position error for smooth loops; worth it.
+
+Compute
+- In multiprocessing fits set `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1`: without it load hit 17
+  on 4 cores and nothing finished.
+- Build alternative caches with `SKIN_MAPS=out/3d_cache_vN` instead of overwriting the working one.
+- Cycles 64 spp + denoise at 1080x1920 is ~6-7.5 min here: a 30 s, 30 fps shot is ~90 h per pass. For motion plan
+  baked textures + a fast renderer (see `docs/refs/3d_pipeline_test.md`) or a GPU.

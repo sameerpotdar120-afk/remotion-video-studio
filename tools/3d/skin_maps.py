@@ -38,6 +38,12 @@ TH0, U_SPAN = -3.55, 0.186          # th from TH0, arc length span (m): covers t
 V0, V_SPAN = 0.19, 0.25             # z range
 ALB_SCALE = 1.3                     # albedo multiplier stored as value / ALB_SCALE
 H_RANGE = 0.00060                   # height stored over [-H_RANGE/2, +H_RANGE/2]
+# Lesson from the 5.6 s frame (Dec 11): at this distance the reference's skin is nearly FLAT; its detail is colour
+# (stubble dashes, mottling stretched round the leg), not relief. 1-3 mm bumps under a grazing key read as orange peel
+# or stucco, and sharpening makes it worse. BUMPS scales the coarse relief (orange peel, domes, papules).
+BUMPS = float(os.environ.get('SM_BUMPS', 0.3))
+STUBBLE = float(os.environ.get('SM_STUBBLE', 0.5))   # share of follicles with a stubble dash lying on the skin
+STREAK = float(os.environ.get('SM_STREAK', 1.0))     # strength of the mottling stretched round the leg
 
 
 def band_noise(shape, lo_m, hi_m, rng, aniso=1.0):
@@ -110,16 +116,16 @@ def build(out_dir, seed=11, verbose=True):
     # texture comes in patches: a 1-3 cm mask leaves ~40 % of the leg smooth, the rest bumpy (as on the reference)
     zone = np.clip(0.75 + 0.55 * band_noise(shape, 0.010, 0.030, rng), 0.12, 1.4).astype(np.float32)
     op = band_noise(shape, 0.0005, 0.0015, rng)
-    H += zone * 0.000010 * (np.logaddexp(0, 2.2 * op) / 2.2 - 0.35)
-    H += 0.000018 * band_noise(shape, 0.0012, 0.003, rng)
+    H += BUMPS * zone * 0.000010 * (np.logaddexp(0, 2.2 * op) / 2.2 - 0.35)
+    H += BUMPS * 0.000018 * band_noise(shape, 0.0012, 0.003, rng)
     # sparse soft domes 0.6-1.4 mm across, ~one per 6 mm^2, placed freely (not on the follicle grid): the raised,
     # lit bumps the reference shows on otherwise smooth skin
     dom = jittered(0.0025, rng, 0.48)
     dom_r = rng.lognormal(np.log(0.00042), 0.28, len(dom)); dom_h = rng.uniform(0.000025, 0.000055, len(dom))
     dd, di = cKDTree(dom).query(Q, k=1, workers=-1)
     dd = dd.reshape(shape).astype(np.float32); di = di.reshape(shape)
-    H += zone * dom_h[di].astype(np.float32) * np.exp(-(dd / dom_r[di].astype(np.float32)) ** 2 * 1.6)
-    H += 0.000025 * band_noise(shape, 0.003, 0.010, rng, aniso=0.7)
+    H += BUMPS * zone * dom_h[di].astype(np.float32) * np.exp(-(dd / dom_r[di].astype(np.float32)) ** 2 * 1.6)
+    H += 0.4 * 0.000025 * band_noise(shape, 0.003, 0.010, rng, aniso=0.7)
     log('unevenness')
 
     # ---- follicles: pits, papules, stubble specks
@@ -128,14 +134,17 @@ def build(out_dir, seed=11, verbose=True):
     papule = rng.random(nf) < 0.15
     ring = rng.random(nf) < 0.045                       # ~2 / cm^2: a raised ring round an open pore, ~1 mm across
     pap_r = np.where(ring, rng.uniform(0.00040, 0.00058, nf), rng.uniform(0.00020, 0.00040, nf))
-    pap_h = np.where(ring, rng.uniform(0.000080, 0.000140, nf), rng.uniform(0.000020, 0.000045, nf)) * (papule | ring)
-    hair = rng.random(nf) < 0.45                        # a visible shaft / stubble end
+    pap_h = np.where(ring, rng.uniform(0.000080, 0.000140, nf), rng.uniform(0.000020, 0.000045, nf)) * (papule | ring) * BUMPS
+    hair = rng.random(nf) < max(0.45, STUBBLE)          # a visible shaft / stubble end
     shaft_r = rng.uniform(0.000070, 0.000130, nf)
     # stubble: a short dark shaft lying along the skin in the hair stream (down the leg, leaning a little sideways)
-    lean = rng.normal(0.30, 0.30, nf)
+    # reference at 4x: dashes 3-6 px (0.3-0.6 mm) long, 1-2 px wide, dark brown, at mixed angles (down the leg on
+    # average, many leaning well sideways), 15-25 px apart; the rest are dots
+    lean = rng.normal(0.45, 0.75, nf)
     sdir = np.c_[np.sin(lean), -np.cos(lean)]
-    s_len = rng.lognormal(np.log(0.00030), 0.35, nf) * (rng.random(nf) < 0.15)   # mostly dots: the leg is shaved
-    shaft_dark = rng.uniform(0.30, 0.65, nf) * hair
+    dash = rng.random(nf) < STUBBLE / max(0.45, STUBBLE)
+    s_len = rng.lognormal(np.log(0.00034), 0.30, nf) * dash
+    shaft_dark = np.where(dash, rng.uniform(0.35, 0.75, nf), rng.uniform(0.25, 0.55, nf)) * hair
     dist, idx = cKDTree(fol).query(Q, k=1, workers=-1)
     dist = dist.reshape(shape).astype(np.float32); idx = idx.reshape(shape)
     r_p = pap_r[idx].astype(np.float32)
@@ -149,9 +158,10 @@ def build(out_dir, seed=11, verbose=True):
     along = vec[..., 0] * sd[..., 0] + vec[..., 1] * sd[..., 1]
     perp = np.abs(vec[..., 0] * sd[..., 1] - vec[..., 1] * sd[..., 0])
     sl = s_len[idx].astype(np.float32)
-    streak = (np.exp(-(perp / 0.000032) ** 2) * np.clip(along / 0.00004, 0, 1)
+    # even width, soft round ends (a root taper read as arrowheads at 3x)
+    streak = (np.exp(-(perp / 0.000048) ** 2) * np.clip(along / 0.00006 + 0.5, 0, 1)
               * np.clip((sl - along) / 0.00008, 0, 1)) * hair[idx] * (sl > 0)
-    core = np.maximum(core, 0.75 * streak * shaft_dark[idx].astype(np.float32))
+    core = np.maximum(core, 0.85 * streak * shaft_dark[idx].astype(np.float32))
     # shaft dots and pigment spots sit in the epidermis, ABOVE the scattering dermis: they go to a separate map
     # (skin_pig) that scene_v2 lays on as a non-scattering layer, so subsurface light does not blur them away
     # pigmented follicle spots: soft, irregular brown blobs 0.2-0.5 mm round about half the follicles (what reads as
@@ -192,6 +202,23 @@ def build(out_dir, seed=11, verbose=True):
     ALB *= (1.0 - 0.065 * mel[..., None] * np.array([1.0, 1.15, 1.35], np.float32))
     ALB *= (1.0 - 0.050 * np.clip(hem, -1.5, 2.5)[..., None] * np.array([-0.15, 1.0, 0.85], np.float32))
     ALB *= (1.0 + 0.020 * mot[..., None])
+    # mottling stretched round the leg (~3:1, 1.5-5 mm long): the soft pale/dark streaks of the reference's left side
+    # and the faint sideways grain right of the cut; mostly colour, a trace of relief so a raking light catches it
+    # in patches, not an even grain (an even field read as brushed wood): a 5-20 mm mask, mean ~1
+    strk = band_noise(shape, 0.0008, 0.003, rng, aniso=3.0)
+    spatch = np.clip(0.45 + 0.85 * band_noise(shape, 0.005, 0.020, rng), 0.0, 2.2)
+    strk = strk * spatch
+    ALB *= (1.0 + STREAK * 0.07 * strk[..., None] * np.array([1.0, 1.04, 1.08], np.float32))
+    # pale pink patches 4-12 mm (the reference's left side): broad, soft, lighter and a touch pinker
+    pp = np.clip(band_noise(shape, 0.004, 0.012, rng, aniso=1.6) - 0.4, 0, None)
+    ALB *= (1.0 + STREAK * 0.05 * pp[..., None] * np.array([1.0, 0.97, 0.97], np.float32))
+    H += STREAK * 0.000004 * strk
+    # pale dry flakes (reference, left of the cut at 3x): irregular pale bits 0.3-1 mm stretched sideways, in patches
+    flk = band_noise(shape, 0.00025, 0.0009, rng, aniso=2.5)
+    fzone = np.clip(0.6 + 0.6 * band_noise(shape, 0.008, 0.025, rng), 0, 1.3)
+    flake = np.clip(flk - 1.1, 0, 1.2) * fzone
+    ALB *= (1.0 + STREAK * 0.16 * flake[..., None] * np.array([1.0, 1.05, 1.10], np.float32))
+    H += STREAK * 0.000008 * flake
     # freckles / small naevi
     nfr = int(U_SPAN * V_SPAN * 1e4 * 0.35)
     fr = np.c_[rng.uniform(0, U_SPAN, nfr), rng.uniform(0, V_SPAN, nfr)]

@@ -186,7 +186,10 @@ def skin_material():
         spk_t = skin_map(N, L, 'skin_speck.png', 'Linear')
         speck = nb.math('MULTIPLY', spk_t.outputs['Color'], 255.0 / 128.0)
         print('SKIN_SPECK on')
-    col = nb.mix(col, nb.mix((1.0, 1.0, 1.0, 1.0), albv.outputs['Vector'], speck), 1.0, 'MULTIPLY')
+    # (the speck map thins ONLY the pigment layer below: applied to the albedo detail too it also flattened the
+    # mottling and flakes, which the reference's 'clean' left side has plenty of)
+    alb_k = speck if os.environ.get('SPECK_ALB', '0') == '1' else 1.0
+    col = nb.mix(col, nb.mix((1.0, 1.0, 1.0, 1.0), albv.outputs['Vector'], alb_k), 1.0, 'MULTIPLY')
     # broad skin tone fitted to the reference frame (tools/3d/fit_skin_tone.py): blood under the skin, sallow and pale
     # patches at a few mm and up, stored as a multiplier (byte / 128); skipped if not fitted or SKIN_ERY=0
     if os.environ.get('SKIN_ERY', '1') != '0' and os.path.exists(os.path.join(SKIN_DIR, 'skin_ery.png')):
