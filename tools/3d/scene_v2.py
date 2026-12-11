@@ -179,7 +179,22 @@ def skin_material():
     # mottling, follicle specks and stubble, freckles, furrow cavities, dry scale: skin_maps (physical scale)
     albv = N.new('ShaderNodeVectorMath'); albv.operation = 'SCALE'; L.new(alb_t.outputs['Color'], albv.inputs[0])
     albv.inputs['Scale'].default_value = SKIN_META['ALB_SCALE']
-    col = nb.mix(col, albv.outputs['Vector'], 1.0, 'MULTIPLY')
+    # speck density fitted to the reference (fit_skin_tone.py, skin_speck.png, byte / 128): where the reference's skin
+    # is clean the fine albedo detail and the pigment specks thin out, where it is stubbly they stay (pigment up to 1.9x)
+    speck = 1.0
+    if os.environ.get('SKIN_SPECK', '1') != '0' and os.path.exists(os.path.join(SKIN_DIR, 'skin_speck.png')):
+        spk_t = skin_map(N, L, 'skin_speck.png', 'Linear')
+        speck = nb.math('MULTIPLY', spk_t.outputs['Color'], 255.0 / 128.0)
+        print('SKIN_SPECK on')
+    col = nb.mix(col, nb.mix((1.0, 1.0, 1.0, 1.0), albv.outputs['Vector'], speck), 1.0, 'MULTIPLY')
+    # broad skin tone fitted to the reference frame (tools/3d/fit_skin_tone.py): blood under the skin, sallow and pale
+    # patches at a few mm and up, stored as a multiplier (byte / 128); skipped if not fitted or SKIN_ERY=0
+    if os.environ.get('SKIN_ERY', '1') != '0' and os.path.exists(os.path.join(SKIN_DIR, 'skin_ery.png')):
+        ery_t = skin_map(N, L, 'skin_ery.png')
+        eryv = N.new('ShaderNodeVectorMath'); eryv.operation = 'SCALE'; L.new(ery_t.outputs['Color'], eryv.inputs[0])
+        eryv.inputs['Scale'].default_value = 255.0 / 128.0
+        col = nb.mix(col, eryv.outputs['Vector'], 1.0, 'MULTIPLY')
+        print('SKIN_ERY on')
     # wound rim inflammation
     red = nb.attr('redness')
     col = nb.mix(col, nb.mix(col, (1.0, 0.70, 0.66, 1), 1.0, 'MULTIPLY'), nb.math('MULTIPLY', red, 0.25))
@@ -238,7 +253,8 @@ def skin_material():
     sp.inputs['Coat Weight'].default_value = float(os.environ.get('SKIN_COAT', 0.08))
     sp.inputs['Coat Roughness'].default_value = float(os.environ.get('SKIN_COAT_R', 0.42))
     mx = N.new('ShaderNodeMixShader')
-    L.new(nb.math('MULTIPLY', nb.math('MULTIPLY', pig_t.outputs['Color'], float(os.environ.get('SKIN_PIG', 2.2))),
+    L.new(nb.math('MULTIPLY', nb.math('MULTIPLY', nb.math('MULTIPLY', pig_t.outputs['Color'], speck),
+                                      float(os.environ.get('SKIN_PIG', 2.2))),
                   nb.math('SUBTRACT', 1.0, wc)), mx.inputs['Fac'])
     L.new(b.outputs['BSDF'], mx.inputs[1]); L.new(sp.outputs['BSDF'], mx.inputs[2])
     L.new(mx.outputs['Shader'], N['Material Output'].inputs['Surface'])
@@ -408,7 +424,7 @@ J = ray_point(732, 1457, dJ)
 tail_target = ray_point(1420, 1466, dJ + 0.002)
 Ts = time.time()
 # thread radius: the reference's strokes are ~6 px wide where ours were 11 at 0.52 mm
-THREAD_R = float(os.environ.get('THREAD_R', 0.00029))
+THREAD_R = float(os.environ.get('THREAD_R', 0.00036))   # p18: 0.29 mm read 6.0 px against the reference's 8.2
 sim = suture.simulate(leg, tail_target, tail_via=[J], capsules=capsules, loop_model='elastica', slack=1.5, thread_r=THREAD_R,
                       exit_deg=20.0, entry_deg=40.0)
 print('SIM', round(time.time() - Ts, 1), 's  stretch %', np.round(sim['stretch'] * 100, 2))
@@ -502,6 +518,8 @@ rd = scn.render
 rd.engine = 'CYCLES'; scn.cycles.device = 'CPU'
 scn.cycles.samples = SAMPLES; scn.cycles.use_adaptive_sampling = True; scn.cycles.adaptive_threshold = 0.012
 scn.cycles.use_denoising = True
+# pixel filter: Cycles' default 1.5 px Blackman-Harris plus the denoiser left edges ~30% softer than the reference's
+scn.cycles.filter_width = float(os.environ.get('FILTER_W', 1.5))
 scn.cycles.max_bounces = 10; scn.cycles.caustics_reflective = False; scn.cycles.caustics_refractive = False
 rd.resolution_x, rd.resolution_y, rd.resolution_percentage = W_PX, H_PX, RES
 if os.environ.get('BORDER'):                       # x0,y0,x1,y1 in reference pixels (1080x1920, y down): crop render

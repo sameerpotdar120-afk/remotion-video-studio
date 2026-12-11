@@ -1,0 +1,155 @@
+"""Fit a broad skin-tone map (erythema, sallow and pale patches) to a reference frame, in the skin's UV space.
+
+Run (system python3, needs PIL):
+    python3 tools/3d/fit_skin_tone.py <reference.png> <our_graded.jpg> [--update] [--only=tone|speck]
+(count specks on a full-resolution render: upscaled half-res blurs them away)
+
+It compares smoothed colour, pixel by pixel on clean skin only (no thread, steel, cut or cast shadows, in either
+image), turns the ratio into an albedo multiplier per channel (through post.GRADE's power, so the graded result moves
+by the measured ratio), projects every pixel onto the leg through the scene's camera, and writes the multiplier as a
+low-resolution UV texture, out/3d_cache/skin_ery.png (value/128 = multiplier). scene_v2 multiplies the skin's base
+colour by it. It also writes skin_speck.png: the ratio of dark-speck density (reference / ours) per ~1 cm, which
+scene_v2 uses to thin the pigment layer and the fine albedo detail where the reference's skin is clean. With --update the new correction multiplies the existing map (one more round after a render with it).
+
+What it can and can't do: it moves colour at the scale of a few mm and up (blood under the skin, sallow and pale
+patches, the redder rims). Lightness is limited to +-15% and smoothed wider, so it nudges shading without painting
+the reference's light onto the skin. Fine detail (pores, specks, hairs) stays procedural (skin_maps.py).
+"""
+from __future__ import annotations
+
+import os
+import sys
+
+import numpy as np
+from PIL import Image
+from scipy import ndimage as ndi
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import post  # noqa: E402
+import rig  # noqa: E402
+import suture  # noqa: E402
+from leg import Leg  # noqa: E402
+
+CACHE = os.path.join(HERE, '..', '..', 'out', '3d_cache')
+NU, NV = 96, 128                       # UV texels (~2 mm each)
+SIG_C, SIG_L = 20.0, 50.0              # image-space smoothing (px) for colour and for lightness
+STEP = 4                               # sample every STEP px
+
+
+def lin(a):
+    return (np.clip(a, 0, 255) / 255.0) ** 2.2
+
+
+def masked_blur(img, m, sig):
+    w = ndi.gaussian_filter(m.astype(float), sig)
+    out = np.stack([ndi.gaussian_filter(img[..., c] * m, sig) for c in range(img.shape[-1])], -1)
+    return out / np.maximum(w, 1e-6)[..., None], w
+
+
+def clean_skin(a):
+    """Skin pixels that are not thread, steel, the cut, or a cast shadow (a pixel well below its local median)."""
+    skin = (a[..., 0] - a[..., 2] > 15) & (a.mean(2) > 40)
+    L = a.mean(2)
+    med = ndi.median_filter(L, size=31)
+    shadow = L < 0.85 * med
+    cut = ndi.binary_dilation(a[..., 1] < 45, iterations=25)
+    return skin & ~shadow & ~cut
+
+
+def speck_density(a, m, cell=100):
+    """Dark specks (2-40 px blobs 12% below the local median) per 1e4 clean-skin px, on a cell grid, upsampled."""
+    L = a.mean(2)
+    sp = (L < 0.88 * ndi.median_filter(L, size=15)) & m
+    lab, n = ndi.label(sp)
+    sizes = ndi.sum(sp, lab, range(1, n + 1))
+    ok = np.r_[False, (sizes >= 2) & (sizes <= 40)]
+    com = np.array(ndi.center_of_mass(sp, lab, range(1, n + 1))) if n else np.zeros((0, 2))
+    cy, cx = com[:, 0], com[:, 1]
+    H, W = L.shape
+    gh, gw = H // cell + 1, W // cell + 1
+    cnt = np.zeros((gh, gw)); area = np.zeros((gh, gw))
+    for k in np.nonzero(ok)[0]:
+        cnt[int(cy[k - 1]) // cell, int(cx[k - 1]) // cell] += 1
+    np.add.at(area, (np.arange(H)[:, None] // cell * np.ones((1, W), int), np.arange(W)[None, :] // cell), m)
+    dens = cnt / np.maximum(area, 1) * 1e4
+    return np.kron(dens, np.ones((cell, cell)))[:H, :W], np.kron(area, np.ones((cell, cell)))[:H, :W]
+
+
+def splat(leg, cam, meta, xs, ys, vals, eps=0.5):
+    P = cam.skin_point(leg, xs.astype(float), ys.astype(float))
+    good = ~np.isnan(P).any(1)
+    P, vv = P[good], vals[good]
+    ax, ay = leg.axis(P[:, 2])
+    th = np.arctan2(P[:, 1] - ay, P[:, 0] - ax)
+    th = meta['TH0'] + np.mod(th - meta['TH0'], 2 * np.pi)
+    u = (th - meta['TH0']) * leg.radius(th, P[:, 2]) / meta['U_SPAN']
+    v = (P[:, 2] - meta['V0']) / meta['V_SPAN']
+    iu = np.clip((u * NU).astype(int), 0, NU - 1); iv = np.clip((v * NV).astype(int), 0, NV - 1)
+    acc = np.zeros((NV, NU, vv.shape[1])); cnt = np.zeros((NV, NU))
+    np.add.at(acc, (iv, iu), vv); np.add.at(cnt, (iv, iu), 1.0)
+    sm = np.stack([ndi.gaussian_filter(acc[..., c], 1.5) for c in range(vv.shape[1])], -1)
+    cw = ndi.gaussian_filter(cnt, 1.5)
+    return (sm + eps) / (cw + eps)[..., None], cnt, cw
+
+
+def save_map(M, name, update):
+    out = os.path.join(CACHE, name)
+    if update and os.path.exists(out):
+        old = np.asarray(Image.open(out).convert('RGB')).astype(float)[::-1] / 128.0
+        M = old * M
+    M = np.clip(M, 0.1, 1.95)
+    if M.shape[-1] == 1:
+        M = np.repeat(M, 3, -1)
+    Image.fromarray((M[::-1] * 128 + 0.5).astype(np.uint8)).save(out)       # texture v runs bottom-up
+    print('wrote', out)
+    return M
+
+
+def main():
+    ref_p, our_p = sys.argv[1], sys.argv[2]
+    update = '--update' in sys.argv
+    only = next((v.split('=', 1)[1] for v in sys.argv if v.startswith('--only=')), '')   # 'tone' or 'speck'
+    R = np.asarray(Image.open(ref_p).convert('RGB')).astype(float)
+    H, W = R.shape[:2]
+    O = np.asarray(Image.open(our_p).convert('RGB').resize((W, H), Image.LANCZOS)).astype(float)
+    m = clean_skin(R) & clean_skin(O)
+    m[:300] = False                                   # knee and shorts: not matched yet, keep them out of the fit
+    m = ndi.binary_erosion(m, iterations=2)
+    Rl, Ol = lin(R), lin(O)
+    rb, w = masked_blur(Rl, m, SIG_C); ob, _ = masked_blur(Ol, m, SIG_C)
+    p = np.array([(tuple(post.GRADE[k]) + (1.0,))[2] for k in 'rgb'])
+    k = np.clip(rb / np.maximum(ob, 1e-5), 0.3, 3.0) ** (1.0 / p)            # albedo multiplier per channel
+    lum = k @ np.array([0.30, 0.59, 0.11])
+    chroma = k / lum[..., None]
+    lumb, _ = masked_blur(lum[..., None], m & (w > 0.3), SIG_L)
+    k = chroma * np.clip(lumb, 0.85, 1.15)
+    ok = m & (w > 0.3)
+    ys, xs = np.nonzero(ok[::STEP, ::STEP]); ys *= STEP; xs *= STEP
+    print('samples', len(xs))
+
+    leg, cam = rig.setup(Leg, suture.plan)
+    meta = __import__('json').load(open(os.path.join(CACHE, 'skin_meta.json')))
+    M, cnt, cw = splat(leg, cam, meta, xs, ys, k[ys, xs])
+    print('texels measured', int((cnt > 0).sum()), 'of', NU * NV,
+          '| multiplier r %.2f-%.2f g %.2f-%.2f b %.2f-%.2f' % tuple(
+              v for c in range(3) for v in np.percentile(M[..., c][cw > 0.5], [5, 95])))
+    if only != 'speck':
+        save_map(M, 'skin_ery.png', update)
+    if only == 'tone':
+        return
+    # speck density: the reference's skin is clean above and left of the cut, stubbly low right; ours was even
+    def plain_skin(a):
+        return (a[..., 0] - a[..., 2] > 15) & (a.mean(2) > 40) & ~ndi.binary_dilation(a[..., 1] < 45, iterations=25)
+    ms = plain_skin(R) & plain_skin(O); ms[:300] = False       # (not the tone mask: that one drops dark pixels)
+    dr, ar = speck_density(R, ms); do, _ = speck_density(O, ms)
+    ratio = np.clip((dr + 0.5) / (do + 0.5), 0.1, 1.9)
+    okc = ms & (ar > 2000)
+    ys2, xs2 = np.nonzero(okc[::STEP, ::STEP]); ys2 *= STEP; xs2 *= STEP
+    S_, cnt2, cw2 = splat(leg, cam, meta, xs2, ys2, ratio[ys2, xs2][:, None])
+    print('speck ratio p5-p95 %.2f-%.2f' % tuple(np.percentile(S_[..., 0][cw2 > 0.5], [5, 95])))
+    save_map(S_, 'skin_speck.png', update)
+
+
+if __name__ == '__main__':
+    main()

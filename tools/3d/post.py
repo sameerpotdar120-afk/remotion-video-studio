@@ -17,7 +17,10 @@ GRADE = {  # linear-light (gain, offset, power) per channel, fitted on skin cell
 BG_A, BG_B = (138, 197, 241), (162, 219, 255)
 
 
-def finish(src, dst, vig=0.22, grade=GRADE):
+SHARPEN = None
+
+
+def finish(src, dst, vig=0.22, grade=GRADE, sharpen=SHARPEN):
     im = np.asarray(Image.open(src).convert('RGBA')).astype(np.float32) / 255
     h, w = im.shape[:2]
     rgb, a = im[..., :3], im[..., 3:]
@@ -26,6 +29,12 @@ def finish(src, dst, vig=0.22, grade=GRADE):
         g, o, p = (tuple(grade[k]) + (1.0,))[:3]       # gain, offset, power (power grades keep black black)
         lin[..., c] = np.clip(g * np.clip(lin[..., c], 0, None) ** p + o * a[..., 0], 0, None)
     rgb = lin ** (1 / 2.2)
+    if sharpen:                                      # unsharp mask on the graded image (amount, radius px)
+        from scipy.ndimage import gaussian_filter
+        amt, rad = sharpen
+        wa = np.maximum(gaussian_filter(a[..., 0], rad), 1e-4)       # alpha-normalised: no halo at the leg's edge
+        blur = np.stack([gaussian_filter(rgb[..., c] * a[..., 0], rad) / wa for c in range(3)], -1)
+        rgb = np.clip(rgb + amt * (rgb - blur), 0, 1)
     y, x = np.mgrid[0:h, 0:w]
     t = np.clip(((x / w) + (y / h)) / 2, 0, 1)[..., None]
     bg = (np.array(BG_A) / 255) * (1 - t) + (np.array(BG_B) / 255) * t

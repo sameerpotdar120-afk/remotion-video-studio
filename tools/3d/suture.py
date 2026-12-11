@@ -66,6 +66,10 @@ def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, caps
             up = _unit(lean * _unit(v - (v @ ch) * ch) + (1 - lean) * _unit(nA_ - (nA_ @ ch) * ch))
             tab = getattr(leg, 'stitch_table', None)
             sl, e0, e1 = (tab[i]['slack'], tab[i]['exit'], tab[i]['entry']) if tab else (slack, exit_deg, entry_deg)
+            tw = np.radians(tab[i].get('twist', 0.0)) if tab else 0.0
+            if tw:                               # the loop's plane turned about its chord (an out-of-plane lean)
+                side = np.cross(ch, up)
+                up = _unit(np.cos(tw) * up + np.sin(tw) * side)
             slacks.append(sl)
             ea, eb = np.radians(e0), np.radians(e1)
             d0 = _unit(np.cos(ea) * up + np.sin(ea) * ch)
