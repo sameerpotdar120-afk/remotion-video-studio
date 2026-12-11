@@ -41,9 +41,9 @@ H_RANGE = 0.00060                   # height stored over [-H_RANGE/2, +H_RANGE/2
 # Lesson from the 5.6 s frame (Dec 11): at this distance the reference's skin is nearly FLAT; its detail is colour
 # (stubble dashes, mottling stretched round the leg), not relief. 1-3 mm bumps under a grazing key read as orange peel
 # or stucco, and sharpening makes it worse. BUMPS scales the coarse relief (orange peel, domes, papules).
-BUMPS = float(os.environ.get('SM_BUMPS', 0.3))
+BUMPS = float(os.environ.get('SM_BUMPS', 0.22))
 STUBBLE = float(os.environ.get('SM_STUBBLE', 0.5))   # share of follicles with a stubble dash lying on the skin
-STREAK = float(os.environ.get('SM_STREAK', 1.0))     # strength of the mottling stretched round the leg
+STREAK = float(os.environ.get('SM_STREAK', 1.5))     # strength of the mottling stretched round the leg
 
 
 def band_noise(shape, lo_m, hi_m, rng, aniso=1.0):

@@ -17,7 +17,11 @@ GRADE = {  # linear-light (gain, offset, power) per channel, fitted on skin cell
 BG_A, BG_B = (138, 197, 241), (162, 219, 255)
 
 
-SHARPEN = (1.0, 1.0)   # the reference was sharpened (thin dark outlines on the thread); ours read ~35% softer
+import os
+# the reference was sharpened (thin dark outlines on the thread); POST_SHARPEN='amount,radius' (0 = off)
+SHARPEN = tuple(float(v) for v in os.environ.get('POST_SHARPEN', '1.0,1.0').split(','))
+if SHARPEN[0] <= 0:
+    SHARPEN = None
 
 
 def finish(src, dst, vig=0.22, grade=GRADE, sharpen=SHARPEN):
@@ -40,7 +44,9 @@ def finish(src, dst, vig=0.22, grade=GRADE, sharpen=SHARPEN):
     bg = (np.array(BG_A) / 255) * (1 - t) + (np.array(BG_B) / 255) * t
     out = rgb * a + bg * (1 - a)
     r = np.sqrt(((x - w / 2) / (w / 2)) ** 2 + ((y - h / 2) / (h / 2)) ** 2)
-    out = out * (1 - vig * np.clip((r - 0.6) / 0.8, 0, 1) ** 1.6)[..., None]
+    # the reference darkens toward the bottom corners (ratio ~0.8 there) but not the top ones: weight by height
+    vb = float(os.environ.get('VIG_BOT', 0.8))
+    out = out * (1 - vig * (1 + vb * (y / h) ** 2) * np.clip((r - 0.6) / 0.8, 0, 1) ** 1.6)[..., None]
     Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)).save(dst, quality=95)
 
 

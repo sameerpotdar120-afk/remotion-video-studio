@@ -67,7 +67,11 @@ cd.clip_start = 0.002
 cam_ob = bpy.data.objects.new('Cam', cd); scn.collection.objects.link(cam_ob)
 cam_ob.matrix_world = Matrix(((r[0], u[0], -f[0], C[0]), (r[1], u[1], -f[1], C[1]), (r[2], u[2], -f[2], C[2]), (0, 0, 0, 1)))
 cd.dof.use_dof = True
-cd.dof.focus_distance = float((Wc - C) @ f)
+# focus: FOCUS_T along the cut (0 bottom, 1 top; 0.5 = the solve's centre). The reference is sharpest at rows
+# ~800-1300 and its fine texture falls ~5x by the top of the frame: shallow focus, set low on the cut
+FOCUS_T = float(os.environ.get('FOCUS_T', 0.5))
+Wf = leg.surface_at(0.0, leg.Z0 + FOCUS_T * (leg.Z1 - leg.Z0))
+cd.dof.focus_distance = float((Wf - C) @ f)
 cd.dof.aperture_fstop = float(os.environ.get('FSTOP', 9.0))
 cd.dof.aperture_blades = 0
 scn.camera = cam_ob
@@ -405,6 +409,41 @@ M = leg.build()
 leg_ob = mesh_from_grid('Leg', M['P'], wrap_k=True, attrs=M['masks'])
 leg_ob.data.materials.append(mats['skin'])
 
+# =========================================================== shorts: the hem crosses the frame's top-right corner
+# (reference 5.6 s: a dark, out-of-focus fabric edge over the leg's top right, light grey where it is lit; 2.5 s shows
+# they are light grey shorts whose hem sits just above the knee and drops at the back)
+if os.environ.get('SHORTS', '1') == '1':
+    # hem fitted to the reference's dark edge (860,0) -> lowest ~(980,160) -> (1080,60): 10.6 px mean miss
+    SH_Z = float(os.environ.get('SH_Z', 0.4612))        # hem height away from the dip
+    SH_DROP = float(os.environ.get('SH_DROP', 0.0496))  # how far it dips
+    SH_BACK = float(os.environ.get('SH_BACK', 1.783))   # where it is lowest, radians from the cut line (+ = right)
+    SH_W = float(os.environ.get('SH_W', 0.419))         # width of the dip (radians)
+    SH_F = float(os.environ.get('SH_F', 0.0174))        # flare: gap between skin and cloth at the hem (m)
+    tc = float(leg.centre(0.44))
+    ths = np.linspace(-np.pi, np.pi, 361)[:-1] + tc
+    ss = np.linspace(0.0, 1.0, 40)
+    rng_sh = np.random.default_rng(3)
+    ph = rng_sh.uniform(0, 2 * np.pi, 4)
+    G = np.zeros((len(ss), len(ths), 3))
+    for i, sv in enumerate(ss):
+        dth = np.angle(np.exp(1j * (ths - tc)))
+        zh = SH_Z - SH_DROP * np.exp(-((dth - SH_BACK) / SH_W) ** 2)
+        z = zh + sv * (0.60 - zh)
+        # loose cotton: flares at the hem, soft vertical folds that fade upward
+        folds = (np.sin(ths * 5 + ph[0] + 30 * z) * 0.5 + np.sin(ths * 9 + ph[1] - 18 * z) * 0.3) * (1 - sv) ** 1.2
+        gap = 0.005 + (SH_F - 0.005) * (1 - sv) ** 1.6 + 0.003 * folds
+        ax, ay = leg.axis(z)
+        R = leg.radius(ths, z) + gap
+        G[i] = np.stack([ax + R * np.cos(ths), ay + R * np.sin(ths), z], -1)
+    sh_ob = mesh_from_grid('Shorts', G, wrap_k=True)
+    so = sh_ob.modifiers.new('cloth', 'SOLIDIFY'); so.thickness = 0.0025; so.offset = 1.0
+    sv_ = sh_ob.modifiers.new('soft', 'SUBSURF'); sv_.levels = 1; sv_.render_levels = 2
+    cm = principled('Cotton', tuple(float(v) for v in os.environ.get('SH_COL', '0.34,0.34,0.38').split(',')) + (1,),
+                    0.85, 0.0, **{'Sheen Weight': 0.6, 'Sheen Roughness': 0.5})
+    sh_ob.data.materials.append(cm)
+    Pp = project(G[0][::10])
+    print('SHORTS hem proj x', Pp[:, 0].round().astype(int).tolist()[:36], 'y', Pp[:, 1].round().astype(int).tolist()[:36])
+
 
 def skin_uv(P):
     """skin_maps' UV: arc length around the leg from TH0 (m, at the local radius) and height, normalised."""
@@ -429,7 +468,7 @@ J = ray_point(732, 1457, dJ)
 tail_target = ray_point(1420, 1466, dJ + 0.002)
 Ts = time.time()
 # thread radius: the reference's strokes are ~6 px wide where ours were 11 at 0.52 mm
-THREAD_R = float(os.environ.get('THREAD_R', 0.00036))   # p18: 0.29 mm read 6.0 px against the reference's 8.2
+THREAD_R = float(os.environ.get('THREAD_R', 0.00041))   # p18: 0.29 mm read 6.0 px, p20: 0.36 read 7.2, reference 8.2
 sim = suture.simulate(leg, tail_target, tail_via=[J], capsules=capsules, loop_model='elastica', slack=1.5, thread_r=THREAD_R,
                       exit_deg=20.0, entry_deg=40.0)
 print('SIM', round(time.time() - Ts, 1), 's  stretch %', np.round(sim['stretch'] * 100, 2))

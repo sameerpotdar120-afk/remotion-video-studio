@@ -49,8 +49,8 @@ class Leg:
         self.holes = []                      # (z, side) of every place the thread pierces the skin
         # tension folds: stitches pull the edges together and the skin beside the cut puckers into a few soft folds
         # parallel to it (reference 5.6 s: 2-3 lit folds within ~4 mm left of the cut, fainter on the right)
-        self.PUCKER_L = float(os.environ.get('PUCKER_L', 0.000035))
-        self.PUCKER_R = float(os.environ.get('PUCKER_R', 0.000012))
+        self.PUCKER_L = float(os.environ.get('PUCKER_L', 0.00009))
+        self.PUCKER_R = float(os.environ.get('PUCKER_R', 0.00003))
         self.PUCKER_W = 0.0013                  # fold spacing (m)
         self.crease = 0.0                    # optional ridge along the cut (off: the shading step is the light falloff)
         self.shelf = None                    # optional swell right of the cut (see radius)
