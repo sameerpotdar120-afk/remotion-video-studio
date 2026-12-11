@@ -157,7 +157,7 @@ export const CalfShort: React.FC<{ noAudio?: boolean }> = ({ noAudio }) => {
     <Scenes t={t} />
     <Vig warm={0} dark={0.45} />
     <Titles />
-    <Notebook />
+    <Notebook crease={false} />
     {noAudio ? null : <><Audio src={staticFile("calf/voice.wav")} /><Audio src={staticFile("calf/sfx.wav")} volume={0.55} /></>}
   </AbsoluteFill>;
 };

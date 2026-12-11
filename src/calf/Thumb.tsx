@@ -27,5 +27,5 @@ export const CalfThumb: React.FC = () => <AbsoluteFill style={{ background: "#00
   <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(10,5,0,0.8) 0%, rgba(10,5,0,0.4) 22%, rgba(10,5,0,0) 34%)" }} />
   <Big text="Your second heart" top={150} size={116} grad={["#FCF1DD", "#FCE7C8"]} glow="rgba(255,214,160,0.45)" />
   <Big text="is in your calf" top={290} size={150} grad={["#FE949F", "#FD6272"]} glow="rgba(253,98,114,0.75)" />
-  <Notebook />
+  <Notebook crease={false} />
 </AbsoluteFill>;

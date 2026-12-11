@@ -129,10 +129,12 @@ export const Vig: React.FC<{ warm?: number; dark?: number }> = ({ warm = 0, dark
   <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(20,10,0,0.78) 0%, rgba(20,10,0,0.55) 18%, rgba(20,10,0,0) 34%)" }} />
 </AbsoluteFill>;
 const HOLES = [300, 520, 740, 960, 1180, 1400, 1620];
-export const Notebook: React.FC = () => { const f = useCurrentFrame();
+export const Notebook: React.FC<{ crease?: boolean }> = ({ crease = true }) => { const f = useCurrentFrame();
   return <AbsoluteFill style={{ pointerEvents: "none" }}>
+    {crease ? <>
     <div style={{ position: "absolute", left: 658, top: 0, width: 20, height: H, background: "linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,0.16) 35%, rgba(0,0,0,0.16) 65%, rgba(0,0,0,0))", mixBlendMode: "multiply" }} />
     <div style={{ position: "absolute", left: 675, top: 0, width: 16, height: H, background: "linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.14) 40%, rgba(255,255,255,0.14) 60%, rgba(255,255,255,0))", mixBlendMode: "screen" }} />
+    </> : null}
     {HOLES.map((y) => <div key={y} style={{ position: "absolute", left: 43 - 12, top: y - 12, width: 24, height: 24, borderRadius: 12, background: "rgba(20,12,6,0.75)",
       boxShadow: "inset 0 3px 4px rgba(0,0,0,0.6), 0 1.5px 0 rgba(255,240,220,0.28)" }} />)}
     <svg width={W} height={H} style={{ position: "absolute", opacity: 0.07, mixBlendMode: "overlay" }}>
