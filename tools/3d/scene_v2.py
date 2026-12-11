@@ -310,7 +310,7 @@ mats = dict(
 )
 # nylon lets light through: the reference's loop shadows bottom out at 0.77 of the lit skin, ours (opaque) at 0.59.
 # On shadow rays only, the thread turns partly transparent (camera and glossy rays still see the opaque white tube)
-THREAD_SHADOW_T = float(os.environ.get('THREAD_SHADOW_T', 0.45))
+THREAD_SHADOW_T = float(os.environ.get('THREAD_SHADOW_T', 0.3))
 if THREAD_SHADOW_T > 0:
     _tN = mats['thread'].node_tree.nodes; _tL = mats['thread'].node_tree.links
     _out = _tN['Material Output']; _bs = _tN['Principled BSDF']
