@@ -1,0 +1,428 @@
+"""Stitches test frame v2: anatomy + thread physics + layered skin + steel scissors, rendered in Cycles.
+
+Run: blender -b --factory-startup -P tools/3d/scene_v2.py -- <out.png> <res%> <samples> [save.blend]
+Matches the reference moment ~5.6 s (thread pulled tight, scissors about to snip the tail).
+"""
+import sys, os, math, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np
+import bpy
+from mathutils import Vector, Matrix, Quaternion
+
+from leg import Leg
+import suture
+
+argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else ['/tmp/v2.png', '25', '16']
+OUT, RES, SAMPLES = argv[0], int(argv[1]), int(argv[2])
+BLEND = argv[3] if len(argv) > 3 else None
+W_PX, H_PX = 1080, 1920
+LENS, SENSOR = 100.0, 36.0
+F_PX = H_PX * LENS / SENSOR
+
+for o in list(bpy.data.objects):
+    bpy.data.objects.remove(o)
+scn = bpy.context.scene
+T0 = time.time()
+
+# =========================================================== geometry + camera, fitted to the reference frame (rig.py)
+import rig
+leg, cam = rig.setup(Leg, suture.plan)
+C, f, r, u = cam.C, cam.f, cam.r, cam.u
+Wc = cam.Wc
+print('LEG fitted', round(time.time() - T0, 1), 's')
+
+
+def mesh_from_grid(name, P, wrap_k=False, attrs=None, smooth=True):
+    """Quad mesh from a (rows, cols, 3) grid; wrap_k closes the columns into a ring."""
+    rows, cols = P.shape[:2]
+    i = np.arange(rows - 1)[:, None]
+    j = np.arange(cols if wrap_k else cols - 1)[None, :]
+    a = i * cols + j; b = i * cols + (j + 1) % cols; c = (i + 1) * cols + (j + 1) % cols; d = (i + 1) * cols + j
+    quads = np.stack([a, b, c, d], -1).reshape(-1, 4)
+    me = bpy.data.meshes.new(name)
+    me.vertices.add(rows * cols)
+    me.vertices.foreach_set('co', P.reshape(-1, 3).astype(np.float32).ravel())
+    me.loops.add(len(quads) * 4)
+    me.loops.foreach_set('vertex_index', quads.astype(np.int32).ravel())
+    me.polygons.add(len(quads))
+    me.polygons.foreach_set('loop_start', (np.arange(len(quads)) * 4).astype(np.int32))
+    me.update(calc_edges=True)
+    me.polygons.foreach_set('use_smooth', np.full(len(quads), smooth))
+    for k, v in (attrs or {}).items():
+        at = me.attributes.new(k, 'FLOAT', 'POINT')
+        at.data.foreach_set('value', np.asarray(v, np.float32).ravel())
+    ob = bpy.data.objects.new(name, me)
+    scn.collection.objects.link(ob)
+    return ob
+
+
+
+# =========================================================== camera (solved in rig.setup)
+project = cam.project
+print('CAM dist', round(cam.dist, 4), 'top', project(leg.surface_at(0.0, leg.Z1 - 0.001)).round(1),
+      'bot', project(leg.surface_at(0.0, leg.Z0 + 0.001)).round(1))
+
+cd = bpy.data.cameras.new('Cam'); cd.lens = LENS; cd.sensor_fit = 'VERTICAL'; cd.sensor_height = SENSOR
+cd.clip_start = 0.002
+cam_ob = bpy.data.objects.new('Cam', cd); scn.collection.objects.link(cam_ob)
+cam_ob.matrix_world = Matrix(((r[0], u[0], -f[0], C[0]), (r[1], u[1], -f[1], C[1]), (r[2], u[2], -f[2], C[2]), (0, 0, 0, 1)))
+cd.dof.use_dof = True
+cd.dof.focus_distance = float((Wc - C) @ f)
+cd.dof.aperture_fstop = 9.0
+cd.dof.aperture_blades = 0
+scn.camera = cam_ob
+
+
+ray_point = cam.ray_point
+
+
+# =========================================================== scissors: built from swept sections, posed from the reference
+# =========================================================== materials
+def new_mat(name):
+    m = bpy.data.materials.new(name)
+    return m, m.node_tree.nodes, m.node_tree.links
+
+
+class NB:
+    """Tiny node-building helper."""
+    def __init__(self, nodes, links):
+        self.N, self.L = nodes, links
+        self.tc = nodes.new('ShaderNodeTexCoord')
+
+    def noise(self, scale, detail=4.0, rough=0.55, dist=0.0, stretch=None):
+        n = self.N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = scale
+        n.inputs['Detail'].default_value = detail; n.inputs['Roughness'].default_value = rough
+        n.inputs['Distortion'].default_value = dist
+        self.L.new(self._vec(stretch), n.inputs['Vector']); return n
+
+    def voronoi(self, scale, feature='F1', rand=1.0, stretch=None):
+        v = self.N.new('ShaderNodeTexVoronoi'); v.feature = feature
+        v.inputs['Scale'].default_value = scale; v.inputs['Randomness'].default_value = rand
+        self.L.new(self._vec(stretch), v.inputs['Vector']); return v
+
+    def _vec(self, stretch):
+        if stretch is None:
+            return self.tc.outputs['Object']
+        mp = self.N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = stretch
+        self.L.new(self.tc.outputs['Object'], mp.inputs['Vector']); return mp.outputs['Vector']
+
+    def ramp(self, sock, stops):
+        r = self.N.new('ShaderNodeValToRGB'); self.L.new(sock, r.inputs['Fac'])
+        cr = r.color_ramp
+        while len(cr.elements) < len(stops):
+            cr.elements.new(0.5)
+        for e, (pos, col) in zip(cr.elements, stops):
+            e.position = pos; e.color = col if len(col) == 4 else (*col, 1.0)
+        return r.outputs['Color']
+
+    def mix(self, a, b, fac, blend='MIX'):
+        x = self.N.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.blend_type = blend
+        self._in(x.inputs['Factor'], fac); self._in(x.inputs['A'], a); self._in(x.inputs['B'], b)
+        return x.outputs['Result']
+
+    def math(self, op, a, b=0.0):
+        m = self.N.new('ShaderNodeMath'); m.operation = op
+        self._in(m.inputs[0], a); self._in(m.inputs[1], b); return m.outputs['Value']
+
+    def maprange(self, v, a, b, c, d):
+        m = self.N.new('ShaderNodeMapRange'); self._in(m.inputs['Value'], v)
+        m.inputs['From Min'].default_value = a; m.inputs['From Max'].default_value = b
+        m.inputs['To Min'].default_value = c; m.inputs['To Max'].default_value = d
+        return m.outputs['Result']
+
+    def attr(self, name):
+        a = self.N.new('ShaderNodeAttribute'); a.attribute_name = name; return a.outputs['Fac']
+
+    def bump(self, height, strength, distance, normal=None):
+        b = self.N.new('ShaderNodeBump'); b.inputs['Strength'].default_value = strength
+        b.inputs['Distance'].default_value = distance
+        self._in(b.inputs['Height'], height)
+        if normal is not None:
+            self.L.new(normal, b.inputs['Normal'])
+        return b.outputs['Normal']
+
+    def _in(self, sock, v):
+        if hasattr(v, 'is_linked') or hasattr(v, 'links'):
+            self.L.new(v, sock)
+        elif isinstance(v, (tuple, list)):
+            sock.default_value = v if len(v) == 4 or len(sock.default_value) == len(v) else (*v, 1.0)
+        else:
+            sock.default_value = v
+
+
+def skin_material():
+    m, N, L = new_mat('Skin')
+    b = N['Principled BSDF']; nb = NB(N, L)
+    base = (0.50, 0.205, 0.088, 1)
+    # broad blood/pigment patches (2-6 cm), paler patches, mid mottling (2-8 mm), freckles, follicles
+    hemo = nb.ramp(nb.noise(16, 3, 0.5, 0.3).outputs['Fac'], [(0.40, (1.03, 1.02, 1.02)), (0.68, (1.0, 0.78, 0.74))])
+    pale = nb.ramp(nb.noise(6.5, 2, 0.5).outputs['Fac'], [(0.45, (0, 0, 0)), (0.70, (1, 1, 1))])
+    col = nb.mix(base, hemo, 1.0, 'MULTIPLY')
+    col = nb.mix(col, (0.56, 0.31, 0.19, 1), nb.math('MULTIPLY', pale, 0.40))
+    mott = nb.ramp(nb.noise(150, 6, 0.62, 0.15).outputs['Fac'], [(0.22, (0.74, 0.70, 0.68)), (0.78, (1.14, 1.12, 1.10))])
+    mott2 = nb.ramp(nb.noise(55, 4, 0.6, 0.2).outputs['Fac'], [(0.3, (0.88, 0.86, 0.86)), (0.7, (1.08, 1.06, 1.04))])
+    col = nb.mix(col, mott2, 1.0, 'MULTIPLY')
+    col = nb.mix(col, mott, 1.0, 'MULTIPLY')
+    fr = nb.voronoi(240)
+    fr_keep = nb.ramp(fr.outputs['Color'], [(0.80, (0, 0, 0)), (0.81, (1, 1, 1))])
+    fr_dot = nb.ramp(fr.outputs['Distance'], [(0.07, (1, 1, 1)), (0.16, (0, 0, 0))])
+    col = nb.mix(col, (0.30, 0.15, 0.08, 1), nb.math('MULTIPLY', nb.math('MULTIPLY', fr_keep, fr_dot), 0.55))
+    fol = nb.voronoi(560)
+    fol_dot = nb.ramp(fol.outputs['Distance'], [(0.06, (1, 1, 1)), (0.16, (0, 0, 0))])
+    col = nb.mix(col, (0.12, 0.07, 0.05, 1), nb.math('MULTIPLY', fol_dot, 0.75))
+    # wound rim inflammation
+    red = nb.attr('redness')
+    col = nb.mix(col, nb.mix(col, (1.0, 0.70, 0.66, 1), 1.0, 'MULTIPLY'), nb.math('MULTIPLY', red, 0.25))
+    # the cut: pale cut epidermis -> dermis -> dark wet blood at the bottom
+    wd = nb.attr('wdepth'); wc = nb.attr('wcut')
+    tissue_n = nb.noise(900, 6, 0.7, 0.4).outputs['Fac']
+    # (reference: the sloped right wall reads as pale cut skin for most of its height, the floor dark maroon)
+    wcol = nb.ramp(wd, [(0.0, (0.60, 0.38, 0.27)), (0.45, (0.55, 0.30, 0.21)), (0.66, (0.40, 0.08, 0.05)),
+                        (1.0, (0.25, 0.03, 0.02))])
+    wcol = nb.mix(wcol, nb.ramp(tissue_n, [(0.3, (0.75, 0.70, 0.70)), (0.7, (1.15, 1.1, 1.1))]), 1.0, 'MULTIPLY')
+    col = nb.mix(col, wcol, wc)
+    L.new(col, b.inputs['Base Color'])
+    # surface response
+    rough_n = nb.noise(90, 3).outputs['Fac']
+    sk_r = nb.maprange(rough_n, 0.3, 0.7, 0.52, 0.66)
+    L.new(nb.math('ADD', nb.math('MULTIPLY', sk_r, nb.math('SUBTRACT', 1.0, wc)), nb.math('MULTIPLY', wc, 0.14)), b.inputs['Roughness'])
+    L.new(nb.maprange(wc, 0, 1, 0.04, 0.45), b.inputs['Coat Weight'])
+    L.new(nb.maprange(wc, 0, 1, 0.38, 0.16), b.inputs['Coat Roughness'])
+    L.new(nb.maprange(wc, 0, 1, 1.0, 0.15), b.inputs['Subsurface Weight'])
+    b.inputs['Subsurface Radius'].default_value = (3.67, 1.37, 0.68)
+    # real skin's mean free path (mm) blurs sub-mm shadows and relief at this macro scale; the reference keeps them crisp
+    b.inputs['Subsurface Scale'].default_value = float(os.environ.get('SSS_SCALE', 0.0003))
+    b.subsurface_method = 'RANDOM_WALK_SKIN'
+    b.inputs['Subsurface IOR'].default_value = 1.4
+    b.inputs['Specular IOR Level'].default_value = 0.38
+    b.inputs['Sheen Weight'].default_value = 0.05
+    # relief: skin lines (cell edges), pores, fine grain, soft lumps, the odd raised bump, wet tissue inside the cut
+    lines = nb.voronoi(950, 'DISTANCE_TO_EDGE', 1.0, stretch=(1.0, 1.0, 0.55)).outputs['Distance']
+    lines_h = nb.maprange(lines, 0.0, 0.08, 0.0, 1.0)
+    pores = nb.maprange(nb.voronoi(1150).outputs['Distance'], 0.0, 0.22, 0.0, 1.0)
+    grain = nb.noise(4200, 2, 0.5).outputs['Fac']
+    lumps = nb.noise(320, 3, 0.55).outputs['Fac']
+    pim = nb.voronoi(55)
+    pim_h = nb.math('MULTIPLY', nb.ramp(pim.outputs['Distance'], [(0.0, (1, 1, 1)), (0.06, (0, 0, 0))]),
+                    nb.ramp(pim.outputs['Color'], [(0.90, (0, 0, 0)), (0.91, (1, 1, 1))]))
+    nrm = nb.bump(lumps, 0.8, 0.0004)
+    peel = nb.noise(1000, 3, 0.6).outputs['Fac']
+    nrm = nb.bump(peel, 1.0, 0.0002, nrm)
+    nrm = nb.bump(lines_h, 0.55, 0.00006, nrm)
+    nrm = nb.bump(pores, 0.6, 0.00012, nrm)
+    nrm = nb.bump(grain, 0.16, 0.00002, nrm)
+    nrm = nb.bump(pim_h, 0.5, 0.00025, nrm)
+    pap = nb.voronoi(1350)
+    pap_h = nb.math('MULTIPLY', nb.ramp(pap.outputs['Distance'], [(0.0, (1, 1, 1)), (0.30, (0, 0, 0))]),
+                    nb.ramp(pap.outputs['Color'], [(0.45, (0, 0, 0)), (0.46, (1, 1, 1))]))
+    nrm = nb.bump(pap_h, 0.9, 0.00016, nrm)
+    nrm = nb.bump(nb.math('MULTIPLY', tissue_n, wc), 0.5, 0.00015, nrm)
+    L.new(nrm, b.inputs['Normal'])
+    return m
+
+
+def principled(name, color, rough, metal=0.0, **kw):
+    m, N, L = new_mat(name)
+    b = N['Principled BSDF']
+    b.inputs['Base Color'].default_value = color; b.inputs['Roughness'].default_value = rough
+    b.inputs['Metallic'].default_value = metal
+    for k, v in kw.items():
+        b.inputs[k].default_value = v
+    return m
+
+
+def hair_material():
+    m, N, L = new_mat('Hair')
+    out = N['Material Output']
+    N.remove(N['Principled BSDF'])
+    h = N.new('ShaderNodeBsdfHairPrincipled')
+    h.parametrization = 'MELANIN'
+    h.inputs['Melanin'].default_value = 0.88
+    h.inputs['Roughness'].default_value = 0.32
+    h.inputs['Radial Roughness'].default_value = 0.4
+    L.new(h.outputs[0], out.inputs['Surface'])
+    return m
+
+
+mats = dict(
+    skin=skin_material(),
+    thread=principled('Nylon', (0.90, 0.92, 0.95, 1), 0.30, **{'Subsurface Weight': 0.3, 'Subsurface Scale': 0.0004,
+                                                                 'Coat Weight': 0.25, 'Coat Roughness': 0.2}),
+    steel=principled('Steel', (0.33, 0.36, 0.43, 1), 0.20, 1.0),     # reference steel: median (98,115,147)
+    gold=principled('Brass', (1.0, 0.74, 0.34, 1), 0.24, 1.0),
+    brass_dark=principled('BrassDark', (0.55, 0.36, 0.12, 1), 0.45, 1.0),
+    hair=hair_material(),
+)
+
+# =========================================================== scissors: built from the reference's pixel measurements
+import scissors as SC
+
+
+pose = rig.ScissorPose(cam, leg)                      # measured pixels, tilted off the skin by the shadow fit
+s_px = pose.s
+plates, rings, caps_local, dims = SC.build(s_px)
+sc_root = bpy.data.objects.new('Scissors', None); scn.collection.objects.link(sc_root)
+
+
+def to_pose(ob, half=None):
+    """Bake an object's local scissor-space vertices into world space through the fitted pose."""
+    me = ob.data
+    V = np.array([ob.matrix_basis @ v.co for v in me.vertices])
+    W = pose.to_world(V, half)
+    me.vertices.foreach_set('co', W.astype(np.float32).ravel())
+    ob.matrix_basis = Matrix.Identity(4)
+    me.update()
+    ob.parent = sc_root
+
+
+def plate_mesh(name, outline, z0, thick):
+    """One flat steel plate: the measured outline extruded to the plate thickness, edges rounded."""
+    import bmesh
+    bm = bmesh.new()
+    vs = [bm.verts.new((float(x), float(y), z0 - thick / 2)) for x, y in outline]
+    face = bm.faces.new(vs)
+    ext = bmesh.ops.extrude_face_region(bm, geom=[face])
+    for v in [g for g in ext['geom'] if isinstance(g, bmesh.types.BMVert)]:
+        v.co.z += thick
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new(name, me); scn.collection.objects.link(ob)
+    bv = ob.modifiers.new('bevel', 'BEVEL'); bv.width = thick * 0.42; bv.segments = 5
+    bv.limit_method = 'ANGLE'; bv.harden_normals = False
+    ob.modifiers.new('smooth', 'TRIANGULATE')
+    return ob
+
+
+for key, spec in SC.HALVES.items():
+    z0 = spec['layer'] * SC.LAYER_Z
+    pl = plate_mesh(key + '_plate', plates[key], z0, SC.THICK)
+    pl.data.materials.append(mats['steel']); to_pose(pl, key)
+    rg = mesh_from_grid(key + '_ring', rings[key], wrap_k=True)
+    rg.data.materials.append(mats['steel']); to_pose(rg, key)
+# flat brass screw head on the front plate, slightly domed, with an engraved cross
+zf = SC.LAYER_Z + SC.THICK / 2
+bpy.ops.mesh.primitive_cylinder_add(radius=dims['screw_r'], depth=0.0005, vertices=96, location=(0, 0, zf + 0.00025))
+screw = bpy.context.active_object
+bvs = screw.modifiers.new('bevel', 'BEVEL'); bvs.width = 0.00022; bvs.segments = 5
+screw.data.materials.append(mats['gold'])
+for poly in screw.data.polygons:
+    poly.use_smooth = True
+to_pose(screw)
+for ang in (0.0, 90.0):
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, zf + 0.00052))
+    slot = bpy.context.active_object; slot.scale = (dims['screw_r'] * 1.3, dims['screw_r'] * 0.16, 0.00008)
+    slot.rotation_euler = (0, 0, math.radians(ang + 20))
+    slot.data.materials.append(mats['brass_dark'])
+    to_pose(slot)
+halves = ['A'] * 4 + ['B'] * 4
+capsules = [(pose.to_world(a, h), pose.to_world(b, h), rr) for (a, b, rr), h in zip(caps_local, halves)]
+print('SCISSORS pivot depth', round(pose.depth_pivot, 4), 'm/px', round(s_px * 1000, 4), 'mm')
+for ob in [o for o in sc_root.children if o.type == 'MESH']:
+    V = np.array([v.co for v in ob.data.vertices])
+    Pp = project(V[::7])
+    print('PROJ', ob.name, 'x', Pp[:, 0].min().round(), Pp[:, 0].max().round(), 'y', Pp[:, 1].min().round(),
+          Pp[:, 1].max().round(), 'clear mm', round(float(leg.sdf(V).min()) * 1000, 2))
+
+# =========================================================== where the tail leaves the skin: hidden under the front blade
+pE = cam.skin_point(leg, 690, 1468)[0]
+zE, dE = rig.to_cut_coords(leg, pE)
+leg.holes[-1] = (float(zE), float(dE))
+M = leg.build()
+leg_ob = mesh_from_grid('Leg', M['P'], wrap_k=True, attrs=M['masks'])
+leg_ob.data.materials.append(mats['skin'])
+
+# =========================================================== thread physics
+# the taut tail presses on the FRONT blade's cutting edge where it appears from behind it (730, 1457 px), just
+# behind that blade's back face, then runs across the open jaws to the needle off-frame right
+dJ = pose.plane_depth(732, 1457) + 0.0006
+J = ray_point(732, 1457, dJ)
+tail_target = ray_point(1420, 1466, dJ + 0.002)
+Ts = time.time()
+sim = suture.simulate(leg, tail_target, tail_via=[J], capsules=capsules, loop_model='elastica', slack=1.5,
+                      exit_deg=20.0, entry_deg=40.0)
+print('SIM', round(time.time() - Ts, 1), 's  stretch %', np.round(sim['stretch'] * 100, 2))
+thread_path = suture.path(sim)
+
+
+def add_curve(name, P, radius, mat):
+    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'
+    cu.bevel_depth = radius; cu.bevel_resolution = 6; cu.use_fill_caps = True
+    sp = cu.splines.new('POLY'); sp.points.add(len(P) - 1)
+    sp.points.foreach_set('co', np.hstack([P, np.ones((len(P), 1))]).astype(np.float32).ravel())
+    ob = bpy.data.objects.new(name, cu); scn.collection.objects.link(ob); ob.data.materials.append(mat)
+    return ob
+
+
+add_curve('Thread', thread_path, 0.00052, mats['thread'])
+
+# =========================================================== hair
+HP, HR = leg.hair()
+hc = bpy.data.hair_curves.new('LegHair'); hc.add_curves([HP.shape[1]] * len(HP))
+hc.position_data.foreach_set('vector', HP.reshape(-1, 3).astype(np.float32).ravel())
+ra = hc.attributes.new('radius', 'FLOAT', 'POINT')
+ra.data.foreach_set('value', np.tile(HR, len(HP)).astype(np.float32))
+hob = bpy.data.objects.new('LegHair', hc); scn.collection.objects.link(hob); hc.materials.append(mats['hair'])
+print('HAIRS', len(HP))
+
+# =========================================================== light: low sun from the left, blue sky, warm ground bounce
+w = bpy.data.worlds.new('Sky'); scn.world = w
+N, Lk = w.node_tree.nodes, w.node_tree.links
+tc = N.new('ShaderNodeTexCoord'); sep = N.new('ShaderNodeSeparateXYZ'); Lk.new(tc.outputs['Generated'], sep.inputs['Vector'])
+rmp = N.new('ShaderNodeValToRGB'); Lk.new(sep.outputs['Z'], rmp.inputs['Fac'])
+mr = N.new('ShaderNodeMapRange'); Lk.new(sep.outputs['Z'], mr.inputs['Value'])
+mr.inputs['From Min'].default_value = -1; mr.inputs['From Max'].default_value = 1
+Lk.new(mr.outputs['Result'], rmp.inputs['Fac'])
+cr = rmp.color_ramp
+cr.elements[0].position = 0.0; cr.elements[0].color = (0.16, 0.12, 0.09, 1)     # ground below
+cr.elements[1].position = 1.0; cr.elements[1].color = (0.20, 0.42, 0.90, 1)     # zenith
+e = cr.elements.new(0.47); e.color = (0.20, 0.17, 0.14, 1)
+e = cr.elements.new(0.53); e.color = (0.55, 0.74, 0.98, 1)                      # bright horizon sky
+bg = N['Background']; Lk.new(rmp.outputs['Color'], bg.inputs['Color']); bg.inputs['Strength'].default_value = float(os.environ.get('WORLD_E', 0.22))
+studio = N.new('ShaderNodeBackground')
+srmp = N.new('ShaderNodeValToRGB'); Lk.new(mr.outputs['Result'], srmp.inputs['Fac'])
+# studio seen only by glossy rays (the steel): dark floor, a bright softbox band at the horizon, blue sky above
+sc = srmp.color_ramp
+sc.elements[0].color = (0.05, 0.06, 0.10, 1); sc.elements[1].color = (0.40, 0.55, 0.92, 1)
+for pos, c in ((0.36, (0.16, 0.21, 0.38)), (0.47, (0.30, 0.38, 0.62)), (0.50, (1.30, 1.40, 1.60)), (0.55, (1.10, 1.20, 1.40)),
+               (0.58, (0.22, 0.30, 0.55))):
+    e = sc.elements.new(pos); e.color = (*c, 1)
+Lk.new(srmp.outputs['Color'], studio.inputs['Color']); studio.inputs['Strength'].default_value = 1.0
+lpath = N.new('ShaderNodeLightPath'); mixw = N.new('ShaderNodeMixShader')
+Lk.new(lpath.outputs['Is Glossy Ray'], mixw.inputs['Fac'])
+Lk.new(bg.outputs['Background'], mixw.inputs[1]); Lk.new(studio.outputs['Background'], mixw.inputs[2])
+Lk.new(mixw.outputs['Shader'], N['World Output'].inputs['Surface'])
+
+# key: hard sun, grazing from the left (rig.SUN_*); fill: broad soft light from the front-right (rig.FILL_*)
+def add_sun(name, travel, energy, angle_deg, color):
+    ld = bpy.data.lights.new(name, 'SUN'); ld.energy = energy; ld.angle = math.radians(angle_deg); ld.color = color
+    ob = bpy.data.objects.new(name, ld); scn.collection.objects.link(ob)
+    ob.rotation_euler = Vector(np.asarray(travel, float).tolist()).to_track_quat('-Z', 'Y').to_euler()
+    return ob
+
+
+KEY_E, FILL_E = float(os.environ.get('KEY_E', 9.5)), float(os.environ.get('FILL_E', 0.8))
+add_sun('Key', rig.sun_travel_cut(cam), KEY_E, 1.0, (1.0, 0.94, 0.86))
+add_sun('Fill', rig.sun_travel(cam, rig.FILL_AZ, rig.FILL_EL), FILL_E, 35.0, (0.96, 0.97, 1.0))
+
+# =========================================================== render
+rd = scn.render
+rd.engine = 'CYCLES'; scn.cycles.device = 'CPU'
+scn.cycles.samples = SAMPLES; scn.cycles.use_adaptive_sampling = True; scn.cycles.adaptive_threshold = 0.012
+scn.cycles.use_denoising = True
+scn.cycles.max_bounces = 10; scn.cycles.caustics_reflective = False; scn.cycles.caustics_refractive = False
+rd.resolution_x, rd.resolution_y, rd.resolution_percentage = W_PX, H_PX, RES
+rd.film_transparent = True
+rd.image_settings.color_mode = 'RGBA'
+scn.view_settings.view_transform = 'Standard'; scn.view_settings.exposure = float(os.environ.get('EXPOSURE', -0.4))
+rd.filepath = OUT
+print('BUILD', round(time.time() - T0, 1))
+bpy.context.view_layer.update()
+for o in scn.objects:
+    if o.type == 'LIGHT':
+        print('LIGHT', o.name, 'rot', tuple(round(x, 3) for x in o.rotation_euler), 'dir', np.round(np.array(o.matrix_world.to_3x3() @ Vector((0, 0, -1))), 3), 'E', o.data.energy)
+print('KEY travel', np.round(rig.sun_travel_cut(cam), 3), 'wound normal', np.round(leg.frame_at(0.0, 0.3)[1], 3))
+if os.environ.get('NORENDER'):
+    raise SystemExit
+if BLEND:
+    bpy.ops.wm.save_as_mainfile(filepath=BLEND)
+t = time.time(); bpy.ops.render.render(write_still=True); print('RENDER_SECONDS', round(time.time() - t, 1))

@@ -1,0 +1,290 @@
+"""Calf anatomy, a stitched cut, and skin pulled by the stitches. Pure numpy (runs inside Blender or plain Python).
+
+Coordinates: metres, Z up along the leg (0 = ankle, 0.6 = knee), the back of the calf faces -Y.
+The surface is a radius field R(theta, z) around a slightly bent axis. Everything the wound does (the cut, the lips,
+the dimples where the thread pulls) is a height offset h(phi, z) along the surface normal, where phi is the angle
+measured from the wound's centre line, so the mesh can be dense exactly where the wound is.
+"""
+from __future__ import annotations
+
+import numpy as np
+from math import pi
+
+
+def smoothstep(e0, e1, x):
+    t = np.clip((x - e0) / (e1 - e0), 0.0, 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+class Leg:
+    def __init__(self, wound_halfwidth=0.00125, depth=0.0030, n_stitches=12, seed=7, rscale=1.0):
+        self.rng = np.random.default_rng(seed)
+        self.rscale = rscale                 # overall calf girth (fitted to the reference silhouette)
+        self.TH0 = -pi / 2 - 0.34          # wound sits on the back-inner (medial) calf
+        self.Z0, self.Z1 = 0.258, 0.353      # cut runs 9.5 cm
+        self.W = wound_halfwidth             # half the gap width, middle of the cut
+        self.D = depth                       # depth of the cut
+        self.EDGE = 0.00028                  # rounding of the cut edge (left wall: steep)
+        self.EDGE_R = 0.0007                 # right wall slopes a little, so its rim catches the light
+        self.LIP = 0.00022                   # lips rise a little (swelling + stitches pressing them)
+        self.n_st = n_stitches
+        self.hole_off = 0.0029               # needle holes this far outside each edge
+        self.R_REF = 0.055
+        # stitch heights (top to bottom); filled in by plan_stitches()
+        self.zs = None
+        self.holes = []                      # (z, side) of every place the thread pierces the skin
+        self.crease = 0.0                    # optional ridge along the cut (off: the shading step is the light falloff)
+        self.centre_tab = None               # optional (z, theta) table for the cut's line, e.g. fitted to a frame
+
+    # ------------------------------------------------------------------ shape
+    def axis(self, z):
+        z = np.asarray(z, float)
+        return 0.004 * np.sin((z - 0.30) * 5.0), 0.010 * ((z - 0.30) / 0.30) ** 2
+
+    def base_radius(self, z):
+        zk = np.array([0.00, 0.06, 0.12, 0.18, 0.24, 0.30, 0.36, 0.42, 0.48, 0.54, 0.62])
+        rk = np.array([0.032, 0.031, 0.036, 0.043, 0.049, 0.052, 0.052, 0.049, 0.047, 0.049, 0.054])
+        return np.interp(z, zk, rk)
+
+    def radius(self, th, z):
+        th = np.asarray(th, float); z = np.asarray(z, float)
+        b = self.base_radius(z)
+
+        def bump(th0, z0, sth, sz, a):
+            dth = np.angle(np.exp(1j * (th - th0)))
+            return a * np.exp(-(dth / sth) ** 2 - ((z - z0) / sz) ** 2)
+        g = (bump(-pi / 2 - 0.50, 0.330, 0.62, 0.095, 0.17)     # medial gastrocnemius head (bigger, lower)
+             + bump(-pi / 2 + 0.50, 0.370, 0.55, 0.080, 0.10)   # lateral head
+             + bump(-pi / 2, 0.11, 0.45, 0.07, -0.10)           # Achilles: the back narrows above the heel
+             + bump(pi / 2, 0.30, 0.25, 0.25, -0.03))           # shin is flatter at the front
+        ell = 1.0 / np.sqrt((np.cos(th) / 1.05) ** 2 + (np.sin(th) / 0.95) ** 2)
+        R = self.rscale * b * ell * (1.0 + g)
+        if self.crease:
+            # a soft tent along the cut's line: both sides fall away from it, fading out over ~4 cm and past the ends
+            s = np.angle(np.exp(1j * (th - self.centre(z)))) * 0.05
+            c = 0.006
+            zc, zh = 0.5 * (self.Z0 + self.Z1), 0.5 * (self.Z1 - self.Z0) + 0.02
+            zw = np.exp(-np.maximum(np.abs(z - zc) - zh + 0.02, 0) ** 2 / 0.03 ** 2)
+            R = R - self.crease * (np.sqrt(s * s + c * c) - c) * np.exp(-(s / 0.040) ** 2) * zw
+        return R
+
+    def centre(self, z):
+        z = np.asarray(z, float)
+        if self.centre_tab is not None:
+            return np.interp(z, *self.centre_tab)
+        t = (z - self.Z0) / (self.Z1 - self.Z0)
+        return self.TH0 + 0.030 * np.sin(t * 5.2) + 0.012 * np.sin(t * 13.0 + 1.0) + 0.02 * (t - 0.5)
+
+    def halfwidth(self, z):
+        """Gap half-width: pointed ends, and pinched where each stitch pulls the lips together."""
+        z = np.asarray(z, float)
+        t = np.clip((z - self.Z0) / (self.Z1 - self.Z0), 0, 1)
+        w = self.W * np.clip(np.sin(pi * t) * 4.0, 0, 1) ** 0.6
+        if self.zs is not None:
+            pinch = np.zeros_like(z)
+            for zc in self.zs:
+                pinch = np.maximum(pinch, np.exp(-((z - (zc + 0.5 * self.RISE)) / 0.0022) ** 2))
+            w = w * (1.0 - 0.08 * pinch)
+        return w
+
+    def in_cut(self, z):
+        z = np.asarray(z, float)
+        return (z > self.Z0) & (z < self.Z1)
+
+    # stitch layout fitted to the reference loops (back-projected): left holes every 7.95 mm starting just below the
+    # cut's bottom end, right hole 6.3 mm above its left hole, holes 3.8 mm left of the cut's line and 3.3 mm right
+    # (just past the top of the sloped right wall, so the wall shows between the loop's end and the dash in the gap)
+    SPACING, RISE, D_LEFT, D_RIGHT, Z_FIRST = 0.00795, 0.0063, -0.0038, 0.0033, -0.0009
+
+    def plan_stitches(self):
+        """Left-hole heights, top stitch first."""
+        tab = getattr(self, 'stitch_table', None)
+        if tab:
+            self.zs = np.array([t['zA'] for t in tab])
+        else:
+            self.zs = (self.Z0 + self.Z_FIRST + self.SPACING * np.arange(self.n_st))[::-1]
+        return self.zs
+
+    # ------------------------------------------------------------------ height field (cut, lips, dimples)
+    def height(self, phi, z, R):
+        """Offset along the normal at (phi from wound line, z); R = local radius. Returns h and shading masks."""
+        d = phi * R                                           # arc distance from the cut's centre line
+        w = self.halfwidth(z)
+        inz = self.in_cut(z)
+        ad = np.abs(d)
+        t = np.clip((z - self.Z0) / (self.Z1 - self.Z0), 0, 1)
+        depth = self.D * np.sin(pi * t) ** 0.35
+        # the cut: steep walls with a rounded edge, a slightly rounded floor
+        edge = np.where(d > 0, self.EDGE_R, self.EDGE)
+        wall = 1.0 - smoothstep(w, w + edge, ad)
+        floor = 1.0 - 0.25 * (ad / np.maximum(w, 1e-6)) ** 2
+        cut = -depth * wall * np.clip(floor, 0.6, 1.0)
+        cut = np.where(inz, cut, 0.0)
+        # lips: a soft ridge on both sides, higher where a stitch presses them together
+        ridge = np.exp(-((ad - w - np.where(d > 0, self.EDGE_R, 0.0) - 0.0007) / 0.0011) ** 2)
+        lip_amp = self.LIP * np.sin(pi * t) ** 0.3
+        if self.zs is not None:
+            near = np.zeros_like(z)
+            for zc in self.zs:
+                near = np.maximum(near, np.exp(-((z - zc) / 0.003) ** 2))
+            lip_amp = lip_amp * (1.0 + 0.6 * near)
+        lips = np.where(inz | (np.abs(z - 0.5 * (self.Z0 + self.Z1)) < 0.5 * (self.Z1 - self.Z0) + 0.004),
+                        lip_amp * ridge, 0.0)
+        # dimples where the thread pulls the skin (thread tension drags the hole edge down and inward)
+        dimple = np.zeros_like(d)
+        for (zh, dh) in self.holes:
+            r2 = (z - zh) ** 2 + (d - dh) ** 2
+            dimple += -0.00030 * np.exp(-r2 / 0.0010 ** 2) + 0.00008 * np.exp(-r2 / 0.0024 ** 2)
+        h = cut + lips + dimple
+        masks = {
+            'wdepth': np.clip(-cut / np.maximum(depth, 1e-6), 0, 1) * inz,
+            'wcut': np.where(inz, 1.0 - smoothstep(w, w + edge * 1.15, ad), 0.0),
+            'redness': np.where(inz | (np.abs(z - 0.305) < 0.06), np.exp(-((ad - w) / 0.004) ** 2), 0.0),
+        }
+        return h, masks
+
+    # ------------------------------------------------------------------ sampling
+    @staticmethod
+    def _graded(total, steps):
+        """Positions 0..total with spacing given by steps = [(upto, spacing), ...]."""
+        out, x = [0.0], 0.0
+        for upto, sp in steps:
+            while x + sp <= min(upto, total) + 1e-12:
+                x += sp; out.append(x)
+        if out[-1] < total:
+            out.append(total)
+        return np.array(out)
+
+    def phi_samples(self):
+        half = pi * self.R_REF
+        s = self._graded(half, [(0.0035, 0.00006), (0.010, 0.00012), (0.030, 0.00030),
+                                (0.080, 0.0008), (half, 0.0025)])
+        s = s / s[-1] * half
+        phi = np.concatenate([-s[::-1], s[1:-1]]) / self.R_REF   # [-pi, pi) without duplicating the seam
+        return phi
+
+    def z_samples(self):
+        a = self._graded(self.Z0 - 0.012, [(self.Z0 - 0.06, 0.003), (self.Z0 - 0.012, 0.0008)])
+        b = self.Z0 - 0.012 + self._graded(self.Z1 - self.Z0 + 0.024, [(1.0, 0.00011)])
+        c = self.Z1 + 0.012 + self._graded(0.62 - self.Z1 - 0.012, [(0.06, 0.0008), (1.0, 0.003)])
+        return np.unique(np.concatenate([a, b[1:], c[1:]]))
+
+    def point(self, th, z, h=0.0):
+        """Surface point (undeformed) at angle th, height z, pushed by h along the radial normal."""
+        ax, ay = self.axis(z)
+        R = self.radius(th, z) + h
+        return np.stack([ax + R * np.cos(th), ay + R * np.sin(th), np.broadcast_to(z, np.shape(R))], -1)
+
+    def build(self):
+        """Grid mesh with the wound baked in. Returns dict of arrays."""
+        if self.zs is None:
+            self.plan_stitches()
+        phi = self.phi_samples(); z = self.z_samples()
+        PHI, Z = np.meshgrid(phi, z)
+        TH = self.centre(Z) + PHI
+        R = self.radius(TH, Z)
+        h, masks = self.height(PHI, Z, R)
+        P0 = self.point(TH, Z)
+        # normals of the undeformed surface from grid derivatives (wrap around in phi)
+        dphi = np.roll(P0, -1, 1) - np.roll(P0, 1, 1)
+        dz = np.gradient(P0, axis=0)
+        N = np.cross(dphi, dz)
+        N /= np.linalg.norm(N, axis=-1, keepdims=True)
+        out = (P0 - np.stack([*self.axis(Z), Z], -1))
+        N *= np.sign(np.sum(N * out, -1, keepdims=True))
+        P = P0 + N * h[..., None]
+        self.grid = dict(phi=phi, z=z, h=h)
+        return dict(P=P, N=N, phi=phi, z=z, masks=masks)
+
+    # ------------------------------------------------------------------ collision distance for the rope solver
+    def sdf(self, p):
+        """Approximate signed distance from points p (...,3) to the deformed skin (positive = outside)."""
+        p = np.asarray(p, float)
+        z = p[..., 2]
+        ax, ay = self.axis(z)
+        vx, vy = p[..., 0] - ax, p[..., 1] - ay
+        th = np.arctan2(vy, vx)
+        phi = np.angle(np.exp(1j * (th - self.centre(z))))
+        R = self.radius(th, z)
+        g = self.grid
+        h = _bilinear(g['phi'], g['z'], g['h'], phi, z)
+        return np.hypot(vx, vy) - (R + h)
+
+    def sdf_grad(self, p, eps=2e-5):
+        g = np.zeros_like(p)
+        for k in range(3):
+            e = np.zeros(3); e[k] = eps
+            g[..., k] = (self.sdf(p + e) - self.sdf(p - e)) / (2 * eps)
+        return g / np.maximum(np.linalg.norm(g, axis=-1, keepdims=True), 1e-9)
+
+    def surface_at(self, d, z, h_extra=0.0):
+        """Point on the deformed skin at arc offset d from the cut line and height z, lifted by h_extra."""
+        z = np.asarray(z, float); d = np.asarray(d, float)
+        th0 = self.centre(z)
+        R = self.radius(th0, z)
+        phi = d / R
+        th = th0 + phi
+        g = self.grid
+        h = _bilinear(g['phi'], g['z'], g['h'], phi, z) if hasattr(self, 'grid') else 0.0
+        return self.point(th, z, h + h_extra)
+
+    def frame_at(self, d, z):
+        """Local frame at (d, z): outward normal n, across-the-cut direction a (toward +d), along-the-leg u."""
+        e = 1e-4
+        p = self.surface_at(d, z)
+        a = self.surface_at(d + e, z) - self.surface_at(d - e, z); a /= np.linalg.norm(a)
+        u = self.surface_at(d, z + e) - self.surface_at(d, z - e); u /= np.linalg.norm(u)
+        n = np.cross(a, u); n /= np.linalg.norm(n)
+        ax, ay = self.axis(z)
+        if np.dot(n, p - np.array([ax, ay, z])) < 0:
+            n = -n
+        return p, n, a, u
+
+    # ------------------------------------------------------------------ hair groom
+    def hair(self, density_cm2=26.0, keep_out=0.0045):
+        """Short leg hairs lying down the leg, each a 5-point curve resting on the skin (cantilever that bends down)."""
+        rng = self.rng
+        area_th = (-pi / 2 - 1.5, -pi / 2 + 1.5)
+        z_rng = (0.10, 0.52)
+        circ = (area_th[1] - area_th[0]) * 0.05
+        n = int(density_cm2 * circ * (z_rng[1] - z_rng[0]) * 1e4)
+        th = rng.uniform(*area_th, n); z = rng.uniform(*z_rng, n)
+        R = self.radius(th, z)
+        d = np.angle(np.exp(1j * (th - self.centre(z)))) * R
+        keep = ~((z > self.Z0 - 0.006) & (z < self.Z1 + 0.006) & (np.abs(d) < keep_out + self.halfwidth(z)))
+        th, z = th[keep], z[keep]; n = len(th)
+        root = self.point(th, z, -0.00005)
+        nrm = root - np.stack([*self.axis(z), z], -1); nrm[..., 2] = 0; nrm /= np.linalg.norm(nrm, axis=-1, keepdims=True)
+        tan_th = np.stack([-np.sin(th), np.cos(th), np.zeros(n)], -1)
+        lean = rng.normal(0.30, 0.30, n)[:, None]                  # hair stream turns slightly sideways
+        down = np.array([0, 0, -1.0])
+        dirv = down * np.cos(lean) + tan_th * np.sin(lean)
+        L = rng.lognormal(np.log(0.0012), 0.35, n)[:, None]
+        rise0 = np.radians(rng.uniform(14, 32, n))[:, None]
+        pts = []
+        for k, f in enumerate(np.linspace(0, 1, 5)):
+            ang = rise0 * (1 - f) ** 1.6                           # leaves the follicle steep, then lies down
+            # integrate the bending curve
+            if k == 0:
+                cur = root.copy(); pts.append(cur); continue
+            seg = L / 4
+            cur = cur + dirv * (np.cos(ang) * seg) + nrm * (np.sin(ang) * seg)
+            pts.append(cur)
+        P = np.stack(pts, 1)
+        # never below the skin
+        for k in range(1, 5):
+            s = self.sdf(P[:, k]) - 0.00003
+            P[:, k] -= np.minimum(s, 0)[:, None] * nrm
+        rad = np.array([0.000024, 0.000021, 0.000017, 0.000012, 0.000006])
+        return P, rad
+
+
+def _bilinear(xg, yg, F, x, y):
+    """Bilinear lookup on a non-uniform grid F[len(yg), len(xg)] (x wraps as an angle)."""
+    x = np.asarray(x, float); y = np.asarray(y, float)
+    xi = np.clip(np.searchsorted(xg, x) - 1, 0, len(xg) - 2)
+    yi = np.clip(np.searchsorted(yg, y) - 1, 0, len(yg) - 2)
+    tx = np.clip((x - xg[xi]) / (xg[xi + 1] - xg[xi]), 0, 1)
+    ty = np.clip((y - yg[yi]) / (yg[yi + 1] - yg[yi]), 0, 1)
+    f00 = F[yi, xi]; f01 = F[yi, xi + 1]; f10 = F[yi + 1, xi]; f11 = F[yi + 1, xi + 1]
+    return (f00 * (1 - tx) + f01 * tx) * (1 - ty) + (f10 * (1 - tx) + f11 * tx) * ty

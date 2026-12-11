@@ -1,0 +1,286 @@
+"""Camera and frame fitting for the stitches shot. Pure numpy, so it runs in Blender and in plain Python.
+
+The reference frame (5.6 s) is matched by measurement, not by eye:
+- the camera is solved so the cut's top and bottom land on the reference pixels, and its azimuth around the leg so
+  the calf's silhouette edges land where the reference's do;
+- the cut's centre line is back-projected from the gap measured in the reference, so it wanders the same way;
+- the stitch holes are planned from rules (spacing, rise, offsets) whose values were fitted to the reference loops.
+"""
+from __future__ import annotations
+
+import math
+import numpy as np
+
+W_PX, H_PX = 1080, 1920
+LENS, SENSOR = 100.0, 36.0
+F_PX = H_PX * LENS / SENSOR
+
+# ---------------------------------------------------------------- measurements from the reference frame (pixels)
+REF_TOP, REF_BOT = np.array([560.0, 430.0]), np.array([575.0, 1420.0])
+# centre of the red gap, every 30 px down the cut
+REF_GAP = np.array([[565, 480], [566, 510], [568, 570], [564, 600], [560, 630], [551, 660], [540, 720], [536, 750],
+                    [531, 810], [534, 840], [535, 870], [537, 900], [547, 930], [550, 960], [550, 990],
+                    [557, 1050], [556, 1080], [556, 1110], [556, 1140], [556, 1170], [557, 1200], [562, 1260],
+                    [564, 1290], [573, 1350], [576, 1380], [584, 1410]], float)
+# calf silhouette (left, right) at rows 600, 900, 1200, 1500
+REF_SIL = {600: (42, 983), 900: (38, 1035), 1200: (40, 1055), 1500: (50, 1031)}
+# stitch loops, top to bottom: (left end x, y), (right end x, y) where the thread meets the skin
+REF_LOOPS = np.array([
+    [[530, 493], [561, 452]], [[522, 571], [584, 527]], [[525, 629], [572, 610]], [[494, 709], [553, 690]],
+    [[495, 799], [555, 776]], [[490, 920], [567, 842]], [[507, 1004], [575, 921]], [[518, 1086], [573, 1024]],
+    [[521, 1173], [582, 1107]], [[532, 1260], [592, 1191]], [[535, 1352], [592, 1279]], [[537, 1440], [602, 1366]]],
+    float)
+
+
+def look_basis(C, T, roll):
+    f = (T - C) / np.linalg.norm(T - C)
+    r = np.cross(f, [0, 0, 1.0]); r /= np.linalg.norm(r)
+    u = np.cross(r, f)
+    cr, sr = math.cos(roll), math.sin(roll)
+    return f, r * cr + u * sr, -r * sr + u * cr
+
+
+class Cam:
+    def __init__(self, C, f, r, u):
+        self.C, self.f, self.r, self.u = C, f, r, u
+
+    def project(self, p):
+        v = np.asarray(p, float) - self.C
+        z = v @ self.f
+        return np.stack([W_PX / 2 + F_PX * (v @ self.r) / z, H_PX / 2 - F_PX * (v @ self.u) / z], -1)
+
+    def depth(self, p):
+        return (np.asarray(p, float) - self.C) @ self.f
+
+    def ray_point(self, px, py, depth):
+        px = np.asarray(px, float); py = np.asarray(py, float); depth = np.asarray(depth, float)
+        x = (px - W_PX / 2) / F_PX; y = -(py - H_PX / 2) / F_PX
+        return (self.C + self.f * depth[..., None] + self.r * (x * depth)[..., None]
+                + self.u * (y * depth)[..., None])
+
+    def skin_depth(self, leg, px, py, d0=0.30, step=0.0005):
+        """Depth along the view axis where the ray through (px, py) first meets the skin (vectorised)."""
+        px = np.atleast_1d(np.asarray(px, float)); py = np.atleast_1d(np.asarray(py, float))
+        d = np.full(px.shape, d0); hit = np.zeros(px.shape, bool)
+        for _ in range(600):
+            inside = leg.sdf(self.ray_point(px, py, d)) < 0
+            hit |= inside
+            if hit.all():
+                break
+            d = np.where(hit, d, d + step)
+        lo, hi = d - step, d.copy()
+        for _ in range(40):
+            mid = 0.5 * (lo + hi)
+            ins = leg.sdf(self.ray_point(px, py, mid)) < 0
+            hi = np.where(ins, mid, hi); lo = np.where(ins, lo, mid)
+        out = 0.5 * (lo + hi)
+        return np.where(hit, out, np.nan)
+
+    def skin_point(self, leg, px, py):
+        return self.ray_point(px, py, self.skin_depth(leg, px, py))
+
+
+def solve_camera(leg, azim=0.0, beta_deg=14.0, dist=0.55):
+    """Camera that puts the cut's ends on REF_TOP / REF_BOT. azim swings it around the leg (radians, about +Z)."""
+    Ptop = leg.surface_at(0.0, leg.Z1 - 0.001)
+    Pbot = leg.surface_at(0.0, leg.Z0 + 0.001)
+    Wc = leg.surface_at(0.0, 0.5 * (leg.Z0 + leg.Z1))
+    _, n_c, a_c, u_c = leg.frame_at(0.0, 0.5 * (leg.Z0 + leg.Z1))
+    ca, sa = math.cos(azim), math.sin(azim)
+    Rz = np.array([[ca, -sa, 0], [sa, ca, 0], [0, 0, 1.0]])
+    n_v = Rz @ n_c; u_v = Rz @ u_c
+    beta = math.radians(beta_deg)
+    view_dir = n_v * math.cos(beta) - u_v * math.sin(beta)
+    roll = 0.0
+    T = Wc.copy()
+    L_ref = np.linalg.norm(REF_BOT - REF_TOP)
+    ang_ref = math.atan2(REF_BOT[0] - REF_TOP[0], REF_BOT[1] - REF_TOP[1])
+    for _ in range(80):
+        C = Wc + view_dir * dist
+        cam = Cam(C, *look_basis(C, T, roll))
+        pt, pb = cam.project(Ptop), cam.project(Pbot)
+        dist *= np.linalg.norm(pb - pt) / L_ref
+        mid_err = 0.5 * (pt + pb) - 0.5 * (REF_TOP + REF_BOT)
+        depth = cam.depth(Wc)
+        T = T + cam.r * (mid_err[0] * depth / F_PX) - cam.u * (mid_err[1] * depth / F_PX)
+        roll += (math.atan2(pb[0] - pt[0], pb[1] - pt[1]) - ang_ref) * 0.8
+    C = Wc + view_dir * dist
+    cam = Cam(C, *look_basis(C, T, roll))
+    cam.Wc, cam.n_c, cam.a_c, cam.u_c, cam.dist = Wc, n_c, a_c, u_c, dist
+    return cam
+
+
+def silhouette(leg, cam, rows=(600, 900, 1200, 1500), band=4, P=None):
+    """Left/right x of the calf outline at the given image rows (from the dense skin grid)."""
+    if P is None:
+        P = leg.build()['P']
+    P = P[::2, ::2].reshape(-1, 3)
+    Q = cam.project(P)
+    out = {}
+    for y in rows:
+        sel = np.abs(Q[:, 1] - y) < band
+        out[y] = (float(Q[sel, 0].min()), float(Q[sel, 0].max())) if sel.any() else (np.nan, np.nan)
+    return out
+
+
+def fit_centre(leg, cam):
+    """Back-project the reference gap centre onto the skin and make the cut follow it."""
+    pts = cam.skin_point(leg, REF_GAP[:, 0], REF_GAP[:, 1])
+    ok = np.isfinite(pts).all(-1)
+    pts = pts[ok]
+    z = pts[:, 2]
+    ax, ay = leg.axis(z)
+    th = np.arctan2(pts[:, 1] - ay, pts[:, 0] - ax)
+    o = np.argsort(z); z, th = z[o], th[o]
+    # light smoothing (3-tap), then extend flat beyond the ends
+    th_s = th.copy(); th_s[1:-1] = 0.25 * th[:-2] + 0.5 * th[1:-1] + 0.25 * th[2:]
+    zt = np.r_[0.0, z[0] - 0.01, z, z[-1] + 0.01, 1.0]
+    tt = np.r_[th_s[0], th_s[0], th_s, th_s[-1], th_s[-1]]
+    leg.centre_tab = (zt, tt)
+    return z, th_s
+
+
+def to_cut_coords(leg, p):
+    """(z, d) of skin points: height and signed arc distance from the cut's centre line."""
+    p = np.asarray(p, float)
+    z = p[..., 2]
+    ax, ay = leg.axis(z)
+    th = np.arctan2(p[..., 1] - ay, p[..., 0] - ax)
+    d = np.angle(np.exp(1j * (th - leg.centre(z)))) * leg.radius(th, z)
+    return z, d
+
+
+def fit_frame(leg, azim_grid=None, verbose=True):
+    """Solve azimuth (silhouette), cut line (gap) and camera together; returns the camera."""
+    leg.plan_stitches()
+    P = leg.build()['P']
+    best = None
+    for az in (azim_grid if azim_grid is not None else np.radians(np.arange(-30, 31, 3))):
+        cam = solve_camera(leg, az)
+        sil = silhouette(leg, cam, P=P)
+        err = np.nanmean([abs(sil[y][0] - REF_SIL[y][0]) for y in REF_SIL])
+        if verbose:
+            print('azim', round(math.degrees(az), 1), 'left edges', [round(sil[y][0]) for y in REF_SIL],
+                  'right', [round(sil[y][1]) for y in REF_SIL], 'err', round(err, 1))
+        if best is None or err < best[0]:
+            best = (err, az)
+    return best[1]
+
+
+# ---------------------------------------------------------------- light, fitted to the reference
+SUN_AZ, SUN_EL = 55.0, 10.0         # key light from the camera's left (deg off the view axis) and from above:
+# grazing, from the loop shadows (~50 px for ~3 mm loops) and their slope (~0.3 down per right); the calf's lit right
+# half then needs a soft fill from the front-right (FILL_*), as in a key/fill studio setup
+FILL_AZ, FILL_EL = -35.0, 20.0
+
+
+# key light set in the CUT's frame (what the shadows measure): 60 deg off the skin normal from the left, travelling
+# 17 deg downward (the reference's loop shadows: ~50 px long for ~3 mm loops, falling 0.3 down per 1 right)
+SUN_INC, SUN_TILT = 60.0, 17.0
+
+
+def sun_travel_cut(cam, inc=SUN_INC, tilt=SUN_TILT):
+    """Direction the key light travels, from the cut's own frame (n out of the skin, a across to the right, u up)."""
+    i, e = math.radians(inc), math.radians(tilt)
+    t = -math.cos(i) * cam.n_c + math.sin(i) * (math.cos(e) * cam.a_c - math.sin(e) * cam.u_c)
+    return t / np.linalg.norm(t)
+
+
+def sun_travel(cam, az=SUN_AZ, el=SUN_EL):
+    """Direction a light travels (unit), from the camera's horizontal frame (az: from the left of the view axis)."""
+    fh = cam.f * np.array([1, 1, 0.0]); fh /= np.linalg.norm(fh)
+    rh = np.cross(fh, [0, 0, 1.0])
+    if rh @ cam.r < 0:
+        rh = -rh
+    a, e = math.radians(az), math.radians(el)
+    return math.cos(e) * (math.cos(a) * fh + math.sin(a) * rh) - math.sin(e) * np.array([0, 0, 1.0])
+
+
+def cast_to_skin(leg, P, t, step=0.0005, max_len=0.08):
+    """Where rays from points P along direction t first meet the skin (vectorised march + bisection)."""
+    P = np.atleast_2d(np.asarray(P, float))
+    s = np.zeros(len(P)); hit = leg.sdf(P) < 0
+    for _ in range(int(max_len / step)):
+        if hit.all():
+            break
+        s = np.where(hit, s, s + step)
+        hit |= leg.sdf(P + t * s[:, None]) < 0
+    lo, hi = np.maximum(s - step, 0), s.copy()
+    for _ in range(30):
+        mid = 0.5 * (lo + hi)
+        ins = leg.sdf(P + t * mid[:, None]) < 0
+        hi = np.where(ins, mid, hi); lo = np.where(ins, lo, mid)
+    out = P + t * hi[:, None]
+    out[~hit] = np.nan
+    return out
+
+
+# ---------------------------------------------------------------- scissors pose
+SC_PIVOT_PX = (650.0, 1508.0)
+SC_ANCHORS = {'pivot': (650.0, 1508.0), 'ringB': (433.0, 1805.0), 'tipA': (900.0, 1484.0)}   # tipA: on blade A, short of the tip (the tip itself is past the calf's edge)
+SC_HEIGHTS = {'pivot': 0.0025, 'ringB': 0.009, 'tipA': 0.012}   # above the skin along the view axis (fitted to the
+# hand-traced shank/ring shadow of the reference under the cut-relative key, IoU 0.38, every part >= 1.5 mm clear)
+SC_TWIST_B = 3e-5                   # ring B turned about its long axis: extra depth per pixel right of its centre
+SC_BOW_A = 0.020                      # handle A bent toward the camera: lift at its ring (m), growing along the shank
+SC_RING_A = (322.0, 1461.0)
+
+
+class ScissorPose:
+    """Places the scissors so every part stays on its measured pixel, on a plane tilted off the skin by the heights
+    read from their shadows: each local point slides along its own camera ray to the plane's depth."""
+
+    def __init__(self, cam, leg, heights=None, twist_b=None, bow_a=None):
+        self.cam = cam
+        self.twist_b = SC_TWIST_B if twist_b is None else twist_b
+        self.bow_a = SC_BOW_A if bow_a is None else bow_a
+        h = dict(SC_HEIGHTS, **(heights or {}))
+        px = np.array([SC_ANCHORS[k] for k in ('pivot', 'ringB', 'tipA')])
+        dep = np.array([cam.skin_depth(leg, x, y)[0] - h[k] for k, (x, y) in zip(('pivot', 'ringB', 'tipA'), px)])
+        A = np.c_[np.ones(3), px - np.array(SC_PIVOT_PX)]
+        self.coef = np.linalg.solve(A, dep)               # depth = c0 + c1 (px - 650) + c2 (py - 1508)
+        self.depth_pivot = self.coef[0]
+        self.s = self.depth_pivot / F_PX                  # metres per pixel at the pivot (scissors.py scale)
+
+    def plane_depth(self, px, py):
+        return self.coef[0] + self.coef[1] * (px - SC_PIVOT_PX[0]) + self.coef[2] * (py - SC_PIVOT_PX[1])
+
+    def to_world(self, P, half=None):
+        """Scissor-local points (X right, Y up, Z toward camera; metres at the pivot's scale) -> world.
+        half='B' applies the finger ring's twist (it grows in along the shank)."""
+        P = np.asarray(P, float)
+        px = SC_PIVOT_PX[0] + P[..., 0] / self.s
+        py = SC_PIVOT_PX[1] - P[..., 1] / self.s
+        d = self.plane_depth(px, py)
+        if half == 'B' and self.twist_b:
+            rb = np.array(SC_ANCHORS['ringB']); pv = np.array(SC_PIVOT_PX); g = rb - pv
+            tt = ((px - pv[0]) * g[0] + (py - pv[1]) * g[1]) / (g @ g)
+            w = np.clip((tt - 0.45) / 0.4, 0, 1); w = w * w * (3 - 2 * w)
+            d = d + self.twist_b * (px - rb[0]) * w
+        if half == 'A' and self.bow_a:
+            ra = np.array(SC_RING_A); pv = np.array(SC_PIVOT_PX); g = ra - pv
+            tt = np.clip(((px - pv[0]) * g[0] + (py - pv[1]) * g[1]) / (g @ g), 0, None)
+            w = np.clip((tt - 0.25) / 0.75, 0, None)
+            d = d - self.bow_a * w * w
+        return self.cam.ray_point(px, py, d - P[..., 2] * (d / self.depth_pivot))
+
+
+# ---------------------------------------------------------------- one call: leg + camera fitted to the reference
+LEG_RSCALE, CAM_AZIM_DEG, WOUND_HALFWIDTH = 0.94, -16.5, 0.0019
+
+# Per-stitch fit to the reference strokes (top stitch first): holes in cut coordinates (z up the leg, d across the
+# cut, metres) and the elastica's slack and clamp angles, chosen so each loop's visible centreline lands on the
+# reference's white stroke (chamfer distance). Filled in from the fit; None falls back to the even layout.
+REF_STITCHES = None
+
+
+def setup(Leg, plan, **leg_kw):
+    """Build the leg, plan the stitches, and fit camera + cut line to the reference. Returns (leg, cam)."""
+    kw = dict(rscale=LEG_RSCALE, wound_halfwidth=WOUND_HALFWIDTH); kw.update(leg_kw)
+    leg = Leg(**kw)
+    if REF_STITCHES:
+        leg.stitch_table = REF_STITCHES
+    plan(leg); leg.build()
+    az = math.radians(CAM_AZIM_DEG)
+    for _ in range(2):
+        cam = solve_camera(leg, az); fit_centre(leg, cam); leg.build()
+    return leg, solve_camera(leg, az)
