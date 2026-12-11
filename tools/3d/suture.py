@@ -58,7 +58,7 @@ def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, caps
     if loop_model == 'elastica':
         # each loop: a clamped elastica in the plane of its chord and lean direction (lean_to, e.g. toward the camera:
         # the running stitch's pull tips the loops over), exit/entry angles measured from that plane's 'up'
-        loops_x = []
+        loops_x, slacks = [], []
         for i in range(n_st):
             ch = _unit(B[i] - A[i])
             v = np.asarray(lean_to, float) if lean_to is not None else leg.frame_at(*H[2 * i][::-1])[1]
@@ -66,6 +66,7 @@ def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, caps
             up = _unit(lean * _unit(v - (v @ ch) * ch) + (1 - lean) * _unit(nA_ - (nA_ @ ch) * ch))
             tab = getattr(leg, 'stitch_table', None)
             sl, e0, e1 = (tab[i]['slack'], tab[i]['exit'], tab[i]['entry']) if tab else (slack, exit_deg, entry_deg)
+            slacks.append(sl)
             ea, eb = np.radians(e0), np.radians(e1)
             d0 = _unit(np.cos(ea) * up + np.sin(ea) * ch)
             d1 = _unit(-np.cos(eb) * up + np.sin(eb) * ch)
@@ -74,8 +75,8 @@ def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, caps
         class _L:                                # same interface as Ropes for the rest of this function
             pass
         loops = _L(); loops.x = np.array(loops_x)
-        loops.tension_proxy = lambda: np.array([np.linalg.norm(np.diff(x, axis=0), axis=1).sum() / (c * slack) - 1
-                                                for x, c in zip(loops_x, chord)])
+        loops.tension_proxy = lambda: np.array([np.linalg.norm(np.diff(x, axis=0), axis=1).sum() / (c * sl) - 1
+                                                for x, c, sl in zip(loops_x, chord, slacks)])
     else:
         loops = Ropes(A, dA, B, dB, chord * slack, n=48, radius=thread_r)
         # weight vs stiffness for 3-0 nylon (d 0.5 mm, E ~2.5 GPa, rho 1140): EI ~7.7e-6 N m^2, w ~2.2e-3 N/m, so
@@ -92,7 +93,7 @@ def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, caps
     for i in range(1, n_st):
         zB, dB_ = H[2 * i + 1]; zA2, dA2 = H[2 * i - 2]
         w = float(leg.halfwidth(zB))
-        sub = leg.D * 0.55                       # the dash sits at ~55 % of the cut's depth: visible inside the gap
+        sub = leg.D * 0.72                       # deep in the gap: the left lip shades it grey, as in the reference
         def under(d, z, s):
             # s below the skin as cut (the real surface, walls included), or below the uncut level inside the gap
             p, nn, aa, uu = leg.frame_at(d, z)

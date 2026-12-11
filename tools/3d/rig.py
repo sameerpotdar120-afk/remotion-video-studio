@@ -269,8 +269,21 @@ LEG_RSCALE, CAM_AZIM_DEG, WOUND_HALFWIDTH = 0.94, -16.5, 0.0019
 
 # Per-stitch fit to the reference strokes (top stitch first): holes in cut coordinates (z up the leg, d across the
 # cut, metres) and the elastica's slack and clamp angles, chosen so each loop's visible centreline lands on the
-# reference's white stroke (chamfer distance). Filled in from the fit; None falls back to the even layout.
-REF_STITCHES = None
+# reference's white stroke (chamfer distance: mean px between the two). None falls back to the even layout.
+REF_STITCHES = [
+    dict(zA=0.34510, dA=-0.00320, zB=0.35080, dB=0.00220, slack=1.62, exit=0, entry=75),   # cost 1.73 px
+    dict(zA=0.33630, dA=-0.00410, zB=0.34280, dB=0.00310, slack=2.16, exit=0, entry=60),   # cost 2.06 px
+    dict(zA=0.33180, dA=-0.00280, zB=0.33360, dB=0.00310, slack=1.59, exit=0, entry=75),   # cost 1.20 px
+    dict(zA=0.32390, dA=-0.00420, zB=0.32550, dB=0.00300, slack=1.51, exit=0, entry=60),   # cost 0.78 px
+    dict(zA=0.31520, dA=-0.00310, zB=0.31720, dB=0.00300, slack=1.70, exit=0, entry=35),   # cost 0.75 px
+    dict(zA=0.30390, dA=-0.00470, zB=0.31160, dB=0.00410, slack=1.45, exit=0, entry=60),   # cost 0.56 px
+    dict(zA=0.29680, dA=-0.00390, zB=0.30360, dB=0.00320, slack=1.24, exit=0, entry=60),   # cost 0.66 px
+    dict(zA=0.28810, dA=-0.00310, zB=0.29560, dB=0.00310, slack=1.25, exit=0, entry=75),   # cost 0.88 px
+    dict(zA=0.28080, dA=-0.00288, zB=0.28723, dB=0.00308, slack=1.25, exit=-15, entry=60),   # cost 0.41 px
+    dict(zA=0.27299, dA=-0.00268, zB=0.27916, dB=0.00363, slack=1.59, exit=0, entry=60),   # cost 0.70 px
+    dict(zA=0.26541, dA=-0.00297, zB=0.27124, dB=0.00309, slack=1.38, exit=0, entry=60),   # cost 0.65 px
+    dict(zA=0.25704, dA=-0.00362, zB=0.26409, dB=0.00322, slack=2.40, exit=25, entry=10),   # cost 2.61 px
+]
 
 
 def setup(Leg, plan, **leg_kw):

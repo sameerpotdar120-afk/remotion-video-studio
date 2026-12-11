@@ -20,7 +20,7 @@ PIVOT = np.array([650.0, 1508.0])
 HALVES = {
     # tip, ring centre, ring outer size (w, h) as seen, layer (-1 back, +1 front), edge side (+1 = CCW side)
     'A': dict(tip=(990.0, 1475.0), ring=(322.0, 1461.0), ring_wh=(176.0, 142.0), layer=-1, edge=+1),
-    'B': dict(tip=(922.0, 1248.0), ring=(434.0, 1802.0), ring_wh=(158.0, 136.0), layer=+1, edge=-1),  # traced: 356-513 x 1735-1870
+    'B': dict(tip=(922.0, 1248.0), ring=(434.0, 1793.0), ring_wh=(158.0, 155.0), layer=+1, edge=-1),  # traced: 356-513 x 1715-1870
 }
 # Each half's plate outline traced from the reference's steel pixels (5.6 s frame, rows/columns every 15-20 px:
 # blue-grey pixels, b > r + 12, not sky, not the white thread). Half A (back): ring A's shank, widening toward the
@@ -28,17 +28,17 @@ HALVES = {
 # Half B (front): blade B from its tip down to the pivot (the jaws' V at ~(745, 1462) holds the thread), then the
 # shank that drops steeply and turns left into ring B. Overlap near the pivot (A behind B) is closed by straight runs.
 TRACED = {
-    'A': [(395, 1494), (410, 1490), (420, 1488), (440, 1482), (460, 1476), (480, 1472), (500, 1468), (520, 1466),
+    'A': [(392, 1478), (402, 1486), (412, 1489), (420, 1488), (440, 1482), (460, 1476), (480, 1472), (500, 1468), (520, 1466),
           (540, 1464), (600, 1465), (700, 1466), (800, 1466), (900, 1467), (960, 1469), (982, 1471), (992, 1475),
           (980, 1480), (960, 1487), (940, 1495), (920, 1501), (900, 1505), (880, 1509), (860, 1512), (840, 1515),
           (820, 1517), (800, 1519), (780, 1521), (760, 1523), (740, 1526), (720, 1529), (700, 1531), (680, 1533),
           (650, 1534), (620, 1532), (590, 1527), (560, 1520), (540, 1511), (520, 1504), (500, 1501), (480, 1503),
-          (460, 1505), (440, 1508), (420, 1511), (410, 1513), (395, 1515)],
+          (460, 1505), (440, 1508), (420, 1511), (410, 1514), (400, 1520), (392, 1528)],
     'B': [(922, 1244), (916, 1260), (903, 1275), (887, 1290), (875, 1305), (859, 1320), (847, 1335), (831, 1350),
           (819, 1365), (805, 1380), (791, 1395), (777, 1410), (763, 1425), (750, 1440), (744, 1455), (735, 1470),
           (720, 1485), (700, 1500), (685, 1515), (675, 1530), (665, 1540), (643, 1560), (623, 1580), (607, 1600),
-          (589, 1620), (569, 1640), (547, 1660), (521, 1680), (491, 1700), (477, 1720), (472, 1742), (436, 1742),
-          (428, 1720), (454, 1700), (480, 1680), (504, 1660), (524, 1640), (552, 1620), (562, 1600), (568, 1580),
+          (589, 1620), (569, 1640), (547, 1660), (521, 1680), (491, 1700), (480, 1716), (486, 1730), (474, 1738),
+          (436, 1738), (420, 1730), (426, 1716), (454, 1700), (480, 1680), (504, 1660), (524, 1640), (552, 1620), (562, 1600), (568, 1580),
           (576, 1560), (584, 1540), (592, 1520), (605, 1500), (625, 1480), (645, 1462), (656, 1455), (672, 1440),
           (688, 1425), (704, 1410), (724, 1395), (738, 1380), (756, 1365), (772, 1350), (792, 1335), (808, 1320),
           (828, 1305), (848, 1290), (870, 1275), (892, 1260), (912, 1248)],
@@ -51,6 +51,14 @@ BOSS_PX = 27.0
 SCREW_PX = 16.5
 THICK = 0.0016           # plate thickness (m)
 LAYER_Z = 0.00085        # each half sits this far in front of / behind the middle plane
+
+
+def chaikin(P, n=2):
+    """Corner-cutting smoothing of a closed polygon (the traced points have kinks the bevel would show)."""
+    for _ in range(n):
+        Q = np.roll(P, -1, 0)
+        P = np.stack([0.75 * P + 0.25 * Q, 0.25 * P + 0.75 * Q], 1).reshape(-1, 2)
+    return P
 
 
 def to_local(px, s):
@@ -154,7 +162,7 @@ def build(s):
     for key, spec in HALVES.items():
         outline, (d, m, L) = plate_outline(spec, s)
         if key in TRACED:
-            outline = to_local(np.array(TRACED[key], float), s)
+            outline = to_local(chaikin(np.array(TRACED[key], float), 2), s)
         plates[key] = outline
         rings[key] = ring(spec, s)
         z0 = spec['layer'] * LAYER_Z

@@ -248,7 +248,7 @@ mats = dict(
     skin=skin_material(),
     thread=principled('Nylon', (0.90, 0.92, 0.95, 1), 0.30, **{'Subsurface Weight': 0.3, 'Subsurface Scale': 0.0004,
                                                                  'Coat Weight': 0.25, 'Coat Roughness': 0.2}),
-    steel=principled('Steel', (0.33, 0.36, 0.43, 1), 0.20, 1.0),     # reference steel: median (98,115,147)
+    steel=principled('Steel', (0.17, 0.25, 0.32, 1), 0.20, 1.0),     # graded median lands on the reference's (98,115,147)
     gold=principled('Brass', (1.0, 0.74, 0.34, 1), 0.24, 1.0),
     brass_dark=principled('BrassDark', (0.55, 0.36, 0.12, 1), 0.45, 1.0),
     hair=hair_material(),
