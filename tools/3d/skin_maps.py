@@ -157,13 +157,13 @@ def build(out_dir, seed=11, verbose=True):
     # pigmented follicle spots: soft, irregular brown blobs 0.2-0.5 mm round about half the follicles (what reads as
     # the dark specks on the reference's shaded side; a bare shaft dot alone is sub-pixel at this distance)
     # placed at random (Poisson, ~25 / cm^2, denser in 1-2 cm clusters), not on the follicle grid, which reads as a pattern
-    npg = int(U_SPAN * V_SPAN * 1e4 * 28)
+    npg = int(U_SPAN * V_SPAN * 1e4 * 11)
     pgp = np.c_[rng.uniform(0, U_SPAN, npg), rng.uniform(0, V_SPAN, npg)]
     from scipy.ndimage import gaussian_filter
     clus = gaussian_filter(rng.standard_normal((64, 64)), 3.0, mode='wrap')   # ~1 cm cluster field
     clus /= clus.std()
     ci = np.clip((pgp / np.array([U_SPAN, V_SPAN]) * 63).astype(int), 0, 63)
-    pgp = pgp[rng.random(npg) < np.clip(0.45 + 0.4 * clus[ci[:, 1], ci[:, 0]], 0.05, 1)]
+    pgp = pgp[rng.random(npg) < np.clip(0.35 + 0.55 * clus[ci[:, 1], ci[:, 0]], 0.02, 1)]
     npg = len(pgp)
     pig_r = rng.lognormal(np.log(0.00026), 0.45, npg); pig_k = rng.uniform(0.25, 0.70, npg)
     pig_e = rng.uniform(0.6, 1.0, npg); pig_a = rng.uniform(0, np.pi, npg)   # elongation and angle: irregular shapes
