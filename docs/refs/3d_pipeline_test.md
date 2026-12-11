@@ -77,18 +77,18 @@ Env knobs, defaults in brackets: `SKIN_RELIEF` (1.3), `SKIN_ROUGH` (1.0), `SKIN_
 `FILL_COL` (0.78,0.90,1.20), `STRIP_E` (120, a glossy-only strip light), `WORLD_E` (0.22), `FSTOP` (9), `SC_UNION` (1),
 `EXPOSURE` (-1.6: at -0.4 the lit skin clipped red at 1.0 in the raw render).
 
-Added in the Dec 11 matching rounds: skin maps `SM_BUMPS` (0.22), `SM_STUBBLE` (0.5), `SM_STREAK` (1.5), `SM_LEAN`
-(1.571, stubble round the leg), `SM_LEAN_SD` (0.40), `SM_DASH_L`/`SM_DASH_W` (0.00055/0.00009), `SM_PIG_BLOB` (0.6);
+Added in the Dec 11 matching rounds: skin maps `SM_BUMPS` (0.22), `SM_STUBBLE` (0.9), `SM_STREAK` (1.5), `SM_LEAN`
+(1.571, stubble round the leg), `SM_LEAN_SD` (0.40), `SM_DASH_L`/`SM_DASH_W` (0.00033/0.00009), `SM_PIG_BLOB` (0.6);
 `SKIN_SPECK` (1), `SPECK_ALB` (0); cut `PUCKER_L`/`PUCKER_R` (0.00005/0); camera `DOF` (0), `FOCUS_T` (0.36), `FSTOP`
-(6, with DOF=1); `KEY_ANGLE` (2.5); thread `THREAD_R` (0.00041), `THREAD_COL` (0.72,1.0,1.0), `THREAD_SHEEN` (0.6),
+(6, with DOF=1); `KEY_ANGLE` (2.5); thread `THREAD_R` (0.00027), `THREAD_COL` (0.72,1.0,1.0), `THREAD_SHEEN` (0.6),
 `SUT_DASH_RISE` (0.3), `SUT_DASH_DEPTH` (0.85); shorts `SHORTS` (1), `SH_Z`/`SH_DROP`/`SH_BACK`/`SH_W`/`SH_F` (hem fit),
 `SH_COL` (0.05,0.05,0.065), `SH_SHEEN` (0.12); `OTHER_LEG` (1), `OL_D` (0.95), `OL_SHIFT` (75); steel
 `STEEL_KICK_E` (0, a steel-only light), `STEEL_KICK_ANGLE` (20), `STEEL_KICK_DIR` (key|strip|x,y,z), `SC_RING_ROUND`
 (0); shadow flag `FLAG` (image-space polygon `x,y;x,y;...`, '' = off), `FLAG_D` (0.15 m toward the key),
-`FLAG_DENSITY` (0.85); thread braid `THREAD_BRAID` (0.25, bump strength), `THREAD_PITCH` (0.00045 m per twist); thread kick `THREAD_KICK_E` (0, a
-thread-only cool sun), `THREAD_KICK_DIR` (cam|x,y,z), `THREAD_KICK_ANGLE` (30), `THREAD_KICK_COL` (0.85,0.95,1.0);
-`THREAD_SHADOW_T` (0, share of light the thread passes on shadow rays), `THREAD_TAPER`/`THREAD_TAPER_MIN` (0/0.3, radius
-by depth at the holes), `SUT_DASH_DEPTH_LOW` (0.85, lower stitches' crossing depth), `REF_ST` (per-stitch overrides,
+`FLAG_DENSITY` (0.85); thread braid `THREAD_BRAID` (0, bump strength), `THREAD_PITCH` (0.00045 m per twist); thread kick `THREAD_KICK_E` (11, a
+thread-only cool sun), `THREAD_KICK_DIR` (cam|x,y,z), `THREAD_KICK_ANGLE` (30), `THREAD_KICK_COL` (0.7,0.9,1.0);
+`THREAD_SHADOW_T` (0.45, share of light the thread passes on shadow rays), `THREAD_TAPER`/`THREAD_TAPER_MIN` (1/0.3, radius
+by depth at the holes), `SUT_DASH_DEPTH_LOW` (0.45, lower stitches' crossing depth), `REF_ST` (per-stitch overrides,
 '9:side_b=-5;3:slack=1.8').
 Post: `POST_KERNEL` (disc|gauss), `POST_DOF`/`POST_DOF_R` (fitted knots, '' = off), `POST_DOF_X` (300,750), `POST_DOF_K` (48),
 `POST_DOF_DF` (0.4857), `POST_FAR_MASK`/`POST_DOF_DEPTH` (from `SKIN_MAPS`), `POST_FAR_SIGMA` (14),

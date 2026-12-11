@@ -310,7 +310,7 @@ mats = dict(
 )
 # nylon lets light through: the reference's loop shadows bottom out at 0.77 of the lit skin, ours (opaque) at 0.59.
 # On shadow rays only, the thread turns partly transparent (camera and glossy rays still see the opaque white tube)
-THREAD_SHADOW_T = float(os.environ.get('THREAD_SHADOW_T', 0.0))
+THREAD_SHADOW_T = float(os.environ.get('THREAD_SHADOW_T', 0.45))
 if THREAD_SHADOW_T > 0:
     _tN = mats['thread'].node_tree.nodes; _tL = mats['thread'].node_tree.links
     _out = _tN['Material Output']; _bs = _tN['Principled BSDF']
@@ -512,7 +512,7 @@ J = ray_point(732, 1457, dJ)
 tail_target = ray_point(1420, 1466, dJ + 0.002)
 Ts = time.time()
 # thread radius: the reference's strokes are ~6 px wide where ours were 11 at 0.52 mm
-THREAD_R = float(os.environ.get('THREAD_R', 0.00041))   # p18: 0.29 mm read 6.0 px, p20: 0.36 read 7.2, reference 8.2
+THREAD_R = float(os.environ.get('THREAD_R', 0.00027))   # p18: 0.29 mm read 6.0 px; Dec 11 FWHM at matched brightness: ref 6.0 px (lower loops), 0.27 reads 6.75
 sim = suture.simulate(leg, tail_target, tail_via=[J], capsules=capsules, loop_model='elastica', slack=1.5, thread_r=THREAD_R,
                       exit_deg=20.0, entry_deg=40.0)
 print('SIM', round(time.time() - Ts, 1), 's  stretch %', np.round(sim['stretch'] * 100, 2))
@@ -533,7 +533,7 @@ thr_ob = add_curve('Thread', thread_path, THREAD_R, mats['thread'])
 # ~10.7 side-on), so the half of the tube still above the surface showed as a round cap (a 'ball' on the loop's end at
 # 6x). The reference's ends taper to points, as the skin closes over a thread entering at a slant: the radius runs
 # from full at +0.5 r above the skin down to THREAD_TAPER_MIN at -r
-TAPER = float(os.environ.get('THREAD_TAPER', 0.0))
+TAPER = float(os.environ.get('THREAD_TAPER', 1.0))
 if TAPER > 0:
     sdr = leg.sdf(thread_path) / THREAD_R
     fr = np.clip((sdr + 1.0) / 1.5, 0.0, 1.0)
@@ -543,7 +543,7 @@ if TAPER > 0:
     print('THREAD_TAPER', TAPER, 'tapered pts', int((fr < 0.99).sum()))
 # braid: the reference's thread shows fine diagonal ridges where it is sharp (bottom loops); a helical bump from the
 # curve's own UV (U along the length, V round the bevel)
-BRAID = float(os.environ.get('THREAD_BRAID', 0.25))
+BRAID = float(os.environ.get('THREAD_BRAID', 0.0))
 if BRAID > 0:
     # (Blender 5 curves: the evaluated mesh's 'UVMap' runs U 0..1 by POINT INDEX, V round the bevel; the path is
     # resampled evenly, so index x median step = length)
@@ -641,12 +641,12 @@ if KICK_E > 0:
 # thread kick: the reference's nylon reads cool white and clipped (median BGR 255,242,239) where ours, lit by the warm
 # key with albedo already at 1, reads 203,208,223. A broad cool sun from beside the camera, light-linked to the thread
 # only and casting no shadow, lifts it without touching the skin or the loops' shadows
-TKICK_E = float(os.environ.get('THREAD_KICK_E', 0.0))
+TKICK_E = float(os.environ.get('THREAD_KICK_E', 11.0))
 if TKICK_E > 0:
     tdir = os.environ.get('THREAD_KICK_DIR', 'cam')
     ttravel = np.array(f, float) if tdir == 'cam' else np.array([float(v) for v in tdir.split(',')])
     tkick = add_sun('ThreadKick', ttravel, TKICK_E, float(os.environ.get('THREAD_KICK_ANGLE', 30.0)),
-                    tuple(float(v) for v in os.environ.get('THREAD_KICK_COL', '0.85,0.95,1.0').split(',')))
+                    tuple(float(v) for v in os.environ.get('THREAD_KICK_COL', '0.7,0.9,1.0').split(',')))
     tc = bpy.data.collections.new('ThreadOnly'); tc.objects.link(thr_ob)
     tkick.light_linking.receiver_collection = tc
     tkick.data.use_shadow = False

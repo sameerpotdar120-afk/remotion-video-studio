@@ -42,12 +42,12 @@ H_RANGE = 0.00060                   # height stored over [-H_RANGE/2, +H_RANGE/2
 # (stubble dashes, mottling stretched round the leg), not relief. 1-3 mm bumps under a grazing key read as orange peel
 # or stucco, and sharpening makes it worse. BUMPS scales the coarse relief (orange peel, domes, papules).
 BUMPS = float(os.environ.get('SM_BUMPS', 0.22))
-STUBBLE = float(os.environ.get('SM_STUBBLE', 0.5))   # share of follicles with a stubble dash lying on the skin
+STUBBLE = float(os.environ.get('SM_STUBBLE', 0.9))   # share of follicles with a stubble dash lying on the skin
 STREAK = float(os.environ.get('SM_STREAK', 1.5))     # strength of the mottling stretched round the leg
 LEAN_MU = float(os.environ.get('SM_LEAN', 1.571))     # stubble direction from straight down (rad): pi/2 = round the leg
 LEAN_SD = float(os.environ.get('SM_LEAN_SD', 0.40))
 # dashes: the reference's are ~5 px (0.5 mm) long, 1-2 px wide; 0.34 x 0.05 mm vanished at 1x (c1, Dec 11)
-DASH_L = float(os.environ.get('SM_DASH_L', 0.00055))
+DASH_L = float(os.environ.get('SM_DASH_L', 0.00033))
 DASH_W = float(os.environ.get('SM_DASH_W', 0.00009))
 PIG_BLOB = float(os.environ.get('SM_PIG_BLOB', 0.6))  # strength of the round pigment spots (1.0 read as dirt at 2x)
 
