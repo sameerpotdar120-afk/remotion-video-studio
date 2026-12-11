@@ -24,6 +24,43 @@ if SHARPEN[0] <= 0:
     SHARPEN = None
 
 
+# depth of field in post: POST_DOF='y:sigma,y:sigma,...' (reference px, gaussian sigma, linear between knots), for a
+# render made with DOF=0. The reference's blur is not one lens: its top is ~1.4x blurrier than a single focus plane
+# allows while the scissor rings at the bottom (nearer the camera) stay crisp, so the blur follows the frame's height
+DOF_KNOTS = [tuple(float(v) for v in k.split(':')) for k in os.environ.get('POST_DOF', '').split(',') if k]
+
+
+def row_blur(rgb, a, knots):
+    """Blur premultiplied linear rgb + alpha by a sigma that varies with the row (interpolated between levels)."""
+    from scipy.ndimage import gaussian_filter
+    h = rgb.shape[0]
+    ys, ss = np.array([k[0] for k in knots]) * h / 1920, np.array([k[1] for k in knots]) * h / 1920
+    sig = np.interp(np.arange(h), ys, ss)
+    levels = np.unique(np.r_[0.0, np.arange(0.25, sig.max() + 0.5, 0.25)])
+    pm = np.concatenate([rgb * a, a], -1)
+    out = np.zeros_like(pm)
+    lo = np.clip(np.searchsorted(levels, sig, 'right') - 1, 0, len(levels) - 1)
+    for i, s in enumerate(levels):
+        rows = (lo == i) | (lo == i - 1)
+        if not rows.any():
+            continue
+        r0, r1 = np.nonzero(rows)[0][[0, -1]]
+        pad = int(4 * s) + 2
+        ya, yb = max(r0 - pad, 0), min(r1 + pad + 1, h)
+        blk = pm[ya:yb] if s == 0 else np.stack([gaussian_filter(pm[ya:yb, :, c], s) for c in range(4)], -1)
+        nxt = levels[min(i + 1, len(levels) - 1)]
+        for y in range(r0, r1 + 1):
+            if lo[y] == i:          # weight of this level for rows whose sigma lies in [s, nxt)
+                wgt = 1.0 - (sig[y] - s) / max(nxt - s, 1e-6) if nxt > s else 1.0
+            elif lo[y] == i - 1:    # upper neighbour of the previous level
+                prev = levels[i - 1]; wgt = (sig[y] - prev) / max(s - prev, 1e-6)
+            else:
+                continue
+            out[y] += wgt * blk[y - ya]
+    a2 = out[..., 3:]
+    return out[..., :3] / np.maximum(a2, 1e-5), a2
+
+
 def finish(src, dst, vig=0.22, grade=GRADE, sharpen=SHARPEN):
     im = np.asarray(Image.open(src).convert('RGBA')).astype(np.float32) / 255
     h, w = im.shape[:2]
@@ -32,7 +69,9 @@ def finish(src, dst, vig=0.22, grade=GRADE, sharpen=SHARPEN):
     for c, k in enumerate('rgb'):
         g, o, p = (tuple(grade[k]) + (1.0,))[:3]       # gain, offset, power (power grades keep black black)
         lin[..., c] = np.clip(g * np.clip(lin[..., c], 0, None) ** p + o * a[..., 0], 0, None)
-    rgb = lin ** (1 / 2.2)
+    if DOF_KNOTS:
+        lin, a = row_blur(lin, a, DOF_KNOTS)
+    rgb = np.clip(lin, 0, None) ** (1 / 2.2)
     if sharpen:                                      # unsharp mask on the graded image (amount, radius px)
         from scipy.ndimage import gaussian_filter
         amt, rad = sharpen

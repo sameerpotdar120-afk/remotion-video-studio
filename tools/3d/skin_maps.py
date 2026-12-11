@@ -44,6 +44,9 @@ H_RANGE = 0.00060                   # height stored over [-H_RANGE/2, +H_RANGE/2
 BUMPS = float(os.environ.get('SM_BUMPS', 0.22))
 STUBBLE = float(os.environ.get('SM_STUBBLE', 0.5))   # share of follicles with a stubble dash lying on the skin
 STREAK = float(os.environ.get('SM_STREAK', 1.5))     # strength of the mottling stretched round the leg
+LEAN_MU = float(os.environ.get('SM_LEAN', 1.571))     # stubble direction from straight down (rad): pi/2 = round the leg
+LEAN_SD = float(os.environ.get('SM_LEAN_SD', 0.40))
+PIG_BLOB = float(os.environ.get('SM_PIG_BLOB', 0.6))  # strength of the round pigment spots (1.0 read as dirt at 2x)
 
 
 def band_noise(shape, lo_m, hi_m, rng, aniso=1.0):
@@ -138,9 +141,11 @@ def build(out_dir, seed=11, verbose=True):
     hair = rng.random(nf) < max(0.45, STUBBLE)          # a visible shaft / stubble end
     shaft_r = rng.uniform(0.000070, 0.000130, nf)
     # stubble: a short dark shaft lying along the skin in the hair stream (down the leg, leaning a little sideways)
-    # reference at 4x: dashes 3-6 px (0.3-0.6 mm) long, 1-2 px wide, dark brown, at mixed angles (down the leg on
-    # average, many leaning well sideways), 15-25 px apart; the rest are dots
-    lean = rng.normal(0.45, 0.75, nf)
+    # reference at 4x: dashes 3-6 px (0.3-0.6 mm) long, 1-2 px wide, dark brown, 15-25 px apart; the rest are dots.
+    # Direction measured (specks.py, dark components > 2:1): ~85% of the reference's dashes lie within 30 deg of
+    # horizontal in the frame, i.e. ROUND the leg, on both sides of the cut (a first guess 'down the leg, leaning'
+    # spread them from diagonal to vertical). lean is from straight down; pi/2 = round the leg
+    lean = rng.normal(LEAN_MU, LEAN_SD, nf)
     sdir = np.c_[np.sin(lean), -np.cos(lean)]
     dash = rng.random(nf) < STUBBLE / max(0.45, STUBBLE)
     s_len = rng.lognormal(np.log(0.00034), 0.30, nf) * dash
@@ -175,7 +180,7 @@ def build(out_dir, seed=11, verbose=True):
     ci = np.clip((pgp / np.array([U_SPAN, V_SPAN]) * 63).astype(int), 0, 63)
     pgp = pgp[rng.random(npg) < np.clip(0.35 + 0.55 * clus[ci[:, 1], ci[:, 0]], 0.02, 1)]
     npg = len(pgp)
-    pig_r = rng.lognormal(np.log(0.00026), 0.45, npg); pig_k = rng.uniform(0.25, 0.70, npg)
+    pig_r = rng.lognormal(np.log(0.00026), 0.45, npg); pig_k = rng.uniform(0.25, 0.70, npg) * PIG_BLOB
     pig_e = rng.uniform(0.6, 1.0, npg); pig_a = rng.uniform(0, np.pi, npg)   # elongation and angle: irregular shapes
     wob = (1.0 + 0.30 * band_noise(shape, 0.0004, 0.0012, rng)).clip(0.3, None)   # smooth wobble: solid irregular spots
     _, ipg = cKDTree(pgp).query(Q, k=3, workers=-1)   # 3 nearest, so a big spot is not cut at its Voronoi edge
