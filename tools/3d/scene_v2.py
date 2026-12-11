@@ -297,8 +297,11 @@ mats = dict(
     # flattened ours to an even white)
     # thread colour pre-compensates the skin-fitted grade (r gain 1.11 / power 0.71 warms everything): the reference's
     # thread reads neutral (210,206,212), ours read pink (215,194,194) and ~8 % dim from (0.88,0.90,0.93)
-    thread=principled('Nylon', tuple(float(v) for v in os.environ.get('THREAD_COL', '0.74,1.0,0.95').split(',')) + (1,), 0.32, **{'Subsurface Weight': float(os.environ.get('THREAD_SSS', 0.05)), 'Subsurface Scale': 0.0004,
-                                                                 'Coat Weight': 0.25, 'Coat Roughness': 0.2}),
+    thread=principled('Nylon', tuple(float(v) for v in os.environ.get('THREAD_COL', '0.72,1.0,1.0').split(',')) + (1,), 0.32, **{'Subsurface Weight': float(os.environ.get('THREAD_SSS', 0.05)), 'Subsurface Scale': 0.0004,
+                                                                 'Coat Weight': 0.25, 'Coat Roughness': 0.2,
+                                                                 # fibre sheen: p25 read median 202 against 221
+                                                                 'Sheen Weight': float(os.environ.get('THREAD_SHEEN', 0.6)),
+                                                                 'Sheen Roughness': 0.4}),
     steel=principled('Steel', tuple(float(v) for v in os.environ.get('STEEL_COL', '0.45,0.75,1.0').split(',')) + (1,),
                      float(os.environ.get('STEEL_R', 0.28)), 1.0),   # graded: (104,115,153) vs ref (105,121,152)
     gold=principled('Brass', (1.0, 0.74, 0.34, 1), 0.24, 1.0),
@@ -434,14 +437,15 @@ if os.environ.get('SHORTS', '1') == '1':
         z = zh + sv * (0.60 - zh)
         # loose cotton: flares at the hem, soft vertical folds that fade upward
         folds = (np.sin(ths * 5 + ph[0] + 30 * z) * 0.5 + np.sin(ths * 9 + ph[1] - 18 * z) * 0.3) * (1 - sv) ** 1.2
-        gap = 0.005 + (SH_F - 0.005) * (1 - sv) ** 1.6 + 0.003 * folds
+        gap = 0.005 + (SH_F - 0.005) * (1 - sv) ** 1.6 + 0.0012 * folds   # 3 mm folds scalloped the hem
         ax, ay = leg.axis(z)
         R = leg.radius(ths, z) + gap
         G[i] = np.stack([ax + R * np.cos(ths), ay + R * np.sin(ths), z], -1)
     sh_ob = mesh_from_grid('Shorts', G, wrap_k=True)
     so = sh_ob.modifiers.new('cloth', 'SOLIDIFY'); so.thickness = 0.0025; so.offset = 1.0
     sv_ = sh_ob.modifiers.new('soft', 'SUBSURF'); sv_.levels = 1; sv_.render_levels = 2
-    cm = principled('Cotton', tuple(float(v) for v in os.environ.get('SH_COL', '0.34,0.34,0.38').split(',')) + (1,),
+    # (the visible part of our own hem is its shaded underside: reference (31-44, 28-43, 36-52))
+    cm = principled('Cotton', tuple(float(v) for v in os.environ.get('SH_COL', '0.13,0.13,0.16').split(',')) + (1,),
                     0.85, 0.0, **{'Sheen Weight': 0.6, 'Sheen Roughness': 0.5})
     sh_ob.data.materials.append(cm)
     Pp = project(G[0][::10])
@@ -453,7 +457,7 @@ if os.environ.get('SHORTS', '1') == '1':
         s_ol = OL_D / rig.F_PX
         R_sh, R_k = 0.085, 0.055
         def edge_x(y):
-            return 1000.0 + (y - 100.0) * 80.0 / 380.0
+            return 1000.0 + (y - 100.0) * 80.0 / 380.0 - float(os.environ.get('OL_SHIFT', 75))
         def tube(name, ys, rads, xshift, mat):
             rings = []
             for y, rr in zip(ys, rads):
@@ -464,7 +468,8 @@ if os.environ.get('SHORTS', '1') == '1':
             ob.data.materials.append(mat)
             return ob
         ys = np.linspace(-900, 400, 30)
-        tube('OtherShorts', ys, np.full(len(ys), R_sh) * (1 + 0.08 * (ys - 400) / -1300), lambda y: 0.0 * y, cm)
+        cm_far = principled('CottonFar', (0.36, 0.35, 0.42, 1), 0.85, 0.0, **{'Sheen Weight': 0.6, 'Sheen Roughness': 0.5})
+        tube('OtherShorts', ys, np.full(len(ys), R_sh) * (1 + 0.08 * (ys - 400) / -1300), lambda y: 0.0 * y, cm_far)
         yk = np.linspace(360, 1500, 30)
         # the knee and shin go off to the right (the far leg steps back): shift grows below the hem
         tube('OtherKnee', yk, np.full(len(yk), R_k), lambda y: 0.35 * np.maximum(y - 380, 0) + (R_sh - R_k) / s_ol,

@@ -57,9 +57,12 @@ Skin
   as contour-line ripples at 2x. The reference had one faint crease. Prefer one well-placed feature to a pattern.
 
 Thread
-- **A tube cut off at a hole shows as a ball.** If a loop ends exactly at its hole and the path then turns, the half
-  of the tube above the skin is a visible knob. Carry the loop's own direction ~1.2 mm into the skin (and out of it
-  at the start) before turning, and sink that point by 1.6 thread radii.
+- **A sharp turn in a beveled poly curve swells into a ball.** Blender mitres the corners of a POLY spline: a
+  ~150-degree turn grows the tube several times its radius. At every hole the loop dipped then rose back, and the
+  path doubled back under the skin: a ball on every loop end. What fixed it (check numerically, not by eye):
+  trim each loop at its deepest point before the hole, make the under-skin U-turn at >= 1.2 mm depth, resample the
+  hidden path evenly and smooth it (~0.3 mm), then list every corner whose mitre growth reaches air
+  (`sdf + r + r/cos(turn/2) - r > 0`). "Carry the direction on" alone made it worse (the loop's end pointed out).
 
 Shadows
 - A thin object's shadow shape depends on how it faces the light, not on its height (height only moves it). A ring

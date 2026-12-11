@@ -98,6 +98,17 @@ def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, caps
             loops.add_capsule(*c)
         loops.solve(leg, steps=steps, iters=iters)
 
+    # each loop dips to its deepest point just before its hole, then rises back to the hole: continuing from there
+    # into the skin doubles the path back (a mitred hairpin that showed as a ball). Trim each loop at that dip.
+    trimmed = []
+    for x in loops.x:
+        x = np.asarray(x)
+        tail_sd = leg.sdf(x[-6:])
+        k = int(np.argmin(tail_sd))
+        trimmed.append(x[:len(x) - 6 + k + 1] if tail_sd[k] < tail_sd[-1] else x)
+    loops.x = trimmed
+    B = np.array([x[-1] for x in trimmed])
+
     # under-skin crossings: B_i (stitch i) -> level across the gap at B_i's height -> under the left skin -> A_{i-1}
     dashes = [None]
     for i in range(1, n_st):
@@ -125,12 +136,19 @@ def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, caps
                 g = leg.sdf_grad(p[None])[0]
                 p = p - g * (sd + depth + 1e-5)
             return p
-        B_in = sunk(B[i] + tB * 0.0012); A_in = sunk(A[i - 1] - tA * 0.0012)
-        pts = [B[i], B[i] + tB * 0.0004, B_in, under(dB_ - 0.35 * (dB_ - wB), zB, 0.0010),
+        # (only the inward part of the end direction: the loop rises back to its hole, so its own tangent there
+        # points OUT of the skin)
+        nB = leg.sdf_grad(B[i][None])[0]; nA = leg.sdf_grad(A[i - 1][None])[0]
+        tB = _unit(tB - 1.5 * max(tB @ nB, 0.0) * nB - 0.6 * nB)
+        tA = _unit(tA + 1.5 * max(-(tA @ nA), 0.0) * nA + 0.6 * nA)
+        # the thread U-turns under the skin here (it went in heading away from the cut and must come back across
+        # it): make the turn at 1.2 mm depth, where even a tight mitre stays buried
+        B_in = sunk(B[i] + tB * 0.0008, 0.0012); A_in = sunk(A[i - 1] - tA * 0.0008, 0.0012)
+        pts = [B[i], B_in, under(dB_ - 0.35 * (dB_ - wB), zB, 0.0010),
                under(w + 0.5 * leg.EDGE_R, zB, 0.0008),
                under(w, zB, sub), under(0.0, zB, sub), under(-w, zB, sub),
                under(-w - 0.0012, zB + 0.0005, 0.0018), under(0.5 * (dA2 - w), 0.5 * (zB + zA2), 0.0015),
-               A_in, A[i - 1] - tA * 0.0004, A[i - 1]]
+               A_in, A[i - 1]]
         dashes.append(np.array(pts))
 
     # tail: the needle pulls it, so it is under tension: straight from E to where it bears on the scissor blade's
@@ -158,18 +176,41 @@ def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, caps
                 break
             p = p - leg.sdf_grad(p[None])[0] * (sd + depth + 1e-5)
         return p
-    xb = np.asarray(loops.x[-1]); tA0 = _unit(xb[1] - xb[0])
-    under_tail = np.array([A[-1], A[-1] - tA0 * 0.0004, _sunk(A[-1] - tA0 * 0.0012), mid, E])
-    xt = np.asarray(loops.x[0]); tB0 = _unit(xt[-1] - xt[-2])
-    end_stub = np.array([xt[-1] + tB0 * 0.0004, _sunk(xt[-1] + tB0 * 0.0012)])
+    xb = np.asarray(loops.x[-1]); tA0 = _unit(xb[1] - xb[0]); nA0 = leg.sdf_grad(A[-1][None])[0]
+    tA0 = _unit(tA0 + 1.5 * max(-(tA0 @ nA0), 0.0) * nA0 + 0.6 * nA0)
+    under_tail = np.array([A[-1], _sunk(A[-1] - tA0 * 0.0012), mid, E])
+    xt = np.asarray(loops.x[0]); tB0 = _unit(xt[-1] - xt[-2]); nB0 = leg.sdf_grad(xt[-1][None])[0]
+    tB0 = _unit(tB0 - 1.5 * max(tB0 @ nB0, 0.0) * nB0 - 0.6 * nB0)
+    end_stub = np.array([_sunk(xt[-1] + tB0 * 0.0012)])
 
     return dict(loops=list(loops.x), dashes=dashes, tail=tail, under_tail=under_tail, end_stub=end_stub,
                 stretch=loops.tension_proxy(), A=A, B=B)
 
 
+def _round_corners(P, step=0.00006, sigma=5.0):
+    """Resample a polyline evenly (step, m) and smooth it along its length (sigma in samples, ~0.3 mm), ends pinned.
+    (Corner cutting stalled at the holes, where the loop's last points nearly coincide: a ~90 degree mitre stayed.)"""
+    from scipy.ndimage import gaussian_filter1d
+    P = np.asarray(P, float)
+    seg = np.linalg.norm(np.diff(P, axis=0), axis=1)
+    keep = np.r_[True, seg > 1e-7]
+    P = P[keep]; seg = np.linalg.norm(np.diff(P, axis=0), axis=1)
+    s = np.r_[0.0, np.cumsum(seg)]
+    t = np.linspace(0.0, s[-1], max(int(s[-1] / step), 2) + 1)
+    Q = np.stack([np.interp(t, s, P[:, k]) for k in range(3)], -1)
+    S = gaussian_filter1d(Q, sigma, axis=0, mode='nearest')
+    w = np.clip(np.minimum(np.arange(len(Q)), np.arange(len(Q))[::-1]) / (3 * sigma), 0, 1)[:, None]
+    return Q * (1 - w) + S * w
+
+
 def path(sim):
-    """One continuous polyline for the whole thread (so it can be grown along its length when animated)."""
-    parts = [sim['tail'][::-1], sim['under_tail'][::-1][1:]]       # needle -> E -> bottom stitch's left hole
+    """One continuous polyline for the whole thread (so it can be grown along its length when animated).
+
+    Everything after the tail is resampled and its corners rounded: Blender bevels a poly path with mitred corners, and where a loop meets
+    its hole the path nearly doubles back, so the mitre swelled the tube into a ball on every loop's end. The tail
+    stays exact (it bears on the scissor blade's edge)."""
+    tail = sim['tail'][::-1]
+    parts = [sim['under_tail'][::-1][1:]]                           # E -> bottom stitch's left hole
     loops = sim['loops']
     for i in range(len(loops) - 1, -1, -1):                        # bottom stitch first, climbing the cut
         parts.append(loops[i][1:])
@@ -177,4 +218,5 @@ def path(sim):
             parts.append(sim['dashes'][i][1:])                     # B_i -> across the gap -> A_{i-1}
     if 'end_stub' in sim:
         parts.append(sim['end_stub'])                              # into the skin at the top stitch's B
-    return np.vstack(parts)
+    rest = _round_corners(np.vstack([tail[-1:]] + parts))
+    return np.vstack([tail, rest[1:]])
