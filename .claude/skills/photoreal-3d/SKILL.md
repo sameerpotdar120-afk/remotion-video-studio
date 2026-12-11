@@ -53,6 +53,20 @@ Skin
 - Read texture relative to brightness: matching in absolute terms on the dark side but not the lit side means our
   texture comes from relief and theirs from colour.
 
+- **Check every new layer at 2x before keeping it.** Tension folds as a field of cosines looked fine at 1x and read
+  as contour-line ripples at 2x. The reference had one faint crease. Prefer one well-placed feature to a pattern.
+
+Thread
+- **A tube cut off at a hole shows as a ball.** If a loop ends exactly at its hole and the path then turns, the half
+  of the tube above the skin is a visible knob. Carry the loop's own direction ~1.2 mm into the skin (and out of it
+  at the start) before turning, and sink that point by 1.6 thread radii.
+
+Shadows
+- A thin object's shadow shape depends on how it faces the light, not on its height (height only moves it). A ring
+  built from its image outline lies flat (an ellipse in 3D) and casts a wide, open shadow; a real ring is round and
+  tilted. Shadow width tells the tilt; the camera alone cannot (a tilt toward or away from it looks the same).
+- Penumbra = height x tan(light angle). Measure it on the reference before choosing the key's size.
+
 Geometry and camera
 - **Never let a per-side parameter cross the centre line.** A step at the cut's centre tilted the normal the camera,
   key light and scissors are solved from (NaN scissors). Per-side terms must be masked to their side.
@@ -61,6 +75,14 @@ Geometry and camera
 Wound
 - Keep the lit wall pale pink (cut dermis) down to the shadow line, then near-black maroon; a colour ramp that
   darkens the visible wall makes a dark band on the rim. Kill the specular and coat deep in the gap.
+
+Focus and finish
+- **Measure sharpness against height** (high-pass contrast relative to brightness, per 100-px row band). The
+  reference's fine texture fell ~5x from its focus band to the top of the frame; ours fell 2-3x and was ~30% crisper
+  in focus. Set the focus point (`FOCUS_T`) and f-stop from that, then sharpen (`POST_SHARPEN`) only as far as the
+  in-focus band needs.
+- Look at what is around the subject in neighbouring frames (2.5 s showed the shorts and the other leg); out-of-focus
+  surroundings and their shadows are part of the match.
 
 Light and grade
 - **Fit the grade on skin only.** Fitting the steel with it turned dim skin yellow; give the steel its own colour.

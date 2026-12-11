@@ -112,9 +112,25 @@ def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, caps
         # out of B it dives steeply under the right lip (deep under the sloped wall, so no white shows between the
         # gap and B: the reference shows the dash only inside the gap), then crosses the gap level
         wB = w + leg.EDGE_R
-        pts = [B[i], under(dB_ - 0.35 * (dB_ - wB), zB, 0.0010), under(w + 0.5 * leg.EDGE_R, zB, 0.0008),
+        # the loop ends exactly at its hole: if the path turns there, the half of the tube above the skin shows as a
+        # ball on the loop's end (seen on every loop at 2x). So each loop's own direction is carried ~1.2 mm on into
+        # the skin (and out of it at A) before the path turns, pushed deeper if that point is still shallow
+        xi, xa = np.asarray(loops.x[i]), np.asarray(loops.x[i - 1])
+        tB = _unit(xi[-1] - xi[-2]); tA = _unit(xa[1] - xa[0])
+        def sunk(p, depth=1.6 * thread_r):
+            for _ in range(6):
+                sd = float(leg.sdf(p[None])[0])
+                if sd < -depth:
+                    break
+                g = leg.sdf_grad(p[None])[0]
+                p = p - g * (sd + depth + 1e-5)
+            return p
+        B_in = sunk(B[i] + tB * 0.0012); A_in = sunk(A[i - 1] - tA * 0.0012)
+        pts = [B[i], B[i] + tB * 0.0004, B_in, under(dB_ - 0.35 * (dB_ - wB), zB, 0.0010),
+               under(w + 0.5 * leg.EDGE_R, zB, 0.0008),
                under(w, zB, sub), under(0.0, zB, sub), under(-w, zB, sub),
-               under(-w - 0.0012, zB + 0.0005, 0.0018), under(0.5 * (dA2 - w), 0.5 * (zB + zA2), 0.0015), A[i - 1]]
+               under(-w - 0.0012, zB + 0.0005, 0.0018), under(0.5 * (dA2 - w), 0.5 * (zB + zA2), 0.0015),
+               A_in, A[i - 1] - tA * 0.0004, A[i - 1]]
         dashes.append(np.array(pts))
 
     # tail: the needle pulls it, so it is under tension: straight from E to where it bears on the scissor blade's
@@ -133,8 +149,21 @@ def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, caps
     zA0, dA0 = H[2 * (n_st - 1)]
     mid = leg.surface_at(0.5 * (dA0 + dE), 0.5 * (zA0 + zE)) - nE * 0.0015
     under_tail = np.array([A[-1], mid, E])
+    # same clean entry/exit at the two thread ends of the stitch run: out of the bottom stitch's A (arriving from
+    # E) and into the top stitch's B, where the thread ends under the skin
+    def _sunk(p, depth=1.6 * thread_r):
+        for _ in range(6):
+            sd = float(leg.sdf(p[None])[0])
+            if sd < -depth:
+                break
+            p = p - leg.sdf_grad(p[None])[0] * (sd + depth + 1e-5)
+        return p
+    xb = np.asarray(loops.x[-1]); tA0 = _unit(xb[1] - xb[0])
+    under_tail = np.array([A[-1], A[-1] - tA0 * 0.0004, _sunk(A[-1] - tA0 * 0.0012), mid, E])
+    xt = np.asarray(loops.x[0]); tB0 = _unit(xt[-1] - xt[-2])
+    end_stub = np.array([xt[-1] + tB0 * 0.0004, _sunk(xt[-1] + tB0 * 0.0012)])
 
-    return dict(loops=list(loops.x), dashes=dashes, tail=tail, under_tail=under_tail,
+    return dict(loops=list(loops.x), dashes=dashes, tail=tail, under_tail=under_tail, end_stub=end_stub,
                 stretch=loops.tension_proxy(), A=A, B=B)
 
 
@@ -146,4 +175,6 @@ def path(sim):
         parts.append(loops[i][1:])
         if i > 0:
             parts.append(sim['dashes'][i][1:])                     # B_i -> across the gap -> A_{i-1}
+    if 'end_stub' in sim:
+        parts.append(sim['end_stub'])                              # into the skin at the top stitch's B
     return np.vstack(parts)

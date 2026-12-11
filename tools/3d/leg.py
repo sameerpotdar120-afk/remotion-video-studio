@@ -47,11 +47,10 @@ class Leg:
         # stitch heights (top to bottom); filled in by plan_stitches()
         self.zs = None
         self.holes = []                      # (z, side) of every place the thread pierces the skin
-        # tension folds: stitches pull the edges together and the skin beside the cut puckers into a few soft folds
-        # parallel to it (reference 5.6 s: 2-3 lit folds within ~4 mm left of the cut, fainter on the right)
-        self.PUCKER_L = float(os.environ.get('PUCKER_L', 0.00009))
-        self.PUCKER_R = float(os.environ.get('PUCKER_R', 0.00003))
-        self.PUCKER_W = 0.0013                  # fold spacing (m)
+        # tension crease: stitches pull the edges together and the skin beside the cut creases softly, parallel to
+        # it (reference 5.6 s at 2x: a smooth lip and one faint crease ~5 mm left of the cut, none on the right)
+        self.PUCKER_L = float(os.environ.get('PUCKER_L', 0.00005))
+        self.PUCKER_R = float(os.environ.get('PUCKER_R', 0.0))
         self.crease = 0.0                    # optional ridge along the cut (off: the shading step is the light falloff)
         self.shelf = None                    # optional swell right of the cut (see radius)
         self.rshape = None                   # optional shape table right of the cut (see radius)
@@ -186,15 +185,15 @@ class Leg:
         for (zh, dh) in self.holes:
             r2 = (z - zh) ** 2 + (d - dh) ** 2
             dimple += -0.00030 * np.exp(-r2 / 0.0010 ** 2) + 0.00008 * np.exp(-r2 / 0.0024 ** 2)
-        # tension folds (see PUCKER_*): start outside the shoulder, fade over ~4 mm, wander along the cut, stronger
-        # opposite a stitch; zero inside the wall so the cut's centre normal (the camera solve) is unchanged
+        # tension crease (see PUCKER_*): ONE soft crease ~4.5 mm out, wandering slowly, stronger opposite a stitch.
+        # (a field of cosine folds read as contour-line ripples at 2x; the reference has a smooth lip and at most a
+        # faint crease.) Zero inside the wall so the cut's centre normal (the camera solve) is unchanged
         px = np.maximum(ad - w - np.where(d > 0, self.EDGE_R + self.SHOULDER_R, self.EDGE + self.SHOULDER_L), 0.0)
-        env = smoothstep(0.0, 0.0006, px) * np.exp(-(px / 0.0042) ** 2)
-        wander = 0.00035 * np.sin(z / 0.0047 * 2 * pi + 1.3) + 0.00020 * np.sin(z / 0.0021 * 2 * pi + 0.4 * np.sign(d))
+        wander = 0.0004 * np.sin(z / 0.009 * 2 * pi + 1.3) + 0.0002 * np.sin(z / 0.0047 * 2 * pi + 0.4)
         amp = np.where(d > 0, self.PUCKER_R, self.PUCKER_L)
         if self.zs is not None:
-            amp = amp * (0.55 + 0.45 * near)
-        folds = np.where(inz, amp * env * np.cos((px + wander) / self.PUCKER_W * 2 * pi), 0.0)
+            amp = amp * (0.4 + 0.6 * near)
+        folds = np.where(inz, -amp * np.exp(-((px - 0.0045 - wander) / 0.0009) ** 2), 0.0)
         h = cut + lips + dimple + folds
         masks = {
             'wdepth': np.clip(-cut / np.maximum(depth, 1e-6), 0, 1) * inz,
