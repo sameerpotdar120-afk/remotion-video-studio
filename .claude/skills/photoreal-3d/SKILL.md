@@ -179,3 +179,9 @@ Compute
   (`thread_width.py --total`) takes in the grey underside: reference 7.8-8.0 px, ours at 0.27 mm 8.25, at 0.41 mm
   10.3. A light from the camera flattened our tube to an even white and sent the radius the wrong way; light the
   thread from the key's side (shaded underside) and judge width on the total stroke.
+- **Sample the colour at 5-6x before deciding a part is "white".** The in-gap crossings looked like white bars at 1x;
+  their brightest pixels were 127,116,130, a dim grey-lavender in the walls' shadow. Ours at 255 came from two lights:
+  the camera-side kick (no shadow can stop a light from where the camera is) and the key slipping over one lip.
+  Splitting the thread where it is buried in the walls (seams hidden) and light-linking that part out of both matched
+  it at 125,124,127. Grow such a split only from a deep test (0.8 mm under the uncut level): at 0.3 mm a loop
+  dipping over the gap was taken in and went grey.
