@@ -23,7 +23,10 @@ HALVES = {
     'A': dict(tip=(990.0, 1475.0), ring=(322.0, 1461.0), ring_wh=(176.0, 142.0), layer=-1, edge=+1),
     # ring B: traced 354-515 x 1715-1875 with a ~22 px wire; the ring is tilted, so as built its picture is squashed
     # (158x155 rendered 153x130): the built size is set so the render lands on the traced box
-    'B': dict(tip=(922.0, 1248.0), ring=(434.0, 1797.0), ring_wh=(166.0, 191.0), layer=+1, edge=-1, wire=16.0),
+    # (p40: wire 16 drew a 31-34 px band against the reference's 20-26 and a small hole; 11 matches. The reference's
+    # ring B shadow is a SOLID blob: a flat ribbon can't fill its hole's shadow, a round wire ~2x as tall as wide can
+    # under this low key, so ring B's wire is round: round=2.2)
+    'B': dict(tip=(922.0, 1248.0), ring=(434.0, 1797.0), ring_wh=(166.0, 191.0), layer=+1, edge=-1, wire=11.0, round=2.2),
 }
 # Each half's plate outline traced from the reference's steel pixels (5.6 s frame, rows/columns every 15-20 px:
 # blue-grey pixels, b > r + 12, not sky, not the white thread). Half A (back): ring A's shank, widening toward the
@@ -149,7 +152,7 @@ def ring(spec, s):
     g = rc / np.linalg.norm(rc)
     ang = math.atan2(g[1], g[0])
     a_out, b_out = ring_semi_axes(spec['ring_wh'][0], spec['ring_wh'][1], ang)
-    wire = spec.get('wire', WIRE_PX)
+    wire = float(os.environ.get('SC_WIRE_' + spec['key'], spec.get('wire', WIRE_PX))) if 'key' in spec else spec.get('wire', WIRE_PX)
     a_c, b_c = (a_out - wire) * s, (b_out - wire) * s
     z0 = spec['layer'] * LAYER_Z
     th = np.linspace(0, 2 * np.pi, 180, endpoint=False)
@@ -158,7 +161,7 @@ def ring(spec, s):
     path = np.stack([rc[0] + ca * ex - sa * ey, rc[1] + sa * ex + ca * ey, np.full_like(th, z0)], -1)
     # wire as wide as measured in the picture; thickness: SC_RING_ROUND x its half-width (0 = as thick as the plate).
     # A flat oval only caught the key as a 1-px line on its sides; the reference's rings show broad highlights there
-    rr = float(os.environ.get('SC_RING_ROUND', 0.0))
+    rr = float(os.environ.get('SC_RING_ROUND_' + spec.get('key', ''), os.environ.get('SC_RING_ROUND', spec.get('round', 0.0))))
     return tube(path, wire * s, sides=32, flat=max(THICK * 0.5, rr * wire * s) / (wire * s), closed=True)
 
 
@@ -170,7 +173,7 @@ def build(s):
         if key in TRACED:
             outline = to_local(chaikin(np.array(TRACED[key], float), 2), s)
         plates[key] = outline
-        rings[key] = ring(spec, s)
+        rings[key] = ring(dict(spec, key=key), s)
         z0 = spec['layer'] * LAYER_Z
         for t0, t1 in ((0.0, 0.3), (0.3, 0.6), (0.6, 0.85), (0.85, 1.0)):
             tm = 0.5 * (t0 + t1)

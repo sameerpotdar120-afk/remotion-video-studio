@@ -127,6 +127,69 @@ def row_blur(rgb, a, knots, knots_r=None):
     return out[..., :3] / np.maximum(a2, 1e-5), a2
 
 
+def steel_defocus(src, lin, a):
+    """Near-object defocus for the steel (the reference's scissors are nearer the camera than the skin and out of focus:
+    ring A's edges smear 5-8 px; ours were crisp). Reads the steel pass (scene_v2 STEEL_MASK=1: rgb = camera depth in m,
+    alpha = coverage, 16-bit) from POST_STEEL or '<render>_steel.png', splits the steel off, fills the skin under it
+    from around it, blurs the steel by the same thin-lens sigma as depth_floor (K |d - df| / d), and lays it back on."""
+    path = os.environ.get('POST_STEEL') or os.path.splitext(src)[0] + '_steel.png'
+    if os.environ.get('POST_STEEL') == '' or not os.path.exists(path):
+        return lin, a
+    import cv2
+    from scipy.ndimage import gaussian_filter, distance_transform_edt
+    m = cv2.imread(path, cv2.IMREAD_UNCHANGED).astype(np.float32) / 65535.0
+    sa_full, dep_full = m[..., 3], m[..., 2] / np.maximum(m[..., 3], 1e-6)     # cv2: BGRA
+    # (pixels the thread half-covers read 0.6-0.9 m, behind the leg: the steel never is, clamp)
+    dep_full = np.minimum(dep_full, float(os.environ.get('POST_STEEL_ZMAX', 0.52)))
+    h, w = lin.shape[:2]
+    if os.environ.get('POST_Y0'):
+        y0, x0 = int(float(os.environ['POST_Y0'])), int(float(os.environ.get('POST_X0', 0)))
+        sa, dep = sa_full[y0:y0 + h, x0:x0 + w], dep_full[y0:y0 + h, x0:x0 + w]
+    else:
+        sa, dep = sa_full, dep_full
+    if sa.shape != (h, w) or sa.max() < 0.01:
+        return lin, a
+    k = float(os.environ.get('POST_STEEL_K', 18.0))
+    df = float(os.environ.get('POST_DOF_DF', 0.4857))
+    # depth = colour / alpha is noise where alpha is small (edges): trust alpha > 0.5, extend outward from there
+    sig = np.where(sa > 0.5, k * np.abs(dep - df) / np.maximum(dep, 1e-3), 0.0)       # reference px (crops are 1:1)
+    # (K 48, the skin's, gave ring A sigma 7.5 and turned it translucent; the reference's ring A stays solid with
+    # edges smeared ~5-8 px, and ring B, half as far in front of the skin, is as soft: a smaller K plus a floor)
+    sig = np.where(sa > 0.5, np.maximum(sig, float(os.environ.get('POST_STEEL_MIN', 1.6)) * (dep < df)), 0.0)
+    sig = np.minimum(sig, float(os.environ.get('POST_STEEL_MAX', 12.0)))
+    if not os.environ.get('POST_Y0'):
+        sig = sig * h / 1920
+    # extend the sigma outward from the steel (its blur spreads onto the skin around it)
+    _, (iy, ix) = distance_transform_edt(sa <= 0.5, return_indices=True)
+    sig = sig[iy, ix]
+    # skin under the steel: normalised blur of what is around it, wider passes for the bigger holes
+    wgt = (1 - sa) * a[..., 0]
+    fill = lin.copy()
+    hole = sa > 0.01
+    for s in (3.0, 8.0, 20.0):
+        num = np.stack([gaussian_filter(lin[..., c] * wgt, s) for c in range(3)], -1)
+        den = gaussian_filter(wgt, s)[..., None]
+        ok = (den[..., 0] > 0.05) & hole
+        fill[ok] = (num / np.maximum(den, 1e-6))[ok]
+        hole = hole & ~ok
+    bg = lin * (1 - sa[..., None]) + fill * sa[..., None]
+    # blur the premultiplied steel by its per-pixel sigma (tent-weighted ladder, as row_blur)
+    pm = np.concatenate([lin * sa[..., None], sa[..., None]], -1)
+    out = np.zeros_like(pm)
+    step = 0.5
+    for s in np.arange(0.0, sig.max() + step, step):
+        wt = np.clip(1.0 - np.abs(sig - s) / step, 0, 1)
+        if not wt.any():
+            continue
+        blk = pm if s == 0 else np.stack([_blur(pm[..., c], s) for c in range(4)], -1)
+        out += wt[..., None] * blk
+    sb, ab = out[..., :3], np.clip(out[..., 3:], 0, 1)
+    lin2 = sb + bg * (1 - ab)
+    a2 = np.maximum(a, ab)
+    print('steel defocus: sigma p50/p95/max %.1f/%.1f/%.1f px' % (np.median(sig[sa > 0.5]), np.percentile(sig[sa > 0.5], 95), sig.max()))
+    return lin2, a2
+
+
 def finish(src, dst, vig=0.22, grade=GRADE, sharpen=SHARPEN):
     im = np.asarray(Image.open(src).convert('RGBA')).astype(np.float32) / 255
     h, w = im.shape[:2]
@@ -135,6 +198,7 @@ def finish(src, dst, vig=0.22, grade=GRADE, sharpen=SHARPEN):
     for c, k in enumerate('rgb'):
         g, o, p = (tuple(grade[k]) + (1.0,))[:3]       # gain, offset, power (power grades keep black black)
         lin[..., c] = np.clip(g * np.clip(lin[..., c], 0, None) ** p + o * a[..., 0], 0, None)
+    lin, a = steel_defocus(src, lin, a)
     if DOF_KNOTS:
         far = None
         if os.environ.get('POST_FAR_MASK') and not os.environ.get('POST_Y0'):

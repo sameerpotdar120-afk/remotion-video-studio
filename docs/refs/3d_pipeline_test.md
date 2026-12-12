@@ -69,6 +69,11 @@ and scipy but no PIL); `skin_maps.py` and `post.py` need PIL, so run them with t
    camera solve); post.py uses it for the far-object blur and the thin-lens floor.
 4. `blender -b --factory-startup -P tools/3d/scene_v2.py -- out.png 100 64`: the frame (percent, samples), all sharp
    by default (`DOF=1` for Blender's lens). `BORDER=x0,y0,x1,y1` renders a crop in reference pixels.
+4b. `STEEL_MASK=1 blender ... -- out_steel.png 100 16`: the steel pass (steel and brass emit their camera depth, the
+   rest is held out; ~2 min, nearly all scene build). post.py picks up `<render>_steel.png` (or `POST_STEEL`) and
+   defocuses the scissors by depth (`POST_STEEL_K` 18, `POST_STEEL_MIN` 1.6 px for steel in front of the skin,
+   `POST_STEEL_MAX` 12, `POST_STEEL_ZMAX` 0.52 m). Read it with cv2 (`IMREAD_UNCHANGED`): PIL and imageio drop
+   16-bit RGBA PNGs to 8 bits.
 5. `python3 tools/3d/post.py out.png out.jpg`: grade, focus (blur by row, side and depth, far objects on their own
    layer), sharpen, sky, vignette. For a crop, pass `POST_Y0`/`POST_X0` (its top-left in reference pixels).
 
@@ -102,7 +107,8 @@ the key: the walls' shadow), `THREAD_GAP_BELOW` (0.0008), `WOUND_PROF` (gap widt
 '9:side_b=-5;3:slack=1.8'); skin detail and flakes `SKIN_DETAIL` (1), `SKIN_DETAIL_K` (1.0), `SKIN_FLAKE` (1), `FLAKE_K` (1.0),
 `FLAKE_ALB` (0.35, albedo lift at full flake), `FLAKE_H` (0.000014 m, flake height); skin maps `SM_FLAKE_LO`/`SM_FLAKE_HI`
 (0.0005/0.0018 m), `SM_FLAKE_ANISO` (4.0, stretched round the leg), `SM_FLAKE_CUT` (0.6), `SM_UND_ANISO` (2.0, broad undulation round the leg;
-was 0.7, along it), `SM_UND_K` (0.4).
+was 0.7, along it), `SM_UND_K` (0.4); scissors `SC_WIRE_A`/`SC_WIRE_B` (ring wire half-width px; B 11), `SC_RING_ROUND_A`/`_B`
+(wire height / half-width; B 2.2, a round wire whose shadow fills the ring's hole as the reference's does).
 Post: `POST_KERNEL` (disc|gauss), `POST_DOF`/`POST_DOF_R` (fitted knots, '' = off), `POST_DOF_X` (300,750), `POST_DOF_K` (48),
 `POST_DOF_DF` (0.4857), `POST_FAR_MASK`/`POST_DOF_DEPTH` (from `SKIN_MAPS`), `POST_FAR_SIGMA` (14),
 `POST_FAR_YMAX` (1300), `POST_SHARPEN` (1.25,1.0), `VIG_BOT` (0.8), `VIG_RGB_BOT` (1.2,1.2,2.0: vignette channel weights at

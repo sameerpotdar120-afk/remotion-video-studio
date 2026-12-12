@@ -221,3 +221,12 @@ Compute
   showed two strips: the bottom 120 px (the reference's corner darkens in blue far more than red: a warm vignette,
   bottom 4.8 to 3.2 dE) and the top 240 px, which an old exclusion (`m[:300]`, from when the shorts were unmatched)
   kept out of the tone fit. Revisit every exclusion once the reason for it is fixed.
+- **Near objects need their own defocus.** The scissors sit 1-4 cm in front of the skin; the reference blurs them
+  (ring A's edges smear 5-8 px) while ours were crisp: a strong CG tell that no skin-focus fit can fix. Render a steel
+  pass (depth as emission, everything else holdout), split the steel off in post, fill the skin under it from around
+  it, blur the steel by depth and lay it back. Fit the strength by eye at 2x: the skin's thin-lens K turned ring A
+  translucent; a solid ring with soft edges came at K 18 plus a 1.6 px floor. Clamp the pass's depth: pixels the
+  thread half-covers read 0.6-0.9 m (behind the leg).
+- **Measure a part's width before blaming its look.** Ring A "looked thicker" in the reference: measured, the wire
+  matched within 2-4 px and the look was the blur. Ring B was the opposite: 31-34 px against 20-26, from an old
+  compensation. A filled (hole-less) shadow under a low key means a round, tall wire, not a flat ribbon.

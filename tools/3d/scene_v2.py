@@ -826,6 +826,33 @@ if os.environ.get('DEBUG_REFL'):
     scn.view_settings.view_transform = 'Raw'; scn.view_settings.exposure = 0.0; rd.film_transparent = False
     rd.image_settings.color_depth = '16'
     cd.dof.use_dof = False; scn.cycles.use_denoising = False
+if os.environ.get('STEEL_MASK'):
+    # steel layer pass for post's near-object defocus (the reference's scissors, nearer the camera than the skin, are
+    # out of focus: ring A's edges smear 5-8 px, ring B's more): steel and brass emit their camera depth (m, linear,
+    # 16-bit), everything else is a holdout, so alpha = steel coverage (occluded by the thread where it passes in front)
+    hold = bpy.data.materials.new('MaskHold'); hold.use_nodes = True
+    hn = hold.node_tree.nodes; [hn.remove(n) for n in list(hn) if n.type != 'OUTPUT_MATERIAL']
+    hh = hn.new('ShaderNodeHoldout'); hold.node_tree.links.new(hh.outputs[0], hn['Material Output'].inputs['Surface'])
+    dep = bpy.data.materials.new('MaskDepth'); dep.use_nodes = True
+    dn = dep.node_tree.nodes; [dn.remove(n) for n in list(dn) if n.type != 'OUTPUT_MATERIAL']
+    cdn = dn.new('ShaderNodeCameraData'); emn = dn.new('ShaderNodeEmission')
+    dep.node_tree.links.new(cdn.outputs['View Z Depth'], emn.inputs['Color'])
+    dep.node_tree.links.new(emn.outputs[0], dn['Material Output'].inputs['Surface'])
+    steel_mats = {mats['steel'].name, mats['gold'].name}
+    nsteel = 0
+    for o in scn.objects:
+        if o.type in ('MESH', 'CURVE', 'CURVES') and o.data is not None and hasattr(o.data, 'materials'):
+            is_steel = any(m is not None and m.name in steel_mats for m in o.data.materials)
+            o.data.materials.clear(); o.data.materials.append(dep if is_steel else hold)
+            nsteel += is_steel
+    for o in [o for o in scn.objects if o.type == 'LIGHT']:
+        bpy.data.objects.remove(o)
+    scn.world = bpy.data.worlds.new('MaskWorld')
+    scn.view_settings.view_transform = 'Raw'; scn.view_settings.exposure = 0.0
+    rd.image_settings.color_depth = '16'; rd.film_transparent = True
+    scn.cycles.samples = int(os.environ.get('STEEL_MASK_SPP', 16)); scn.cycles.use_denoising = False
+    scn.cycles.max_bounces = 0
+    print('STEEL_MASK objects', nsteel)
 print('BUILD', round(time.time() - T0, 1))
 bpy.context.view_layer.update()
 for o in scn.objects:
