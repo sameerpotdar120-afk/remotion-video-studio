@@ -2,7 +2,7 @@
 
   python3 key_fit.py ringb INCS TILTS
       Ring B (rigid, outline measured) cast along each key: its shadow's top edge and its x extent at rows 1790-1810.
-      Compare with the reference's blob (read it off a 2x crop). Validate first: at the render's own key the
+      Compare with the reference's blob (read it off a 2x crop). Env HB: ring B heights (m), TW: its twists. Validate first: at the render's own key the
       numbers must match that render (Dec 12: model 1704 / 537-619 against the render's 1705 / 539-619).
   python3 key_fit.py loops IMAGE INCS TILTS [--thread=dump.npz]
       The thread (dump it once: DEBUG_THREAD=dump.npz blender ... scene_v2.py, it stops after the dump; the thread
@@ -27,16 +27,18 @@ def key_dir(inc, tilt):
 
 def ringb(incs, tilts):
     import scissors as SC
-    pose = rig.ScissorPose(cam, leg)
-    plates, rings, caps, dims = SC.build(pose.s)
-    W = pose.to_world(np.asarray(rings['B']).reshape(-1, 3), 'B')
-    for inc in incs:
+    for hb, tw in [(float(a), float(b)) for a in os.environ.get('HB', str(rig.SC_HEIGHTS['ringB'])).split(',')
+                   for b in os.environ.get('TW', str(rig.SC_TWIST_B)).split(',')]:
+      pose = rig.ScissorPose(cam, leg, heights={'ringB': hb}, twist_b=tw)
+      plates, rings, caps, dims = SC.build(pose.s)
+      W = pose.to_world(np.asarray(rings['B']).reshape(-1, 3), 'B')
+      for inc in incs:
         for tl in tilts:
             S = rig.cast_to_skin(leg, W, key_dir(inc, tl)); J = cam.project(S[np.isfinite(S[:, 0])])
             band = J[(J[:, 1] > 1790) & (J[:, 1] < 1810)]
             xl, xr = (np.percentile(band[:, 0], 1), np.percentile(band[:, 0], 99)) if len(band) else (np.nan,) * 2
-            print('inc %5.1f tilt %+5.1f  top %6.1f  x %6.1f..%6.1f' % (inc, tl, np.percentile(J[:, 1], 1), xl, xr),
-                  flush=True)
+            print('ringB %.4f twist %.1e inc %5.1f tilt %+5.1f  top %6.1f  x %6.1f..%6.1f'
+                  % (hb, tw, inc, tl, np.percentile(J[:, 1], 1), xl, xr), flush=True)
 
 
 def loops(image, incs, tilts, thread):

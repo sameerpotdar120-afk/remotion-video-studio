@@ -253,3 +253,12 @@ Compute
   Rules: (1) look at the loops/shadows side by side at 2x before any fitted number; (2) never score a light with a
   mask that leaves out the shadows the light moves most; (3) "the sun stays, look at the surface" needs the
   side-by-side to agree first.
+- **Everything fitted under a light goes stale when the light changes.** After the key moved to (56, +16), the
+  right-of-cut leg shape (`REF_RSHAPE`, fitted to the reference's shading with the old key's n.l) put the terminator
+  ~20 px right of the reference at rows 600-1200, and the colour grid went from 1.67 to 2.30. Keep a list of what each
+  light fit feeds (here: REF_RSHAPE, the K/AMB shading model, the scissor heights, the tone map) and refit each one
+  after a key change, before judging the key.
+- **When cues disagree, rank them by how few free parameters stand between the cue and the light.** Ring B's shadow
+  width wanted inc ~56 (at 62 the narrowest it gets is ~125 px against 87); the terminator wanted ~62; the loops
+  wanted lower. The ring is rigid and measured, the terminator also depends on the leg's cross-section (fitted), and
+  the loops on thread physics. So the ring decides the light, and the shape and loops are refit to it.

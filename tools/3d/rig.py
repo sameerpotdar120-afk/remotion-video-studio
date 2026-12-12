@@ -179,7 +179,7 @@ FILL_AZ, FILL_EL = -35.0, 20.0
 # the loops: (56, +16) puts the blob's top at 1735 px (reference 1740, the old (60, -3) 1704) and its left edge at 525
 # (reference 525), turns the loop shadows down-right at ~1 in 3 as in the reference (the old key ran them level), and
 # opens the reference's lit gap between the shank and blade shadows at (650-680, 1560-1590)
-SUN_INC, SUN_TILT = (float(__import__('os').environ.get(k, d)) for k, d in (('SUN_INC', 56.0), ('SUN_TILT', 16.0)))
+SUN_INC, SUN_TILT = (float(__import__('os').environ.get(k, d)) for k, d in (('SUN_INC', 56.0), ('SUN_TILT', 17.0)))
 # strip softbox (specular only): where the lit side's mirror rays point at the reference's highlight band (x 215-245,
 # rows 620-1340; tools: fit/stripdir.py); a tall strip covers the band's change of angle down the leg
 STRIP_DIR, STRIP_DIST, STRIP_W, STRIP_L = (-0.9766, 0.0798, 0.1995), 2.0, 0.15, 1.2
@@ -229,7 +229,7 @@ SC_HEIGHTS = {'pivot': 0.004, 'ringB': 0.009, 'tipA': 0.008}   # above the skin 
 # ring B turned about its long axis: extra depth per pixel right of its centre. With ring B's round tall wire (its
 # shadow fills), 3.5e-5 narrows the shadow to the reference's ~95 px capsule (0: a 150 px oval; the old flat-ring fit
 # found no gain from twist up to 5e-6: too small a range to see it)
-SC_TWIST_B = float(__import__('os').environ.get('SC_TWIST_B', 3.5e-5))
+SC_TWIST_B = float(__import__('os').environ.get('SC_TWIST_B', 3.0e-5))
 SC_BOW_A = 0.020                      # handle A bent toward the camera: lift at its ring (m), growing along the shank
 SC_RING_A = (322.0, 1461.0)
 
@@ -280,22 +280,25 @@ LEG_RSCALE, CAM_AZIM_DEG, WOUND_HALFWIDTH = 0.94, -16.5, 0.0019
 # ~45 px wide at row 990 where the reference's wall + dark core is ~31 px
 WOUND_W_VIS = float(__import__('os').environ.get('WOUND_W', 0.0014))
 WOUND_PROF = __import__('os').environ.get('WOUND_PROF', '0.345:1.0,0.325:1.0,0.31:0.85,0.295:0.85,0.283:1.2,0.26:1.3')   # 'z:mult,...' (z up the leg, m)
-# calf shape right of the cut (leg.rshape), fitted to the reference's shading there (key n.l x 0.302 + 0.060 ambient,
-# the model that fits the lit side): the skin stays evenly lit out to x ~800, then turns over at a sharper edge
+# calf shape right of the cut (leg.rshape), fitted to the reference's shading there: the skin stays evenly lit out to
+# x ~800, then turns over at a sharper edge. Dec 12 refit under the (56, +16) key THROUGH OUR RENDER'S OWN TRANSFER
+# (a cubic g(n.l) -> graded lightness learned from p43 at the same key, so fill, bounce, SSS and the grade are in it;
+# a bare Lambert key + ambient model said the old shape fitted while the render's terminator sat ~20 px right):
+# predicted rms right of the cut 8.0 -> 2.1 grey levels (rows 560-1400, x 700 to the edge)
 REF_RSHAPE = (np.array([0.24, 0.30, 0.36]), np.array([0.40, 0.58, 0.76, 0.94, 1.12, 1.30]),
-              np.array([[-0.30, 0.17, 0.96, 0.08, 0.00, 0.00],
-                        [0.39, 1.21, 0.62, 0.03, 0.01, 0.07],
-                        [0.09, 0.08, -0.06, 0.00, 0.02, 0.05]]) * 1e-3, 0.13)
+              np.array([[-0.187, 0.038, 0.159, -1.099, -0.514, -0.242],
+                        [0.200, 0.518, -0.176, -1.265, -0.351, -0.145],
+                        [-0.620, -0.947, -1.591, -0.238, -0.059, -0.024]]) * 1e-3, 0.13)
 # outline correction (leg.sil_tab): radius offsets (m) on the sides forming the picture's left / right edges, fitted
 # to where the reference's skin meets the blue background (tools/3d/fit_outline.py, every 60 px from y 200 to 1875,
 # camera held from setup: mean 0.9 px). The first fit (~2 px) went stale as later solves moved the camera: by p38
 # both edges sat 7-14 px left of the reference and sky showed in the top-left corner, where the reference is all skin.
 # Refit whenever the camera solve, the cut or the rig change.
 REF_SIL_TAB = (np.linspace(0.18, 0.42, 13),
-               np.array([-0.01115, -0.01000, -0.00884, -0.00767, -0.00647, -0.00623, -0.00678, -0.00622, -0.00671,
-                         -0.00548, -0.00101, 0.00346, 0.00794]),
-               np.array([-0.01082, -0.00621, -0.00159, 0.00302, 0.00640, 0.00769, 0.00703, 0.00528, 0.00185,
-                         -0.00069, -0.00178, -0.00177, -0.00176]))
+               np.array([-0.01123, -0.01006, -0.00887, -0.00768, -0.00648, -0.00624, -0.00679, -0.00623, -0.00672,
+                         -0.00550, -0.00103, 0.00344, 0.00791]),
+               np.array([-0.01073, -0.00606, -0.00139, 0.00327, 0.00651, 0.00785, 0.00717, 0.00543, 0.00205,
+                         -0.00058, -0.00165, -0.00165, -0.00166]))
 
 # Per-stitch fit to the reference strokes (top stitch first): holes in cut coordinates (z up the leg, d across the
 # cut, metres) and the elastica's slack, clamp angles and twist, chosen so each loop's visible centreline lands on the
