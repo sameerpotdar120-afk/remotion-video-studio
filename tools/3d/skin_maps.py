@@ -275,6 +275,27 @@ def build(out_dir, seed=11, verbose=True):
 
     # ---- cavities, dry scale, sebum
     ALB *= (1.0 - 0.03 * furrow[..., None])
+    # crease net (Dec 12): at 3x the reference's shaded calf shows a net of short dark wavy lines, mostly round the leg,
+    # 10-25 px (0.9-2.2 mm) long, ~2 px (0.18 mm) wide, broken. The 0.75 mm furrows above are 3 % darker and vanish
+    # at this distance. A coarser, more stretched lattice, its walls darkened (yellower/redder as they darken, like
+    # the rest of this skin) and broken by noise. SM_CREASE=0 (default) leaves the maps unchanged
+    CREASE = float(os.environ.get('SM_CREASE', 0.0))
+    if CREASE > 0:
+        csp = float(os.environ.get('SM_CREASE_SP', 0.0013)); cst = float(os.environ.get('SM_CREASE_ST', 0.50))
+        cw = float(os.environ.get('SM_CREASE_W', 0.00008))
+        ang3 = np.radians(float(os.environ.get('SM_CREASE_ANG', 12.0)))
+        pts3 = jittered(csp, np.random.default_rng(seed + 101), 0.45, aniso=(1.0, cst), angle=ang3)
+        c3, s3 = np.cos(-ang3), np.sin(-ang3)
+        P3 = np.c_[c3 * pts3[:, 0] - s3 * pts3[:, 1], (s3 * pts3[:, 0] + c3 * pts3[:, 1]) / cst]
+        Q3 = np.c_[c3 * Q[:, 0] - s3 * Q[:, 1], (s3 * Q[:, 0] + c3 * Q[:, 1]) / cst]
+        d3, _ = cKDTree(P3).query(Q3, k=2, workers=-1)
+        e3 = (0.5 * (d3[:, 1] - d3[:, 0])).reshape(shape).astype(np.float32) * cst   # back to metres across a wall
+        cr = np.exp(-(e3 / cw) ** 2)
+        brk = np.clip(band_noise(shape, 0.0008, 0.004, np.random.default_rng(seed + 102)) * 1.5 + 0.35, 0, 1)
+        cr = cr * brk
+        ctint = tuple(float(v) for v in os.environ.get('SM_CREASE_TINT', '0.85,1.0,1.25').split(','))
+        ALB *= (1.0 - CREASE * cr[..., None] * np.array(ctint, np.float32))
+        log('crease net', CREASE, csp, cst)
     dry = np.clip(band_noise(shape, 0.008, 0.030, rng) - 0.3, 0, None)
     scale = dry * (1 - 0.5 * furrow) * np.clip(band_noise(shape, 0.0005, 0.0015, rng), 0, None)
     ALB *= (1.0 + 0.03 * np.clip(scale, 0, 2)[..., None])

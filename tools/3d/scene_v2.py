@@ -27,6 +27,13 @@ T0 = time.time()
 # =========================================================== geometry + camera, fitted to the reference frame (rig.py)
 import rig
 leg, cam = rig.setup(Leg, suture.plan)
+# the gap's opening, after the camera and the cut line are solved (Dec 12). fit_centre back-projects the reference's
+# gap pixels onto the wound's floor, 3 mm down, and seen at this angle the opening then rendered ~9 px left of the
+# reference's on both edges, every row (the loops, anchored to the line, were right). GAP_DX moves the opening only
+GAP_DX = float(os.environ.get('GAP_DX', 0.0008))   # 0.8 mm: edges within ~1 px (crop, rows 480-960)
+if GAP_DX:
+    leg.gap_dx = GAP_DX; leg.build()
+    print('GAP_DX', GAP_DX)
 C, f, r, u = cam.C, cam.f, cam.r, cam.u
 Wc = cam.Wc
 print('LEG fitted', round(time.time() - T0, 1), 's')

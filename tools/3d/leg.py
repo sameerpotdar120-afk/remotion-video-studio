@@ -152,7 +152,9 @@ class Leg:
     # ------------------------------------------------------------------ height field (cut, lips, dimples)
     def height(self, phi, z, R):
         """Offset along the normal at (phi from wound line, z); R = local radius. Returns h and shading masks."""
-        d = phi * R                                           # arc distance from the cut's centre line
+        # arc distance from the cut's centre line; gap_dx moves the opening (not the line, the stitches or the solved
+        # camera) toward + (picture right)
+        d = phi * R - getattr(self, 'gap_dx', 0.0)
         w = self.halfwidth(z)
         inz = self.in_cut(z)
         ad = np.abs(d)

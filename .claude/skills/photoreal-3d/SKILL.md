@@ -336,3 +336,9 @@ Compute
   sigma, so a depth floor defined only where rays hit the leg blurred the silhouette inward and left the sky beside
   it sharp. Dilating the floor 12 px outward gave the reference's skin-to-sky ramp (blue 60/91/141/217 against
   53/67/143/210 at y 900).
+- **Back-projecting a picture feature onto geometry lands where the ray first hits, which may not be the surface you
+  meant.** The cut line was fitted by casting rays through the reference's gap pixels onto the leg; with the wound
+  modelled, those rays hit the gap floor 3 mm down, and at the camera's angle the opening then rendered 9 px left of
+  the reference's on both edges, in every row. The loops, anchored to the same line, were right, which is what
+  isolated it. Measure both edges of a feature (not its darkest pixel) against the reference row by row; a constant
+  offset on both edges is a placement error, not a shape error.
