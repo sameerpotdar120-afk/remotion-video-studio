@@ -277,3 +277,8 @@ Compute
   mask, so that loop was fitted to its stroke alone, came out flat (slack 1.14) and cast no shadow, while the
   reference's casts a 90 px 'V'. Log which terms were active per item ("shadow px 19" was in the log, unread), fall
   back to a looser mask before dropping a term, and check every fitted item for a constant term after a fit.
+- **A wider search box picks up the neighbours.** Refitting the 12 loops under the new key with a 100 px shadow box,
+  loop 1's box took in the shadows of loops 0 and 2 (510 px against 61-264 for the rest), and the fit bent the loop
+  away from its own stroke to cover them (centreline 6.17 -> 12.55 while the shadow error halved). Gate every refit
+  with the cue you trust most (here: the loop's own stroke may worsen by < 0.5 px or the old pose is kept), and
+  size per-item boxes from the item's own geometry, masking out the neighbours' predicted shadows.
