@@ -10,6 +10,7 @@ full rig.setup() with the new table to check that the camera solve didn't move. 
 """
 from __future__ import annotations
 
+import os
 import sys
 
 import numpy as np
@@ -37,6 +38,26 @@ def ref_edges(path, rows):
             r = r - 1 + (thr - bl[r - 1]) / max(bl[r] - bl[r - 1], 1e-6)
         if np.isfinite(l):
             l = l + 1 - (thr - bl[l + 1]) / max(bl[l] - bl[l + 1], 1e-6)
+        if os.environ.get('OUTLINE_MEASURE', 'br') == 'g':
+            # (Dec 12) the reference's hue turns blue ~5 px before its brightness rises: a thin dark-blue rim inside the
+            # edge, so the (blue - red) midpoint sits inside the silhouette. Refine to the 50 % point of green between
+            # 25-35 px inside and outside the hue edge (our render's green edge matches the model outline within 1 px)
+            g = s[:, 1]
+            def gcross(x0, d):
+                if not np.isfinite(x0):
+                    return np.nan
+                x0 = int(round(x0)); W = len(g)
+                if not (36 <= x0 < W - 36):
+                    return np.nan
+                gi = np.median(g[x0 - 35 * d:x0 - 25 * d:d]); go = np.median(g[x0 + 25 * d:x0 + 35 * d:d])
+                t, sg = 0.5 * (gi + go), np.sign(go - gi)
+                for x in range(x0 - 20 * d, x0 + 25 * d, d):
+                    if (g[x] - t) * sg > 0:
+                        fr = (t - g[x - d]) / (g[x] - g[x - d]) if g[x] != g[x - d] else 0.5
+                        xc = (x - d) + d * fr
+                        return xc if abs(xc - x0) <= 15 else np.nan   # thread, steel or shorts nearby
+                return np.nan
+            r, l = gcross(r, 1), gcross(l, -1)
         out[y] = (l, r)
     # drop rows whose edge jumps from both neighbours (thread, steel or the shorts at the edge)
     ys = sorted(out)

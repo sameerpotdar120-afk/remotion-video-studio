@@ -266,6 +266,23 @@ def build(out_dir, seed=11, verbose=True):
     flk2 = band_noise(shape, fl_lo, fl_hi, np.random.default_rng(seed + 101), aniso=fl_an)   # own stream: the
     # other layers keep their draws (the fitted maps were measured on them)
     FLK = np.clip(flk2 - fl_cut, 0, 1.25) / 1.25
+    # scaly cells (Dec 12, SM_FLAKE_CELL = cell spacing in m, 0 = off): at 2x the reference's dry band is crackled,
+    # pale plates 10-20 px (1.2-2.4 mm) across, a little wider round the leg, with thin dark cracks between them;
+    # band noise has no edges. Voronoi plates, flat-topped and dropping to a narrow groove at each wall (raised and
+    # paler through the flake layer, so the key shades the grooves), patchy so not every cell lifts
+    fcell = float(os.environ.get('SM_FLAKE_CELL', 0.0))
+    if fcell > 0:
+        cst5 = float(os.environ.get('SM_FLAKE_CELL_ST', 0.65)); cw5 = float(os.environ.get('SM_FLAKE_CELL_W', 0.00012))
+        r5 = np.random.default_rng(seed + 103)
+        pts5 = jittered(fcell, r5, 0.45, aniso=(1.0, cst5))
+        P5 = np.c_[pts5[:, 0], pts5[:, 1] / cst5]; Q5 = np.c_[Q[:, 0], Q[:, 1] / cst5]
+        d5, i5 = cKDTree(P5).query(Q5, k=2, workers=-1)
+        e5 = (0.5 * (d5[:, 1] - d5[:, 0])).reshape(shape).astype(np.float32) * cst5     # metres to the nearest wall
+        plate = 1.0 - np.exp(-(e5 / cw5) ** 2)
+        lift = r5.uniform(0.35, 1.0, len(P5))[i5[:, 0]].reshape(shape).astype(np.float32)   # each plate its own lift
+        patch = np.clip(band_noise(shape, 0.003, 0.010, r5) * 0.8 + 0.7, 0, 1)
+        FLK = np.maximum(FLK * float(os.environ.get('SM_FLAKE_CELL_KEEP', 0.5)), plate * lift * patch)
+        log('flake cells', fcell, cst5, cw5)
     # freckles / small naevi
     nfr = int(U_SPAN * V_SPAN * 1e4 * 0.35)
     fr = np.c_[rng.uniform(0, U_SPAN, nfr), rng.uniform(0, V_SPAN, nfr)]

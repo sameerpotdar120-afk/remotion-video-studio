@@ -301,11 +301,14 @@ REF_RSHAPE = (np.array([0.24, 0.30, 0.36]), np.array([0.40, 0.58, 0.76, 0.94, 1.
 # camera held from setup: mean 0.9 px). The first fit (~2 px) went stale as later solves moved the camera: by p38
 # both edges sat 7-14 px left of the reference and sky showed in the top-left corner, where the reference is all skin.
 # Refit whenever the camera solve, the cut or the rig change.
+# (Dec 12: refit to the BRIGHTNESS edge, OUTLINE_MEASURE=g, 0.61 px: the reference's hue turns blue ~5 px before its
+# brightness rises, so the (blue - red) fit left our right edge 6-10 px short by brightness, which put the worst
+# 60 px grid cells, L +7, all down the right edge)
 REF_SIL_TAB = (np.linspace(0.18, 0.42, 13),
-               np.array([-0.01123, -0.01006, -0.00887, -0.00768, -0.00648, -0.00624, -0.00679, -0.00623, -0.00672,
-                         -0.00550, -0.00103, 0.00344, 0.00791]),
-               np.array([-0.01073, -0.00606, -0.00139, 0.00327, 0.00651, 0.00785, 0.00717, 0.00543, 0.00205,
-                         -0.00058, -0.00165, -0.00165, -0.00166]))
+               np.array([-0.01135, -0.01009, -0.00883, -0.00757, -0.00631, -0.00607, -0.00647, -0.00589, -0.00622,
+                         -0.00522, -0.00417, -0.00308, -0.00198]),
+               np.array([-0.01191, -0.00674, -0.00154, 0.00376, 0.00697, 0.00836, 0.00800, 0.00597, 0.00279,
+                         0.00030, -0.00067, -0.00044, -0.00021]))
 
 # Per-stitch fit to the reference strokes (top stitch first): holes in cut coordinates (z up the leg, d across the
 # cut, metres) and the elastica's slack, clamp angles and twist, chosen so each loop's visible centreline lands on the

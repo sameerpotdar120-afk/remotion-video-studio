@@ -367,3 +367,12 @@ Compute
   the edge numbers agree, but side by side the reference's top was plainly defocused (its mole, its skin) and ours
   became crisp. An unsharp mask steepens the middle of a blurred edge while leaving the blur in its tails. Judge
   focus from the tails (the 5-95 % width, or the halo) or by eye at 2x, never from the 20-80 % width alone.
+- **Check an interpretation at the scale it will render before building it.** At 2x the reference's dry band looked
+  crackled, so a Voronoi plate-and-groove layer went into the flake map. At the zone strength that made it visible
+  it rendered as a cracked-mud net, plainly wrong beside the reference, whose texture is soft sideways pale flakes;
+  the crackle belonged to the pale/tan boundary alone. Crop the reference and the candidate at the same zoom and
+  ask "same kind of pattern?" before tuning strength.
+- **Hue and brightness edges can sit apart.** The reference's skin turns blue ~5 px before its brightness rises (a
+  thin dark-blue rim at the silhouette). The outline was fitted to the hue midpoint, which left our right edge 6-10 px
+  short by brightness, and every cell down that edge read L +7. Fit outlines to the channel the grid and the eye
+  weigh (brightness), and when an edge looks right by one measure and wrong by another, plot both channels across it.
