@@ -378,3 +378,6 @@ Compute
   weigh (brightness), and when an edge looks right by one measure and wrong by another, plot both channels across it.
   And refit only the side that is off: knots with no edge to fit (where the leg runs off the frame) follow the
   smoothing wherever it pulls them, and the full refit let sky into the top-left corner again (p58).
+- **Never start a render inside a background tool task.** When the task hits its time limit it is killed with its
+  whole process group, nohup or not, and the render dies silently (p60's first try: an empty log). Start renders from a
+  foreground call with `nohup setsid ... &`, then wait in a separate until-loop that only watches for the output file.

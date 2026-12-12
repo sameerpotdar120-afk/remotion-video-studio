@@ -174,3 +174,9 @@ was refit to the reference's brightness edge (its hue turns blue ~5 px before it
 right edge 6-10 px short and every cell down it L +7), right side only, with the leg mask rebuilt for it
 (`legmask.py out/3d_cache_v11w/legmask.png 2`). p59: all-cell grid 1.595 (p57 1.678), sky 2.01 (2.45), silhouette
 within 1-2 px of the reference from y 700 to 1500.
+
+**p60-p61 (Dec 12).** p60: the fine tone map refit (`--update`) on p59's new outline: all-cell grid 1.416, skin grid
+0.75 (median 0.36). p61: the left shoulder rolls off elliptically, 2.8 mm wide for its 1.5 mm drop
+(`LEG_SHOULDER_LX`): the reference's left lip darkens over ~28 px into the gap, our quarter-round over ~17 px. Tried
+and left at default: a wider left wall (0.5/0.7 mm: the right lip darkened), a tighter right shoulder (0.3 mm) and a
+narrower or taller right lip ridge, none of which moved the right edge's soft ramp (likely the loops' shadows).

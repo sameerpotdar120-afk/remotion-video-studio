@@ -33,14 +33,18 @@ class Leg:
         # A smoothstep wall alone leaves a corner only ~0.05 mm round, which the camera never sees lit. In the reference
         # the right lip is brightest right at the gap and fades to plain skin over ~0.7 mm (a shoulder facing the key),
         # and the left lip darkens over ~1-2 mm into the gap (a shoulder facing away from it).
-        self.EDGE = 0.0003                   # left wall width
+        self.EDGE = float(os.environ.get('LEG_EDGE_L', 0.0003))   # left wall width
         self.EDGE_R = 0.00015                # right wall width
         self.SHOULDER_L = 0.0015
-        self.SHOULDER_R = 0.0006
-        self.LIP = 0.00022                   # lips rise a little (swelling + stitches pressing them)
+        self.SHOULDER_R = float(os.environ.get('LEG_SHOULDER_R', 0.0006))
+        # (Dec 12) the left shoulder's horizontal reach, if wider than its drop (an elliptical roll-off): the reference's
+        # left lip darkens over ~28 px (~3.2 mm) into the gap where our 1.5 mm quarter-round took ~17 px (crop: 2.8 mm
+        # follows the reference's gap-aligned profile within 5 levels from -44 to -16 px; 3.5 overshoots). 0 = round
+        self.SHOULDER_LX = float(os.environ.get('LEG_SHOULDER_LX', 0.0028))
+        self.LIP = float(os.environ.get('LEG_LIP', 0.00022))   # lips rise a little (swelling + stitches pressing them)
         self.LIP_L = 0.0                     # left lip ridge, relative to LIP (a left ridge lit a band the frame lacks)
         self.LIP_R = 0.5                     # right lip ridge: broad, so its far slope doesn't darken a band
-        self.LIP_R_W = 0.0025
+        self.LIP_R_W = float(os.environ.get('LEG_LIP_R_W', 0.0025))
         self.n_st = n_stitches
         self.hole_off = 0.0029               # needle holes this far outside each edge
         self.R_REF = 0.055
@@ -166,8 +170,10 @@ class Leg:
         x = ad - w                                            # outward from the wall's foot
         wall = 1.0 - smoothstep(0.0, edge, x)                 # 1 on the floor, 0 once the wall reaches the shoulder
         floor = 1.0 - 0.25 * (ad / np.maximum(w, 1e-6)) ** 2
-        xs = np.clip(x - edge, 0.0, rs)
-        shoulder = -rs + np.sqrt(np.maximum(rs ** 2 - (rs - xs) ** 2, 0.0))   # -rs (vertical) .. 0 (flat skin)
+        sx = np.where(d > 0, rs, np.maximum(rs, self.SHOULDER_LX * rs / max(self.SHOULDER_L, 1e-9))) if self.SHOULDER_LX > 0 else rs
+        xs = np.clip(x - edge, 0.0, sx)
+        # -rs (vertical) .. 0 (flat skin); a quarter ellipse of reach sx (= rs: the old quarter-round)
+        shoulder = -rs + rs * np.sqrt(np.maximum(1.0 - ((sx - xs) / sx) ** 2, 0.0))
         # (the floor term must not depend on rs: each side has its own rs, and a step at d=0 tilts the normal there,
         # which the camera, key light and scissors are all solved from)
         cut = np.where(x < edge, -depth * np.clip(floor, 0.6, 1.0) * wall - rs * (1.0 - wall), shoulder)
