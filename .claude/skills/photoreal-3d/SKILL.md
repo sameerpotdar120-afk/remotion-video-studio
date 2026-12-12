@@ -302,3 +302,12 @@ Compute
   fixed it. After any light change, read the dE grid's ten worst cells before anything else.
 - **Check what a statistic's window contains.** 'Ten times the pale specks on the right side' was the scissor blade
   and the cut's rim inside the box. Map where the counted pixels are before acting on a count.
+- **A global knot tuned for one part must be checked on every part.** Steel defocus K 36 was set by looking at ring
+  A alone; it blurred blade B, which the reference keeps crisp, and that went unnoticed for three renders. The
+  reference's blur is not one lens (ring A smeared, ring B soft, blade B sharp), so a per-part zone is the honest
+  model. After changing a global setting, crop every part it touches next to the reference.
+- **A glint's length is the light's size, its place is the geometry's.** Ring A's glints sat in the right places as
+  pin-points under the 2.5-degree key. A steel-only light 15 degrees wide at E 3 showed nothing (36x the disc, so
+  1/36 the radiance); 60 degrees at E 30-80 on a round wire stretched them into the reference's 30-40 px streaks.
+  Size the light from the streak's arc (spread ~ half the light's angle of surface normal), then raise its energy
+  until it clips like the reference's.
