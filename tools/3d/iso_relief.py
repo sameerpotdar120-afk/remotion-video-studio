@@ -37,7 +37,8 @@ def build(cache, seed=None):
     vv = (np.arange(nv) + 0.5) * T
     H = np.zeros(shape, np.float32)
     # discrete domes, placed on a jittered lattice (no direction), each its own size and height
-    pts = SM.jittered(PAP_SP, rng, 0.45)
+    # (an axis-aligned lattice at 0.45 jitter showed as rows round the leg at 2x: turned 37 deg, full jitter)
+    pts = SM.jittered(PAP_SP, rng, 0.5, angle=np.radians(37))
     pts = pts[rng.random(len(pts)) < PAP_KEEP]
     r = rng.lognormal(np.log(PAP_R), 0.30, len(pts)).astype(np.float32)
     h = rng.uniform(PAP_H[0], PAP_H[1], len(pts)).astype(np.float32)

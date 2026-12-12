@@ -222,6 +222,12 @@ def skin_material():
         det = nb.math('MULTIPLY', det_t.outputs['Color'], 255.0 / 128.0 * float(os.environ.get('SKIN_DETAIL_K', 1.0)))
         if efade is not None:
             det = nb.math('MULTIPLY', det, efade)
+        # (Dec 12) DET_NEAR: beside the cut the reference's albedo is smooth tan (its texture there is raised bumps, the
+        # iso layer), so the albedo detail fades by DET_NEAR x the cut falloff ('redness' ^ ISO_NEAR)
+        dnear = float(os.environ.get('DET_NEAR', 0.0))
+        if dnear > 0:
+            fall = nb.math('POWER', nb.math('MAXIMUM', nb.attr('redness'), 0.0), float(os.environ.get('ISO_NEAR', 0.5)))
+            det = nb.math('MULTIPLY', det, nb.math('SUBTRACT', 1.0, nb.math('MULTIPLY', fall, dnear)))
         am = 0.778 * SKIN_META['ALB_SCALE']
         albd = nb.mix((am, am, am, 1.0), albv.outputs['Vector'], det)
         albd.node.clamp_factor = False; albd.node.clamp_result = False        # det runs to 1.9: extrapolate
@@ -237,6 +243,9 @@ def skin_material():
         fl_t = skin_map(N, L, 'skin_flake.png', 'Cubic'); fz_t = skin_map(N, L, 'skin_flakez.png', 'Linear')
         flk = nb.math('MULTIPLY', nb.math('MULTIPLY', fl_t.outputs['Color'], fz_t.outputs['Color']),
                       255.0 / 128.0 * float(os.environ.get('FLAKE_K', 1.0)))
+        if float(os.environ.get('DET_NEAR', 0.0)) > 0:    # the big flakes fade beside the cut too (see DET_NEAR)
+            fall = nb.math('POWER', nb.math('MAXIMUM', nb.attr('redness'), 0.0), float(os.environ.get('ISO_NEAR', 0.5)))
+            flk = nb.math('MULTIPLY', flk, nb.math('SUBTRACT', 1.0, nb.math('MULTIPLY', fall, float(os.environ['DET_NEAR']))))
         fa = float(os.environ.get('FLAKE_ALB', 0.35))
         ftg, ftb = (float(v) for v in os.environ.get('FLAKE_TINT', '1.8,2.5').split(','))   # whitish: g, b gain more (1.05,1.10 kept them orange)
         col = nb.mix(col, (1.0 + fa, 1.0 + ftg * fa, 1.0 + ftb * fa, 1.0), flk, 'MULTIPLY')
@@ -313,6 +322,12 @@ def skin_material():
             iso_z = float(os.environ['ISO_Z'])
         elif os.path.exists(os.path.join(SKIN_DIR, 'skin_isoz.png')):
             iso_z = nb.math('MULTIPLY', skin_map(N, L, 'skin_isoz.png', 'Linear').outputs['Color'], 255.0 / 128.0)
+        # (p67: fitted over the whole frame it put a field of brown goosebumps on the left, where the reference's isotropic
+        # texture is soft mottling; its bumps are a strip beside the cut. ISO_NEAR: the zone times the 4 mm 'redness'
+        # falloff from the cut edge, to this power; 0 = off)
+        inear = float(os.environ.get('ISO_NEAR', 0.5))
+        if iso_z is not None and inear > 0:
+            iso_z = nb.math('MULTIPLY', iso_z, nb.math('POWER', nb.math('MAXIMUM', nb.attr('redness'), 0.0), inear))
         if iso_z is not None:
             isoh_t = skin_map(N, L, 'skin_isoh.png', 'Cubic')
             iso_h = nb.math('MULTIPLY', nb.math('SUBTRACT', isoh_t.outputs['Color'], 0.5), nb.math('SUBTRACT', 1.0, wc))
@@ -353,6 +368,9 @@ def skin_material():
                   nb.math('SUBTRACT', 1.0, wc)), mx.inputs['Fac'])
     L.new(b.outputs['BSDF'], mx.inputs[1]); L.new(sp.outputs['BSDF'], mx.inputs[2])
     L.new(mx.outputs['Shader'], N['Material Output'].inputs['Surface'])
+    if os.environ.get('DEBUG_ATTR'):    # debug: show a mesh attribute as emission (value 1 = white)
+        em = N.new('ShaderNodeEmission'); L.new(nb.attr(os.environ['DEBUG_ATTR']), em.inputs['Color'])
+        L.new(em.outputs[0], N['Material Output'].inputs['Surface'])
     return m
 
 
