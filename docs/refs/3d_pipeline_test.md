@@ -78,6 +78,7 @@ and scipy but no PIL); `skin_maps.py` and `post.py` need PIL, so run them with t
    layer), sharpen, sky, vignette. For a crop, pass `POST_Y0`/`POST_X0` (its top-left in reference pixels).
 
 Measuring: `measure.py` (lightness and texture per column), `specks.py` (dark speck count, length, angle),
+`shadow_fit.py` (scissors shadow model: grid HB/HP heights, TW twist, INC/TILT key angles over ROI),
 `texture_amp.py` (fine/mid band-pass contrast and horizontal/vertical ratio per 60-px column), `blobs.py` (dark AND
 pale features per region: count, contrast, size, elongation), `color_grid.py` (CIELAB delta E per cell on skin, a map
 and the worst cells with dL/da/db), `thread_width.py`, `shadow_fit.py`,

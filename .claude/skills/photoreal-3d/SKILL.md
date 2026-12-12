@@ -238,3 +238,8 @@ Compute
   lower in the reference than ours; a nearby point light would explain it only if the shadows steepened toward the
   bottom of the frame, and ours flatten while the top loops match in both. So the sun stays; look at the receiving
   surface instead.
+- **Use the rigid object as the light probe, and fit light and pose jointly.** The loops were posed to their shadows
+  under our key, so they can't confirm it. The scissors' geometry is known: `shadow_fit.py` now grids the key's
+  angles (INC/TILT) with the heights (HP/HB) over the shank-and-ring shadow (ROI). The current key (60, -3) stayed
+  best (0.311 against 0.294 for the next), so ring B's remaining 30 px offset is geometry (a ring bent out of plane or
+  the lower calf's slope), not light. A fixed sun only moves a shadow along its travel; a shift across it means shape.
