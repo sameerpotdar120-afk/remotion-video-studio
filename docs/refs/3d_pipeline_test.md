@@ -67,6 +67,9 @@ and scipy but no PIL); `skin_maps.py` and `post.py` need PIL, so run them with t
    writes `skin_crease.png`, thin horizontal lines the scene adds to the pigment layer after the speck multiply
    (`SKIN_CREASE_K`, default 0.85; `SKIN_CREASE=0` turns it off). Measure direction with
    `python3 tools/3d/skin_orient.py x0,y0,x1,y1 ref.png ours.jpg[@ox,oy]` (reference ratio 2.6 in every box).
+   Fine tone (v11r = v11q + this, for p56): `SKIN_MAPS=out/3d_cache_v11r TONE_FINE=1 python3 tools/3d/fit_skin_tone.py
+   ref.png p55.jpg --only=tone` writes `skin_ery_fine.png` (384x512 texels, 10 px smoothing, lightness 0.8-1.2), a
+   multiplier on top of `skin_ery`; it holds the sharp pale-to-tan edge left of the cut and the mottling along it.
    Check a skin change with `python3 tools/3d/skin_stats.py ref.png ours.jpg x0,y0,x1,y1 [--crop=X0,Y0]` (speck
    shares, and Lab colour-vs-lightness slopes at three scales).
 2. `python3 tools/3d/fit_skin_tone.py <reference.png> <our.jpg> --update [--only=tone|speck|detail|flake]`: refits the
@@ -152,3 +155,14 @@ and the depth floor is grown 12 px over the sky (`POST_DOF_GROW`). Scene: the fa
 pixels onto the wound floor (3 mm down), so the opening rendered ~9 px left of the reference's on both edges in
 every row while the loops (anchored to the line) matched. The offset moves only the opening, after the camera
 solve. Gap edges now -1.9 / -0.4 px on average (were -9.1 / -8.7); all-cell grid 1.990 (p52 2.068).
+
+**p54-p55 (Dec 12): skin detail turned horizontal.** The reference's 1-5 px detail runs 2.6x more along y than x in
+every box; ours ran 1.5-1.8x. Relief 1.3 to 0.6 removed the excess vertical edges (p54), and a separate crease map of
+thin, broken, mostly horizontal lines in the pigment layer (v11q, `SKIN_CREASE_K` 0.85) added the strands (p55):
+ratios 2.25 / 2.14 / 2.37 in the right, left and lower-right boxes. Grid 2.020: the net also put lines on the pale
+strip left of the dry band, which the reference keeps clean (band-pass std 2.28 vs 1.08).
+
+**p56 (Dec 12): crease kept off the smooth zones, and a fine tone pass.** The crease is scaled by min(detail
+amplitude, 1)^2, so the pale strip is clean again (1.48), and `skin_ery_fine.png` (fit from p55 at 4x the texels and
+10 px smoothing) fixes the tone at ~20 px scale, including the edge of the dry band. All-cell grid 1.674 (p55 2.020),
+skin grid 0.97 (1.60), skin p90 2.18 (3.15).

@@ -34,7 +34,15 @@ from leg import Leg  # noqa: E402
 CACHE = os.environ.get('SKIN_MAPS', os.path.join(HERE, '..', '..', 'out', '3d_cache'))
 NU, NV = 96, 128                       # UV texels (~2 mm each)
 SIG_C, SIG_L = 20.0, 50.0              # image-space smoothing (px) for colour and for lightness
-STEP = 4                               # sample every STEP px
+# a finer residual tone pass (Dec 12): the 2 mm / 50 px fit can't hold the reference's sharp pale-to-tan edge left of
+# the cut or the bright strip before it. TONE_FINE=1 fits 4x finer texels with 10 px smoothing into skin_ery_fine.png,
+# a multiplier on top of skin_ery (fit it from a render that already has skin_ery, without --update the first time)
+TONE_FINE = os.environ.get('TONE_FINE', '0') == '1'
+if TONE_FINE:
+    NU, NV = 384, 512
+    SIG_C = SIG_L = float(os.environ.get('TONE_FINE_SIG', 10.0))
+LUM_LO, LUM_HI = (0.80, 1.20) if TONE_FINE else (0.85, 1.15)
+STEP = 2 if TONE_FINE else 4           # sample every STEP px
 
 
 def lin(a):
@@ -153,7 +161,7 @@ def main():
     lum = k @ np.array([0.30, 0.59, 0.11])
     chroma = k / lum[..., None]
     lumb, _ = masked_blur(lum[..., None], m & (w > 0.3), SIG_L)
-    k = chroma * np.clip(lumb, 0.85, 1.15)
+    k = chroma * np.clip(lumb, LUM_LO, LUM_HI)
     ok = m & (w > 0.3)
     ys, xs = np.nonzero(ok[::STEP, ::STEP]); ys *= STEP; xs *= STEP
     print('samples', len(xs))
@@ -202,7 +210,7 @@ def main():
         save_map(D, 'skin_detail.png', update)
         return
     if only != 'speck':
-        save_map(M, 'skin_ery.png', update)
+        save_map(M, 'skin_ery_fine.png' if TONE_FINE else 'skin_ery.png', update)
     if only == 'tone':
         return
     # speck density: the reference's skin is clean above and left of the cut, stubbly low right; ours was even

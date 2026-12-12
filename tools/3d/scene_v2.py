@@ -249,6 +249,13 @@ def skin_material():
         eryv.inputs['Scale'].default_value = 255.0 / 128.0
         col = nb.mix(col, eryv.outputs['Vector'], 1.0, 'MULTIPLY')
         print('SKIN_ERY on')
+    # finer residual tone (fit_skin_tone.py with TONE_FINE=1): the sharp pale-to-tan edge left of the cut
+    if os.environ.get('SKIN_ERY_FINE', '1') != '0' and os.path.exists(os.path.join(SKIN_DIR, 'skin_ery_fine.png')):
+        eryf_t = skin_map(N, L, 'skin_ery_fine.png')
+        eryf = N.new('ShaderNodeVectorMath'); eryf.operation = 'SCALE'; L.new(eryf_t.outputs['Color'], eryf.inputs[0])
+        eryf.inputs['Scale'].default_value = 255.0 / 128.0
+        col = nb.mix(col, eryf.outputs['Vector'], 1.0, 'MULTIPLY')
+        print('SKIN_ERY_FINE on')
     # wound rim inflammation
     red = nb.attr('redness')
     col = nb.mix(col, nb.mix(col, (1.0, 0.70, 0.66, 1), 1.0, 'MULTIPLY'), nb.math('MULTIPLY', red, 0.25))
@@ -320,6 +327,12 @@ def skin_material():
         # the silhouette like the specks
         crs_t = skin_map(N, L, 'skin_crease.png')
         crs = crs_t.outputs['Color'] if efade is None else nb.math('MULTIPLY', crs_t.outputs['Color'], efade)
+        cdp = float(os.environ.get('SKIN_CREASE_DET', 2.0))
+        if cdp and det is not None:
+            # p55: the net put lines on the reference's smooth pale strip (band-pass std 2.28 vs 1.08); the fitted
+            # texture amplitude (det, already edge-faded, capped at 1 so textured zones keep full strength) keeps it
+            # where the reference has texture (crops: pale strip 1.43 at power 2, uncapped det^2 overshot the dry band)
+            crs = nb.math('MULTIPLY', crs, nb.math('POWER', nb.math('MINIMUM', nb.math('MAXIMUM', det, 0.0), 1.0), cdp))
         pig_in = nb.math('ADD', pig_in, nb.math('MULTIPLY', crs, float(os.environ.get('SKIN_CREASE_K', 0.85))))
     L.new(nb.math('MULTIPLY', nb.math('MULTIPLY', pig_in, float(os.environ.get('SKIN_PIG', 2.2))),
                   nb.math('SUBTRACT', 1.0, wc)), mx.inputs['Fac'])

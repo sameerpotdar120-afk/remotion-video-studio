@@ -357,3 +357,8 @@ Compute
   its own map (`skin_crease.png`) added after that multiply, with its own strength (`SKIN_CREASE_K`). Then measure the
   direction ratio in all three boxes: with v11q at K 1.0 the crops read 2.30 / 2.13 / 2.40 against the reference's
   2.63 / 2.63 / 2.58, and the right box's horizontal energy matched (50.4 vs 49.1).
+- **The smoothing of a fitted map is the finest thing it can fix.** The tone map (2 mm texels, 50 px lightness blur)
+  could not hold the reference's sharp pale-to-tan edge or the bright strip before it, however often it was refitted.
+  A second, residual map fit on top at 4x the texels and 10 px smoothing (`TONE_FINE=1`) took the skin grid from 1.60
+  to 0.97 in one render. Fit the residual from a render that already carries the coarse map, so each layer only does
+  the scale the other can't; then look at it at 2x for blotches, because a fine fit also copies noise.
