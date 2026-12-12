@@ -475,11 +475,21 @@ leg_ob.data.materials.append(mats['skin'])
 if os.environ.get('SHORTS', '1') == '1':
     # hem fitted to the reference's dark edge (860,0) -> lowest ~(980,160) -> (1080,60), scoring only the part of
     # the hem that faces the camera (a fit over the whole ring matched through points hidden behind the leg): 7.1 px
-    # (Dec 12: under the (56, +17) key the hem's left part, above the frame, shadowed the top-left skin to black,
-    # where the reference is lit (row 30: 14 vs 135). The visible dip is unchanged (same lowest point, SH_Z - SH_DROP);
-    # the rest of the hem is 1.66 cm higher: row 30 now 137, and the top-right corner keeps its dark cloth)
-    SH_Z = float(os.environ.get('SH_Z', 0.4200))        # hem height away from the dip
-    SH_DROP = float(os.environ.get('SH_DROP', 0.0369))  # how far it dips
+    # (Dec 12: the hem's front-left (dth -60..-50 deg from the cut line) sat at the frame's top-left corner and blacked
+    # it out, where the reference is lit skin (row 30: 14 vs 135). Raising the whole hem fixed that but lifted the
+    # visible V at the top right too (dth 30 and 50 rose 60-80 px, the V went blunt). So only the front-left rises:
+    # SH_LIFT, smoothly from dth SH_LIFT_D1 (none) to SH_LIFT_D0 (all), radians)
+    SH_LIFT = float(os.environ.get('SH_LIFT', 0.0166))
+    # ...and the lift still left the far hem (dth 80-120) hanging below the V as a dark mass where the reference has
+    # sky, and the V's point at y 159 against 208. So the hem is now knots (deg from the cut line: z, m), each solved
+    # from two renders at different hem heights (p47, p48) for the reference's V: left edge through (870, 0), point
+    # ~(955, 208), right edge through ~(1015, 110) and (1056, 55); the far hem high enough to clear the opening.
+    # SH_KNOTS='' falls back to the dip + lift above
+    _kn = os.environ.get('SH_KNOTS', '-180:0.42,20:0.4165,30:0.3972,40:0.3780,50:0.3924,60:0.4031,70:0.4124,80:0.42,180:0.42')
+    SH_KNOTS = np.array([[float(v) for v in k.split(':')] for k in _kn.split(',')]) if _kn else None
+    SH_LIFT_D1, SH_LIFT_D0 = float(os.environ.get('SH_LIFT_D1', 0.35)), float(os.environ.get('SH_LIFT_D0', -0.70))
+    SH_Z = float(os.environ.get('SH_Z', 0.4034))        # hem height away from the dip
+    SH_DROP = float(os.environ.get('SH_DROP', 0.0203))  # how far it dips
     SH_BACK = float(os.environ.get('SH_BACK', 0.680))   # where it is lowest, radians from the cut line (+ = right)
     SH_W = float(os.environ.get('SH_W', 0.215))         # width of the dip (radians)
     SH_F = float(os.environ.get('SH_F', 0.0157))        # flare: gap between skin and cloth at the hem (m)
@@ -492,6 +502,10 @@ if os.environ.get('SHORTS', '1') == '1':
     for i, sv in enumerate(ss):
         dth = np.angle(np.exp(1j * (ths - tc)))
         zh = SH_Z - SH_DROP * np.exp(-((dth - SH_BACK) / SH_W) ** 2)
+        tl = np.clip((SH_LIFT_D1 - dth) / (SH_LIFT_D1 - SH_LIFT_D0), 0, 1)
+        zh = zh + SH_LIFT * tl * tl * (3 - 2 * tl)
+        if SH_KNOTS is not None:
+            zh = np.interp(np.degrees(dth), SH_KNOTS[:, 0], SH_KNOTS[:, 1])
         z = zh + sv * (0.60 - zh)
         # loose cotton: flares at the hem, soft vertical folds that fade upward
         folds = (np.sin(ths * 5 + ph[0] + 30 * z) * 0.5 + np.sin(ths * 9 + ph[1] - 18 * z) * 0.3) * (1 - sv) ** 1.2
