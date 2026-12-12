@@ -405,3 +405,14 @@ Compute
 - **Under a pattern that dominates, a new layer is invisible.** The bumps were on in three crops and could not be seen
   until the sideways streaks and big flakes faded beside the cut (`DET_NEAR`): the reference's strip there is smooth
   tan with bumps, so the fix was taking a layer away, not adding strength.
+- **A Pool of numpy workers needs one math thread each.** The loop refit (Pool(4), elastica + KD-trees) ran 72 min
+  without finishing one loop; the last one took ~6 min a loop. Load average 16 on 4 cores: each worker's BLAS had
+  started 4 threads. Launch every multiprocessing fit with `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+  MKL_NUM_THREADS=1`, and check `/proc/loadavg` a minute after starting anything parallel.
+- **A median width hides a crescent.** The reference's top loops measured like ours by the median of the skeleton's
+  width (8 vs 7-8 px), yet looked half again as thick at 3x: they taper to points at both ends, so the tips pull the
+  median down. Take the 90th percentile per loop as well (top five loops: 10-12 px against our 8-10).
+- **The post blur is not one blur for every object.** The row blur fitted to the reference's skin made the top loops
+  soft; the reference keeps them crisp over soft skin (edge: 87% of the drop within 3 px against our 77%). A thread
+  coverage pass (`THREAD_MASK=1`) lets post blur the thread at `POST_THREAD_K` 0.5 of the skin's sigma: the edge then
+  matches to 2-6 levels.

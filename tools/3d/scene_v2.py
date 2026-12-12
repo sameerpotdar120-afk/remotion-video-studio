@@ -700,6 +700,14 @@ if TAPER > 0:
     rmin = float(os.environ.get('THREAD_TAPER_MIN', 0.3))
     fr_all = 1.0 - TAPER * (1.0 - (rmin + (1.0 - rmin) * np.clip((thr_sdf / THREAD_R + 1.0) / 1.5, 0.0, 1.0)))
     print('THREAD_TAPER', TAPER, 'tapered pts', int((fr_all < 0.99).sum()))
+# (Dec 12) the reference's top three loops read ~1 px wider than its lower ones at every threshold (140: 8-9 px against
+# 6-7; the bright core 7-8 against 4.5-5.7), ours a flat 6-7: THREAD_R_TOP scales the radius up the cut, from 1 at
+# THREAD_R_TOP_Z (m, z up the leg) to the full factor 2 cm above it
+RTOP = float(os.environ.get('THREAD_R_TOP', 1.0))
+if RTOP != 1.0:
+    z_lo = float(os.environ.get('THREAD_R_TOP_Z', 0.318))
+    fr_all = fr_all * (1.0 + (RTOP - 1.0) * np.clip((thread_path[:, 2] - z_lo) / 0.02, 0.0, 1.0))
+    print('THREAD_R_TOP', RTOP, z_lo)
 # the crossings inside the gap go to their own object, so the thread kick (a camera-side light: shadows can't stop it)
 # does not light them: the reference's are grey-lavender, dim, deep between the walls; ours read pure white. A run is
 # thread in the gap's air below the uncut skin level, extended both ways until the tube is fully inside a wall, where
@@ -887,6 +895,22 @@ if TKICK_E > 0:
     # the gap as the key does (the reference's are grey; a shadowless kick lit them as bright as the loops)
     tkick.data.use_shadow = os.environ.get('THREAD_KICK_SHADOW', '1') != '0'
     print('THREAD_KICK', TKICK_E, tdir, 'shadow', tkick.data.use_shadow)
+# thread fill (Dec 12): the reference's loops read as whole tubes, a white top over a light grey-blue underside, so the
+# top loops measure 8-9 px at L 140; ours showed only the lit top, the underside sank into the skin and the loops read
+# thin (6-7 px). A broad shadowless cool sun, light-linked to the thread only, lifts the underside without touching
+# the skin or the loops' shadows. THREAD_FILL_DIR: 'cam' (from the camera), 'anti' (opposite the key) or 'x,y,z'
+TFILL_E = float(os.environ.get('THREAD_FILL_E', 0.0))
+if TFILL_E > 0:
+    fdir = os.environ.get('THREAD_FILL_DIR', 'cam')
+    ktr = np.asarray(rig.sun_travel_cut(cam), float)
+    ftravel = (np.array(f, float) if fdir == 'cam' else -ktr if fdir == 'anti'
+               else np.array([float(v) for v in fdir.split(',')]))
+    tfill = add_sun('ThreadFill', ftravel, TFILL_E, float(os.environ.get('THREAD_FILL_ANGLE', 90.0)),
+                    tuple(float(v) for v in os.environ.get('THREAD_FILL_COL', '0.75,0.85,1.0').split(',')))
+    tfc = bpy.data.collections.new('ThreadFillOnly'); tfc.objects.link(thr_ob)
+    tfill.light_linking.receiver_collection = tfc
+    tfill.data.use_shadow = False
+    print('THREAD_FILL', TFILL_E, fdir)
 # flag: a card in the key's path, invisible to the camera, that shades the top right of the leg where the reference
 # is 0.58-0.83 as bright as ours (the shorts' side cuts the key there; our shorts can't, the key rises toward the
 # right). Built from an image-space polygon: each vertex goes to the skin along its pixel ray, then FLAG_D back toward
@@ -968,7 +992,8 @@ if os.environ.get('DEBUG_REFL'):
     scn.view_settings.view_transform = 'Raw'; scn.view_settings.exposure = 0.0; rd.film_transparent = False
     rd.image_settings.color_depth = '16'
     cd.dof.use_dof = False; scn.cycles.use_denoising = False
-if os.environ.get('STEEL_MASK'):
+if os.environ.get('STEEL_MASK') or os.environ.get('THREAD_MASK'):
+    # (THREAD_MASK=1: the same pass for the thread instead, alpha = thread coverage, for post's thread-sharp blur)
     # steel layer pass for post's near-object defocus (the reference's scissors, nearer the camera than the skin, are
     # out of focus: ring A's edges smear 5-8 px, ring B's more): steel and brass emit their camera depth (m, linear,
     # 16-bit), everything else is a holdout, so alpha = steel coverage (occluded by the thread where it passes in front)
@@ -982,6 +1007,8 @@ if os.environ.get('STEEL_MASK'):
     dep.node_tree.links.new(emn.outputs[0], dn['Material Output'].inputs['Surface'])
     # STEEL_MASK_GOLD=0 keeps the screw off the defocused steel layer (the reference's screw is crisp)
     steel_mats = {mats['steel'].name} | ({mats['gold'].name} if os.environ.get('STEEL_MASK_GOLD', '1') == '1' else set())
+    if os.environ.get('THREAD_MASK'):
+        steel_mats = {mats['thread'].name}
     nsteel = 0
     for o in scn.objects:
         if o.type in ('MESH', 'CURVE', 'CURVES') and o.data is not None and hasattr(o.data, 'materials'):

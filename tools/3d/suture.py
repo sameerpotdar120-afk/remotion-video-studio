@@ -56,6 +56,7 @@ DASH_DEPTH = float(os.environ.get('SUT_DASH_DEPTH', 0.85))   # dash depth in the
 DASH_RISE = float(os.environ.get('SUT_DASH_RISE', 0.3))   # where the under-cut dash crosses the gap (0 = level at B)
 DASH_DEPTH_LOW = float(os.environ.get('SUT_DASH_DEPTH_LOW', 0.40))   # the lower stitches' depth (white bars near the top; 0.75 of the full D buried them)
 DASH_LOCAL = os.environ.get('SUT_DASH_LOCAL', '1') == '1'
+DASH_FLAT = float(os.environ.get('SUT_DASH_FLAT', 0.0))   # level run past each wall on the lower bars (m; 0 = off)
 
 
 def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, capsules=(), steps=260, iters=24,
@@ -200,6 +201,13 @@ def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, caps
                under(-w - 0.0012, zB + max(DASH_RISE * 1.5, 0.0) * dz + 0.0005 * (DASH_RISE == 0), 0.0018),
                under(0.5 * (dA2 - w), zB + max(0.5, DASH_RISE * 1.8) * dz, 0.0015),
                A_in, A[i - 1]]
+        if DASH_FLAT > 0 and fade < 0.5:
+            # (Dec 12) the reference's lower bars run level wall to wall with square ends: the dive into the left
+            # wall (sub -> 1.8 mm over 1.2 mm) and the climb to the right rim (0.8 mm) bent ours down at both ends,
+            # so the walls showed a short pill with round caps. Run it level DASH_FLAT m past each wall first
+            zr, zl = zB + DASH_RISE * 0.7 * dz, zB + DASH_RISE * 1.3 * dz
+            pts[3] = under(w + DASH_FLAT, zr, sub)
+            pts.insert(7, under(-w - DASH_FLAT, zl, sub))
         D = _bury(np.array(pts), leg, thread_r + 0.00015)
         D[0], D[-1] = B[i], A[i - 1]                 # the holes themselves stay where the loops end and begin
         dashes.append(D)

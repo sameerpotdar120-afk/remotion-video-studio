@@ -115,6 +115,12 @@ def row_blur(rgb, a, knots, knots_r=None):
     fl = depth_floor(h, w)
     if fl is not None:
         sig = np.maximum(sig, fl)
+    if THREAD_A is not None and THREAD_A.shape == (h, w):
+        # (Dec 12) the reference's top loops stay crisp where the skin around them is soft (edge: 87% of the drop
+        # within 3 px against our 77%; core 252 against 231): the thread's own pixels take POST_THREAD_K of the sigma
+        from scipy.ndimage import grey_dilation, gaussian_filter
+        m = gaussian_filter(grey_dilation(THREAD_A, size=(3, 3)), 0.7)
+        sig = sig * (1.0 - (1.0 - THREAD_K) * np.clip(m, 0, 1))
     step = 0.25
     levels = np.arange(0.0, sig.max() + step, step)
     pm = np.concatenate([rgb * a, a], -1)
@@ -208,9 +214,22 @@ def steel_defocus(src, lin, a):
     return lin2, a2
 
 
+THREAD_A = None
+THREAD_K = float(os.environ.get('POST_THREAD_K', 0.5))
+
+
 def finish(src, dst, vig=0.22, grade=GRADE, sharpen=SHARPEN):
+    global THREAD_A
     im = np.asarray(Image.open(src).convert('RGBA')).astype(np.float32) / 255
     h, w = im.shape[:2]
+    # thread coverage from scene_v2 THREAD_MASK=1 (POST_THREAD, or '<render>_thread.png'; POST_THREAD='' = off)
+    tpath = os.environ.get('POST_THREAD') or os.path.splitext(src)[0] + '_thread.png'
+    if os.environ.get('POST_THREAD') != '' and os.path.exists(tpath):
+        import cv2
+        ta = cv2.imread(tpath, cv2.IMREAD_UNCHANGED)
+        ta = ta[..., 3].astype(np.float32) / (65535.0 if ta.dtype == np.uint16 else 255.0)
+        THREAD_A = ta if ta.shape == (h, w) else cv2.resize(ta, (w, h), interpolation=cv2.INTER_AREA)
+        print('thread mask', tpath, 'K', THREAD_K, 'cover', round(float(THREAD_A.mean()), 4))
     rgb, a = im[..., :3], im[..., 3:]
     lin = rgb ** 2.2
     for c, k in enumerate('rgb'):
