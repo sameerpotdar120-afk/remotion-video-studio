@@ -174,3 +174,8 @@ Compute
   render at 0.40 around ring B and showed the fitted pose (9 mm up, no twist) was already the best (0.41, 0.43 at
   most). When no pose parameter moves the score, the gap is in the shape (a ring bent out of its plane), not the pose:
   stop tuning the pose.
+- **Measure the whole object, not its lit part.** Brightness thresholds caught only the thread's lit top (6 px), so
+  a centreline overlay looked offset and the reference looked thicker. The desaturation profile
+  (`thread_width.py --total`) takes in the grey underside: reference 7.8-8.0 px, ours at 0.27 mm 8.25, at 0.41 mm
+  10.3. A light from the camera flattened our tube to an even white and sent the radius the wrong way; light the
+  thread from the key's side (shaded underside) and judge width on the total stroke.

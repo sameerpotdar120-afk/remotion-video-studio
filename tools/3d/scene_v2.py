@@ -641,9 +641,9 @@ if KICK_E > 0:
 # thread kick: the reference's nylon reads cool white and clipped (median BGR 255,242,239) where ours, lit by the warm
 # key with albedo already at 1, reads 203,208,223. A broad cool sun from beside the camera, light-linked to the thread
 # only and casting no shadow, lifts it without touching the skin or the loops' shadows
-TKICK_E = float(os.environ.get('THREAD_KICK_E', 20.0))
+TKICK_E = float(os.environ.get('THREAD_KICK_E', 14.0))
 if TKICK_E > 0:
-    tdir = os.environ.get('THREAD_KICK_DIR', 'key')
+    tdir = os.environ.get('THREAD_KICK_DIR', 'cam')
     ttravel = (np.array(f, float) if tdir == 'cam' else np.asarray(rig.sun_travel_cut(cam), float) if tdir == 'key'
                else np.array([float(v) for v in tdir.split(',')]))
     tkick = add_sun('ThreadKick', ttravel, TKICK_E, float(os.environ.get('THREAD_KICK_ANGLE', 30.0)),

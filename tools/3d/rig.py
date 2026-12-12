@@ -274,6 +274,7 @@ LEG_RSCALE, CAM_AZIM_DEG, WOUND_HALFWIDTH = 0.94, -16.5, 0.0019
 # the reference's gap centre, so changing the width there moves the camera and every fitted stitch): 1.9 mm read
 # ~45 px wide at row 990 where the reference's wall + dark core is ~31 px
 WOUND_W_VIS = float(__import__('os').environ.get('WOUND_W', 0.0014))
+WOUND_PROF = __import__('os').environ.get('WOUND_PROF', '0.345:1.0,0.325:1.0,0.31:0.85,0.295:0.85,0.283:1.2,0.26:1.3')   # 'z:mult,...' (z up the leg, m)
 # calf shape right of the cut (leg.rshape), fitted to the reference's shading there (key n.l x 0.302 + 0.060 ambient,
 # the model that fits the lit side): the skin stays evenly lit out to x ~800, then turns over at a sharper edge
 REF_RSHAPE = (np.array([0.24, 0.30, 0.36]), np.array([0.40, 0.58, 0.76, 0.94, 1.12, 1.30]),
@@ -337,4 +338,9 @@ def setup(Leg, plan, **leg_kw):
     cam = solve_camera(leg, az)
     if WOUND_W_VIS and abs(WOUND_W_VIS - leg.W) > 1e-9:
         leg.W = WOUND_W_VIS; leg.build()
+    if WOUND_PROF:
+        # gap width along the cut, after the solve like WOUND_W: the reference's dark gap (thread-free rows) is 27-30 px
+        # at the top, 19-24 in the middle and 29-37 at the bottom, where ours ran a flat 25-29
+        kv = sorted((float(a), float(b)) for a, b in (q.split(':') for q in WOUND_PROF.split(',')))
+        leg.w_prof = (np.array([k for k, _ in kv]), np.array([v for _, v in kv])); leg.build()
     return leg, cam

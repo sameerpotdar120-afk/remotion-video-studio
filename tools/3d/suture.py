@@ -54,7 +54,7 @@ def _bury(P, leg, clear, step=0.0001):
 
 DASH_DEPTH = float(os.environ.get('SUT_DASH_DEPTH', 0.85))   # dash depth in the gap, x cut depth (0.72 read white)
 DASH_RISE = float(os.environ.get('SUT_DASH_RISE', 0.3))   # where the under-cut dash crosses the gap (0 = level at B)
-DASH_DEPTH_LOW = float(os.environ.get('SUT_DASH_DEPTH_LOW', 0.45))   # the lower stitches' depth (white bars near the top)
+DASH_DEPTH_LOW = float(os.environ.get('SUT_DASH_DEPTH_LOW', 0.55))   # the lower stitches' depth (white bars near the top)
 
 
 def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, capsules=(), steps=260, iters=24,

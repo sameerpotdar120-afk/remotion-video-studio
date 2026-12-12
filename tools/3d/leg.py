@@ -121,6 +121,9 @@ class Leg:
         z = np.asarray(z, float)
         t = np.clip((z - self.Z0) / (self.Z1 - self.Z0), 0, 1)
         w = self.W * np.clip(np.sin(pi * t) * 4.0, 0, 1) ** 0.6
+        prof = getattr(self, 'w_prof', None)              # (z knots ascending, multipliers): width along the cut
+        if prof is not None:
+            w = w * np.interp(z, prof[0], prof[1])
         if self.zs is not None:
             pinch = np.zeros_like(z)
             for zc in self.zs:
