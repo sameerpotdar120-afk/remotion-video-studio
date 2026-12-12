@@ -97,7 +97,8 @@ by depth at the holes), `SUT_DASH_DEPTH_LOW` (0.75, lower stitches' crossing dep
 the key: the walls' shadow), `THREAD_GAP_BELOW` (0.0008), `WOUND_PROF` (gap width multipliers along the cut, 'z:m,...', after the solve), `REF_ST` (per-stitch overrides,
 '9:side_b=-5;3:slack=1.8'); skin detail and flakes `SKIN_DETAIL` (1), `SKIN_DETAIL_K` (1.0), `SKIN_FLAKE` (1), `FLAKE_K` (1.0),
 `FLAKE_ALB` (0.35, albedo lift at full flake), `FLAKE_H` (0.000014 m, flake height); skin maps `SM_FLAKE_LO`/`SM_FLAKE_HI`
-(0.0005/0.0018 m), `SM_FLAKE_ANISO` (4.0, stretched round the leg), `SM_FLAKE_CUT` (0.6).
+(0.0005/0.0018 m), `SM_FLAKE_ANISO` (4.0, stretched round the leg), `SM_FLAKE_CUT` (0.6), `SM_UND_ANISO` (2.0, broad undulation round the leg;
+was 0.7, along it), `SM_UND_K` (0.4).
 Post: `POST_KERNEL` (disc|gauss), `POST_DOF`/`POST_DOF_R` (fitted knots, '' = off), `POST_DOF_X` (300,750), `POST_DOF_K` (48),
 `POST_DOF_DF` (0.4857), `POST_FAR_MASK`/`POST_DOF_DEPTH` (from `SKIN_MAPS`), `POST_FAR_SIGMA` (14),
 `POST_FAR_YMAX` (1300), `POST_SHARPEN` (1.25,1.0), `VIG_BOT` (0.8).

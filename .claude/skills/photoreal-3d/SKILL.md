@@ -200,3 +200,10 @@ Compute
   (big flakes) from the reference alone first (`--only=flake`), and only then ratio rounds: a ratio of zero is stuck.
 - **A new random layer gets its own RNG stream.** Drawing from the shared generator mid-build shifts every later
   layer's draws, so every map fitted on the old textures (tone, specks) silently stops matching.
+- **Never build the skin maps while a full render runs.** skin_maps (2657x3571 float layers, KD-tree queries on all
+  cores) next to a 1080x1920 Cycles render took the container down (exit 137) and lost the render. Run them one after
+  the other; a crop render beside a small script is fine.
+- **Check which way every stretched layer runs.** A broad 3-10 mm undulation stretched along the leg (aniso 0.7)
+  read as vertical ridges under the raking key right of the cut, where the reference's texture runs round the leg
+  (h/v 1.5-1.8 in `texture_amp.py`). `band_noise` draws the same noise at any aniso, so re-orienting a layer leaves
+  the fitted maps valid.

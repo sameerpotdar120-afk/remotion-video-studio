@@ -49,6 +49,8 @@ LEAN_SD = float(os.environ.get('SM_LEAN_SD', 0.40))
 # dashes: the reference's are ~5 px (0.5 mm) long, 1-2 px wide; 0.34 x 0.05 mm vanished at 1x (c1, Dec 11)
 DASH_L = float(os.environ.get('SM_DASH_L', 0.00033))
 DASH_W = float(os.environ.get('SM_DASH_W', 0.00009))
+UND_ANISO = float(os.environ.get('SM_UND_ANISO', 2.0))   # broad undulation: >1 stretches it round the leg
+UND_K = float(os.environ.get('SM_UND_K', 0.4))
 PIG_BLOB = float(os.environ.get('SM_PIG_BLOB', 0.6))  # strength of the round pigment spots (1.0 read as dirt at 2x)
 
 
@@ -131,7 +133,9 @@ def build(out_dir, seed=11, verbose=True):
     dd, di = cKDTree(dom).query(Q, k=1, workers=-1)
     dd = dd.reshape(shape).astype(np.float32); di = di.reshape(shape)
     H += BUMPS * zone * dom_h[di].astype(np.float32) * np.exp(-(dd / dom_r[di].astype(np.float32)) ** 2 * 1.6)
-    H += 0.4 * 0.000025 * band_noise(shape, 0.003, 0.010, rng, aniso=0.7)
+    # broad 3-10 mm undulation: stretched ALONG the leg (aniso 0.7) it read as vertical ridges right of the cut under the
+    # raking key (p37 at 3x); the reference's texture there runs round the leg (h/v 1.5-1.8). Same draws at any aniso
+    H += UND_K * 0.000025 * band_noise(shape, 0.003, 0.010, rng, aniso=UND_ANISO)
     log('unevenness')
 
     # ---- follicles: pits, papules, stubble specks
