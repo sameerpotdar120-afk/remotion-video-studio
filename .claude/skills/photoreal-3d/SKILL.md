@@ -392,3 +392,16 @@ Compute
   while the strip by the cut wanted the opposite).
 - **A light change that leaves the score flat can still be right.** p63's key-side thread kick scored the same as p62
   (grid 1.376 vs 1.372); the loop profiles moved toward the reference's (clip 3-5 px, then a falloff), so it stays.
+- **A fit can only place a layer where its mask lets it look.** The joint orientation fit put the new bump layer at
+  the far left and almost none beside the cut, the reverse of the reference, because its clean-skin mask drops every
+  pixel within ~25 px of the gap (to keep the cut out), which is most of the bumpy strip; and at the far left the
+  reference's isotropic energy was soft mottling, which the fit could only "explain" with bumps. The render (p67) was
+  a field of brown goosebumps. When a layer belongs to an anatomical place (beside the cut, on one lip), place it
+  from the geometry (a falloff attribute, a side switch) and keep fits for amplitudes inside zones they can see.
+- **When a shader mask seems to do nothing, render the mask.** Gated by the cut falloff, the bumps vanished, and the
+  falloff looked wrong. `DEBUG_ATTR=<name>` renders any mesh attribute as emission: the attribute was fine, the gate
+  was just too narrow (power 0.5 of a 4 mm Gaussian) for the reference's 8-10 mm strip. Two minutes of debug render
+  beat three guesses.
+- **Under a pattern that dominates, a new layer is invisible.** The bumps were on in three crops and could not be seen
+  until the sideways streaks and big flakes faded beside the cut (`DET_NEAR`): the reference's strip there is smooth
+  tan with bumps, so the fix was taking a layer away, not adding strength.

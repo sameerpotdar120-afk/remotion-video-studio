@@ -210,6 +210,8 @@ class Leg:
             'wdepth': np.clip(-cut / np.maximum(depth, 1e-6), 0, 1) * inz,
             'wcut': np.where(inz, 1.0 - smoothstep(w, w + edge * 1.15, ad), 0.0),
             'redness': np.where(inz | (np.abs(z - 0.305) < 0.06), np.exp(-((ad - w) / 0.004) ** 2), 0.0),
+            # signed distance across the cut, metres / 20 mm, clipped: which side a shader effect sits on (scene_v2 ISO_SIDE)
+            'cutd': np.clip(d / 0.02, -1.0, 1.0),
         }
         return h, masks
 

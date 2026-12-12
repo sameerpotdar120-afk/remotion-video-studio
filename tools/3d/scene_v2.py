@@ -328,6 +328,11 @@ def skin_material():
         inear = float(os.environ.get('ISO_NEAR', 0.5))
         if iso_z is not None and inear > 0:
             iso_z = nb.math('MULTIPLY', iso_z, nb.math('POWER', nb.math('MAXIMUM', nb.attr('redness'), 0.0), inear))
+        # ISO_SIDE (Dec 12, p69): L = left of the cut only. The reference's bumps are on the left lip's side; to the right
+        # its texture runs round the leg (1 px band 1.5-2.2; bumps on both sides made ours 1.0-1.3)
+        if iso_z is not None and os.environ.get('ISO_SIDE', 'L') in ('L', 'R'):
+            sgn = -1.0 if os.environ.get('ISO_SIDE', 'L') == 'L' else 1.0
+            iso_z = nb.math('MULTIPLY', iso_z, nb.maprange(nb.math('MULTIPLY', nb.attr('cutd'), sgn), -0.02, 0.02, 0.0, 1.0))
         if iso_z is not None:
             isoh_t = skin_map(N, L, 'skin_isoh.png', 'Cubic')
             iso_h = nb.math('MULTIPLY', nb.math('SUBTRACT', isoh_t.outputs['Color'], 0.5), nb.math('SUBTRACT', 1.0, wc))
