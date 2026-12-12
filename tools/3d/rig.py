@@ -317,18 +317,18 @@ REF_SIL_TAB = (np.linspace(0.18, 0.42, 13),
 # stroke's centreline (medial axis): against the 8 px wide stroke mask any straight line inside it scored zero.
 # Fitted with the eased hole contact (rope.elastica) and a penalty on bends over 25 deg per segment (no waves).
 REF_STITCHES = [
-    dict(zA=0.34510, dA=-0.00320, zB=0.35080, dB=0.00220, slack=1.58, exit=57, entry=88, twist=-9, side_a=-40, side_b=-30),   # centreline 6.19 px (+bend), shadow 8.2 px
-    dict(zA=0.33630, dA=-0.00410, zB=0.34280, dB=0.00310, slack=1.79, exit=55, entry=88, twist=-6, side_a=-40, side_b=-30),   # centreline 5.58 px (+bend), shadow 5.4 px
-    dict(zA=0.33180, dA=-0.00280, zB=0.33360, dB=0.00310, slack=1.90, exit=55, entry=88, twist=7, side_a=-42, side_b=-27),   # centreline 5.64 px (+bend), shadow 10.8 px
-    dict(zA=0.32390, dA=-0.00420, zB=0.32550, dB=0.00300, slack=1.73, exit=64, entry=71, twist=17, side_a=-46, side_b=-27),   # centreline 3.48 px (+bend), shadow 12.0 px
-    dict(zA=0.31520, dA=-0.00310, zB=0.31720, dB=0.00300, slack=2.63, exit=61, entry=88, twist=13, side_a=-38, side_b=-26),   # centreline 9.40 px (+bend), shadow 8.4 px
-    dict(zA=0.30390, dA=-0.00470, zB=0.31160, dB=0.00410, slack=1.32, exit=63, entry=69, twist=-4, side_a=-34, side_b=-32),   # centreline 7.12 px (+bend), shadow 15.4 px
-    dict(zA=0.29680, dA=-0.00390, zB=0.30360, dB=0.00320, slack=1.44, exit=88, entry=66, twist=7, side_a=-36, side_b=-31),   # centreline 4.57 px (+bend), shadow 5.4 px
-    dict(zA=0.28810, dA=-0.00310, zB=0.29560, dB=0.00310, slack=1.40, exit=66, entry=81, twist=-12, side_a=-38, side_b=-32),   # centreline 2.46 px (+bend), shadow 17.0 px
-    dict(zA=0.28080, dA=-0.00288, zB=0.28723, dB=0.00308, slack=1.32, exit=67, entry=75, twist=-10, side_a=4, side_b=6),   # centreline 2.99 px (+bend), shadow 11.9 px
-    dict(zA=0.27299, dA=-0.00268, zB=0.27916, dB=0.00363, slack=1.68, exit=87, entry=80, twist=-7, side_a=-36, side_b=-34),   # centreline 3.77 px (+bend), shadow 15.1 px
-    dict(zA=0.26541, dA=-0.00297, zB=0.27124, dB=0.00309, slack=1.92, exit=64, entry=73, twist=28, side_a=-41, side_b=-4),   # centreline 4.91 px (+bend), shadow 19.6 px
-    dict(zA=0.25704, dA=-0.00362, zB=0.26409, dB=0.00322, slack=1.14, exit=88, entry=88, twist=33, side_a=-48, side_b=-73),   # centreline 6.61 px (+bend), shadow 10.0 px
+    dict(zA=0.34510, dA=-0.00320, zB=0.35080, dB=0.00220, slack=1.57, exit=61, entry=88, twist=-8, side_a=-37, side_b=-30),   # centreline 6.74 px, shadow 15.2 px (key 56/17)
+    dict(zA=0.33630, dA=-0.00410, zB=0.34280, dB=0.00310, slack=1.79, exit=55, entry=88, twist=-6, side_a=-40, side_b=-30),   # centreline 6.17 px, shadow 28.2 px (key 56/17) (refit rejected: centreline 12.55)
+    dict(zA=0.33180, dA=-0.00280, zB=0.33360, dB=0.00310, slack=1.91, exit=62, entry=88, twist=9, side_a=-42, side_b=-28),   # centreline 5.48 px, shadow 12.1 px (key 56/17)
+    dict(zA=0.32390, dA=-0.00420, zB=0.32550, dB=0.00300, slack=1.69, exit=66, entry=70, twist=18, side_a=-45, side_b=-26),   # centreline 4.13 px, shadow 15.9 px (key 56/17)
+    dict(zA=0.31520, dA=-0.00310, zB=0.31720, dB=0.00300, slack=2.39, exit=68, entry=83, twist=12, side_a=-38, side_b=-27),   # centreline 8.27 px, shadow 13.8 px (key 56/17)
+    dict(zA=0.30390, dA=-0.00470, zB=0.31160, dB=0.00410, slack=1.38, exit=66, entry=70, twist=-2, side_a=-33, side_b=-31),   # centreline 7.26 px, shadow 16.6 px (key 56/17)
+    dict(zA=0.29680, dA=-0.00390, zB=0.30360, dB=0.00320, slack=1.36, exit=88, entry=65, twist=-12, side_a=-34, side_b=-41),   # centreline 4.79 px, shadow 8.3 px (key 56/17)
+    dict(zA=0.28810, dA=-0.00310, zB=0.29560, dB=0.00310, slack=1.63, exit=66, entry=81, twist=-10, side_a=-39, side_b=-33),   # centreline 3.03 px, shadow 26.8 px (key 56/17)
+    dict(zA=0.28080, dA=-0.00288, zB=0.28723, dB=0.00308, slack=1.33, exit=72, entry=73, twist=-12, side_a=6, side_b=12),   # centreline 3.28 px, shadow 19.3 px (key 56/17)
+    dict(zA=0.27299, dA=-0.00268, zB=0.27916, dB=0.00363, slack=1.73, exit=88, entry=84, twist=-10, side_a=-39, side_b=-36),   # centreline 4.58 px, shadow 33.4 px (key 56/17)
+    dict(zA=0.26541, dA=-0.00297, zB=0.27124, dB=0.00309, slack=1.65, exit=78, entry=55, twist=36, side_a=-26, side_b=25),   # centreline 3.63 px, shadow 19.0 px (key 56/17)
+    dict(zA=0.25704, dA=-0.00362, zB=0.26409, dB=0.00322, slack=1.72, exit=88, entry=62, twist=6, side_a=-59, side_b=-63),   # centreline 5.13 px, shadow 20.7 px (key 56/17)
 ]
 
 
