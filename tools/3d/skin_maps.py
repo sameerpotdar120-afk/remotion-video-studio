@@ -48,6 +48,7 @@ STREAK_DARK = float(os.environ.get('SM_STREAK_DARK', 1.0))   # dark lobes of the
 PALE_TINT = tuple(float(v) for v in os.environ.get('SM_PALE_TINT', '1.04,1.08').split(','))  # g, b gain of pale lobes
 DARK_TINT = tuple(float(v) for v in os.environ.get('SM_DARK_TINT', '1.04,1.08').split(','))  # g, b loss of dark lobes
 TAN_COUPLE = float(os.environ.get('SM_TAN_COUPLE', 0.0))   # colour rotation by local lightness (0 = off)
+TAN_MID = float(os.environ.get('SM_TAN_MID', 0.0))      # the same rotation on the 0.4-2 mm band only (0 = off)
 TAN_VEC = tuple(float(v) for v in os.environ.get('SM_TAN_VEC', '-0.4,0,1.2').split(','))
 PALE_TINT_F = PALE_TINT if 'SM_PALE_TINT' in os.environ else (1.05, 1.10)          # (the small flakes' old default)
 LEAN_MU = float(os.environ.get('SM_LEAN', 1.571))     # stubble direction from straight down (rad): pi/2 = round the leg
@@ -290,6 +291,11 @@ def build(out_dir, seed=11, verbose=True):
         lum = (ALB * np.array([0.2126, 0.7152, 0.0722], np.float32)).sum(-1)
         d = np.log(np.maximum(lum, 1e-3) / np.maximum(_gf(lum, 0.006 / TEXEL), 1e-3))
         ALB *= np.exp(np.clip(d, -0.6, 0.6)[..., None] * TAN_COUPLE * np.array(TAN_VEC, np.float32))
+    # a second band, 0.4-2 mm: at 0.3 the 8 px texture matched (C/L -0.17) but 4-20 px stayed at b/L -0.14 against -0.41
+    if TAN_MID:
+        lum = (ALB * np.array([0.2126, 0.7152, 0.0722], np.float32)).sum(-1)
+        d = np.log(np.maximum(_gf(lum, 0.0004 / TEXEL), 1e-3) / np.maximum(_gf(lum, 0.002 / TEXEL), 1e-3))
+        ALB *= np.exp(np.clip(d, -0.6, 0.6)[..., None] * TAN_MID * np.array(TAN_VEC, np.float32))
     log('cavities, dry scale, sebum')
 
     # ---- write

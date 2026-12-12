@@ -475,8 +475,11 @@ leg_ob.data.materials.append(mats['skin'])
 if os.environ.get('SHORTS', '1') == '1':
     # hem fitted to the reference's dark edge (860,0) -> lowest ~(980,160) -> (1080,60), scoring only the part of
     # the hem that faces the camera (a fit over the whole ring matched through points hidden behind the leg): 7.1 px
-    SH_Z = float(os.environ.get('SH_Z', 0.4034))        # hem height away from the dip
-    SH_DROP = float(os.environ.get('SH_DROP', 0.0203))  # how far it dips
+    # (Dec 12: under the (56, +17) key the hem's left part, above the frame, shadowed the top-left skin to black,
+    # where the reference is lit (row 30: 14 vs 135). The visible dip is unchanged (same lowest point, SH_Z - SH_DROP);
+    # the rest of the hem is 1.66 cm higher: row 30 now 137, and the top-right corner keeps its dark cloth)
+    SH_Z = float(os.environ.get('SH_Z', 0.4200))        # hem height away from the dip
+    SH_DROP = float(os.environ.get('SH_DROP', 0.0369))  # how far it dips
     SH_BACK = float(os.environ.get('SH_BACK', 0.680))   # where it is lowest, radians from the cut line (+ = right)
     SH_W = float(os.environ.get('SH_W', 0.215))         # width of the dip (radians)
     SH_F = float(os.environ.get('SH_F', 0.0157))        # flare: gap between skin and cloth at the hem (m)
