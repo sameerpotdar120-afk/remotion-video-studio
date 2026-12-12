@@ -295,3 +295,10 @@ Compute
   b/L in skin): a red-heavy vector overshot to a/L -1.6 and the red, scattering furthest, blurred the texture.
 - **Rebuild with the defaults first and diff.** A new skin_maps option must leave its default output byte-identical;
   rebuilding with only the new option set and comparing the other maps (cmp) proves the fitted maps still apply.
+- **A fit fixes only what it sees; the hidden part is free and a light change can bring it into play.** The shorts'
+  hem was fitted to its visible dip at the top-right. Its left part, above the frame, was never constrained, and
+  after the key moved to (56, +17) its shadow blackened the top-left skin (row 30: 14 against the reference's
+  135) for three renders before the dE grid's worst cells pointed at it. Raising the hidden part (same lowest point)
+  fixed it. After any light change, read the dE grid's ten worst cells before anything else.
+- **Check what a statistic's window contains.** 'Ten times the pale specks on the right side' was the scissor blade
+  and the cut's rim inside the box. Map where the counted pixels are before acting on a count.
