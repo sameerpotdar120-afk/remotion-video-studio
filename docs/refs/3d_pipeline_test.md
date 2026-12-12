@@ -196,3 +196,20 @@ Kept as a tool, not in the current cache. Cache v12b: the pale flakes 2.5x large
 SM_FLK_ANISO=4 SM_STRK_ANISO=4 SM_FLAKE_LO=0.00075 SM_FLAKE_HI=0.0027 SM_FLAKE_ANISO=5` on the v11s build, fitted maps
 copied from v11y). Dry-band crop, direction at 1/2/4 px: reference 2.57/2.01/1.60, p63 1.69/1.50/1.02, v12b
 1.99/2.03/1.38.
+
+**p65-p71 (Dec 12).** p65 (v12b, bigger flakes): grid 1.383, colour held; the dry band's direction now close, but
+the strip by the cut grew more sideways (1 px band 4.4-5.2 vs the reference's 0.9-1.8). p67 (v12c: larger bumps,
+`ISO_PAP_SP=0.0011 ISO_PAP_R=0.00024`, zone from the joint orientation fit): a field of brown goosebumps over the left
+(the fit's skin mask can't see the strip by the cut, and the left's isotropic energy is soft mottling): grid 1.462,
+rejected. Then the bump layer placed from the geometry instead: the cut falloff ('redness' ^ `ISO_NEAR` 0.2), the
+left side only (`ISO_SIDE=L`, new `cutd` attribute), with the albedo detail and big flakes fading by the same
+falloff (`DET_NEAR` 0.8), so the strip reads as smooth tan with lit bumps, as the reference's. Bumps 0.18 mm radius,
+0.9 mm apart on a lattice turned 37 deg (axis-aligned showed rows). p69 (both sides) 1.417; p70 (left only) 1.414,
+the right side sideways again (1.7-2.9 vs 1.5-2.6). p71: the fine tone refit on p70 (cache v12h): all-cell grid
+1.360, skin grid 0.63 (median 0.21), the best so far.
+
+Cache v12h recipe: v12b (the v11s build plus `SM_FLK_SCALE=2.5 SM_FLK_ANISO=4 SM_STRK_ANISO=4 SM_FLAKE_LO=0.00075
+SM_FLAKE_HI=0.0027 SM_FLAKE_ANISO=5`, fitted maps copied from v11y, `alb_match.py out/3d_cache_v10e <cache> 115`),
+plus `ISO_PAP_SP=0.0009 ISO_PAP_R=0.00018 ISO_PAP_H=0.00003,0.00007 ISO_PEEL=0.000003 python3 tools/3d/iso_relief.py`,
+then `TONE_FINE=1 fit_skin_tone.py --only=tone --update` from p70. With `skin_isoh.png` in a cache and no
+`skin_isoz.png`, scene_v2 now defaults to ISO_Z 1.5, ISO_NEAR 0.2, DET_NEAR 0.8 (p71's settings).
