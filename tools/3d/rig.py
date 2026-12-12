@@ -174,10 +174,12 @@ SUN_AZ, SUN_EL = 55.0, 10.0         # key light from the camera's left (deg off 
 FILL_AZ, FILL_EL = -35.0, 20.0
 
 
-# key light set in the CUT's frame (what the shadows measure): 60 deg off the skin normal from the left. Tilt from the
-# reference's loop shadows: each is a 'D' whose two arms (the shadows of the loop's legs) run level across the
-# image; -3 deg (slightly upward along the leg) puts a post's shadow 2.5 deg below level in the picture
-SUN_INC, SUN_TILT = 60.0, -3.0
+# key light set in the CUT's frame (what the shadows measure): degrees off the skin normal from the left, and tilt down
+# the leg. Dec 12: fitted to ring B's shadow (rigid, measured outline: tools ringb_key in the skill) and checked on
+# the loops: (56, +16) puts the blob's top at 1735 px (reference 1740, the old (60, -3) 1704) and its left edge at 525
+# (reference 525), turns the loop shadows down-right at ~1 in 3 as in the reference (the old key ran them level), and
+# opens the reference's lit gap between the shank and blade shadows at (650-680, 1560-1590)
+SUN_INC, SUN_TILT = (float(__import__('os').environ.get(k, d)) for k, d in (('SUN_INC', 56.0), ('SUN_TILT', 16.0)))
 # strip softbox (specular only): where the lit side's mirror rays point at the reference's highlight band (x 215-245,
 # rows 620-1340; tools: fit/stripdir.py); a tall strip covers the band's change of angle down the leg
 STRIP_DIR, STRIP_DIST, STRIP_W, STRIP_L = (-0.9766, 0.0798, 0.1995), 2.0, 0.15, 1.2

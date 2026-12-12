@@ -243,3 +243,13 @@ Compute
   angles (INC/TILT) with the heights (HP/HB) over the shank-and-ring shadow (ROI). The current key (60, -3) stayed
   best (0.311 against 0.294 for the next), so ring B's remaining 30 px offset is geometry (a ring bent out of plane or
   the lower calf's slope), not light. A fixed sun only moves a shadow along its travel; a shift across it means shape.
+- **That conclusion was wrong: an IoU against a partial mask can't pick a light.** The reference's shadow mask held
+  only ring B's outline and the shank strip, so every key that moved the blade shadows out from under the steel
+  scored worse, and (60, -3) "won". The 2x side-by-side settled it in one look: the reference's loop shadows run
+  down-right at ~1 in 3 and ours ran level. The fix: fit the key on ONE rigid feature you can measure on both
+  (`key_fit.py ringb`: ring B's blob top and x extent, validated against our own render to 1-2 px), then check the
+  answer on independent cues. (56, +16) moved the blob's top from 1704 to 1736 (reference 1740), turned the loop
+  shadows down-right, and opened a lit gap between the shank and blade shadows exactly where the reference has one.
+  Rules: (1) look at the loops/shadows side by side at 2x before any fitted number; (2) never score a light with a
+  mask that leaves out the shadows the light moves most; (3) "the sun stays, look at the surface" needs the
+  side-by-side to agree first.
