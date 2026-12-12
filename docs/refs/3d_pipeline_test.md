@@ -88,7 +88,8 @@ Added in the Dec 11 matching rounds: skin maps `SM_BUMPS` (0.22), `SM_STUBBLE` (
 `FLAG_DENSITY` (0.85); thread braid `THREAD_BRAID` (0, bump strength), `THREAD_PITCH` (0.00045 m per twist); thread kick `THREAD_KICK_E` (14, a
 thread-only cool sun), `THREAD_KICK_DIR` (cam|key|x,y,z), `THREAD_KICK_SHADOW` (1), `THREAD_KICK_ANGLE` (30), `THREAD_KICK_COL` (0.7,0.9,1.0);
 `THREAD_SHADOW_T` (0.3, share of light the thread passes on shadow rays), `THREAD_TAPER`/`THREAD_TAPER_MIN` (1/0.3, radius
-by depth at the holes), `SUT_DASH_DEPTH_LOW` (0.55, lower stitches' crossing depth), `WOUND_PROF` (gap width multipliers along the cut, 'z:m,...', after the solve), `REF_ST` (per-stitch overrides,
+by depth at the holes), `SUT_DASH_DEPTH_LOW` (0.75, lower stitches' crossing depth), `THREAD_GAP_SPLIT` (1, the crossings in the gap as their own object, no thread kick), `THREAD_GAP_NOKEY` (1, and out of
+the key: the walls' shadow), `THREAD_GAP_BELOW` (0.0008), `WOUND_PROF` (gap width multipliers along the cut, 'z:m,...', after the solve), `REF_ST` (per-stitch overrides,
 '9:side_b=-5;3:slack=1.8').
 Post: `POST_KERNEL` (disc|gauss), `POST_DOF`/`POST_DOF_R` (fitted knots, '' = off), `POST_DOF_X` (300,750), `POST_DOF_K` (48),
 `POST_DOF_DF` (0.4857), `POST_FAR_MASK`/`POST_DOF_DEPTH` (from `SKIN_MAPS`), `POST_FAR_SIGMA` (14),

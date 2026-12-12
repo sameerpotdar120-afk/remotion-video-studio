@@ -528,19 +528,72 @@ def add_curve(name, P, radius, mat):
     return ob
 
 
-thr_ob = add_curve('Thread', thread_path, THREAD_R, mats['thread'])
 # taper where the thread goes through the skin: every loop's end comes in foreshortened (2.6-5 px per mm against
 # ~10.7 side-on), so the half of the tube still above the surface showed as a round cap (a 'ball' on the loop's end at
 # 6x). The reference's ends taper to points, as the skin closes over a thread entering at a slant: the radius runs
 # from full at +0.5 r above the skin down to THREAD_TAPER_MIN at -r
 TAPER = float(os.environ.get('THREAD_TAPER', 1.0))
+thr_sdf = leg.sdf(thread_path)
+fr_all = np.ones(len(thread_path))
 if TAPER > 0:
-    sdr = leg.sdf(thread_path) / THREAD_R
-    fr = np.clip((sdr + 1.0) / 1.5, 0.0, 1.0)
     rmin = float(os.environ.get('THREAD_TAPER_MIN', 0.3))
-    fr = 1.0 - TAPER * (1.0 - (rmin + (1.0 - rmin) * fr))
-    thr_ob.data.splines[0].points.foreach_set('radius', fr.astype(np.float32))
-    print('THREAD_TAPER', TAPER, 'tapered pts', int((fr < 0.99).sum()))
+    fr_all = 1.0 - TAPER * (1.0 - (rmin + (1.0 - rmin) * np.clip((thr_sdf / THREAD_R + 1.0) / 1.5, 0.0, 1.0)))
+    print('THREAD_TAPER', TAPER, 'tapered pts', int((fr_all < 0.99).sum()))
+# the crossings inside the gap go to their own object, so the thread kick (a camera-side light: shadows can't stop it)
+# does not light them: the reference's are grey-lavender, dim, deep between the walls; ours read pure white. A run is
+# thread in the gap's air below the uncut skin level, extended both ways until the tube is fully inside a wall, where
+# the two objects meet unseen
+GAP_SPLIT = os.environ.get('THREAD_GAP_SPLIT', '1') != '0'
+segs_main, segs_gap = [(0, len(thread_path))], []
+if GAP_SPLIT:
+    zt = thread_path[:, 2]; axx, axy = leg.axis(zt)
+    vx, vy = thread_path[:, 0] - axx, thread_path[:, 1] - axy
+    below = leg.radius(np.arctan2(vy, vx), zt) - np.hypot(vx, vy)          # depth under the uncut level
+    # (0.8 mm: a loop passes a little below the uncut level as it crosses the gap, and at 0.3 mm a whole loop went grey)
+    ingap = (thr_sdf > 0) & (below > float(os.environ.get('THREAD_GAP_BELOW', 0.0008)))
+    runs = []
+    k = 0
+    while k < len(ingap):
+        if ingap[k]:
+            a = k
+            while k < len(ingap) and ingap[k]:
+                k += 1
+            b = k
+            while a > 0 and thr_sdf[a] > -1.05 * THREAD_R:
+                a -= 1
+            while b < len(ingap) - 1 and thr_sdf[b] > -1.05 * THREAD_R:
+                b += 1
+            if runs and a <= runs[-1][1]:
+                runs[-1] = (runs[-1][0], b)
+            else:
+                runs.append((a, b))
+            k = max(k, b)
+        k += 1
+    segs_gap = [(a, b + 1) for a, b in runs]
+    segs_main, prev = [], 0
+    for a, b in runs:
+        if a + 1 > prev + 1:
+            segs_main.append((prev, a + 1))
+        prev = b
+    segs_main.append((prev, len(thread_path)))
+    print('THREAD_GAP_SPLIT runs', len(runs))
+
+
+def add_curve_segs(name, P, segs, radius, mat, fr):
+    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'
+    cu.bevel_depth = radius; cu.bevel_resolution = 6; cu.use_fill_caps = True
+    for a, b in segs:
+        if b - a < 2:
+            continue
+        sp = cu.splines.new('POLY'); sp.points.add(b - a - 1)
+        sp.points.foreach_set('co', np.hstack([P[a:b], np.ones((b - a, 1))]).astype(np.float32).ravel())
+        sp.points.foreach_set('radius', fr[a:b].astype(np.float32))
+    ob = bpy.data.objects.new(name, cu); scn.collection.objects.link(ob); ob.data.materials.append(mat)
+    return ob
+
+
+thr_ob = add_curve_segs('Thread', thread_path, segs_main, THREAD_R, mats['thread'], fr_all)
+thr_gap_ob = add_curve_segs('ThreadGap', thread_path, segs_gap, THREAD_R, mats['thread'], fr_all) if segs_gap else None
 # braid: the reference's thread shows fine diagonal ridges where it is sharp (bottom loops); a helical bump from the
 # curve's own UV (U along the length, V round the bevel)
 BRAID = float(os.environ.get('THREAD_BRAID', 0.0))
@@ -621,7 +674,17 @@ def add_sun(name, travel, energy, angle_deg, color):
 
 KEY_E, FILL_E = float(os.environ.get('KEY_E', 9.5)), float(os.environ.get('FILL_E', 0.45))
 # disc size: the reference's shadow edges blur ~4-6 px where a 1-degree sun gave ~2-3 px
-add_sun('Key', rig.sun_travel_cut(cam), KEY_E, float(os.environ.get('KEY_ANGLE', 2.5)), (1.0, 0.94, 0.86))
+key_ob = add_sun('Key', rig.sun_travel_cut(cam), KEY_E, float(os.environ.get('KEY_ANGLE', 2.5)), (1.0, 0.94, 0.86))
+# the crossings in the gap stay out of the key (THREAD_GAP_NOKEY=1): the reference's are an even grey-lavender, all in
+# the walls' shadow, where the key slips over our left lip onto their right half (deeper, the walls hide them from the
+# camera first: at 0.85 of the depth they broke into pills). Light linking with an exclude-only collection: the key
+# still lights everything else
+if thr_gap_ob is not None and os.environ.get('THREAD_GAP_NOKEY', '1') != '0':
+    kx = bpy.data.collections.new('KeyExclude'); kx.objects.link(thr_gap_ob)
+    key_ob.light_linking.receiver_collection = kx
+    for co in kx.collection_objects:
+        co.light_linking.link_state = 'EXCLUDE'
+    print('THREAD_GAP_NOKEY')
 # steel kick: the reference's rings carry broad white highlights on the faces turned to the key (ring A at 9 and 4
 # o'clock), where the 2.5-degree key alone gives a pin-point glint; a broad sun from the key's side, light-linked to the
 # steel only, so the skin's shadows keep the small key's edge
