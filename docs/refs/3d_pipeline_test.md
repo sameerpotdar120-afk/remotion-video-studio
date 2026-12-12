@@ -62,6 +62,11 @@ and scipy but no PIL); `skin_maps.py` and `post.py` need PIL, so run them with t
    `legmask.png`, `legmask_depth.npz`) from the previous cache, rename the new `skin_albedo.png` to
    `skin_albedo_raw.png` and run `python3 tools/3d/alb_match.py out/3d_cache_v10e out/3d_cache_v11g 115` so the
    broad tone the fitted maps were measured on is kept. Every other map is byte-identical to the defaults' build.
+   Crease net (v11q, Dec 12, for p55): add `SM_CREASE_PIG=0.5 SM_CREASE_W=0.00011 SM_CREASE_SP=0.0026
+   SM_CREASE_ST=0.45 SM_CREASE_HORIZ=6 SM_PIG_BLOB=0.3 SM_LEAN_SD=0.25 SM_DASH_L=0.00045` to the build above. It
+   writes `skin_crease.png`, thin horizontal lines the scene adds to the pigment layer after the speck multiply
+   (`SKIN_CREASE_K`, default 0.85; `SKIN_CREASE=0` turns it off). Measure direction with
+   `python3 tools/3d/skin_orient.py x0,y0,x1,y1 ref.png ours.jpg[@ox,oy]` (reference ratio 2.6 in every box).
    Check a skin change with `python3 tools/3d/skin_stats.py ref.png ours.jpg x0,y0,x1,y1 [--crop=X0,Y0]` (speck
    shares, and Lab colour-vs-lightness slopes at three scales).
 2. `python3 tools/3d/fit_skin_tone.py <reference.png> <our.jpg> --update [--only=tone|speck|detail|flake]`: refits the

@@ -280,7 +280,10 @@ def build(out_dir, seed=11, verbose=True):
     # at this distance. A coarser, more stretched lattice, its walls darkened (yellower/redder as they darken, like
     # the rest of this skin) and broken by noise. SM_CREASE=0 (default) leaves the maps unchanged
     CREASE = float(os.environ.get('SM_CREASE', 0.0))
-    if CREASE > 0:
+    # SM_CREASE_PIG puts the lines in the non-scattering pigment map instead: in the albedo the dermis' subsurface
+    # light blurred 0.15-0.2 mm lines to nothing (crop, v11h-v11k)
+    CREASE_PIG = float(os.environ.get('SM_CREASE_PIG', 0.0))
+    if CREASE > 0 or CREASE_PIG > 0:
         csp = float(os.environ.get('SM_CREASE_SP', 0.0013)); cst = float(os.environ.get('SM_CREASE_ST', 0.50))
         cw = float(os.environ.get('SM_CREASE_W', 0.00008))
         ang3 = np.radians(float(os.environ.get('SM_CREASE_ANG', 12.0)))
@@ -291,11 +294,25 @@ def build(out_dir, seed=11, verbose=True):
         d3, _ = cKDTree(P3).query(Q3, k=2, workers=-1)
         e3 = (0.5 * (d3[:, 1] - d3[:, 0])).reshape(shape).astype(np.float32) * cst   # back to metres across a wall
         cr = np.exp(-(e3 / cw) ** 2)
+        hz = float(os.environ.get('SM_CREASE_HORIZ', 0.0))   # favour walls running round the leg (along u)
+        if hz > 0:
+            from scipy.ndimage import gaussian_filter as _gfo
+            gy, gx = np.gradient(e3)
+            # orientation from the smoothed structure tensor: at a wall's centre the gradient flips sign and is noise
+            syy, sxx = _gfo(gy * gy, 3.0), _gfo(gx * gx, 3.0)
+            cr = cr * (syy / (sxx + syy + 1e-20)) ** hz
         brk = np.clip(band_noise(shape, 0.0008, 0.004, np.random.default_rng(seed + 102)) * 1.5 + 0.35, 0, 1)
         cr = cr * brk
         ctint = tuple(float(v) for v in os.environ.get('SM_CREASE_TINT', '0.85,1.0,1.25').split(','))
         ALB *= (1.0 - CREASE * cr[..., None] * np.array(ctint, np.float32))
-        log('crease net', CREASE, csp, cst)
+        if os.environ.get('SM_CREASE_SEP', '1') == '1':
+            # its own map (skin_crease.png), laid on outside the fitted speck density: that map scales the pigment
+            # layer 0.1-1.9x across the leg, and the reference's crease net is even (crop: 1.2x too strong at the
+            # lower right, 0.75x at the right with the same lines in skin_pig)
+            CRS = CREASE_PIG * cr
+        else:
+            PIG = np.maximum(PIG, CREASE_PIG * cr)
+        log('crease net', CREASE, CREASE_PIG, csp, cst)
     dry = np.clip(band_noise(shape, 0.008, 0.030, rng) - 0.3, 0, None)
     scale = dry * (1 - 0.5 * furrow) * np.clip(band_noise(shape, 0.0005, 0.0015, rng), 0, None)
     ALB *= (1.0 + 0.03 * np.clip(scale, 0, 2)[..., None])
@@ -328,6 +345,8 @@ def build(out_dir, seed=11, verbose=True):
         os.path.join(out_dir, 'skin_albedo.png'))
     Image.fromarray((np.clip(RGH, 0, 1)[::-1] * 255 + 0.5).astype(np.uint8)).save(os.path.join(out_dir, 'skin_rough.png'))
     Image.fromarray((np.clip(PIG, 0, 1)[::-1] * 255 + 0.5).astype(np.uint8)).save(os.path.join(out_dir, 'skin_pig.png'))
+    if 'CRS' in locals():
+        Image.fromarray((np.clip(CRS, 0, 1)[::-1] * 255 + 0.5).astype(np.uint8)).save(os.path.join(out_dir, 'skin_crease.png'))
     Image.fromarray((np.clip(FLK, 0, 1)[::-1] * 255 + 0.5).astype(np.uint8)).save(os.path.join(out_dir, 'skin_flake.png'))
     meta = dict(TEXEL=TEXEL, TH0=TH0, U_SPAN=U_SPAN, V0=V0, V_SPAN=V_SPAN, ALB_SCALE=ALB_SCALE, H_RANGE=H_RANGE,
                 seed=seed, size=[nu, nv], h_std_um=float(H.std() * 1e6), clipped=float((np.abs(H) > H_RANGE / 2).mean()))

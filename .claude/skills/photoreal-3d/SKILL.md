@@ -342,3 +342,18 @@ Compute
   the reference's on both edges, in every row. The loops, anchored to the same line, were right, which is what
   isolated it. Measure both edges of a feature (not its darkest pixel) against the reference row by row; a constant
   offset on both edges is a placement error, not a shape error.
+- **Measure texture direction, not only texture strength.** Band-pass contrast matched the reference within 10-25 %
+  in every region, yet the skin looked different: the reference's detail is horizontal strands (energy of d/dy over
+  d/dx in a 1-5 px band, `tools/3d/skin_orient.py`, is 2.6 in every box), ours was 1.5-1.8. The excess was vertical
+  edges, and turning layers off one at a time found the source: relief, which a key from the left shades along x.
+  Relief 1.3 to 0.6 brought the vertical energy to the reference's on both sides.
+- **Thin albedo lines vanish under subsurface scattering.** 0.15-0.2 mm crease lines at 15-60 % darkening in the
+  albedo did nothing in the render (crops v11h-v11k): the dermis' scattered light fills them in. Line-like colour
+  detail goes in the non-scattering pigment layer (`skin_pig`, mixed over the skin), where the stubble dashes already
+  live. Check a texture change in the map itself first (it may be faint there too), then in a crop.
+- **A layer multiplied by another map inherits that map's layout.** The crease lines, merged into the pigment
+  layer, came out too strong at the lower right and nearly absent at the right, because the shader scales pigment by
+  the speck map, which is dense in one place and sparse in another. A detail that should be even across the skin gets
+  its own map (`skin_crease.png`) added after that multiply, with its own strength (`SKIN_CREASE_K`). Then measure the
+  direction ratio in all three boxes: with v11q at K 1.0 the crops read 2.30 / 2.13 / 2.40 against the reference's
+  2.63 / 2.63 / 2.58, and the right box's horizontal energy matched (50.4 vs 49.1).

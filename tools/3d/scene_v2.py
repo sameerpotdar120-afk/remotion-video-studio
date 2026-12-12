@@ -297,7 +297,10 @@ def skin_material():
         skin_h = nb.math('MULTIPLY', skin_h, det)
     if flk is not None:     # raised plates (metres / H_RANGE): a raking light gives pale tops and darker lower rims
         skin_h = nb.math('ADD', skin_h, nb.math('MULTIPLY', flk, float(os.environ.get('FLAKE_H', 0.000014)) / SKIN_META['H_RANGE']))
-    nrm = nb.bump(skin_h, float(os.environ.get('SKIN_RELIEF', 1.3)), SKIN_META['H_RANGE'])
+    # relief (Dec 12): 1.3 -> 0.6. Under the key from the left, relief shades along x, so it is what put ~45 % too much
+    # vertical-edge energy in our skin (1.5-6 px band: reference d/dy : d/dx 2.6 everywhere, ours 1.5-1.8); 0.6 matches
+    # the reference's vertical energy on both sides of the cut (crops: 20.5 vs 18.6 right, 79.5 vs 77 left)
+    nrm = nb.bump(skin_h, float(os.environ.get('SKIN_RELIEF', 0.6)), SKIN_META['H_RANGE'])
     grain = nb.noise(4200, 2, 0.5).outputs['Fac']
     nrm = nb.bump(grain, 0.02, 0.00002, nrm)
     nrm = nb.bump(nb.math('MULTIPLY', tissue_n, wc), 0.5, 0.00015, nrm)
@@ -311,8 +314,14 @@ def skin_material():
     sp.inputs['Coat Weight'].default_value = float(os.environ.get('SKIN_COAT', 0.08))
     sp.inputs['Coat Roughness'].default_value = float(os.environ.get('SKIN_COAT_R', 0.42))
     mx = N.new('ShaderNodeMixShader')
-    L.new(nb.math('MULTIPLY', nb.math('MULTIPLY', nb.math('MULTIPLY', pig_t.outputs['Color'], speck),
-                                      float(os.environ.get('SKIN_PIG', 2.2))),
+    pig_in = nb.math('MULTIPLY', pig_t.outputs['Color'], speck)
+    if os.path.exists(os.path.join(SKIN_DIR, 'skin_crease.png')) and os.environ.get('SKIN_CREASE', '1') != '0':
+        # crease net (Dec 12): its own map, added outside the speck density (the reference's net is even), faded at
+        # the silhouette like the specks
+        crs_t = skin_map(N, L, 'skin_crease.png')
+        crs = crs_t.outputs['Color'] if efade is None else nb.math('MULTIPLY', crs_t.outputs['Color'], efade)
+        pig_in = nb.math('ADD', pig_in, nb.math('MULTIPLY', crs, float(os.environ.get('SKIN_CREASE_K', 0.85))))
+    L.new(nb.math('MULTIPLY', nb.math('MULTIPLY', pig_in, float(os.environ.get('SKIN_PIG', 2.2))),
                   nb.math('SUBTRACT', 1.0, wc)), mx.inputs['Fac'])
     L.new(b.outputs['BSDF'], mx.inputs[1]); L.new(sp.outputs['BSDF'], mx.inputs[2])
     L.new(mx.outputs['Shader'], N['Material Output'].inputs['Surface'])
@@ -355,7 +364,9 @@ mats = dict(
                                                                  'Sheen Roughness': 0.4}),
     steel=principled('Steel', tuple(float(v) for v in os.environ.get('STEEL_COL', '0.45,0.75,1.0').split(',')) + (1,),
                      float(os.environ.get('STEEL_R', 0.28)), 1.0),   # graded: (104,115,153) vs ref (105,121,152)
-    gold=principled('Brass', (1.0, 0.74, 0.34, 1), 0.24, 1.0),
+    # screw head (Dec 12): the reference's is a saturated yellow gold, (147,126,84) at its centre against our (128,110,86)
+    gold=principled('Brass', tuple(float(v) for v in os.environ.get('GOLD_COL', '1.0,0.74,0.34').split(',')) + (1,),
+                    float(os.environ.get('GOLD_R', 0.24)), 1.0),
     brass_dark=principled('BrassDark', (0.55, 0.36, 0.12, 1), 0.45, 1.0),
     hair=hair_material(),
 )
@@ -464,12 +475,23 @@ screw.data.materials.append(mats['gold'])
 for poly in screw.data.polygons:
     poly.use_smooth = True
 to_pose(screw)
+SLOT_W = float(os.environ.get('SLOT_W', 0.16)); SLOT_ANG = float(os.environ.get('SLOT_ANG', 20.0))
 for ang in (0.0, 90.0):
     bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, zf + 0.00052))
-    slot = bpy.context.active_object; slot.scale = (dims['screw_r'] * 1.3, dims['screw_r'] * 0.16, 0.00008)
-    slot.rotation_euler = (0, 0, math.radians(ang + 20))
+    slot = bpy.context.active_object; slot.scale = (dims['screw_r'] * 1.3, dims['screw_r'] * SLOT_W, 0.00008)
+    slot.rotation_euler = (0, 0, math.radians(ang + SLOT_ANG))
     slot.data.materials.append(mats['brass_dark'])
     to_pose(slot)
+# the recess round the head (Dec 12): the reference has a dark ring just outside it, (101,108,125) at 17-20 px from
+# the centre where our plate reads (116,127,141). A thin dark annulus on the plate, SCREW_RIM x the head's radius wide
+SCREW_RIM = float(os.environ.get('SCREW_RIM', 0.0))
+if SCREW_RIM > 0:
+    bpy.ops.mesh.primitive_circle_add(vertices=96, radius=dims['screw_r'] * (1 + SCREW_RIM), fill_type='NGON',
+                                      location=(0, 0, zf + 0.00002))
+    rim = bpy.context.active_object
+    rim.data.materials.append(principled('ScrewRecess', (0.02, 0.025, 0.035, 1), 0.6, 0.0))
+    to_pose(rim)
+    print('SCREW_RIM', SCREW_RIM)
 halves = ['A'] * 4 + ['B'] * 4
 capsules = [(pose.to_world(a, h), pose.to_world(b, h), rr) for (a, b, rr), h in zip(caps_local, halves)]
 print('SCISSORS pivot depth', round(pose.depth_pivot, 4), 'm/px', round(s_px * 1000, 4), 'mm')
@@ -900,7 +922,8 @@ if os.environ.get('STEEL_MASK'):
     cdn = dn.new('ShaderNodeCameraData'); emn = dn.new('ShaderNodeEmission')
     dep.node_tree.links.new(cdn.outputs['View Z Depth'], emn.inputs['Color'])
     dep.node_tree.links.new(emn.outputs[0], dn['Material Output'].inputs['Surface'])
-    steel_mats = {mats['steel'].name, mats['gold'].name}
+    # STEEL_MASK_GOLD=0 keeps the screw off the defocused steel layer (the reference's screw is crisp)
+    steel_mats = {mats['steel'].name} | ({mats['gold'].name} if os.environ.get('STEEL_MASK_GOLD', '1') == '1' else set())
     nsteel = 0
     for o in scn.objects:
         if o.type in ('MESH', 'CURVE', 'CURVES') and o.data is not None and hasattr(o.data, 'materials'):
