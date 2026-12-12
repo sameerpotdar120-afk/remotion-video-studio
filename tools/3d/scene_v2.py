@@ -485,8 +485,10 @@ if os.environ.get('SHORTS', '1') == '1':
     sv_ = sh_ob.modifiers.new('soft', 'SUBSURF'); sv_.levels = 1; sv_.render_levels = 2
     # (the visible part of our own hem is its shaded underside: reference (31-44, 28-43, 36-52))
     # reference: near-black (20-28, 15-25, 20-32) all over; sheen 0.6 under the grazing key lit it pale grey (64)
-    cm = principled('Cotton', tuple(float(v) for v in os.environ.get('SH_COL', '0.05,0.05,0.065').split(',')) + (1,),
-                    0.9, 0.0, **{'Sheen Weight': float(os.environ.get('SH_SHEEN', 0.12)), 'Sheen Roughness': 0.5})
+    # Dec 12: under the (56, +17) key (it now comes down the leg onto the hem) sheen 0.12 read ~45 where the reference
+    # is 0-20: sheen 0.03, cloth 0.03
+    cm = principled('Cotton', tuple(float(v) for v in os.environ.get('SH_COL', '0.03,0.03,0.04').split(',')) + (1,),
+                    0.9, 0.0, **{'Sheen Weight': float(os.environ.get('SH_SHEEN', 0.03)), 'Sheen Roughness': 0.5})
     sh_ob.data.materials.append(cm)
     Pp = project(G[0][::10])
     # the other leg, far behind and out of focus (reference: grey shorts from (1000,100) to (1080,480) at the right

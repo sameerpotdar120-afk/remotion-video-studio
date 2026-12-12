@@ -267,3 +267,8 @@ Compute
   the shank near the pivot where the reference's stays ~50 px off. `shadow_parts.py` showed both in one picture; the
   fix was lower heights (pivot 2, tip 4.5 mm, bow 8 mm), checked for skin clearance (`leg.sdf` of the plate points:
   blade A dipped 0.35 mm into the calf at pivot 1.5 / tip 3).
+- **Don't let a shape fit explain a cast shadow.** Extending `fit_rshape.py` to the whole height (8 z knots, rows
+  120-1880) gained 5.97 -> 5.74 by growing a 9 mm bump under the knee, i.e. it shaped the leg to imitate the flag's
+  and shorts' shadow. Rejected. Fit a shape only over rows where nothing else shades the skin (here 560-1400), and fix
+  a cast shadow with its caster. A fit that barely moves the cost while moving a parameter far is a fit of the
+  wrong cause.

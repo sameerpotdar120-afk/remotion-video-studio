@@ -62,17 +62,25 @@ nl0 = np.concatenate([nl_cols(G, b) for b in bands]); yo = np.concatenate([Yo[b]
 learn = np.concatenate([np.full(len(xs_b[b]), b[1] <= LEARN_MAX) for b in bands])
 ok = np.isfinite(nl0) & learn
 coef = np.polyfit(nl0[ok], yo[ok], 3)
-g = lambda n: np.polyval(coef, np.clip(n, nl0[ok].min(), nl0[ok].max()))
-print('transfer fit rms %.2f (grey levels), n.l range %.3f..%.3f' % (np.sqrt(np.mean((g(nl0[ok]) - yo[ok]) ** 2)), nl0[ok].min(), nl0[ok].max()))
+g0 = lambda n: np.polyval(coef, np.clip(n, nl0[ok].min(), nl0[ok].max()))
+# per band: yo = a_b g0(n) + c_b (the render's albedo, AO, fill and blur per row, which the shape doesn't change)
+AB = {}
+for b in bands:
+    n_b = nl_cols(G, b); o = np.isfinite(n_b)
+    AB[b] = np.linalg.lstsq(np.c_[g0(n_b[o]), np.ones(o.sum())], Yo[b][o], rcond=None)[0] if o.sum() > 3 else (1.0, 0.0)
+gb = lambda n, b: AB[b][0] * g0(n) + AB[b][1]
+fitted = np.concatenate([gb(nl_cols(G, b), b) for b in bands])
+print('transfer fit rms global %.2f, per band %.2f (grey levels), n.l range %.3f..%.3f'
+      % (np.sqrt(np.mean((g0(nl0[ok]) - yo[ok]) ** 2)), np.sqrt(np.nanmean((fitted - yo) ** 2)), nl0[ok].min(), nl0[ok].max()))
 yr = np.concatenate([Yr[b] for b in bands])
-print('start: ours-ref rms %.2f, model-ref rms %.2f' % (np.sqrt(np.nanmean((yo - yr) ** 2)), np.sqrt(np.nanmean((g(nl0) - yr) ** 2))), flush=True)
+print('start: ours-ref rms %.2f, model-ref rms %.2f' % (np.sqrt(np.nanmean((yo - yr) ** 2)), np.sqrt(np.nanmean((fitted - yr) ** 2))), flush=True)
 
 
 def f(q):
     lg.rshape = (zk, dk, q.reshape(len(zk), len(dk)), SG)
     G = geometry(lg); res = []
     for b in bands:
-        r = (g(nl_cols(G, b)) - Yr[b]) / 10.0
+        r = (gb(nl_cols(G, b), b) - Yr[b]) / 10.0
         res.append(np.nan_to_num(r))
         Nf, Q, vis = G; yc = (b[0] + b[1]) / 2; s2 = (np.abs(Q[:, 1] - yc) < 3) & vis
         res.append(np.array([(Q[s2, 0].max() - sil[b]) * 0.05]))
@@ -84,12 +92,12 @@ q0 = A0.ravel().copy()
 sol = least_squares(f, q0, diff_step=0.05, x_scale=0.001, max_nfev=40, verbose=1)
 A = sol.x.reshape(len(zk), len(dk))
 lg.rshape = (zk, dk, A, SG); G = geometry(lg)
-nl1 = np.concatenate([nl_cols(G, b) for b in bands])
-print('final: model-ref rms %.2f' % np.sqrt(np.nanmean((g(nl1) - yr) ** 2)))
+fin = np.concatenate([gb(nl_cols(G, b), b) for b in bands])
+print('final: model-ref rms %.2f' % np.sqrt(np.nanmean((fin - yr) ** 2)))
 print('zk', zk.tolist()); print('A (mm):'); print(np.round(A * 1000, 3))
 if len(sys.argv) > 3:
     np.save(sys.argv[3], A)
 for b in bands:
     print(b, 'ref ', ' '.join('%3d' % v for v in Yr[b][::2]))
     print(b, 'ours', ' '.join('%3d' % v for v in Yo[b][::2]))
-    print(b, 'new ', ' '.join('%3d' % v for v in g(nl_cols(G, b))[::2]))
+    print(b, 'new ', ' '.join('%3d' % v for v in gb(nl_cols(G, b), b)[::2]))
