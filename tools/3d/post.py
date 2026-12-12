@@ -149,7 +149,9 @@ def steel_defocus(src, lin, a):
         sa, dep = sa_full, dep_full
     if sa.shape != (h, w) or sa.max() < 0.01:
         return lin, a
-    k = float(os.environ.get('POST_STEEL_K', 18.0))
+    # (K 36, Dec 12: after the scissors were lowered for their shadows, K 18 left ring A at the 1.6 px floor; the
+    # reference's ring A smears most on its far-left side, and K 36 gives that gradient without softening ring B)
+    k = float(os.environ.get('POST_STEEL_K', 36.0))
     df = float(os.environ.get('POST_DOF_DF', 0.4857))
     # depth = colour / alpha is noise where alpha is small (edges): trust alpha > 0.5, extend outward from there
     sig = np.where(sa > 0.5, k * np.abs(dep - df) / np.maximum(dep, 1e-3), 0.0)       # reference px (crops are 1:1)
