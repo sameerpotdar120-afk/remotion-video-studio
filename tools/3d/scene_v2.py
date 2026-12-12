@@ -231,7 +231,8 @@ def skin_material():
         flk = nb.math('MULTIPLY', nb.math('MULTIPLY', fl_t.outputs['Color'], fz_t.outputs['Color']),
                       255.0 / 128.0 * float(os.environ.get('FLAKE_K', 1.0)))
         fa = float(os.environ.get('FLAKE_ALB', 0.35))
-        col = nb.mix(col, (1.0 + fa, 1.0 + 1.05 * fa, 1.0 + 1.10 * fa, 1.0), flk, 'MULTIPLY')
+        ftg, ftb = (float(v) for v in os.environ.get('FLAKE_TINT', '1.8,2.5').split(','))   # whitish: g, b gain more (1.05,1.10 kept them orange)
+        col = nb.mix(col, (1.0 + fa, 1.0 + ftg * fa, 1.0 + ftb * fa, 1.0), flk, 'MULTIPLY')
         print('SKIN_FLAKE on')
     # broad skin tone fitted to the reference frame (tools/3d/fit_skin_tone.py): blood under the skin, sallow and pale
     # patches at a few mm and up, stored as a multiplier (byte / 128); skipped if not fitted or SKIN_ERY=0

@@ -282,3 +282,16 @@ Compute
   away from its own stroke to cover them (centreline 6.17 -> 12.55 while the shadow error halved). Gate every refit
   with the cue you trust most (here: the loop's own stroke may worsen by < 0.5 px or the old pose is kept), and
   size per-item boxes from the item's own geometry, masking out the neighbours' predicted shadows.
+- **Find which layer makes a defect by switching layers off, one crop each, and count.** The grey dashes in the dry
+  band (5x the reference's dark specks) survived hair off, pigment 0 and 0.3, flake height off and relief x0.5, each
+  a 5-min crop with the speck count unchanged (0.54-0.55%). They were baked into the albedo: the symmetric
+  'mottling round the leg' streaks reached -50..-70% in their dark lobes. Before guessing at shader knobs, measure
+  the texture itself (dark blobs in skin_albedo.png: 1.56% of texels below -25%, stretched 2.6:1 round the leg).
+- **Skin colour has to follow lightness the way melanin does.** In the reference, at every scale, the darker skin is
+  yellower and redder and the lighter skin whiter (Lab C/L -0.17 at 8 px). Our layers multiplied the albedo, so a
+  lighter flake was also more orange (+0.16) and the shade read mauve and bruised, with the mean colour matching to
+  1 unit. Measure the slope (`skin_stats.py`), not just means; tint pale lobes toward white, dark lobes toward tan,
+  and couple colour to local lightness with a luminance-neutral rotation. Keep red small in it (a/L is ~1/3 of
+  b/L in skin): a red-heavy vector overshot to a/L -1.6 and the red, scattering furthest, blurred the texture.
+- **Rebuild with the defaults first and diff.** A new skin_maps option must leave its default output byte-identical;
+  rebuilding with only the new option set and comparing the other maps (cmp) proves the fitted maps still apply.

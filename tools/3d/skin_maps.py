@@ -44,6 +44,12 @@ H_RANGE = 0.00060                   # height stored over [-H_RANGE/2, +H_RANGE/2
 BUMPS = float(os.environ.get('SM_BUMPS', 0.22))
 STUBBLE = float(os.environ.get('SM_STUBBLE', 0.9))   # share of follicles with a stubble dash lying on the skin
 STREAK = float(os.environ.get('SM_STREAK', 1.5))     # strength of the mottling stretched round the leg
+STREAK_DARK = float(os.environ.get('SM_STREAK_DARK', 1.0))   # dark lobes of the albedo streaks, relative
+PALE_TINT = tuple(float(v) for v in os.environ.get('SM_PALE_TINT', '1.04,1.08').split(','))  # g, b gain of pale lobes
+DARK_TINT = tuple(float(v) for v in os.environ.get('SM_DARK_TINT', '1.04,1.08').split(','))  # g, b loss of dark lobes
+TAN_COUPLE = float(os.environ.get('SM_TAN_COUPLE', 0.0))   # colour rotation by local lightness (0 = off)
+TAN_VEC = tuple(float(v) for v in os.environ.get('SM_TAN_VEC', '-0.4,0,1.2').split(','))
+PALE_TINT_F = PALE_TINT if 'SM_PALE_TINT' in os.environ else (1.05, 1.10)          # (the small flakes' old default)
 LEAN_MU = float(os.environ.get('SM_LEAN', 1.571))     # stubble direction from straight down (rad): pi/2 = round the leg
 LEAN_SD = float(os.environ.get('SM_LEAN_SD', 0.40))
 # dashes: the reference's are ~5 px (0.5 mm) long, 1-2 px wide; 0.34 x 0.05 mm vanished at 1x (c1, Dec 11)
@@ -228,7 +234,15 @@ def build(out_dir, seed=11, verbose=True):
     strk = band_noise(shape, 0.0008, 0.003, rng, aniso=3.0)
     spatch = np.clip(0.45 + 0.85 * band_noise(shape, 0.005, 0.020, rng), 0.0, 2.2)
     strk = strk * spatch
-    ALB *= (1.0 + STREAK * 0.07 * strk[..., None] * np.array([1.0, 1.04, 1.08], np.float32))
+    # (Dec 12) the reference's dry band is pale plates with soft warm valleys between them; symmetric streaks put
+    # dark grey dashes down to -50..-70% between our pale ones (5x the reference's dark specks at 2x). STREAK_DARK
+    # scales only the dark lobes of the albedo streaks (1 = symmetric, as before); the relief keeps both
+    strk_a = np.where(strk < 0, strk * STREAK_DARK, strk)
+    # pale lobes: dry scale is whitish, so it gains more in green and blue than in red (the reference's texture
+    # gets LESS saturated as it gets lighter, chroma/L slope -0.17 at 8 px; a plain multiplier gave +0.16)
+    tint = np.where((strk_a > 0)[..., None], np.array([1.0, PALE_TINT[0], PALE_TINT[1]], np.float32),
+                    np.array([1.0, DARK_TINT[0], DARK_TINT[1]], np.float32))   # dark lobes: warm tan valleys
+    ALB *= (1.0 + STREAK * 0.07 * strk_a[..., None] * tint)
     # pale pink patches 4-12 mm (the reference's left side): broad, soft, lighter and a touch pinker
     pp = np.clip(band_noise(shape, 0.004, 0.012, rng, aniso=1.6) - 0.4, 0, None)
     ALB *= (1.0 + STREAK * 0.05 * pp[..., None] * np.array([1.0, 0.97, 0.97], np.float32))
@@ -237,7 +251,7 @@ def build(out_dir, seed=11, verbose=True):
     flk = band_noise(shape, 0.00025, 0.0009, rng, aniso=2.5)
     fzone = np.clip(0.6 + 0.6 * band_noise(shape, 0.008, 0.025, rng), 0, 1.3)
     flake = np.clip(flk - 1.1, 0, 1.2) * fzone
-    ALB *= (1.0 + STREAK * 0.16 * flake[..., None] * np.array([1.0, 1.05, 1.10], np.float32))
+    ALB *= (1.0 + STREAK * 0.16 * flake[..., None] * np.array([1.0, PALE_TINT_F[0], PALE_TINT_F[1]], np.float32))
     H += STREAK * 0.000008 * flake
     # big dry flakes (reference, left of the cut, x 240-500 at 4x: pale plates ~0.5 x 0.25 mm, 13 px, crowded, with
     # darker cracks between): their own map, skin_flake.png, NOT baked in; scene_v2 places them with a zone map fitted
@@ -267,6 +281,15 @@ def build(out_dir, seed=11, verbose=True):
     from scipy.ndimage import gaussian_filter as _gf
     H += 0.000024 * _gf(np.clip(scale, 0, 1.5), 2.5)
     RGH += 0.14 * furrow + 0.10 * np.clip(scale, 0, 1.5) - 0.06 * band_noise(shape, 0.002, 0.008, rng)
+    # tan coupling (Dec 12): in the reference, at 0.4-6 mm, darker skin is yellower and redder (b/L -0.38..-0.53,
+    # a/L -0.13..-0.21 in Lab) and lighter skin whiter, as melanin varies; our layers each carried their own tint
+    # (the pale pink patches even redden the light ones). Rotate the albedo's colour by its local log lightness,
+    # luminance kept (0.2126 x 0.4 ~ 0.0722 x 1.2): darker -> R up, B down; lighter -> whiter. (-1.15, 0.25, 0.9) at 1.0
+    # overshot: a/L -1.6, and the red, scattering furthest under the skin, smeared the texture's contrast
+    if TAN_COUPLE:
+        lum = (ALB * np.array([0.2126, 0.7152, 0.0722], np.float32)).sum(-1)
+        d = np.log(np.maximum(lum, 1e-3) / np.maximum(_gf(lum, 0.006 / TEXEL), 1e-3))
+        ALB *= np.exp(np.clip(d, -0.6, 0.6)[..., None] * TAN_COUPLE * np.array(TAN_VEC, np.float32))
     log('cavities, dry scale, sebum')
 
     # ---- write

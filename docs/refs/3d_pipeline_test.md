@@ -57,6 +57,13 @@ and scipy but no PIL); `skin_maps.py` and `post.py` need PIL, so run them with t
 1. `python3 tools/3d/skin_maps.py out/3d_cache_v7`: builds the skin textures (height, albedo, roughness, pigment,
    follicle list) into that folder (gitignored, ~37 s). Run it before the scene; `scene_v2.py` refuses to load without
    them. Point the scene and post at it with `SKIN_MAPS=out/3d_cache_v7`.
+   Current build (v11e, Dec 12): `SM_STREAK_DARK=0.3 SM_PALE_TINT=1.5,1.9 SM_DARK_TINT=1.3,1.6 SM_TAN_COUPLE=0.3
+   python3 tools/3d/skin_maps.py out/3d_cache_v11e`, then copy the fitted maps (`skin_detail/ery/speck/flakez.png`,
+   `legmask.png`, `legmask_depth.npz`) from the previous cache, rename the new `skin_albedo.png` to
+   `skin_albedo_raw.png` and run `python3 tools/3d/alb_match.py out/3d_cache_v10e out/3d_cache_v11e 115` so the
+   broad tone the fitted maps were measured on is kept. Every other map is byte-identical to the defaults' build.
+   Check a skin change with `python3 tools/3d/skin_stats.py ref.png ours.jpg x0,y0,x1,y1 [--crop=X0,Y0]` (speck
+   shares, and Lab colour-vs-lightness slopes at three scales).
 2. `python3 tools/3d/fit_skin_tone.py <reference.png> <our.jpg> --update [--only=tone|speck|detail|flake]`: refits the
    broad tone map (`skin_ery.png`), the speck-density map (`skin_speck.png`), the texture-amplitude map
    (`skin_detail.png`: reference/ours band-pass amplitude, scales the relief and the albedo detail) and the big-flake
