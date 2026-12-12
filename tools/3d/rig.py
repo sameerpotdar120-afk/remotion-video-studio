@@ -224,7 +224,10 @@ SC_PIVOT_PX = (650.0, 1508.0)
 SC_ANCHORS = {'pivot': (650.0, 1508.0), 'ringB': (433.0, 1805.0), 'tipA': (900.0, 1484.0)}   # tipA: on blade A, short of the tip (the tip itself is past the calf's edge)
 SC_HEIGHTS = {'pivot': 0.004, 'ringB': 0.009, 'tipA': 0.008}   # above the skin along the view axis (fitted to the
 # hand-traced shank/ring shadow of the reference under the cut-relative key (tilt -3), IoU 0.42, every part >= 1.4 mm clear)
-SC_TWIST_B = 0.0                    # ring B turned about its long axis: extra depth per pixel right of its centre
+# ring B turned about its long axis: extra depth per pixel right of its centre. With ring B's round tall wire (its
+# shadow fills), 3.5e-5 narrows the shadow to the reference's ~95 px capsule (0: a 150 px oval; the old flat-ring fit
+# found no gain from twist up to 5e-6: too small a range to see it)
+SC_TWIST_B = float(__import__('os').environ.get('SC_TWIST_B', 3.5e-5))
 SC_BOW_A = 0.020                      # handle A bent toward the camera: lift at its ring (m), growing along the shank
 SC_RING_A = (322.0, 1461.0)
 

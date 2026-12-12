@@ -230,3 +230,11 @@ Compute
 - **Measure a part's width before blaming its look.** Ring A "looked thicker" in the reference: measured, the wire
   matched within 2-4 px and the look was the blur. Ring B was the opposite: 31-34 px against 20-26, from an old
   compensation. A filled (hole-less) shadow under a low key means a round, tall wire, not a flat ribbon.
+- **Fit a pose over a range wide enough to show an effect.** The ring B twist search stopped at 5e-6 and "found no
+  gain"; after the ring got a round tall wire, 3.5e-5 (seven times past the old limit) narrowed its shadow from a
+  150 px oval to the reference's 95 px capsule. Estimate the size of the effect first (shadow moves ~16 px per mm of
+  height here, so a 55 px change needs ~3.5 mm across the ring) and set the search range from that.
+- **Test a lighting hypothesis against its own prediction before rebuilding the rig.** Ring B's shadow points 11 deg
+  lower in the reference than ours; a nearby point light would explain it only if the shadows steepened toward the
+  bottom of the frame, and ours flatten while the top loops match in both. So the sun stays; look at the receiving
+  surface instead.
