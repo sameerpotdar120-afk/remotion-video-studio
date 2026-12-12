@@ -235,6 +235,15 @@ def build(out_dir, seed=11, verbose=True):
     flake = np.clip(flk - 1.1, 0, 1.2) * fzone
     ALB *= (1.0 + STREAK * 0.16 * flake[..., None] * np.array([1.0, 1.05, 1.10], np.float32))
     H += STREAK * 0.000008 * flake
+    # big dry flakes (reference, left of the cut, x 240-500 at 4x: pale plates ~0.5 x 0.25 mm, 13 px, crowded, with
+    # darker cracks between): their own map, skin_flake.png, NOT baked in; scene_v2 places them with a zone map fitted
+    # to the reference (fit_skin_tone.py --only=flake, skin_flakez.png), so they appear only where its skin is dry
+    # (3x look, d2: the reference's are long soft pale streaks round the leg, 0.7-1.6 mm x 0.2-0.4 mm, ~4:1)
+    fl_lo, fl_hi, fl_an, fl_cut = (float(os.environ.get(k, d)) for k, d in
+                                   (('SM_FLAKE_LO', 0.0005), ('SM_FLAKE_HI', 0.0018), ('SM_FLAKE_ANISO', 4.0), ('SM_FLAKE_CUT', 0.6)))
+    flk2 = band_noise(shape, fl_lo, fl_hi, np.random.default_rng(seed + 101), aniso=fl_an)   # own stream: the
+    # other layers keep their draws (the fitted maps were measured on them)
+    FLK = np.clip(flk2 - fl_cut, 0, 1.25) / 1.25
     # freckles / small naevi
     nfr = int(U_SPAN * V_SPAN * 1e4 * 0.35)
     fr = np.c_[rng.uniform(0, U_SPAN, nfr), rng.uniform(0, V_SPAN, nfr)]
@@ -265,6 +274,7 @@ def build(out_dir, seed=11, verbose=True):
         os.path.join(out_dir, 'skin_albedo.png'))
     Image.fromarray((np.clip(RGH, 0, 1)[::-1] * 255 + 0.5).astype(np.uint8)).save(os.path.join(out_dir, 'skin_rough.png'))
     Image.fromarray((np.clip(PIG, 0, 1)[::-1] * 255 + 0.5).astype(np.uint8)).save(os.path.join(out_dir, 'skin_pig.png'))
+    Image.fromarray((np.clip(FLK, 0, 1)[::-1] * 255 + 0.5).astype(np.uint8)).save(os.path.join(out_dir, 'skin_flake.png'))
     meta = dict(TEXEL=TEXEL, TH0=TH0, U_SPAN=U_SPAN, V0=V0, V_SPAN=V_SPAN, ALB_SCALE=ALB_SCALE, H_RANGE=H_RANGE,
                 seed=seed, size=[nu, nv], h_std_um=float(H.std() * 1e6), clipped=float((np.abs(H) > H_RANGE / 2).mean()))
     np.savez(os.path.join(out_dir, 'follicles.npz'), u=fol[:, 0], v=fol[:, 1] + V0, hair=hair, lean=lean)

@@ -57,8 +57,11 @@ and scipy but no PIL); `skin_maps.py` and `post.py` need PIL, so run them with t
 1. `python3 tools/3d/skin_maps.py out/3d_cache_v7`: builds the skin textures (height, albedo, roughness, pigment,
    follicle list) into that folder (gitignored, ~37 s). Run it before the scene; `scene_v2.py` refuses to load without
    them. Point the scene and post at it with `SKIN_MAPS=out/3d_cache_v7`.
-2. `python3 tools/3d/fit_skin_tone.py <reference.png> <our.jpg> --update [--only=tone|speck]`: refits the broad tone
-   map (`skin_ery.png`) and the speck-density map (`skin_speck.png`) in `SKIN_MAPS` from a full-resolution render.
+2. `python3 tools/3d/fit_skin_tone.py <reference.png> <our.jpg> --update [--only=tone|speck|detail|flake]`: refits the
+   broad tone map (`skin_ery.png`), the speck-density map (`skin_speck.png`), the texture-amplitude map
+   (`skin_detail.png`: reference/ours band-pass amplitude, scales the relief and the albedo detail) and the big-flake
+   zone (`skin_flakez.png`: where the reference has big pale dry flakes; the first run without `--update` sets it from
+   the reference alone) in `SKIN_MAPS` from a full-resolution render.
 3. `python3 tools/3d/legmask.py $SKIN_MAPS/legmask.png 2`: which pixels see the leg and their depth (~60 s, once per
    camera solve); post.py uses it for the far-object blur and the thin-lens floor.
 4. `blender -b --factory-startup -P tools/3d/scene_v2.py -- out.png 100 64`: the frame (percent, samples), all sharp
@@ -67,6 +70,8 @@ and scipy but no PIL); `skin_maps.py` and `post.py` need PIL, so run them with t
    layer), sharpen, sky, vignette. For a crop, pass `POST_Y0`/`POST_X0` (its top-left in reference pixels).
 
 Measuring: `measure.py` (lightness and texture per column), `specks.py` (dark speck count, length, angle),
+`texture_amp.py` (fine/mid band-pass contrast and horizontal/vertical ratio per 60-px column), `blobs.py` (dark AND
+pale features per region: count, contrast, size, elongation), `thread_width.py`, `shadow_fit.py`,
 `exposed.py <DEBUG_THREAD dump>` (thread points under the skin the camera can see). `DEBUG_THREAD=<npz>` dumps the
 thread path and stops; `DEBUG_REFL=1` renders the steel as a direction probe (see the photoreal-3d skill).
 
@@ -90,7 +95,9 @@ thread-only cool sun), `THREAD_KICK_DIR` (cam|key|x,y,z), `THREAD_KICK_SHADOW` (
 `THREAD_SHADOW_T` (0.3, share of light the thread passes on shadow rays), `THREAD_TAPER`/`THREAD_TAPER_MIN` (1/0.3, radius
 by depth at the holes), `SUT_DASH_DEPTH_LOW` (0.75, lower stitches' crossing depth), `THREAD_GAP_SPLIT` (1, the crossings in the gap as their own object, no thread kick), `THREAD_GAP_NOKEY` (1, and out of
 the key: the walls' shadow), `THREAD_GAP_BELOW` (0.0008), `WOUND_PROF` (gap width multipliers along the cut, 'z:m,...', after the solve), `REF_ST` (per-stitch overrides,
-'9:side_b=-5;3:slack=1.8').
+'9:side_b=-5;3:slack=1.8'); skin detail and flakes `SKIN_DETAIL` (1), `SKIN_DETAIL_K` (1.0), `SKIN_FLAKE` (1), `FLAKE_K` (1.0),
+`FLAKE_ALB` (0.35, albedo lift at full flake), `FLAKE_H` (0.000014 m, flake height); skin maps `SM_FLAKE_LO`/`SM_FLAKE_HI`
+(0.0005/0.0018 m), `SM_FLAKE_ANISO` (4.0, stretched round the leg), `SM_FLAKE_CUT` (0.6).
 Post: `POST_KERNEL` (disc|gauss), `POST_DOF`/`POST_DOF_R` (fitted knots, '' = off), `POST_DOF_X` (300,750), `POST_DOF_K` (48),
 `POST_DOF_DF` (0.4857), `POST_FAR_MASK`/`POST_DOF_DEPTH` (from `SKIN_MAPS`), `POST_FAR_SIGMA` (14),
 `POST_FAR_YMAX` (1300), `POST_SHARPEN` (1.25,1.0), `VIG_BOT` (0.8).

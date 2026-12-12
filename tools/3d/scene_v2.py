@@ -193,7 +193,31 @@ def skin_material():
     # (the speck map thins ONLY the pigment layer below: applied to the albedo detail too it also flattened the
     # mottling and flakes, which the reference's 'clean' left side has plenty of)
     alb_k = speck if os.environ.get('SPECK_ALB', '0') == '1' else 1.0
-    col = nb.mix(col, nb.mix((1.0, 1.0, 1.0, 1.0), albv.outputs['Vector'], alb_k), 1.0, 'MULTIPLY')
+    # texture amplitude fitted to the reference (fit_skin_tone.py --only=detail, skin_detail.png, byte / 128): the
+    # reference is nearly smooth at the far left and right and has strong flakes left of the cut; it scales the
+    # albedo detail (about its mean, 0.778 x ALB_SCALE) and the relief below
+    det = None
+    if os.environ.get('SKIN_DETAIL', '1') != '0' and os.path.exists(os.path.join(SKIN_DIR, 'skin_detail.png')):
+        det_t = skin_map(N, L, 'skin_detail.png', 'Linear')
+        det = nb.math('MULTIPLY', det_t.outputs['Color'], 255.0 / 128.0 * float(os.environ.get('SKIN_DETAIL_K', 1.0)))
+        am = 0.778 * SKIN_META['ALB_SCALE']
+        albd = nb.mix((am, am, am, 1.0), albv.outputs['Vector'], det)
+        albd.node.clamp_factor = False; albd.node.clamp_result = False        # det runs to 1.9: extrapolate
+        print('SKIN_DETAIL on')
+    else:
+        albd = albv.outputs['Vector']
+    col = nb.mix(col, nb.mix((1.0, 1.0, 1.0, 1.0), albd, alb_k), 1.0, 'MULTIPLY')
+    # big dry flakes (skin_maps' skin_flake.png) placed by a zone fitted to the reference (fit_skin_tone.py
+    # --only=flake, skin_flakez.png, byte / 128): pale raised plates where its skin is dry, none where it is smooth
+    flk = None
+    if os.environ.get('SKIN_FLAKE', '1') != '0' and all(os.path.exists(os.path.join(SKIN_DIR, f))
+                                                        for f in ('skin_flake.png', 'skin_flakez.png')):
+        fl_t = skin_map(N, L, 'skin_flake.png', 'Cubic'); fz_t = skin_map(N, L, 'skin_flakez.png', 'Linear')
+        flk = nb.math('MULTIPLY', nb.math('MULTIPLY', fl_t.outputs['Color'], fz_t.outputs['Color']),
+                      255.0 / 128.0 * float(os.environ.get('FLAKE_K', 1.0)))
+        fa = float(os.environ.get('FLAKE_ALB', 0.35))
+        col = nb.mix(col, (1.0 + fa, 1.0 + 1.05 * fa, 1.0 + 1.10 * fa, 1.0), flk, 'MULTIPLY')
+        print('SKIN_FLAKE on')
     # broad skin tone fitted to the reference frame (tools/3d/fit_skin_tone.py): blood under the skin, sallow and pale
     # patches at a few mm and up, stored as a multiplier (byte / 128); skipped if not fitted or SKIN_ERY=0
     if os.environ.get('SKIN_ERY', '1') != '0' and os.path.exists(os.path.join(SKIN_DIR, 'skin_ery.png')):
@@ -246,6 +270,10 @@ def skin_material():
     # relief at physical scale from skin_maps (skin lines, follicle pits and papules, orange peel, undulation), in
     # metres: height value x H_RANGE (centred), faded out inside the cut; plus sub-texel grain for the specular
     skin_h = nb.math('MULTIPLY', nb.math('SUBTRACT', hgt_t.outputs['Color'], 0.5), nb.math('SUBTRACT', 1.0, wc))
+    if det is not None:
+        skin_h = nb.math('MULTIPLY', skin_h, det)
+    if flk is not None:     # raised plates (metres / H_RANGE): a raking light gives pale tops and darker lower rims
+        skin_h = nb.math('ADD', skin_h, nb.math('MULTIPLY', flk, float(os.environ.get('FLAKE_H', 0.000014)) / SKIN_META['H_RANGE']))
     nrm = nb.bump(skin_h, float(os.environ.get('SKIN_RELIEF', 1.3)), SKIN_META['H_RANGE'])
     grain = nb.noise(4200, 2, 0.5).outputs['Fac']
     nrm = nb.bump(grain, 0.02, 0.00002, nrm)

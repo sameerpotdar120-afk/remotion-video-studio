@@ -1,7 +1,7 @@
 """Fit a broad skin-tone map (erythema, sallow and pale patches) to a reference frame, in the skin's UV space.
 
 Run (system python3, needs PIL):
-    python3 tools/3d/fit_skin_tone.py <reference.png> <our_graded.jpg> [--update] [--only=tone|speck]
+    python3 tools/3d/fit_skin_tone.py <reference.png> <our_graded.jpg> [--update] [--only=tone|speck|detail|flake]
 (count specks on a full-resolution render: upscaled half-res blurs them away)
 
 It compares smoothed colour, pixel by pixel on clean skin only (no thread, steel, cut or cast shadows, in either
@@ -76,6 +76,34 @@ def speck_density(a, m, cell=100):
     return np.kron(dens, np.ones((cell, cell)))[:H, :W], np.kron(area, np.ones((cell, cell)))[:H, :W]
 
 
+def detail_amp(a, m, lo=1.0, hi=6.0, sig=35.0, clipv=0.08):
+    """Local amplitude of skin texture: mean |band-pass| of log lightness (scales lo..hi px, the pores, flakes and
+    skin lines at this distance), clipped so a speck or a hair counts like texture, not like a spike; masked blur."""
+    L = np.log(a.mean(2) + 4.0)
+    dog = ndi.gaussian_filter(L, lo) - ndi.gaussian_filter(L, hi)
+    v = np.minimum(np.abs(dog), clipv)
+    amp, w = masked_blur(v[..., None], m, sig)
+    return amp[..., 0], w
+
+
+def big_pale_density(a, m, cell=60, thr=0.06, smin=8, smax=80):
+    """Big pale flakes (8-80 px blobs more than 6% above the 15-px local median) per 1e4 skin px, cell grid."""
+    L = a.mean(2)
+    f = (L > (1 + thr) * ndi.median_filter(L, size=15)) & m
+    lab, n = ndi.label(f)
+    H, W = L.shape
+    cnt = np.zeros((H // cell + 1, W // cell + 1)); area = np.zeros_like(cnt)
+    if n:
+        idx = np.arange(1, n + 1)
+        size = ndi.sum(f, lab, idx)
+        com = np.array(ndi.center_of_mass(f, lab, idx))
+        for k in np.nonzero((size >= smin) & (size <= smax))[0]:
+            cnt[int(com[k, 0]) // cell, int(com[k, 1]) // cell] += 1
+    np.add.at(area, (np.arange(H)[:, None] // cell * np.ones((1, W), int), np.arange(W)[None, :] // cell), m)
+    dens = ndi.uniform_filter(cnt, 3) / np.maximum(ndi.uniform_filter(area, 3), 1) * 1e4
+    return np.kron(dens, np.ones((cell, cell)))[:H, :W], np.kron(ndi.uniform_filter(area, 3), np.ones((cell, cell)))[:H, :W]
+
+
 def splat(leg, cam, meta, xs, ys, vals, eps=0.5):
     P = cam.skin_point(leg, xs.astype(float), ys.astype(float))
     good = ~np.isnan(P).any(1)
@@ -93,12 +121,12 @@ def splat(leg, cam, meta, xs, ys, vals, eps=0.5):
     return (sm + eps) / (cw + eps)[..., None], cnt, cw
 
 
-def save_map(M, name, update):
+def save_map(M, name, update, lo=0.1):
     out = os.path.join(CACHE, name)
     if update and os.path.exists(out):
         old = np.asarray(Image.open(out).convert('RGB')).astype(float)[::-1] / 128.0
         M = old * M
-    M = np.clip(M, 0.1, 1.95)
+    M = np.clip(M, lo, 1.95)
     if M.shape[-1] == 1:
         M = np.repeat(M, 3, -1)
     Image.fromarray((M[::-1] * 128 + 0.5).astype(np.uint8)).save(out)       # texture v runs bottom-up
@@ -134,6 +162,43 @@ def main():
     print('texels measured', int((cnt > 0).sum()), 'of', NU * NV,
           '| multiplier r %.2f-%.2f g %.2f-%.2f b %.2f-%.2f' % tuple(
               v for c in range(3) for v in np.percentile(M[..., c][cw > 0.5], [5, 95])))
+    if only == 'flake':
+        # big pale dry flakes: the reference has them crowded left of the cut and here and there low left; ours had none.
+        # First round (no zone map yet, or no --update): zone = reference density / its 95th percentile. Later rounds
+        # (--update, on a render made with the zone): ratio reference / ours multiplies the zone
+        def plain(a):
+            return (a[..., 0] - a[..., 2] > 15) & (a.mean(2) > 40) & ~ndi.binary_dilation(a[..., 1] < 45, iterations=25)
+        mf = plain(R) & plain(O); mf[:300] = False; mf[:, :40] = False
+        dr, ar = big_pale_density(R, mf)
+        if update and os.path.exists(os.path.join(CACHE, 'skin_flakez.png')):
+            do, _ = big_pale_density(O, mf)
+            val = np.clip((dr + 1.0) / (do + 1.0), 0.1, 1.9)
+        else:
+            update = False
+            val = np.clip(dr / max(np.percentile(dr[mf & (ar > 1500)], 95), 1e-3), 0.0, 1.5)
+        okf = mf & (ar > 1500)
+        ys4, xs4 = np.nonzero(okf[::STEP, ::STEP]); ys4 *= STEP; xs4 *= STEP
+        F, cnt4, cw4 = splat(leg, cam, meta, xs4, ys4, val[ys4, xs4][:, None], eps=0.02)
+        _, (iy, ix) = ndi.distance_transform_edt(cw4 <= 0.5, return_indices=True)
+        F = F[iy, ix]
+        print('flake zone p5-p50-p95 %.2f %.2f %.2f' % tuple(np.percentile(F[..., 0], [5, 50, 95])))
+        save_map(F, 'skin_flakez.png', update, lo=0.0)
+        return
+    if only == 'detail':
+        # texture amplitude: the reference is nearly smooth at the far left and has strong flakes left of the cut;
+        # ours was even. Ratio of local band-pass amplitude (ref / ours) -> skin_detail.png, which scales the relief
+        # and the albedo detail in scene_v2
+        md = m.copy(); md[:, :40] = False
+        ar, wr = detail_amp(R, md); ao, _ = detail_amp(O, md)
+        ratio = np.clip(ar / np.maximum(ao, 1e-4), 0.15, 1.9)
+        okd = md & (wr > 0.3)
+        ys3, xs3 = np.nonzero(okd[::STEP, ::STEP]); ys3 *= STEP; xs3 *= STEP
+        D, cnt3, cw3 = splat(leg, cam, meta, xs3, ys3, ratio[ys3, xs3][:, None])
+        print('detail ratio p5-p50-p95 %.2f %.2f %.2f' % tuple(np.percentile(D[..., 0][cw3 > 0.5], [5, 50, 95])))
+        _, (iy, ix) = ndi.distance_transform_edt(cw3 <= 0.5, return_indices=True)
+        D = D[iy, ix]
+        save_map(D, 'skin_detail.png', update)
+        return
     if only != 'speck':
         save_map(M, 'skin_ery.png', update)
     if only == 'tone':

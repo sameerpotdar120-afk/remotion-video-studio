@@ -17,7 +17,9 @@ Never tune blind and never trust one number. Each round:
    main subject, the far edge). Write down what the reference is made of (dashes? bumps? patches? folds?), with sizes
    in pixels and millimetres. A whole-frame view hides character: our skin matched in colour while reading as stucco.
 2. **Measure** the same crop: `python3 tools/3d/measure.py ref.png ours.jpg x0,y0,x1,y1` (lightness, fine and mid
-   texture per 50-px column). Fit tools for specific things: `fit_skin_tone.py` (tone and speck maps), `fit_grade.py`.
+   texture per 50-px column), `texture_amp.py` (band-pass amplitude and h/v ratio per column), `blobs.py` (dark and
+   pale features per region). Fit tools for specific things: `fit_skin_tone.py` (tone, speck, detail-amplitude and
+   flake-zone maps), `fit_grade.py`.
 3. **Find the one cause**, not a symptom. Ask what produces the difference (relief or colour? light or albedo? one
    map doing two jobs?). Fix that, with a comment in the code saying what the reference showed.
 4. **Crop test**: `BORDER=x0,y0,x1,y1` renders only that box (~2.5 min against ~6-7.5 min for 1080x1920 at 64 spp).
@@ -33,8 +35,8 @@ size and strength. "Better" means beyond that: higher resolution, cleaner physic
 Keep them apart and say which is which when reporting quality.
 - **Carries to any shot:** the skin shader and maps (`skin_maps.py`, physical scale), cut geometry (`leg.py`), thread
   simulation (`rope.py`, `suture.py`), steel, the light rig, grading method.
-- **Fitted to one frame:** camera solve, leg outline tables, the loop table (`rig.py REF_STITCHES`), the tone and
-  speck maps. They will not transfer to a new angle; refit or drop them.
+- **Fitted to one frame:** camera solve, leg outline tables, the loop table (`rig.py REF_STITCHES`), the tone,
+  speck, detail and flake-zone maps. They will not transfer to a new angle; refit or drop them.
 
 ## Mistakes log (do not repeat)
 
@@ -185,3 +187,16 @@ Compute
   Splitting the thread where it is buried in the walls (seams hidden) and light-linking that part out of both matched
   it at 125,124,127. Grow such a split only from a deep test (0.8 mm under the uncut level): at 0.3 mm a loop
   dipping over the gap was taken in and went grey.
+- **Check the SIGN of the texture, not only its amount.** The left skin's band-pass contrast was about right on
+  average, yet at 3x the reference's dry patch was long soft PALE streaks (0.7-1.6 mm round the leg) with no dark
+  specks and no fine crackle, while ours was dark dashes, grey smudges (the dark half of the mottling) and the
+  skin-line net. `blobs.py` counts dark and pale features separately (reference flaky band: pale 50/1e4 px at 13 px,
+  dark 19; ours pale 23 at 8 px). Then look at the texture maps themselves in that patch (project the crop's corners
+  to UV) to find which layer makes the wrong feature before turning any knob.
+- **Texture amount varies across the frame: fit it, don't pick one global value.** The reference is nearly smooth at
+  the far left (mid contrast 0.35-0.4%) and on the shaded right (0.3%), strong left of the cut (2%). One relief knob
+  can't do both; a low-res fitted map can (`--only=detail`, reference/ours amplitude per UV texel, scaling relief and
+  albedo detail about its mean; unclamp the Mix node, the ratio runs past 1). Fit features that ours lacks entirely
+  (big flakes) from the reference alone first (`--only=flake`), and only then ratio rounds: a ratio of zero is stuck.
+- **A new random layer gets its own RNG stream.** Drawing from the shared generator mid-build shifts every later
+  layer's draws, so every map fitted on the old textures (tone, specks) silently stops matching.
