@@ -54,7 +54,8 @@ def _bury(P, leg, clear, step=0.0001):
 
 DASH_DEPTH = float(os.environ.get('SUT_DASH_DEPTH', 0.85))   # dash depth in the gap, x cut depth (0.72 read white)
 DASH_RISE = float(os.environ.get('SUT_DASH_RISE', 0.3))   # where the under-cut dash crosses the gap (0 = level at B)
-DASH_DEPTH_LOW = float(os.environ.get('SUT_DASH_DEPTH_LOW', 0.75))   # the lower stitches' depth (white bars near the top)
+DASH_DEPTH_LOW = float(os.environ.get('SUT_DASH_DEPTH_LOW', 0.40))   # the lower stitches' depth (white bars near the top; 0.75 of the full D buried them)
+DASH_LOCAL = os.environ.get('SUT_DASH_LOCAL', '1') == '1'
 
 
 def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, capsules=(), steps=260, iters=24,
@@ -148,7 +149,13 @@ def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, caps
         # reference's dashes are crisp white bars wall to wall, near the top of the gap (deep, the walls cut ours to
         # broken pills and dots)
         fade = float(np.clip((5.5 - i) / 3.0, 0.0, 1.0))
-        sub = leg.D * (DASH_DEPTH_LOW + (DASH_DEPTH - DASH_DEPTH_LOW) * fade)
+        # (Dec 12: as a fraction of the cut's LOCAL depth, SUT_DASH_LOCAL=1: the cut tapers to its ends, D sin(pi t)^0.35,
+        # and a fraction of the full D buried the bottom stitches' bars under the floor; the reference shows them all)
+        tz = float(np.clip((zB - leg.Z0) / (leg.Z1 - leg.Z0), 0.0, 1.0))
+        # (the upper stitches, fade 1, keep the full D: there the reference shows no bar, and a local depth raised one
+        # between the top two loops)
+        dloc = leg.D * (fade + (1.0 - fade) * np.sin(np.pi * tz) ** 0.35) if DASH_LOCAL else leg.D
+        sub = dloc * (DASH_DEPTH_LOW + (DASH_DEPTH - DASH_DEPTH_LOW) * fade)
         def under(d, z, s):
             # s below the skin as cut (the real surface, walls included), or below the uncut level inside the gap
             p, nn, aa, uu = leg.frame_at(d, z)

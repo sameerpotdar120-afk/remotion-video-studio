@@ -167,7 +167,10 @@ def build(out_dir, seed=11, verbose=True):
     s_len = rng.lognormal(np.log(DASH_L), 0.50, nf) * dash
     s_wid = rng.uniform(0.6, 1.4, nf)
     s_curv = rng.normal(0.0, 250.0, nf)                  # 1/m: a slight bow (600 read as commas)
-    shaft_dark = np.where(dash, rng.uniform(0.35, 0.85, nf), rng.uniform(0.25, 0.55, nf)) * hair
+    # (Dec 12: SM_DASH_DARK='lo,hi,pow' skews the dashes toward faint: the reference's vary from barely there to dark
+    # brown, ours read uniformly crisp at 4x; the default keeps the old uniform 0.35-0.85)
+    _dlo, _dhi, _dpw = (float(v) for v in os.environ.get('SM_DASH_DARK', '0.35,0.85,1.0').split(','))
+    shaft_dark = np.where(dash, _dlo + (_dhi - _dlo) * rng.uniform(0, 1, nf) ** _dpw, rng.uniform(0.25, 0.55, nf)) * hair
     dist, idx = cKDTree(fol).query(Q, k=1, workers=-1)
     dist = dist.reshape(shape).astype(np.float32); idx = idx.reshape(shape)
     r_p = pap_r[idx].astype(np.float32)

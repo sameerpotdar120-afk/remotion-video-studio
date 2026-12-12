@@ -799,7 +799,9 @@ key_ob = add_sun('Key', rig.sun_travel_cut(cam), KEY_E, float(os.environ.get('KE
 # the walls' shadow, where the key slips over our left lip onto their right half (deeper, the walls hide them from the
 # camera first: at 0.85 of the depth they broke into pills). Light linking with an exclude-only collection: the key
 # still lights everything else
-if thr_gap_ob is not None and os.environ.get('THREAD_GAP_NOKEY', '1') != '0':
+# (Dec 12: off by default. With the lower crossings near the top of the gap (suture.py SUT_DASH_LOCAL, 0.4 deep) the
+# reference's are clipped white bars wall to wall, which only the key gives; the upper ones stay deep and hidden)
+if thr_gap_ob is not None and os.environ.get('THREAD_GAP_NOKEY', '0') != '0':
     kx = bpy.data.collections.new('KeyExclude'); kx.objects.link(thr_gap_ob)
     key_ob.light_linking.receiver_collection = kx
     for co in kx.collection_objects:

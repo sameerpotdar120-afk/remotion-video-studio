@@ -362,3 +362,8 @@ Compute
   A second, residual map fit on top at 4x the texels and 10 px smoothing (`TONE_FINE=1`) took the skin grid from 1.60
   to 0.97 in one render. Fit the residual from a render that already carries the coarse map, so each layer only does
   the scale the other can't; then look at it at 2x for blotches, because a fine fit also copies noise.
+- **A sharpened reference fools edge-width metrics.** The 20-80 % rise of the reference's loop edges was 1.2-1.9 px at
+  every height, which read as "in focus everywhere", and ours was 4.1 px at the top. Cutting our blur to match made
+  the edge numbers agree, but side by side the reference's top was plainly defocused (its mole, its skin) and ours
+  became crisp. An unsharp mask steepens the middle of a blurred edge while leaving the blur in its tails. Judge
+  focus from the tails (the 5-95 % width, or the halo) or by eye at 2x, never from the 20-80 % width alone.
