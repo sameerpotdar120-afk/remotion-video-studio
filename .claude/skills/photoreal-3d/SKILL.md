@@ -319,3 +319,20 @@ Compute
   shadow (`visible_shadow = False`) and alone receives the kick (`STEEL_KICK_ONLY`). Block dE 2.24 with or without
   the shell and kick: the look changes, the grid doesn't. Isolate with crops one switch at a time (kick alone, round
   alone, both) and score each against the same crop baseline, not against a full render (crops have no far blur).
+- **Fit the background from every visible patch, and score it with a metric that can see it.** The sky was a
+  diagonal ramp set from two corners (132,192,251 to 148,208,255). Sampling every blue patch 6 px inside its edges,
+  in 240-px bands, showed a height profile instead: deep at the top (115,173,249), palest at y 1100-1500 (155,213,255),
+  140,205,255 at the bottom, both edges alike. The skin-only colour grid (color_grid.py) could never see this: the
+  all-cell grid (`fit/allgrid.py`, sky and non-sky means) did, 3.69 to 2.80 on the sky cells from a post-only change.
+- **A crisp crop measures an edge's position as well as the blurred full render.** The strip edges in a crop with no
+  far-layer blur agreed with the full render within 3 px, so the far leg's slope and shift were fitted on 2-minute
+  crops (within 1-4 px of the reference at y 180-330) before one full render.
+- **A layer mask's anti-aliased edge puts a sliver of the wrong object on the layer; grow the mask before splitting.**
+  The far-object blur layer (sigma 14) took pixels where the leg mask was below 1, which included the leg's own
+  anti-aliased silhouette, and smeared skin 40 px into the sky. The right edge read soft and its midpoint sat 10-16 px
+  inside the reference's, though the raw render's alpha edge was within 4 px. Diagnose by turning post steps off one
+  at a time on the same raw render (no far layer: edge sharp; no depth floor: unchanged), then fix the step.
+- **A gathered blur needs its sigma on both sides of an edge.** Each output pixel picks the blur level of its own
+  sigma, so a depth floor defined only where rays hit the leg blurred the silhouette inward and left the sky beside
+  it sharp. Dilating the floor 12 px outward gave the reference's skin-to-sky ramp (blue 60/91/141/217 against
+  53/67/143/210 at y 900).

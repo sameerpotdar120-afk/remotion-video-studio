@@ -136,3 +136,9 @@ of the wall pale pink (cut dermis) down to the shadow line, then near-black maro
 (`SC_VIS_ROUND_A`, 2.0) hides it, casts no shadow and alone receives the steel kick (E 50, 60 degrees,
 `STEEL_KICK_ONLY=_ring_vis`). Grid 1.55 (p49 1.56, p50 1.61); scissor block (180-780 x 1440-1680) 2.10 (p49 2.07,
 p50 3.01). Ring A has the reference's round section and streak glints without p50's lit shank and dark shadow.
+
+**p52 (Dec 12): sky, right edge, far leg, hem lining.** Post: the sky is a height profile fitted to every visible
+blue patch (`BG_PROFILE`), the far layer's mask is grown 8 px (`POST_FAR_DILATE`) so the leg's own edge stays off it,
+and the depth floor is grown 12 px over the sky (`POST_DOF_GROW`). Scene: the far leg's edge `OL_SLOPE` 0.10 /
+`OL_SHIFT` 37, hem flare `SH_F` 0.021. All-cell grid (60 px, sky included) 2.068 (p49 2.234, p51 2.241); sky cells
+3.69 to 2.48; top-right 25 cells 7.48 to 5.83; skin grid 1.55.

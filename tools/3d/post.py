@@ -75,6 +75,12 @@ def depth_floor(h, w):
     df = float(os.environ.get('POST_DOF_DF', 0.4857))
     sig = np.where(np.isfinite(dep), k * np.abs(dep - df) / np.where(np.isfinite(dep), dep, 1.0), 0.0)
     sig = zoom(sig, (1920 / sig.shape[0], 1080 / sig.shape[1]), order=1)[:1920, :1080]
+    # Dec 12: the blur is gathered (each pixel picks the level of its own sigma), so a floor set only where the ray
+    # meets the leg blurred the silhouette inward and left the sky beside it sharp. Grow it out over the sky
+    grow = int(float(os.environ.get('POST_DOF_GROW', 12)))
+    if grow > 0:
+        from scipy.ndimage import grey_dilation
+        sig = np.maximum(sig, grey_dilation(sig, size=(1, 2 * grow + 1)))
     if os.environ.get('POST_Y0'):
         y0, x0 = int(float(os.environ['POST_Y0'])), int(float(os.environ.get('POST_X0', 0)))
         return sig[y0:y0 + h, x0:x0 + w]
@@ -218,6 +224,12 @@ def finish(src, dst, vig=0.22, grade=GRADE, sharpen=SHARPEN):
             # leg (legmask.py), above POST_FAR_YMAX; blurred on their own layer and laid under the near layer, so the
             # near leg does not bleed into them
             lm = np.asarray(Image.open(os.environ['POST_FAR_MASK']).convert('L').resize((w, h)), np.float32) / 255
+            # Dec 12: grown first. The mask's anti-aliased edge put a sliver of our own leg on the far layer, and its
+            # 14-px blur smeared skin 40 px into the sky (the reference's edge goes skin to sky in ~16 px)
+            fd = int(float(os.environ.get('POST_FAR_DILATE', 8)) * h / 1920)
+            if fd > 0:
+                from scipy.ndimage import maximum_filter
+                lm = maximum_filter(lm, size=2 * fd + 1)
             ymax = float(os.environ.get('POST_FAR_YMAX', 1300)) * h / 1920
             far = (1 - lm) * (np.arange(h)[:, None] < ymax)
         if far is not None:
@@ -247,6 +259,16 @@ def finish(src, dst, vig=0.22, grade=GRADE, sharpen=SHARPEN):
     y, x = np.mgrid[0:h, 0:w]
     t = np.clip(((x / w) + (y / h)) / 2, 0, 1)[..., None]
     bg = (np.array(BG_A) / 255) * (1 - t) + (np.array(BG_B) / 255) * t
+    # Dec 12: the reference's sky is not a diagonal ramp but a height profile, deep at the top (115,173,249 at y 120,
+    # beside the shorts), palest at y 1100-1500 (155,213,255), then 140,205,255 at the bottom; both edges alike
+    # (sky pixels 6 px inside every blue patch, 240-px bands). BG_PROFILE='' keeps the ramp
+    prof = os.environ.get('BG_PROFILE', '120:115,173,249;360:119,182,255;600:130,200,255;840:144,210,255;'
+                          '1080:150,210,255;1320:154,213,255;1560:151,212,255;1800:140,205,255')
+    if prof:
+        kn = np.array([[float(v) for v in k.replace(':', ',').split(',')] for k in prof.split(';')])
+        yy = (y[:, :1] * (1920.0 / h) + (float(os.environ.get('POST_Y0', 0)) if os.environ.get('POST_Y0') else 0.0))
+        col = np.stack([np.interp(yy[:, 0], kn[:, 0], kn[:, c]) for c in (1, 2, 3)], -1) / 255
+        bg = np.broadcast_to(col[:, None, :], (h, w, 3)).copy()
     r = np.sqrt(((x - w / 2) / (w / 2)) ** 2 + ((y - h / 2) / (h / 2)) ** 2)
     # the reference darkens toward the bottom corners (ratio ~0.8 there) but not the top ones: weight by height
     vb = float(os.environ.get('VIG_BOT', 0.8))

@@ -503,7 +503,9 @@ if os.environ.get('SHORTS', '1') == '1':
     SH_DROP = float(os.environ.get('SH_DROP', 0.0203))  # how far it dips
     SH_BACK = float(os.environ.get('SH_BACK', 0.680))   # where it is lowest, radians from the cut line (+ = right)
     SH_W = float(os.environ.get('SH_W', 0.215))         # width of the dip (radians)
-    SH_F = float(os.environ.get('SH_F', 0.0157))        # flare: gap between skin and cloth at the hem (m)
+    # flare: gap between skin and cloth at the hem (m). Dec 12: 0.021 opens the hem enough to show its black lining
+    # beside the thigh's edge at the top right, as the reference does (crop cells 8.6 -> 7.7; 0.006 hid it: 15.1)
+    SH_F = float(os.environ.get('SH_F', 0.021))
     tc = float(leg.centre(0.44))
     ths = np.linspace(-np.pi, np.pi, 361)[:-1] + tc
     ss = np.linspace(0.0, 1.0, 40)
@@ -543,7 +545,9 @@ if os.environ.get('SHORTS', '1') == '1':
         s_ol = OL_D / rig.F_PX
         R_sh, R_k = 0.085, 0.055
         def edge_x(y):
-            return 1000.0 + (y - 100.0) * 80.0 / 380.0 - float(os.environ.get('OL_SHIFT', 75))
+            # Dec 12: slope 0.10 and shift 37 put the sky strip's right edge within 1-4 px of the reference's at
+            # y 180-330 (slope 80/380, shift 75 left it 15-42 px short: the strip too narrow)
+            return 1000.0 + (y - 100.0) * float(os.environ.get('OL_SLOPE', 0.10)) - float(os.environ.get('OL_SHIFT', 37))
         def tube(name, ys, rads, xshift, mat):
             rings = []
             for y, rr in zip(ys, rads):
