@@ -262,3 +262,8 @@ Compute
   width wanted inc ~56 (at 62 the narrowest it gets is ~125 px against 87); the terminator wanted ~62; the loops
   wanted lower. The ring is rigid and measured, the terminator also depends on the leg's cross-section (fitted), and
   the loops on thread physics. So the ring decides the light, and the shape and loops are refit to it.
+- **Outline every part's shadow in its own colour before fitting anything.** One mask for the whole scissors hid that
+  ring A (lifted 20 mm by the bow) was throwing its shadow onto lit skin and that shank B's shadow drifted 170 px off
+  the shank near the pivot where the reference's stays ~50 px off. `shadow_parts.py` showed both in one picture; the
+  fix was lower heights (pivot 2, tip 4.5 mm, bow 8 mm), checked for skin clearance (`leg.sdf` of the plate points:
+  blade A dipped 0.35 mm into the calf at pivot 1.5 / tip 3).
