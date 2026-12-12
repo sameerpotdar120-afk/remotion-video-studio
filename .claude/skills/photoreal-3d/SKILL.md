@@ -216,3 +216,8 @@ Compute
 - **Watch the sign of a finite-difference Jacobian.** With residual = ref - model, (resid(x+h) - resid(x)) / h is
   already d(resid)/dx; negating it again made Gauss-Newton double the error every step. A first iteration that makes
   things worse is a sign error, not a step-size problem.
+- **Map colour error per cell (`color_grid.py`) before chasing the "grey" you see.** The bottom-left looked grey-blue
+  and the first guess was the grade's power curve; the dark right side matched fine, so it wasn't global. The map
+  showed two strips: the bottom 120 px (the reference's corner darkens in blue far more than red: a warm vignette,
+  bottom 4.8 to 3.2 dE) and the top 240 px, which an old exclusion (`m[:300]`, from when the shorts were unmatched)
+  kept out of the tone fit. Revisit every exclusion once the reason for it is fixed.

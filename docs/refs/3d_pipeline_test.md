@@ -74,7 +74,8 @@ and scipy but no PIL); `skin_maps.py` and `post.py` need PIL, so run them with t
 
 Measuring: `measure.py` (lightness and texture per column), `specks.py` (dark speck count, length, angle),
 `texture_amp.py` (fine/mid band-pass contrast and horizontal/vertical ratio per 60-px column), `blobs.py` (dark AND
-pale features per region: count, contrast, size, elongation), `thread_width.py`, `shadow_fit.py`,
+pale features per region: count, contrast, size, elongation), `color_grid.py` (CIELAB delta E per cell on skin, a map
+and the worst cells with dL/da/db), `thread_width.py`, `shadow_fit.py`,
 `exposed.py <DEBUG_THREAD dump>` (thread points under the skin the camera can see). `DEBUG_THREAD=<npz>` dumps the
 thread path and stops; `DEBUG_REFL=1` renders the steel as a direction probe (see the photoreal-3d skill).
 
@@ -104,7 +105,8 @@ the key: the walls' shadow), `THREAD_GAP_BELOW` (0.0008), `WOUND_PROF` (gap widt
 was 0.7, along it), `SM_UND_K` (0.4).
 Post: `POST_KERNEL` (disc|gauss), `POST_DOF`/`POST_DOF_R` (fitted knots, '' = off), `POST_DOF_X` (300,750), `POST_DOF_K` (48),
 `POST_DOF_DF` (0.4857), `POST_FAR_MASK`/`POST_DOF_DEPTH` (from `SKIN_MAPS`), `POST_FAR_SIGMA` (14),
-`POST_FAR_YMAX` (1300), `POST_SHARPEN` (1.25,1.0), `VIG_BOT` (0.8).
+`POST_FAR_YMAX` (1300), `POST_SHARPEN` (1.25,1.0), `VIG_BOT` (0.8), `VIG_RGB_BOT` (1.2,1.2,2.0: vignette channel weights at
+the bottom edge, warm), `VIG_BOT_POW` (8). Tone fit: `ERY_TOP` (60, first row used).
 
 The grade in `post.py` is fitted on skin cells only of a render at these defaults. If you change the light or the
 exposure, refit it: a gain/offset grade lifts the blacks, and fitting the steel with the skin turns dim skin yellow.

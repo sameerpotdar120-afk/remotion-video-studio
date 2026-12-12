@@ -142,7 +142,9 @@ def main():
     H, W = R.shape[:2]
     O = np.asarray(Image.open(our_p).convert('RGB').resize((W, H), Image.LANCZOS)).astype(float)
     m = clean_skin(R) & clean_skin(O)
-    m[:300] = False                                   # knee and shorts: not matched yet, keep them out of the fit
+    # (the top 300 rows were left out while the knee and shorts were unmatched; the skin test already drops the dark
+    # shorts, and leaving the rows out left the top-left 5-8 dE off, too dark and too yellow: fit from row ERY_TOP)
+    m[:int(os.environ.get('ERY_TOP', 60))] = False
     m = ndi.binary_erosion(m, iterations=2)
     Rl, Ol = lin(R), lin(O)
     rb, w = masked_blur(Rl, m, SIG_C); ob, _ = masked_blur(Ol, m, SIG_C)

@@ -175,7 +175,13 @@ def finish(src, dst, vig=0.22, grade=GRADE, sharpen=SHARPEN):
     # the reference darkens toward the bottom corners (ratio ~0.8 there) but not the top ones: weight by height
     vb = float(os.environ.get('VIG_BOT', 0.8))
     # the vignette darkens the subject only: the reference's sky stays bright blue into the bottom corners
-    rgb = rgb * (1 - vig * (1 + vb * (y / h) ** 2) * np.clip((r - 0.6) / 0.8, 0, 1) ** 1.6)[..., None]
+    v = (vig * (1 + vb * (y / h) ** 2) * np.clip((r - 0.6) / 0.8, 0, 1) ** 1.6)[..., None]
+    # warm toward the bottom edge: the reference's bottom-left corner darkens in blue far more than in red (cell at
+    # x 60-120, y 1860: (161,91,37) against our neutral (176,99,66), dE 18). Channel weights reach VIG_RGB_BOT at the
+    # bottom edge, (1,1,1) above ~y 1300 (weight (y/h)^VIG_BOT_POW)
+    wb = np.array([float(t) for t in os.environ.get('VIG_RGB_BOT', '1.2,1.2,2.0').split(',')])
+    t = ((y / h) ** float(os.environ.get('VIG_BOT_POW', 8)))[..., None]
+    rgb = rgb * np.clip(1 - v * (1 + (wb - 1) * t), 0, 1)
     out = rgb * a + bg * (1 - a)
     Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)).save(dst, quality=95)
 
