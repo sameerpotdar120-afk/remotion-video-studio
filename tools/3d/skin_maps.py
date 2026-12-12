@@ -235,7 +235,7 @@ def build(out_dir, seed=11, verbose=True):
     # mottling stretched round the leg (~3:1, 1.5-5 mm long): the soft pale/dark streaks of the reference's left side
     # and the faint sideways grain right of the cut; mostly colour, a trace of relief so a raking light catches it
     # in patches, not an even grain (an even field read as brushed wood): a 5-20 mm mask, mean ~1
-    strk = band_noise(shape, 0.0008, 0.003, rng, aniso=3.0)
+    strk = band_noise(shape, 0.0008, 0.003, rng, aniso=float(os.environ.get('SM_STRK_ANISO', 3.0)))   # (Dec 12 knob)
     spatch = np.clip(0.45 + 0.85 * band_noise(shape, 0.005, 0.020, rng), 0.0, 2.2)
     strk = strk * spatch
     # (Dec 12) the reference's dry band is pale plates with soft warm valleys between them; symmetric streaks put
@@ -252,7 +252,10 @@ def build(out_dir, seed=11, verbose=True):
     ALB *= (1.0 + STREAK * 0.05 * pp[..., None] * np.array([1.0, 0.97, 0.97], np.float32))
     H += STREAK * 0.000004 * strk
     # pale dry flakes (reference, left of the cut at 3x): irregular pale bits 0.3-1 mm stretched sideways, in patches
-    flk = band_noise(shape, 0.00025, 0.0009, rng, aniso=2.5)
+    # (Dec 12, SM_FLK_SCALE: band 0.25-0.9 mm made them 8-15 px x 2-3 px in the frame; the reference's dry-band flakes
+    # are ~15-30 x 4-8 px, and at 2-4 px its texture runs sideways 1.6-2.3 vs our 0.8-1.4. Same draws at any scale)
+    _fks = float(os.environ.get('SM_FLK_SCALE', 1.0))
+    flk = band_noise(shape, 0.00025 * _fks, 0.0009 * _fks, rng, aniso=float(os.environ.get('SM_FLK_ANISO', 2.5)))
     fzone = np.clip(0.6 + 0.6 * band_noise(shape, 0.008, 0.025, rng), 0, 1.3)
     flake = np.clip(flk - 1.1, 0, 1.2) * fzone
     ALB *= (1.0 + STREAK * 0.16 * flake[..., None] * np.array([1.0, PALE_TINT_F[0], PALE_TINT_F[1]], np.float32))

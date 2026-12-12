@@ -182,3 +182,17 @@ and left at default: a wider left wall (0.5/0.7 mm: the right lip darkened), a t
 narrower or taller right lip ridge, none of which moved the right edge's soft ramp (likely the loops' shadows).
 p62: the fine tone map refit on p61 (cache v11y): all-cell grid 1.372, skin grid 0.66 (median 0.25), the best so far.
 Geometry changes near the cut need this refit after them, since the fine map had absorbed the old shading there.
+
+**p63-p65 (Dec 12).** p63: the thread's kick light from the key's side (`THREAD_KICK_DIR=key`, now the default): the
+loops' highlight clips 3-5 px and falls off toward the underside, as the reference's does; grid 1.376 (p62 1.372).
+Side by side at 1.5x the skin still read wrong: a fine sideways hatch everywhere. An orientation map
+(d/dy^2 : d/dx^2 per band in 40 px windows) showed why: at the 1 px band the reference is sideways only in the dry
+band and far right (2-3.4) and isotropic beside the cut and far left (0.6-1.2); ours 1.5-4 everywhere. At 2-4 px the
+reverse: the reference's dry-band flakes are twice our size and run sideways more (1.6-2.3 vs 0.8-1.4).
+p64 (cache v11z): a new isotropic bump layer (`iso_relief.py`, `skin_isoh.png`) placed with the detail map by a joint
+fit (`fit_skin_tone.py --only=orient --iso=<uniform-iso render> --isoz=12`). The fine band moved toward the reference
+beside the cut, but the dry band lost its flakes and the bumps don't read; grid 1.481, skin 0.88 (no tone refit).
+Kept as a tool, not in the current cache. Cache v12b: the pale flakes 2.5x larger and longer (`SM_FLK_SCALE=2.5
+SM_FLK_ANISO=4 SM_STRK_ANISO=4 SM_FLAKE_LO=0.00075 SM_FLAKE_HI=0.0027 SM_FLAKE_ANISO=5` on the v11s build, fitted maps
+copied from v11y). Dry-band crop, direction at 1/2/4 px: reference 2.57/2.01/1.60, p63 1.69/1.50/1.02, v12b
+1.99/2.03/1.38.
