@@ -381,3 +381,14 @@ Compute
 - **Never start a render inside a background tool task.** When the task hits its time limit it is killed with its
   whole process group, nohup or not, and the render dies silently (p60's first try: an empty log). Start renders from a
   foreground call with `nohup setsid ... &`, then wait in a separate until-loop that only watches for the output file.
+- **One amplitude map can match how much texture there is, never which way it runs.** The detail map matched the
+  reference's band-pass energy region by region, and the frame still read wrong at 1.5x: our skin had a fine sideways
+  hatch everywhere, while the reference's runs sideways only in the dry band and the far right (d/dy^2 : d/dx^2 at the
+  1 px band 2-3.4) and has none beside the cut and at the far left (0.6-1.2, raised bumps under the key). Every layer
+  in skin_maps was stretched round the leg, so scaling them could only trade the wrong pattern for less of it. Map the
+  direction ratio per band in windows across the frame (`orimap.py`) next to the energy, give each kind of pattern
+  its own layer, and fit the layers' amplitudes together (`fit_skin_tone.py --only=orient`, iso relief layer
+  `iso_relief.py`). Also: a single box average hid it (2.6 in the dry band, which the earlier relief cut was tuned to,
+  while the strip by the cut wanted the opposite).
+- **A light change that leaves the score flat can still be right.** p63's key-side thread kick scored the same as p62
+  (grid 1.376 vs 1.372); the loop profiles moved toward the reference's (clip 3-5 px, then a falloff), so it stays.

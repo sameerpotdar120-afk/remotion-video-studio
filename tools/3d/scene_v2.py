@@ -304,6 +304,21 @@ def skin_material():
         skin_h = nb.math('MULTIPLY', skin_h, det)
     if flk is not None:     # raised plates (metres / H_RANGE): a raking light gives pale tops and darker lower rims
         skin_h = nb.math('ADD', skin_h, nb.math('MULTIPLY', flk, float(os.environ.get('FLAKE_H', 0.000014)) / SKIN_META['H_RANGE']))
+    # isotropic bumps (Dec 12, tools/3d/iso_relief.py, skin_isoh.png): beside the cut and at the far left the reference's
+    # fine texture has no direction (raised bumps under the key), where every skin_maps layer runs round the leg. Placed
+    # by its own zone (skin_isoz.png, byte / 128, fit_skin_tone.py --only=orient) or a uniform ISO_Z for tests
+    if os.environ.get('SKIN_ISO', '1') != '0' and os.path.exists(os.path.join(SKIN_DIR, 'skin_isoh.png')):
+        iso_z = None
+        if os.environ.get('ISO_Z'):
+            iso_z = float(os.environ['ISO_Z'])
+        elif os.path.exists(os.path.join(SKIN_DIR, 'skin_isoz.png')):
+            iso_z = nb.math('MULTIPLY', skin_map(N, L, 'skin_isoz.png', 'Linear').outputs['Color'], 255.0 / 128.0)
+        if iso_z is not None:
+            isoh_t = skin_map(N, L, 'skin_isoh.png', 'Cubic')
+            iso_h = nb.math('MULTIPLY', nb.math('SUBTRACT', isoh_t.outputs['Color'], 0.5), nb.math('SUBTRACT', 1.0, wc))
+            iso_h = nb.math('MULTIPLY', iso_h, nb.math('MULTIPLY', iso_z, float(os.environ.get('ISO_K', 8.0))))
+            skin_h = nb.math('ADD', skin_h, iso_h)
+            print('SKIN_ISO on')
     # relief (Dec 12): 1.3 -> 0.6. Under the key from the left, relief shades along x, so it is what put ~45 % too much
     # vertical-edge energy in our skin (1.5-6 px band: reference d/dy : d/dx 2.6 everywhere, ours 1.5-1.8); 0.6 matches
     # the reference's vertical energy on both sides of the cut (crops: 20.5 vs 18.6 right, 79.5 vs 77 left)
@@ -833,7 +848,9 @@ if KICK_E > 0:
 # only and casting no shadow, lifts it without touching the skin or the loops' shadows
 TKICK_E = float(os.environ.get('THREAD_KICK_E', 14.0))
 if TKICK_E > 0:
-    tdir = os.environ.get('THREAD_KICK_DIR', 'cam')
+    # (Dec 12: from the key's side, not the camera: a camera-side kick lit the whole visible tube, clipped 7 px wide;
+    # the reference's loops clip 3-5 px on the lit edge and fall to ~60 % on the underside, which this gives)
+    tdir = os.environ.get('THREAD_KICK_DIR', 'key')
     ttravel = (np.array(f, float) if tdir == 'cam' else np.asarray(rig.sun_travel_cut(cam), float) if tdir == 'key'
                else np.array([float(v) for v in tdir.split(',')]))
     tkick = add_sun('ThreadKick', ttravel, TKICK_E, float(os.environ.get('THREAD_KICK_ANGLE', 30.0)),

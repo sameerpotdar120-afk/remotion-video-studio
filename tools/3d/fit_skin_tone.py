@@ -194,6 +194,52 @@ def main():
         print('flake zone p5-p50-p95 %.2f %.2f %.2f' % tuple(np.percentile(F[..., 0], [5, 50, 95])))
         save_map(F, 'skin_flakez.png', update, lo=0.0)
         return
+    if only == 'orient':
+        # (Dec 12) direction of the fine texture as well as its amount. Two renders with the same skin_detail: ours
+        # (our_p) with the isotropic relief off, and one (--iso=<jpg>) with it at a uniform zone --isoz=Z0. Their
+        # difference gives the iso layer's d/dx and d/dy energy per unit zone^2; ours alone gives the streaky layers'.
+        # Per region solve  a*H + b*I = reference  for (x, y) energies: a scales skin_detail (by sqrt a, --update
+        # style), b = zone^2 of skin_isoz.png. The 1 px band: there the reference is 0.6-1.2 beside the cut and at the
+        # far left, 2-3.4 in the dry band and far right, ours 1.5-4 everywhere (orimap.py)
+        iso_p = next(v.split('=', 1)[1] for v in sys.argv if v.startswith('--iso='))
+        z0 = float(next((v.split('=', 1)[1] for v in sys.argv if v.startswith('--isoz=')), '1'))   # the uniform ISO_Z of the --iso render
+        I2 = np.asarray(Image.open(iso_p).convert('RGB').resize((W, H), Image.LANCZOS)).astype(float)
+        md = m & clean_skin(I2); md[:, :40] = False
+        md = ndi.binary_erosion(md, iterations=2)
+        def dir_energy(a, s=float(os.environ.get('ORIENT_BAND', 1.0)), clipg=0.04):
+            Lg = np.log(a.mean(2) + 4.0)
+            d = ndi.gaussian_filter(Lg, s) - ndi.gaussian_filter(Lg, 2 * s)
+            gx = np.clip(ndi.gaussian_filter1d(d, s, axis=1, order=1), -clipg, clipg)
+            gy = np.clip(ndi.gaussian_filter1d(d, s, axis=0, order=1), -clipg, clipg)
+            e, w_ = masked_blur(np.stack([gx ** 2, gy ** 2], -1), md, 35.0)
+            return e, w_
+        er, wr = dir_energy(R); e1, _ = dir_energy(O); e2, _ = dir_energy(I2)
+        Hx, Hy = e1[..., 0], e1[..., 1]
+        eps = 1e-3 * np.median(Hx[md])
+        Ix = np.maximum(e2[..., 0] - Hx, eps) / z0 ** 2; Iy = np.maximum(e2[..., 1] - Hy, eps) / z0 ** 2
+        Rx, Ry = er[..., 0], er[..., 1]
+        det_ = Hx * Iy - Hy * Ix
+        a = (Rx * Iy - Ry * Ix) / np.where(np.abs(det_) > 1e-12, det_, 1e-12)
+        b = (Hx * Ry - Hy * Rx) / np.where(np.abs(det_) > 1e-12, det_, 1e-12)
+        # the non-negative corner solutions where the plain solve leaves the quadrant (least squares on the one layer)
+        a_only = (Hx * Rx + Hy * Ry) / (Hx ** 2 + Hy ** 2)
+        b_only = np.maximum((Ix * Rx + Iy * Ry) / (Ix ** 2 + Iy ** 2), 0)
+        bad = (a < 0) | (b < 0)
+        a = np.where(bad, np.where(b < 0, a_only, 0.0), a); b = np.where(bad, np.where(b < 0, 0.0, b_only), b)
+        okd = md & (wr > 0.3)
+        print('reference y/x p10-50-90 %.2f %.2f %.2f | ours %.2f %.2f %.2f | iso layer %.2f %.2f %.2f' % (
+            *np.percentile((Ry / Rx)[okd], [10, 50, 90]), *np.percentile((Hy / Hx)[okd], [10, 50, 90]),
+            *np.percentile((Iy / Ix)[okd], [10, 50, 90])))
+        ys3, xs3 = np.nonzero(okd[::STEP, ::STEP]); ys3 *= STEP; xs3 *= STEP
+        vals = np.c_[np.sqrt(np.clip(a[ys3, xs3], 0.04, 3.6)), np.sqrt(np.clip(b[ys3, xs3], 0.0, 230.0)) / float(os.environ.get('ISO_K', 8.0))]   # zone x ISO_K = the ISO_Z it stands for
+        D, cnt3, cw3 = splat(leg, cam, meta, xs3, ys3, vals, eps=0.02)
+        _, (iy, ix) = ndi.distance_transform_edt(cw3 <= 0.5, return_indices=True)
+        D = D[iy, ix]
+        print('detail scale p5-50-95 %.2f %.2f %.2f | iso zone p5-50-95 %.2f %.2f %.2f' % (
+            *np.percentile(D[..., 0][cw3 > 0.5], [5, 50, 95]), *np.percentile(D[..., 1][cw3 > 0.5], [5, 50, 95])))
+        save_map(D[..., :1], 'skin_detail.png', True)
+        save_map(D[..., 1:], 'skin_isoz.png', False, lo=0.0)
+        return
     if only == 'detail':
         # texture amplitude: the reference is nearly smooth at the far left and has strong flakes left of the cut;
         # ours was even. Ratio of local band-pass amplitude (ref / ours) -> skin_detail.png, which scales the relief
