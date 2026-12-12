@@ -180,3 +180,5 @@ within 1-2 px of the reference from y 700 to 1500.
 (`LEG_SHOULDER_LX`): the reference's left lip darkens over ~28 px into the gap, our quarter-round over ~17 px. Tried
 and left at default: a wider left wall (0.5/0.7 mm: the right lip darkened), a tighter right shoulder (0.3 mm) and a
 narrower or taller right lip ridge, none of which moved the right edge's soft ramp (likely the loops' shadows).
+p62: the fine tone map refit on p61 (cache v11y): all-cell grid 1.372, skin grid 0.66 (median 0.25), the best so far.
+Geometry changes near the cut need this refit after them, since the fine map had absorbed the old shading there.
