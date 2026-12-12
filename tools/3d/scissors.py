@@ -67,6 +67,24 @@ def chaikin(P, n=2):
     return P
 
 
+# Dec 12: handle A rendered 4-6 px thinner than its trace (the reference's own steel pixels, matched within 1 px):
+# the bevel and the steel defocus pull the visible edge in. Grow the traced outline outward there (px, by x: full
+# left of GROW_X0, none right of GROW_X1). Env SC_GROW_A.
+GROW = {'A': (float(os.environ.get('SC_GROW_A', 3.0)), 600.0, 650.0)}
+
+
+def grow(P, key):
+    if key not in GROW or GROW[key][0] == 0:
+        return P
+    g, x0, x1 = GROW[key]
+    Q = np.roll(P, -1, 0) - np.roll(P, 1, 0)
+    n = np.stack([Q[:, 1], -Q[:, 0]], -1); n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9)
+    if np.sum(n * (P - P.mean(0))) < 0:                                  # make n point outward
+        n = -n
+    w = np.clip((x1 - P[:, 0]) / (x1 - x0), 0, 1)
+    return P + n * (g * w)[:, None]
+
+
 def to_local(px, s):
     """Pixel (x, y-down) -> plane-local metres (X right, Y up) relative to the pivot."""
     p = np.asarray(px, float) - PIVOT
@@ -171,7 +189,7 @@ def build(s):
     for key, spec in HALVES.items():
         outline, (d, m, L) = plate_outline(spec, s)
         if key in TRACED:
-            outline = to_local(chaikin(np.array(TRACED[key], float), 2), s)
+            outline = to_local(grow(chaikin(np.array(TRACED[key], float), 2), key), s)
         plates[key] = outline
         rings[key] = ring(dict(spec, key=key), s)
         z0 = spec['layer'] * LAYER_Z

@@ -190,6 +190,19 @@ def skin_material():
         spk_t = skin_map(N, L, 'skin_speck.png', 'Linear')
         speck = nb.math('MULTIPLY', spk_t.outputs['Color'], 255.0 / 128.0)
         print('SKIN_SPECK on')
+    # edge fade (Dec 12): toward the silhouette the texture foreshortens and the dark specks and albedo detail bunch into
+    # a dark line 10-15 px inside the leg's edge (p45: 10-15 levels below the reference, whose edge is clean); fade
+    # both with the view cosine n.v from EDGE_C1 (full) down to EDGE_MIN at EDGE_C0. EDGE_MIN=1 turns it off
+    edge_min = float(os.environ.get('EDGE_MIN', 0.25))
+    if edge_min < 1.0:
+        geo = N.new('ShaderNodeNewGeometry'); dv = N.new('ShaderNodeVectorMath'); dv.operation = 'DOT_PRODUCT'
+        L.new(geo.outputs['Normal'], dv.inputs[0]); L.new(geo.outputs['Incoming'], dv.inputs[1])
+        efade = nb.maprange(dv.outputs['Value'], float(os.environ.get('EDGE_C0', 0.12)),
+                            float(os.environ.get('EDGE_C1', 0.35)), edge_min, 1.0)
+        speck = nb.math('MULTIPLY', speck, efade)
+        print('EDGE_FADE on', edge_min)
+    else:
+        efade = None
     # (the speck map thins ONLY the pigment layer below: applied to the albedo detail too it also flattened the
     # mottling and flakes, which the reference's 'clean' left side has plenty of)
     alb_k = speck if os.environ.get('SPECK_ALB', '0') == '1' else 1.0
@@ -200,6 +213,8 @@ def skin_material():
     if os.environ.get('SKIN_DETAIL', '1') != '0' and os.path.exists(os.path.join(SKIN_DIR, 'skin_detail.png')):
         det_t = skin_map(N, L, 'skin_detail.png', 'Linear')
         det = nb.math('MULTIPLY', det_t.outputs['Color'], 255.0 / 128.0 * float(os.environ.get('SKIN_DETAIL_K', 1.0)))
+        if efade is not None:
+            det = nb.math('MULTIPLY', det, efade)
         am = 0.778 * SKIN_META['ALB_SCALE']
         albd = nb.mix((am, am, am, 1.0), albv.outputs['Vector'], det)
         albd.node.clamp_factor = False; albd.node.clamp_result = False        # det runs to 1.9: extrapolate

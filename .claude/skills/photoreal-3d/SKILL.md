@@ -272,3 +272,8 @@ Compute
   and shorts' shadow. Rejected. Fit a shape only over rows where nothing else shades the skin (here 560-1400), and fix
   a cast shadow with its caster. A fit that barely moves the cost while moving a parameter far is a fit of the
   wrong cause.
+- **A score floor can silently switch a term off.** The loop fitter skipped the shadow term when the reference mask
+  had < 20 px in the loop's box (it returned a constant 10). The last loop's long shadow had 19 px under the 0.90
+  mask, so that loop was fitted to its stroke alone, came out flat (slack 1.14) and cast no shadow, while the
+  reference's casts a 90 px 'V'. Log which terms were active per item ("shadow px 19" was in the log, unread), fall
+  back to a looser mask before dropping a term, and check every fitted item for a constant term after a fit.
