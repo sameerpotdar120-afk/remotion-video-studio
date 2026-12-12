@@ -207,3 +207,12 @@ Compute
   read as vertical ridges under the raking key right of the cut, where the reference's texture runs round the leg
   (h/v 1.5-1.8 in `texture_amp.py`). `band_noise` draws the same noise at any aniso, so re-orienting a layer leaves
   the fitted maps valid.
+- **Fitted tables go stale when what they were fitted on moves: re-measure them every few rounds.** The outline table
+  was fitted to ~2 px early on; later camera solves (gap, loops) shifted the leg, and for nine renders both edges sat
+  7-14 px left of the reference with sky in the top-left corner, while the cut and loops (which the solve tracks)
+  still lined up, so nothing looked off at the subject. A texture check at the edge (x 960-1020 contrast 4.8% against
+  0.4%) gave it away. `tools/3d/fit_outline.py` refits it in a minute (Gauss-Newton, camera held, then a full
+  re-solve check): 8.3 px to 0.9 px. After any geometry change also rebuild `legmask` (post's far-blur mask).
+- **Watch the sign of a finite-difference Jacobian.** With residual = ref - model, (resid(x+h) - resid(x)) / h is
+  already d(resid)/dx; negating it again made Gauss-Newton double the error every step. A first iteration that makes
+  things worse is a sign error, not a step-size problem.

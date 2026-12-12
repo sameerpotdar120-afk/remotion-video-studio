@@ -62,6 +62,9 @@ and scipy but no PIL); `skin_maps.py` and `post.py` need PIL, so run them with t
    (`skin_detail.png`: reference/ours band-pass amplitude, scales the relief and the albedo detail) and the big-flake
    zone (`skin_flakez.png`: where the reference has big pale dry flakes; the first run without `--update` sets it from
    the reference alone) in `SKIN_MAPS` from a full-resolution render.
+   `cd tools/3d && python3 fit_outline.py <reference.png> --rows=200:1876:60` refits the calf outline
+   (`rig.REF_SIL_TAB`) to the reference's skin/sky edges; refit after any camera, cut or rig change, then rebuild the
+   legmask (step 3).
 3. `python3 tools/3d/legmask.py $SKIN_MAPS/legmask.png 2`: which pixels see the leg and their depth (~60 s, once per
    camera solve); post.py uses it for the far-object blur and the thin-lens floor.
 4. `blender -b --factory-startup -P tools/3d/scene_v2.py -- out.png 100 64`: the frame (percent, samples), all sharp

@@ -282,13 +282,15 @@ REF_RSHAPE = (np.array([0.24, 0.30, 0.36]), np.array([0.40, 0.58, 0.76, 0.94, 1.
                         [0.39, 1.21, 0.62, 0.03, 0.01, 0.07],
                         [0.09, 0.08, -0.06, 0.00, 0.02, 0.05]]) * 1e-3, 0.13)
 # outline correction (leg.sil_tab): radius offsets (m) on the sides forming the picture's left / right edges, fitted
-# to where the reference's skin meets the blue background every 75 px from y 500 to 1850 (within ~2 px): the leg sat
-# ~55 px too far left and lacked the calf's bulge on the right
+# to where the reference's skin meets the blue background (tools/3d/fit_outline.py, every 60 px from y 200 to 1875,
+# camera held from setup: mean 0.9 px). The first fit (~2 px) went stale as later solves moved the camera: by p38
+# both edges sat 7-14 px left of the reference and sky showed in the top-left corner, where the reference is all skin.
+# Refit whenever the camera solve, the cut or the rig change.
 REF_SIL_TAB = (np.linspace(0.18, 0.42, 13),
-               np.array([-0.00736, -0.00736, -0.00736, -0.007, -0.00577, -0.0057, -0.00608, -0.00575, -0.00585,
-                         -0.00448, -0.00343, -0.00343, -0.00343]),
-               np.array([-0.00254, -0.00254, -0.00254, 0.00157, 0.00531, 0.0067, 0.00611, 0.00426, 0.00107,
-                         -0.00171, -0.00171, -0.00171, -0.00171]))
+               np.array([-0.01115, -0.01000, -0.00884, -0.00767, -0.00647, -0.00623, -0.00678, -0.00622, -0.00671,
+                         -0.00548, -0.00101, 0.00346, 0.00794]),
+               np.array([-0.01082, -0.00621, -0.00159, 0.00302, 0.00640, 0.00769, 0.00703, 0.00528, 0.00185,
+                         -0.00069, -0.00178, -0.00177, -0.00176]))
 
 # Per-stitch fit to the reference strokes (top stitch first): holes in cut coordinates (z up the leg, d across the
 # cut, metres) and the elastica's slack, clamp angles and twist, chosen so each loop's visible centreline lands on the
