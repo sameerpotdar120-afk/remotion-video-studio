@@ -149,16 +149,26 @@ def steel_defocus(src, lin, a):
         sa, dep = sa_full, dep_full
     if sa.shape != (h, w) or sa.max() < 0.01:
         return lin, a
-    # (K 36, Dec 12: after the scissors were lowered for their shadows, K 18 left ring A at the 1.6 px floor; the
-    # reference's ring A smears most on its far-left side, and K 36 gives that gradient without softening ring B)
-    k = float(os.environ.get('POST_STEEL_K', 36.0))
+    # (K 36 softened ring A as the reference's but blurred blade B, which the reference keeps crisp: its blur is not one
+    # depth rule (ring A smeared 5-8 px, ring B soft, blade B sharp; likely the moving handle's motion). K 8, floor 1.0
+    # (edge gradient p99 vs the reference: blade B tip 15.7/17.0, pivot 14.8/23.6) and ring A gets its own zone below)
+    k = float(os.environ.get('POST_STEEL_K', 8.0))
     df = float(os.environ.get('POST_DOF_DF', 0.4857))
     # depth = colour / alpha is noise where alpha is small (edges): trust alpha > 0.5, extend outward from there
     sig = np.where(sa > 0.5, k * np.abs(dep - df) / np.maximum(dep, 1e-3), 0.0)       # reference px (crops are 1:1)
     # (K 48, the skin's, gave ring A sigma 7.5 and turned it translucent; the reference's ring A stays solid with
     # edges smeared ~5-8 px, and ring B, half as far in front of the skin, is as soft: a smaller K plus a floor)
-    sig = np.where(sa > 0.5, np.maximum(sig, float(os.environ.get('POST_STEEL_MIN', 1.6)) * (dep < df)), 0.0)
+    sig = np.where(sa > 0.5, np.maximum(sig, float(os.environ.get('POST_STEEL_MIN', 1.0)) * (dep < df)), 0.0)
     sig = np.minimum(sig, float(os.environ.get('POST_STEEL_MAX', 12.0)))
+    # extra blur zones, reference px 'x0,y0,x1,y1,sigma[;...]' (soft 20 px edges): ring A by default
+    for zs in filter(None, os.environ.get('POST_STEEL_ZONES', '150,1350,450,1580,2.0').split(';')):
+        zx0, zy0, zx1, zy1, zsg = (float(v) for v in zs.split(','))
+        ox, oy = (float(os.environ.get('POST_X0', 0)), float(os.environ.get('POST_Y0', 0))) if os.environ.get('POST_Y0') else (0.0, 0.0)
+        sc = 1.0 if os.environ.get('POST_Y0') else 1920.0 / h
+        yy, xx = np.mgrid[0:h, 0:w]
+        X, Y = xx * sc + ox, yy * sc + oy
+        wz = np.clip(np.minimum.reduce([X - zx0, zx1 - X, Y - zy0, zy1 - Y]) / 20.0, 0, 1)
+        sig = np.where(sa > 0.5, np.maximum(sig, zsg * wz / sc), sig)
     if not os.environ.get('POST_Y0'):
         sig = sig * h / 1920
     # extend the sigma outward from the steel (its blur spreads onto the skin around it)

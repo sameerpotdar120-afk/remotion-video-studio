@@ -751,12 +751,14 @@ if thr_gap_ob is not None and os.environ.get('THREAD_GAP_NOKEY', '1') != '0':
 # steel kick: the reference's rings carry broad white highlights on the faces turned to the key (ring A at 9 and 4
 # o'clock), where the 2.5-degree key alone gives a pin-point glint; a broad sun from the key's side, light-linked to the
 # steel only, so the skin's shadows keep the small key's edge
-KICK_E = float(os.environ.get('STEEL_KICK_E', 0.0))
+# (Dec 12: with ring A round, a 60-degree kick at E 60 stretches its pin-point glints into the reference's streaks
+# at 9-10 and 3-5 o'clock; 15 degrees at E 3 did nothing visible)
+KICK_E = float(os.environ.get('STEEL_KICK_E', 60.0))
 if KICK_E > 0:
     kdir = os.environ.get('STEEL_KICK_DIR', 'key')
     ktravel = rig.sun_travel_cut(cam) if kdir == 'key' else (
         -np.asarray(rig.STRIP_DIR, float) if kdir == 'strip' else np.array([float(v) for v in kdir.split(',')]))
-    kick = add_sun('SteelKick', ktravel, KICK_E, float(os.environ.get('STEEL_KICK_ANGLE', 20.0)), (1.0, 0.97, 0.94))
+    kick = add_sun('SteelKick', ktravel, KICK_E, float(os.environ.get('STEEL_KICK_ANGLE', 60.0)), (1.0, 0.97, 0.94))
     kc = bpy.data.collections.new('SteelOnly')
     for o in scn.objects:
         if o.type == 'MESH' and any(sl.material == mats['steel'] for sl in o.material_slots):
