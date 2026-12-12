@@ -20,7 +20,7 @@ import numpy as np
 PIVOT = np.array([650.0, 1508.0])
 HALVES = {
     # tip, ring centre, ring outer size (w, h) as seen, layer (-1 back, +1 front), edge side (+1 = CCW side)
-    'A': dict(tip=(990.0, 1475.0), ring=(322.0, 1461.0), ring_wh=(176.0, 142.0), layer=-1, edge=+1, round=2.0),
+    'A': dict(tip=(990.0, 1475.0), ring=(322.0, 1461.0), ring_wh=(176.0, 142.0), layer=-1, edge=+1),
     # ring B: traced 354-515 x 1715-1875 with a ~22 px wire; the ring is tilted, so as built its picture is squashed
     # (158x155 rendered 153x130): the built size is set so the render lands on the traced box
     # (p40: wire 16 drew a 31-34 px band against the reference's 20-26 and a small hole; 11 matches. The reference's

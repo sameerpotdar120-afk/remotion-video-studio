@@ -437,7 +437,18 @@ for key, spec in SC.HALVES.items():
     else:
         rg.data.materials.append(mats['steel']); to_pose(rg, key)
     pl.data.materials.append(mats['steel']); to_pose(pl, key)
-# flat brass screw head on the front plate, slightly domed, with an engraved cross
+# ring A as a round wire for the camera only (Dec 12): its broader highlights read like the reference's, but a round
+# wire's taller shadow darkened the skin below the pivot (L 37 vs 43). The fused half keeps the flat ring, which casts
+# the shadow as before; this thicker shell hides it and casts none. SC_VIS_ROUND_A=0 turns it off
+for key in ('A',):
+    vr = float(os.environ.get('SC_VIS_ROUND_' + key, 2.0))
+    if vr > 0:
+        vis = mesh_from_grid(key + '_ring_vis', SC.ring(dict(SC.HALVES[key], key=key, round=vr), s_px), wrap_k=True)
+        vis.data.materials.append(mats['steel']); to_pose(vis, key)
+        vis.visible_shadow = False
+        for poly in vis.data.polygons:
+            poly.use_smooth = True
+        print('RING_VIS', key, vr)
 zf = SC.LAYER_Z + SC.THICK / 2
 bpy.ops.mesh.primitive_cylinder_add(radius=dims['screw_r'], depth=0.0005, vertices=96, location=(0, 0, zf + 0.00025))
 screw = bpy.context.active_object
@@ -751,17 +762,20 @@ if thr_gap_ob is not None and os.environ.get('THREAD_GAP_NOKEY', '1') != '0':
 # steel kick: the reference's rings carry broad white highlights on the faces turned to the key (ring A at 9 and 4
 # o'clock), where the 2.5-degree key alone gives a pin-point glint; a broad sun from the key's side, light-linked to the
 # steel only, so the skin's shadows keep the small key's edge
-# (Dec 12: with ring A round, a 60-degree kick at E 60 stretches its pin-point glints into the reference's streaks
-# at 9-10 and 3-5 o'clock; 15 degrees at E 3 did nothing visible)
-KICK_E = float(os.environ.get('STEEL_KICK_E', 60.0))
+# (Dec 12: with ring A round, a 60-degree kick at E 30-80 stretches its pin-point glints into the reference's streaks
+# at 9-10 and 3-5 o'clock (15 degrees at E 3 did nothing), but the halves are fused, so it also lit shank A flat
+# (L 63 vs 53). Now linked to ring A's visual shell only (STEEL_KICK_ONLY): streaks kept, shank untouched, block grid
+# 2.24 with or without it)
+KICK_E = float(os.environ.get('STEEL_KICK_E', 50.0))
 if KICK_E > 0:
     kdir = os.environ.get('STEEL_KICK_DIR', 'key')
     ktravel = rig.sun_travel_cut(cam) if kdir == 'key' else (
         -np.asarray(rig.STRIP_DIR, float) if kdir == 'strip' else np.array([float(v) for v in kdir.split(',')]))
     kick = add_sun('SteelKick', ktravel, KICK_E, float(os.environ.get('STEEL_KICK_ANGLE', 60.0)), (1.0, 0.97, 0.94))
     kc = bpy.data.collections.new('SteelOnly')
+    konly = os.environ.get('STEEL_KICK_ONLY', '_ring_vis')   # a name filter; '' = every steel object
     for o in scn.objects:
-        if o.type == 'MESH' and any(sl.material == mats['steel'] for sl in o.material_slots):
+        if o.type == 'MESH' and any(sl.material == mats['steel'] for sl in o.material_slots) and konly in o.name:
             kc.objects.link(o)
     kick.light_linking.receiver_collection = kc
     kick.data.use_shadow = False

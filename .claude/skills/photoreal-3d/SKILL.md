@@ -311,3 +311,11 @@ Compute
   1/36 the radiance); 60 degrees at E 30-80 on a round wire stretched them into the reference's 30-40 px streaks.
   Size the light from the streak's arc (spread ~ half the light's angle of surface normal), then raise its energy
   until it clips like the reference's.
+- **Fused geometry shares every light and every shadow; split a part out when its look and its shadow disagree.**
+  The steel kick was light-linked to the steel, but the halves are single fused objects, so it lit shank A flat
+  (L 63 against 53) along with the ring (block dE 2.07 to 3.01 on p50). The round ring that gave the reference's
+  broad highlights also cast a taller shadow (skin under the pivot L 37 against 43). Fix: the fused half keeps the
+  old flat ring, which casts the shadow as before; ring A's round shell is a separate object that hides it, casts no
+  shadow (`visible_shadow = False`) and alone receives the kick (`STEEL_KICK_ONLY`). Block dE 2.24 with or without
+  the shell and kick: the look changes, the grid doesn't. Isolate with crops one switch at a time (kick alone, round
+  alone, both) and score each against the same crop baseline, not against a full render (crops have no far blur).

@@ -131,3 +131,8 @@ exposure, refit it: a gain/offset grade lifts the blacks, and fitting the steel 
 The cut (`leg.py`): each side is a steep wall topped by a quarter-round shoulder (`SHOULDER_R` 0.6 mm faces the key
 and makes the bright rim, `SHOULDER_L` 1.5 mm faces away and darkens into the gap). The wound shading keeps the top
 of the wall pale pink (cut dermis) down to the shadow line, then near-black maroon with clot blotches and no sheen.
+
+**p51 (Dec 12): ring A split.** The fused half A keeps the flat ring (it casts the shadow); a round shell
+(`SC_VIS_ROUND_A`, 2.0) hides it, casts no shadow and alone receives the steel kick (E 50, 60 degrees,
+`STEEL_KICK_ONLY=_ring_vis`). Grid 1.55 (p49 1.56, p50 1.61); scissor block (180-780 x 1440-1680) 2.10 (p49 2.07,
+p50 3.01). Ring A has the reference's round section and streak glints without p50's lit shank and dark shadow.
