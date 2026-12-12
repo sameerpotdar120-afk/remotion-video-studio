@@ -376,3 +376,5 @@ Compute
   thin dark-blue rim at the silhouette). The outline was fitted to the hue midpoint, which left our right edge 6-10 px
   short by brightness, and every cell down that edge read L +7. Fit outlines to the channel the grid and the eye
   weigh (brightness), and when an edge looks right by one measure and wrong by another, plot both channels across it.
+  And refit only the side that is off: knots with no edge to fit (where the leg runs off the frame) follow the
+  smoothing wherever it pulls them, and the full refit let sky into the top-left corner again (p58).

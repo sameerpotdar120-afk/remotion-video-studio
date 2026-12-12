@@ -166,3 +166,11 @@ strip left of the dry band, which the reference keeps clean (band-pass std 2.28 
 amplitude, 1)^2, so the pale strip is clean again (1.48), and `skin_ery_fine.png` (fit from p55 at 4x the texels and
 10 px smoothing) fixes the tone at ~20 px scale, including the edge of the dry band. All-cell grid 1.674 (p55 2.020),
 skin grid 0.97 (1.60), skin p90 2.18 (3.15).
+
+**p57-p59 (Dec 12): suture bars, stubble, right outline.** The lower crossings now sit at 0.4 of the cut's LOCAL depth
+(it tapers to its ends; 0.75 of the full depth had buried the bottom two), lit by the key: six white bars wall to wall
+as in the reference. Stubble dashes skewed toward faint (`SM_DASH_DARK=0.12,0.85,1.8`, cache v11s). The right outline
+was refit to the reference's brightness edge (its hue turns blue ~5 px before it brightens; the hue fit had left our
+right edge 6-10 px short and every cell down it L +7), right side only, with the leg mask rebuilt for it
+(`legmask.py out/3d_cache_v11w/legmask.png 2`). p59: all-cell grid 1.595 (p57 1.678), sky 2.01 (2.45), silhouette
+within 1-2 px of the reference from y 700 to 1500.
