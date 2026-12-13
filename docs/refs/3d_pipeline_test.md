@@ -232,3 +232,8 @@ light change needs tone rounds: cache v12j = v12i (v12h + two coarse rounds and 
 from p77 and fine rounds from p78 and p80. p81: grid 1.364 (rest 1.299, as p71's), skin 0.64 / median 0.22; the top
 five loops' shadows now compact sideways '>' as the reference's, loops 6-12 still tall triangles (next: the loop refit
 under the lamp, `fit/stitchK.py`, shadow weight 1.0; at 2.0 the centrelines went 2-11 px off).
+p82: the stitch table refit under the lamp (`fit/stitchK.py`, shadow weight 1.0, one BLAS thread per worker): mean
+centreline 7.74 -> 5.26 px and shadow 14.8 -> 13.1 px, every loop equal or better. Grid 1.357, rest 1.291, skin 0.64 /
+median 0.22: the best so far (p71 1.360 / 1.299). Still open: loops 7-9 cast taller shadows than the reference's (cost
+20-24 px), the gap's interior is darker and smoother than the reference's clotted maroon, the far-left texture runs too
+sideways, and the stubble specks right of the cut are smaller and less round.
