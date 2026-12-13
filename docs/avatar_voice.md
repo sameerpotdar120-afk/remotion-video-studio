@@ -41,7 +41,7 @@ Text to preview:
 सोचो... भारत के नक्शे पर एक जगह ऐसी है, जहाँ पूरा नॉर्थ-ईस्ट बाकी देश से बस एक पतली-सी पट्टी से जुड़ा है। इसे कहते हैं सिलीगुड़ी कॉरिडोर, या चिकन्स नेक। सबसे पतली जगह पर ये बस 20 से 22 किलोमीटर चौड़ा है। एक तरफ़ नेपाल, दूसरी तरफ़ बांग्लादेश, और ऊपर भूटान। अब सोचो, अगर ये रास्ता एक दिन के लिए भी बंद हो जाए... तो क्या होगा?
 ```
 
-Settings: model Eleven v3 if offered; Guidance Scale high (about 70-80% on the slider) because the language and
+Settings: model Eleven v3 if offered; Guidance Scale toward the high end (ElevenLabs advises high values when accent accuracy matters) because the language and
 dialect matter; Loudness at default.
 
 ## Picking and saving
