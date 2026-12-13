@@ -265,6 +265,10 @@ SC_HEIGHTS = {k: float(__import__('os').environ.get('SC_H_' + k.upper(), d))
 # shadow fills), 3.5e-5 narrows the shadow to the reference's ~95 px capsule (0: a 150 px oval; the old flat-ring fit
 # found no gain from twist up to 5e-6: too small a range to see it)
 SC_TWIST_B = float(__import__('os').environ.get('SC_TWIST_B', 3.0e-5))
+# ring B tilted about its horizontal axis: extra depth per pixel below its centre (positive = its lower end nearer the
+# skin, so its shadow ends higher). Dec 14: the reference's ring B shadow ends in a round bottom at y ~1905; ours ran
+# off the frame
+SC_TILT_B = float(__import__('os').environ.get('SC_TILT_B', 0.0))
 # handle A bent toward the camera: lift at its ring (m), growing along the shank. Dec 12: 0.020 threw ring A's shadow
 # onto the lit skin at x 720-860 (the reference has none there, nor round ring A); 0.008 lays it into the shank strip
 # by the pivot, where the reference is dark, with its hole near the reference's lit notch
@@ -306,6 +310,8 @@ class ScissorPose:
             tt = ((px - pv[0]) * g[0] + (py - pv[1]) * g[1]) / (g @ g)
             w = np.clip((tt - 0.45) / 0.4, 0, 1); w = w * w * (3 - 2 * w)
             d = d + self.twist_b * (px - rb[0]) * w
+            if SC_TILT_B:
+                d = d + SC_TILT_B * (py - rb[1]) * w
         if half == 'A' and self.bow_a:
             ra = np.array(SC_RING_A); pv = np.array(SC_PIVOT_PX); g = ra - pv
             tt = np.clip(((px - pv[0]) * g[0] + (py - pv[1]) * g[1]) / (g @ g), 0, None)

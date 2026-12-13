@@ -57,7 +57,9 @@ def masked_blur(img, m, sig):
 
 def clean_skin(a):
     """Skin pixels that are not thread, steel, the cut, or a cast shadow (a pixel well below its local median)."""
-    skin = (a[..., 0] - a[..., 2] > 15) & (a.mean(2) > 40)
+    # Dec 14: SKIN_RB_MIN / SKIN_L_MIN (default 15 / 40) let the fit reach the dark shaded skin at the top right, which it
+    # never measured: ours read a neutral (43,35,33) there against the reference's warm (47,30,18)
+    skin = (a[..., 0] - a[..., 2] > float(os.environ.get('SKIN_RB_MIN', 15))) & (a.mean(2) > float(os.environ.get('SKIN_L_MIN', 40)))
     L = a.mean(2)
     med = ndi.median_filter(L, size=31)
     shadow = L < 0.85 * med
