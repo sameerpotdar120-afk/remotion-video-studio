@@ -268,7 +268,10 @@ SC_TWIST_B = float(__import__('os').environ.get('SC_TWIST_B', 3.0e-5))
 # handle A bent toward the camera: lift at its ring (m), growing along the shank. Dec 12: 0.020 threw ring A's shadow
 # onto the lit skin at x 720-860 (the reference has none there, nor round ring A); 0.008 lays it into the shank strip
 # by the pivot, where the reference is dark, with its hole near the reference's lit notch
-SC_BOW_A = float(__import__('os').environ.get('SC_BOW_A', 0.008))
+# (Dec 14: 0.004. Looked at 2x with contrast, the reference's lit patch right of the shank stroke is open skin that runs
+# down to the frame's bottom, not a ring's hole; at 0.008 ring A drew a curved dark band across it. At 0.004 its shadow
+# hides under shank B's steel, as the reference shows no ring A shadow at all. With two tone rounds: p105)
+SC_BOW_A = float(__import__('os').environ.get('SC_BOW_A', 0.004))
 SC_RING_A = (322.0, 1461.0)
 
 

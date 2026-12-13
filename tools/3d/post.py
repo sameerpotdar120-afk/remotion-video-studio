@@ -299,6 +299,20 @@ def finish(src, dst, vig=0.22, grade=GRADE, sharpen=SHARPEN):
     wb = np.array([float(t) for t in os.environ.get('VIG_RGB_BOT', '1.2,1.2,2.0').split(',')])
     t = ((y / h) ** float(os.environ.get('VIG_BOT_POW', 8)))[..., None]
     rgb = rgb * np.clip(1 - v * (1 + (wb - 1) * t), 0, 1)
+    # Dec 14: the reference's sky darkens and deepens right beside the leg: on the right edge, 3 px out it reads
+    # ~(100,130,205) against (150,212,255) 40 px out, back to full sky by ~20 px; the left edge has a faint violet
+    # tint. Ours went skin -> pale grey-blue -> flat sky. BG_RIM_R / BG_RIM_L = 'd:r,g,b;...' (px from the opaque
+    # edge, multipliers on the sky), right set for x > half the frame. '' = off
+    for side, knots in (('R', os.environ.get('BG_RIM_R', '0:0.6,0.72,1;6:0.72,0.84,1.02;12:0.88,0.94,1.01;20:1,1,1')), ('L', os.environ.get('BG_RIM_L', '0:1.14,0.86,1;4:1.06,0.94,1;9:1,1,1'))):
+        if not knots:
+            continue
+        from scipy.ndimage import distance_transform_edt
+        kn = np.array([[float(v) for v in k.replace(':', ',').split(',')] for k in knots.split(';')])
+        d = distance_transform_edt(a[..., 0] < 0.5) * (1920.0 / h)
+        m = np.stack([np.interp(d, kn[:, 0], kn[:, c]) for c in (1, 2, 3)], -1)
+        half = ((x + float(os.environ.get('POST_X0', 0) or 0) * w / 1080.0) > w / 2) if side == 'R' else \
+            ((x + float(os.environ.get('POST_X0', 0) or 0) * w / 1080.0) <= w / 2)
+        bg = np.where(half[..., None], bg * m, bg)
     out = rgb * a + bg * (1 - a)
     Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)).save(dst, quality=95)
 
