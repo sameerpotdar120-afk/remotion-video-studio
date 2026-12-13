@@ -424,3 +424,18 @@ Compute
 - **Score a change in the place it changes.** The all-cell grid barely moves for loop shadows (thin shapes in 60 px
   cells); judge them with a shadow overlap or chamfer cost on the shadows alone, and use the grid only to make sure the
   rest did not get worse.
+- **Measure texture per band, per direction, per sign.** "The skin looks wrong over there" became fixable once each
+  region had, at 0.7/1.4/2.8/5.6 px: band energy, d/dy : d/dx energy, skew and the b/L slope (`tools/3d/bands.py`). Far left
+  (p82): ours ran sideways (1.6 against 0.8) with pale-skewed blobs; right of the cut ours lacked dark specks (skew -0.56
+  against -1.37, fixed by `SKIN_PIG` 3.2). A layer that fixes one region can break another (the same pigment put dark
+  specks into the dry band): refit the zone maps after every global change.
+- **Isotropic texture where the reference is colour, not bumps.** An isotropic relief layer read as brown goosebumps on
+  the far left (p67); the reference there is round pale-pink blotches, i.e. albedo. `crumb.py` is the albedo version,
+  placed by its own fitted zone (`ORIENT_ZONE=crumb`), never uniform: a uniform zone also crumbles the smooth skin
+  beside it.
+- **Check a launcher is executable before chaining it under nohup.** `run_crop2.sh` has no x bit; a chain that called it
+  directly died at once with no log, and 10 minutes went on waiting. Call it as `bash run_crop2.sh`.
+- **`export $(cat a.env)` then `export $(cat b.env)` keeps a's variables.** p84i was meant to have the crumb on; a.env's
+  `SKIN_CRUMB=0` was still exported, so it rendered identical to p84 and the zone fit read "no effect" (iso layer
+  y/x 1.00 1.00 1.00: a ratio pinned at 1 means the layer added nothing). Start each render of a chain with
+  `env -u ... $(cat x.env)` or a fresh `bash -c`, and grep the log for the layer's "on" line before fitting on it.

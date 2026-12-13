@@ -354,19 +354,21 @@ REF_SIL_TAB = (np.linspace(0.18, 0.42, 13),
 # Fitted with the eased hole contact (rope.elastica) and a penalty on bends over 25 deg per segment (no waves).
 # (Dec 13: refit under the key lamp, shadow weight 1.0, fit/stitchK.py: every centreline equal or better, shadows
 # lower; mean shadow 13.1 px against 14.8 for the p71 table under the same lamp, centreline 5.26 against 7.74)
+# (Dec 13, later: loops 5-11 refit against a filled shadow mask, fit/stitchL.py: the reference's shadows are soft bands
+# 8-10 px wide and the old mask kept only their outlines; loop 7's shadow cost 23.6 -> 12.0, loop 9's 17.3 -> 12.8)
 REF_STITCHES = [
     dict(zA=0.34510, dA=-0.00320, zB=0.35080, dB=0.00220, slack=1.57, exit=63, entry=86, twist=-4, side_a=-38, side_b=-28),   # centreline 6.92 px, shadow 7.9 px (key lamp)
     dict(zA=0.33630, dA=-0.00410, zB=0.34280, dB=0.00310, slack=1.84, exit=55, entry=88, twist=-5, side_a=-40, side_b=-30),   # centreline 6.28 px, shadow 5.4 px (key lamp)
     dict(zA=0.33180, dA=-0.00280, zB=0.33360, dB=0.00310, slack=2.11, exit=60, entry=88, twist=7, side_a=-42, side_b=-27),   # centreline 5.93 px, shadow 7.6 px (key lamp)
     dict(zA=0.32390, dA=-0.00420, zB=0.32550, dB=0.00300, slack=1.76, exit=67, entry=70, twist=23, side_a=-47, side_b=-24),   # centreline 3.60 px, shadow 8.7 px (key lamp)
     dict(zA=0.31520, dA=-0.00310, zB=0.31720, dB=0.00300, slack=2.56, exit=68, entry=80, twist=12, side_a=-39, side_b=-27),   # centreline 7.73 px, shadow 6.5 px (key lamp)
-    dict(zA=0.30390, dA=-0.00470, zB=0.31160, dB=0.00410, slack=1.32, exit=71, entry=72, twist=0, side_a=-34, side_b=-32),   # centreline 7.45 px, shadow 15.9 px (key lamp)
-    dict(zA=0.29680, dA=-0.00390, zB=0.30360, dB=0.00320, slack=1.44, exit=88, entry=66, twist=-15, side_a=-33, side_b=-40),   # centreline 5.08 px, shadow 6.1 px (key lamp)
-    dict(zA=0.28810, dA=-0.00310, zB=0.29560, dB=0.00310, slack=2.06, exit=67, entry=76, twist=-8, side_a=-41, side_b=-27),   # centreline 4.15 px, shadow 22.0 px (key lamp)
-    dict(zA=0.28080, dA=-0.00288, zB=0.28723, dB=0.00308, slack=1.32, exit=74, entry=80, twist=-11, side_a=6, side_b=12),   # centreline 2.83 px, shadow 19.7 px (key lamp)
-    dict(zA=0.27299, dA=-0.00268, zB=0.27916, dB=0.00363, slack=1.72, exit=88, entry=82, twist=-14, side_a=-37, side_b=-35),   # centreline 4.07 px, shadow 24.3 px (key lamp)
-    dict(zA=0.26541, dA=-0.00297, zB=0.27124, dB=0.00309, slack=1.65, exit=82, entry=61, twist=37, side_a=-27, side_b=26),   # centreline 3.21 px, shadow 16.5 px (key lamp)
-    dict(zA=0.25704, dA=-0.00362, zB=0.26409, dB=0.00322, slack=1.72, exit=88, entry=62, twist=6, side_a=-59, side_b=-63),   # centreline 5.90 px, shadow 16.2 px (key lamp)
+    dict(zA=0.30390, dA=-0.00470, zB=0.31160, dB=0.00410, slack=1.36, exit=75, entry=70, twist=1, side_a=-36, side_b=-35),   # centreline 8.19 px, shadow 10.9 px (filled shadow mask, Dec 13)
+    dict(zA=0.29680, dA=-0.00390, zB=0.30360, dB=0.00320, slack=1.41, exit=88, entry=65, twist=-14, side_a=-32, side_b=-39),   # centreline 5.07 px, shadow 9.3 px (filled shadow mask, Dec 13)
+    dict(zA=0.28810, dA=-0.00310, zB=0.29560, dB=0.00310, slack=1.72, exit=66, entry=77, twist=-3, side_a=-44, side_b=-23),   # centreline 2.84 px, shadow 12.0 px (filled shadow mask, Dec 13)
+    dict(zA=0.28080, dA=-0.00288, zB=0.28723, dB=0.00308, slack=1.28, exit=75, entry=77, twist=-10, side_a=6, side_b=14),   # centreline 2.93 px, shadow 14.3 px (filled shadow mask, Dec 13)
+    dict(zA=0.27299, dA=-0.00268, zB=0.27916, dB=0.00363, slack=1.54, exit=88, entry=72, twist=-16, side_a=-37, side_b=-35),   # centreline 3.71 px, shadow 12.8 px (filled shadow mask, Dec 13)
+    dict(zA=0.26541, dA=-0.00297, zB=0.27124, dB=0.00309, slack=1.61, exit=72, entry=63, twist=35, side_a=-25, side_b=37),   # centreline 3.06 px, shadow 6.7 px (filled shadow mask, Dec 13)
+    dict(zA=0.25704, dA=-0.00362, zB=0.26409, dB=0.00322, slack=1.59, exit=88, entry=64, twist=5, side_a=-65, side_b=-68),   # centreline 5.51 px, shadow 7.9 px (filled shadow mask, Dec 13)
 ]
 
 
