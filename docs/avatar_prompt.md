@@ -118,3 +118,44 @@ The mask is lit by the same soft key light from camera left: a soft highlight al
 AVOID
 changing his face, eyes, eyebrows, glasses, hair, ears or hoodie; a different person; leaving the nose uncovered; a mask sliding below the nose; a surgical blue or white mask; a pleated mask; an N95 or valve mask; a balaclava or neck gaiter; thin string ear loops; a shiny, leather or plastic mask; a logo or text; beard hair painted on the fabric; fogged or moved glasses; a new background; a new crop; a cartoon or CGI look.
 ```
+
+## Character sheet (Dec 13)
+
+Attach the masked portrait (the approved look) and paste:
+
+```
+Create a professional character reference sheet of the man in the attached photo. He must be the SAME person in every view: same face, same skin tone, same eyes and eyebrows, same hair, same glasses, same black mask, same beard, same black hoodie, same body build. Copy him exactly from the attached photo; do not invent a new person, do not beautify, slim or age him. Photorealistic, like real studio photographs of one real man, not a drawing, not 3D, not CGI.
+
+SHEET LAYOUT
+One single landscape image, 3:2. Plain seamless solid neutral charcoal grey background across the whole sheet, the same grey as the attached photo, no gradient, no texture, no props. Two rows with even spacing and clean margins, every figure fully inside its own space, nothing overlapping, nothing cut off.
+
+TOP ROW: TURNAROUND (four views, left to right)
+All four at exactly the same scale and the same height on the sheet: head and upper body down to the waist, the top of the hair at the same line, the eyes at the same line, the shoulders at the same line. He stands straight, arms relaxed down by his sides, neutral calm posture, looking straight ahead in each view (not at the camera, except the front view).
+1. FRONT: facing the camera straight on, shoulders square, looking directly into the lens.
+2. LEFT PROFILE: turned exactly 90 degrees so we see the left side of his head and body; he faces toward the left edge of the sheet. A clean side silhouette: the forehead, the glasses frame from the side, the mask's nose ridge and chin point in profile, the left ear with the mask's fabric ear band around it and the glasses' temple arm hooked over it, the beard along the jaw and under the chin below the mask, the hoodie from the side.
+3. RIGHT PROFILE: turned exactly 90 degrees the other way so we see the right side of his head and body; he faces toward the right edge of the sheet. A true mirror of the left profile with the same details on the right side.
+4. BACK: turned fully away from the camera. We see the back of his hair (thick, wavy, the shorter tapered hair at the nape), the backs of both ears with the mask's fabric ear bands behind them and the glasses' temple tips behind the ears, the back of his neck, and the hoodie from behind with the hood DOWN, lying folded flat on his upper back, no logo or print on the back.
+
+BOTTOM ROW: DETAIL SHOTS (left to right)
+5. FRONT PORTRAIT: a larger head-and-shoulders portrait, facing the camera straight on, looking directly into the lens, the same framing and feel as the attached photo.
+6. EYES CLOSE-UP: a wide horizontal crop from the eyebrows to the top edge of the mask, straight on: both dark brown almond eyes sharp and clear with natural catchlights and real iris detail, the thick black eyebrows, the glasses frame and clear lenses with only a faint reflection, the top edge of the mask over the nose bridge. His calm, sharp, friendly look, as if smiling under the mask.
+7. THREE-QUARTER VIEW: head and shoulders turned about 45 degrees to his right, eyes looking into the lens, to show the shape of the face, glasses and mask between front and profile.
+
+HIM (copy exactly from the photo)
+An Indian man, 26 to 27 years old, medium warm brown skin. Thick, dense, wavy black hair with volume on top, a few loose strands on the forehead, shorter on the sides and back. Thick, natural black eyebrows. Dark brown almond-shaped eyes. Glossy black acetate rectangular glasses with softly rounded corners, two small silver rivet dots at each hinge, clear lenses. A full black beard, visible below and around the mask along the jawline, under the chin and on the sideburns.
+
+THE MASK (identical in every view)
+A matte black one-piece stretch-fabric fashion mask covering the nose, mouth and chin: one vertical centre seam from the nose bridge to the chin, the top edge high on the nose bridge just under the bottom of the glasses, the bottom edge curving under the chin, wide flat fabric ear bands of the same material wrapped around both ears. No logo, no print, no valve.
+
+CLOTHING
+The same plain black heavyweight cotton hoodie: no logo, no print, no drawstrings, the hood down and bunched softly around the back of the neck. Matte fabric with natural folds. No jewellery, no watch.
+
+LIGHTING AND FINISH
+The same soft, even studio lighting on every view so the views match: a large soft key light from the front-left, soft fill, a subtle rim light separating his hair, beard and the black hoodie from the grey background. Neutral 5500 K white balance, true natural colour. Real skin with pores, individual hairs in the hair, eyebrows and beard, visible fabric texture on the mask and hoodie. No airbrushing, no beauty filter, no HDR, no film grain, no vignette.
+
+TEXT ON THE SHEET
+Small, clean, white sans-serif labels under each view, spelled exactly: FRONT, LEFT, RIGHT, BACK, PORTRAIT, EYES, 3/4. No other text, no title, no logo, no watermark.
+
+AVOID
+a different face in any view; mismatched hair, glasses, mask or beard between views; the mask missing or below the nose in any view; the hood on the head; a mouth or lips visible; misaligned heights or different sizes between the four turnaround views; a profile that is not a true 90-degree side view; extra people, extra arms or hands; cut-off heads; cartoon, anime, illustration, 3D render or CGI look; plastic skin; busy or coloured background; misspelled labels.
+```
