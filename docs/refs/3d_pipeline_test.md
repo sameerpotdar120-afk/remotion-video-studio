@@ -237,3 +237,22 @@ centreline 7.74 -> 5.26 px and shadow 14.8 -> 13.1 px, every loop equal or bette
 median 0.22: the best so far (p71 1.360 / 1.299). Still open: loops 7-9 cast taller shadows than the reference's (cost
 20-24 px), the gap's interior is darker and smoother than the reference's clotted maroon, the far-left texture runs too
 sideways, and the stubble specks right of the cut are smaller and less round.
+
+**p83-p87 (Dec 13).** Texture measured per band, direction and sign (`tools/3d/bands.py`, boxes right of the cut, dry
+band, far left). Right of the cut the reference has more dark specks (skew -1.37 at 0.7 px against our -0.56):
+`SKIN_PIG` 3.2 brought it to -1.06, energy 0.31 against 0.30, but also put dark specks in the dry band and the far left.
+Far left the reference is round crumbly pale-pink blotches (direction ratio 0.8-0.9); ours ran sideways (1.6) with
+pale-skewed blobs. `tools/3d/crumb.py` adds an isotropic albedo mottle (skin_crumb.png), placed by a zone fitted with
+`fit_skin_tone.py --only=orient` and `ORIENT_ZONE=crumb` (two renders: crumb off, crumb at a uniform `CRUMB_Z` 1), which
+also scales the streaky detail down where the crumb goes. Far left after it: direction 1.01, fine energy 0.54 (reference
+0.39, ours 0.48 before; still too much). The loop shadows: the reference's are soft bands 8-10 px wide and the old
+0.90-median mask kept only their outlines (loop 8: scattered bits), so the loop fit scored against fragments. A mask of
+luminance against the local 85th-percentile lit level fills them (`fit/stitchL.py`): loops 5-11 refit, loop 7's shadow
+cost 23.6 -> 12.0, loop 9's 17.3 -> 12.8, loop 11's 13.5 -> 7.9. Cache v12k = v12j + speck refit (no effect: the speck
+counter sees the far left's crumb valleys as specks too) + crumb + zone + detail + one coarse and one fine tone round.
+Grid: p85 1.384, p86 1.443 (the detail scaling brightened the skin 0.25 L), p87 1.384 after a tone round; skin median
+0.34 against p82's 0.22, so more tone rounds are due. Thread widths by the desaturation FWHM (`thread_width.py
+--total`): the reference's mid and low loops 7.5-9.3 px, ours 6.3-7.8 (about 11 % thinner).
+p88: `THREAD_R` 0.30 mm (crop: mid loops 7.82 px against the reference's 7.85; 0.27 gave 7.17) with `THREAD_R_TOP` 1.25,
+and a fine tone round from p87. Grid 1.343 (rest 1.277), skin mean 0.60 / median 0.21: the best so far (p82 1.357 /
+1.291, 0.64 / 0.22). New knobs for the next tests: `CLOT_RAMP` (gap interior contrast) and `THREAD_GAP_R` (the bars).

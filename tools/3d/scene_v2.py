@@ -304,7 +304,10 @@ def skin_material():
     wcol = nb.mix(wcol, nb.ramp(tissue_n, [(0.3, (0.75, 0.70, 0.70)), (0.7, (1.15, 1.1, 1.1))]), 1.0, 'MULTIPLY')
     # blood pools and clots: the reference's gap is blotchy (patches from ~(60,27,26) to (30,0,0)), never an even tube
     clot_n = nb.noise(float(os.environ.get('CLOT_SCALE', 260)), 3, 0.6, 0.6).outputs['Fac']
-    wcol = nb.mix(wcol, nb.ramp(clot_n, [(0.38, (0.50, 0.42, 0.45)), (0.62, (1.45, 1.35, 1.45))]),
+    # CLOT_RAMP (Dec 13) = lo position, lo gain, hi position, hi gain (the tints keep their ratios): the reference's gap
+    # interior is blotchier than ours, L p10/50/90 2.9/12.4/35 against our 5.0/9.8/35
+    c0, g0, c1, g1 = (float(v) for v in os.environ.get('CLOT_RAMP', '0.38,0.50,0.62,1.45').split(','))
+    wcol = nb.mix(wcol, nb.ramp(clot_n, [(c0, (g0, g0 * 0.84, g0 * 0.9)), (c1, (g1, g1 * 0.93, g1))]),
                   nb.maprange(wd, 0.45, 0.6, 0.0, 1.0), 'MULTIPLY')
     col = nb.mix(col, wcol, wc)
     L.new(col, b.inputs['Base Color'])
@@ -692,7 +695,8 @@ J = ray_point(732, 1457, dJ)
 tail_target = ray_point(1420, 1466, dJ + 0.002)
 Ts = time.time()
 # thread radius: the reference's strokes are ~6 px wide where ours were 11 at 0.52 mm
-THREAD_R = float(os.environ.get('THREAD_R', 0.00027))   # p18: 0.29 mm read 6.0 px; Dec 11 FWHM at matched brightness: ref 6.0 px (lower loops), 0.27 reads 6.75
+THREAD_R = float(os.environ.get('THREAD_R', 0.0003))    # p18: 0.29 mm read 6.0 px; Dec 11 FWHM at matched brightness: ref 6.0 px (lower loops), 0.27 reads 6.75;
+# Dec 13, desaturation FWHM (thread_width.py --total, which takes in the grey underside): mid loops ref 7.85 px, 0.27 mm 7.17, 0.30 mm 7.82
 sim = suture.simulate(leg, tail_target, tail_via=[J], capsules=capsules, loop_model='elastica', slack=1.5, thread_r=THREAD_R,
                       exit_deg=20.0, entry_deg=40.0)
 print('SIM', round(time.time() - Ts, 1), 's  stretch %', np.round(sim['stretch'] * 100, 2))
@@ -722,7 +726,7 @@ if TAPER > 0:
 # (Dec 12) the reference's top three loops read ~1 px wider than its lower ones at every threshold (140: 8-9 px against
 # 6-7; the bright core 7-8 against 4.5-5.7), ours a flat 6-7: THREAD_R_TOP scales the radius up the cut, from 1 at
 # THREAD_R_TOP_Z (m, z up the leg) to the full factor 2 cm above it
-RTOP = float(os.environ.get('THREAD_R_TOP', 1.35))
+RTOP = float(os.environ.get('THREAD_R_TOP', 1.25))   # (1.35 on 0.27 mm; 1.25 on 0.30 keeps the top loops' radius)
 if RTOP != 1.0:
     z_lo = float(os.environ.get('THREAD_R_TOP_Z', 0.300))
     fr_all = fr_all * (1.0 + (RTOP - 1.0) * np.clip((thread_path[:, 2] - z_lo) / 0.02, 0.0, 1.0))
@@ -781,7 +785,10 @@ def add_curve_segs(name, P, segs, radius, mat, fr):
 
 
 thr_ob = add_curve_segs('Thread', thread_path, segs_main, THREAD_R, mats['thread'], fr_all)
-thr_gap_ob = add_curve_segs('ThreadGap', thread_path, segs_gap, THREAD_R, mats['thread'], fr_all) if segs_gap else None
+# THREAD_GAP_R (Dec 13): radius factor of the crossings in the gap. At 2x the reference's bars are ~5 px tall and shorter
+# than the gap; ours 7-8 px with rounded ends (1.0 = the thread's own radius, as before)
+thr_gap_ob = add_curve_segs('ThreadGap', thread_path, segs_gap, THREAD_R, mats['thread'],
+                            fr_all * float(os.environ.get('THREAD_GAP_R', 1.0))) if segs_gap else None
 # braid: the reference's thread shows fine diagonal ridges where it is sharp (bottom loops); a helical bump from the
 # curve's own UV (U along the length, V round the bevel)
 BRAID = float(os.environ.get('THREAD_BRAID', 0.0))
