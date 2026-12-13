@@ -124,7 +124,7 @@ class Leg:
         """Gap half-width: pointed ends, and pinched where each stitch pulls the lips together."""
         z = np.asarray(z, float)
         t = np.clip((z - self.Z0) / (self.Z1 - self.Z0), 0, 1)
-        ge = os.environ.get('GAP_END')
+        ge = os.environ.get('GAP_END', '0.0025,0.0035,0.9,0.35')   # (default since p81; GAP_END= for the old V ends)
         if ge:
             # (Dec 12) each end's own taper: 'L_lo,L_hi,p' (taper length in m at the bottom/top end, profile power).
             # The reference's gap ends blunt: at the bottom it keeps its width to ~1.5 mm from the end, where the

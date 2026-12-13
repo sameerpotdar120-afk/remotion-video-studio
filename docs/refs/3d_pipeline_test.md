@@ -213,3 +213,22 @@ SM_FLAKE_HI=0.0027 SM_FLAKE_ANISO=5`, fitted maps copied from v11y, `alb_match.p
 plus `ISO_PAP_SP=0.0009 ISO_PAP_R=0.00018 ISO_PAP_H=0.00003,0.00007 ISO_PEEL=0.000003 python3 tools/3d/iso_relief.py`,
 then `TONE_FINE=1 fit_skin_tone.py --only=tone --update` from p70. With `skin_isoh.png` in a cache and no
 `skin_isoz.png`, scene_v2 now defaults to ISO_Z 1.5, ISO_NEAR 0.2, DET_NEAR 0.8 (p71's settings).
+
+**p72-p81 (Dec 12-13).** Seen at 3x beside the reference, the cut's ends, its lower bars and the loops differed in
+shape, and the loops' shadows in direction. Gap ends: the reference's bottom narrows over its last ~2.5 mm, nearly
+linear (33 -> 20 -> 14 -> 11 px), the top starts round; ours were 7.6 mm V tapers (`GAP_END='0.0025,0.0035,0.9,0.35'`,
+per-end length and power, now the default). Lower bars: level wall to wall, near the top of the gap
+(`SUT_DASH_DEPTH_LOW` 0.15, `SUT_DASH_FLAT` 0.4 mm). Top loops: the reference's are crisp over soft skin and about
+1.3x wider at their widest (90th percentile 10-12 px against 8-10; the median hid it): a thread coverage pass
+(`THREAD_MASK=1`, `<render>_thread.png`) lets post blur the thread at `POST_THREAD_K` 0.5 of the skin's sigma (edge
+251/234/190/140 against the reference's 252/239/192/146), and `THREAD_R_TOP` 1.35 widens the loops above z 0.30-0.32.
+Light: from each loop's right end the reference's shadow tip sits ~85 px right and 40 px down, ours 85 and 100. A grid of
+sun directions scored on the current loops (`fit/lightgrid.py`) put the best at inc 59 / tilt 3 (mean shadow cost 15.7
+px against 20.8 for 56/17), but ring B's shadow, 4 cm lower, keeps 56/17 (p72: 30 px too high). One point lamp
+gives both: the ray that travels like 59/3 through the loops and the one like 56/17 through ring B's shadow pass within
+2 cm, ~0.42 m up-left (`KEY_LAMP=auto`, now the default; power 4 pi E d^2 matches the sun at the cut, checked in
+Cycles; loop shadow cost 15.1). The far leg keeps a sun key of its own (the lamp gave it a quarter of the light). Each
+light change needs tone rounds: cache v12j = v12i (v12h + two coarse rounds and one fine for 59/8) + one coarse round
+from p77 and fine rounds from p78 and p80. p81: grid 1.364 (rest 1.299, as p71's), skin 0.64 / median 0.22; the top
+five loops' shadows now compact sideways '>' as the reference's, loops 6-12 still tall triangles (next: the loop refit
+under the lamp, `fit/stitchK.py`, shadow weight 1.0; at 2.0 the centrelines went 2-11 px off).

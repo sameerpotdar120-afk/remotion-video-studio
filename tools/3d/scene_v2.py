@@ -703,9 +703,9 @@ if TAPER > 0:
 # (Dec 12) the reference's top three loops read ~1 px wider than its lower ones at every threshold (140: 8-9 px against
 # 6-7; the bright core 7-8 against 4.5-5.7), ours a flat 6-7: THREAD_R_TOP scales the radius up the cut, from 1 at
 # THREAD_R_TOP_Z (m, z up the leg) to the full factor 2 cm above it
-RTOP = float(os.environ.get('THREAD_R_TOP', 1.0))
+RTOP = float(os.environ.get('THREAD_R_TOP', 1.35))
 if RTOP != 1.0:
-    z_lo = float(os.environ.get('THREAD_R_TOP_Z', 0.318))
+    z_lo = float(os.environ.get('THREAD_R_TOP_Z', 0.300))
     fr_all = fr_all * (1.0 + (RTOP - 1.0) * np.clip((thread_path[:, 2] - z_lo) / 0.02, 0.0, 1.0))
     print('THREAD_R_TOP', RTOP, z_lo)
 # the crossings inside the gap go to their own object, so the thread kick (a camera-side light: shadows can't stop it)

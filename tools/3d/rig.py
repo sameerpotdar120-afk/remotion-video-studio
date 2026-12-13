@@ -196,7 +196,7 @@ def sun_travel_cut(cam, inc=SUN_INC, tilt=SUN_TILT):
 # level (inc 59, tilt 3: shadow cost 15.7 px against 20.8 under 56/17) while ring B's shadow, 4 cm lower, keeps 56/17;
 # one lamp ~0.45 m up-left gives both (its two back-traced rays pass within 2 cm). 'auto' places it where the ray that
 # travels like sun(KEY_LAMP_A inc, tilt) through the cut at z_A meets the one like sun(KEY_LAMP_B) at z_B.
-KEY_LAMP = __import__('os').environ.get('KEY_LAMP', '')
+KEY_LAMP = __import__('os').environ.get('KEY_LAMP', 'auto')   # (default since p81; KEY_LAMP= for the sun)
 KEY_LAMP_A = tuple(float(v) for v in __import__('os').environ.get('KEY_LAMP_A', '0.305,59,3').split(','))
 KEY_LAMP_B = tuple(float(v) for v in __import__('os').environ.get('KEY_LAMP_B', '0.218,56,17').split(','))
 
