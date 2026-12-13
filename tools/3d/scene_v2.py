@@ -327,6 +327,14 @@ def skin_material():
     _wtd = float(os.environ.get('WOUND_TOP_DARK', 1.0))
     if _wtd != 1.0:
         wcol = nb.mix(wcol, (_wtd, _wtd, _wtd, 1.0), nb.maprange(nb.attr('cutz'), _wt[0], _wt[1], 0.0, 1.0), 'MULTIPLY')
+    # RWALL_TOP = 't0,t1,gain' (Dec 13): the right wall's wound albedo scaled by gain above cutz t0..t1. That wall faces
+    # the key: with the floor's colour it rendered a (60-116, red) strip between the gap and the rim, where the
+    # reference's dark band is one even maroon right up to its rim. '' = off
+    _rwt = os.environ.get('RWALL_TOP', '')
+    if _rwt:
+        q0, q1, qg = (float(v) for v in _rwt.split(','))
+        qf = nb.math('MULTIPLY', nb.attr('rwall'), nb.maprange(nb.attr('cutz'), q0, q1, 0.0, 1.0))
+        wcol = nb.mix(wcol, (qg, qg, qg, 1.0), qf, 'MULTIPLY')
     col = nb.mix(col, wcol, wc)
     # RIM_PALE = 't0,t1,amount,r,g,b' (Dec 13): the right rim's albedo pulled toward a pale pink above cutz t0..t1 (the
     # cut dermis edge: the reference's rim reads (230,176,156) beside skin (177,123,89)). '' = off

@@ -187,6 +187,12 @@ class Leg:
         t = np.clip((z - self.Z0) / (self.Z1 - self.Z0), 0, 1)
         depth = self.D * np.sin(pi * t) ** 0.35
         # the cut: steep walls with a rounded edge, a slightly rounded floor
+        # LEG_RTOP = 't0,t1,metres' (Dec 13): the right half of the gap narrowed by 'metres' above cutz t0..t1, rim and
+        # all. At y 480-780 the reference's left gap edge matches ours but its rim sits 6-8 px further left. '' = off
+        _rt = os.environ.get('LEG_RTOP', '')
+        if _rt:
+            r0, r1, rm = (float(v) for v in _rt.split(','))
+            w = w - np.where(d > 0, np.minimum(rm * smoothstep(r0, r1, t), 0.7 * w), 0.0)
         edge = np.where(d > 0, self.EDGE_R, self.EDGE)
         w_rim = w
         if self.EDGE_R_TOP is not None:
@@ -248,6 +254,10 @@ class Leg:
             'wcut': np.where(inz, 1.0 - smoothstep(w + edge * (self.WCUT0 + (self.WCUT_TOP[2] - self.WCUT0) * smoothstep(self.WCUT_TOP[0], self.WCUT_TOP[1], t)),
                                                    w + edge * 1.15, ad), 0.0),
             'cutz': t,
+            # the right wall's face (foot to rim) plus LEG_RWALL_IN metres of the floor before it: 1 there, 0 elsewhere
+            # (scene_v2 RWALL_TOP). (ctp16/17: with the wall alone darkened a red strip stayed: the floor's bowl rises
+            # toward the right wall and faces the key over its last ~0.5-1 mm)
+            'rwall': np.where(inz & (d > 0), (x > -float(os.environ.get('LEG_RWALL_IN', 0.00004))) * (x < edge + 0.00002), 0.0).astype(float),
             # the right rim: the rounded shoulder where the wall meets the skin (scene_v2 RIM_WET puts a wet film on it)
             # one-sided: 0 on the wall (ad < rim), so a pale rim never climbs down into the gap (crop ctp10: a
             # two-sided 0.4 mm band put a 15 px pale ramp on the wall where the reference steps in 3 px)
