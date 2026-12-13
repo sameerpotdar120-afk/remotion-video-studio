@@ -85,3 +85,36 @@ changing his face, eyes, glasses, hair or hoodie; covering the nose; a surgical 
 ```
 
 To cover the nose as well, change "WHERE IT SITS" to: "The top edge sits over the bridge of his nose, just under the lower rim of his glasses, covering his nose, mouth and chin."
+
+## Edit v2: black mask over the nose and mouth (Dec 13, the one to use)
+
+The creator wants the mask worn the normal way, over the nose. The style is a one-piece stretch fabric "fashion"
+mask (the common black pollution/bike mask). Attach only the character portrait and paste:
+
+```
+Edit the attached photo. Keep EVERYTHING exactly the same: the same man, same face, same eyes and eyebrows, same glasses, same hair, same ears, same skin tone, same black hoodie, same pose, same head angle, same framing and crop, same charcoal grey background, same studio lighting and colour. Do not redraw, slim or beautify him. The only change: he now wears a black face mask over his nose and mouth, the way people normally wear one.
+
+THE MASK STYLE
+A modern black reusable fashion face mask, the common one-piece kind made of a single piece of soft stretch fabric (polyurethane sponge-knit), like a black pollution or bike mask. Matte black with a very fine smooth micro-texture, no shine. Slightly structured so it holds its own 3D cup shape away from the lips. No logo, no print, no text, no valve, no filter, no nose wire, no pleats, no stitching on the front except one clean vertical centre seam.
+
+SHAPE AND FIT
+The centre seam runs straight down the middle: from the top of the nose bridge, over the ridge of the nose, over the lips and down to the chin, so the mask forms a soft ridge like the shape of the nose and a gentle point at the chin. The top edge rides high on the nose bridge, sitting just under the lower rim of his glasses, and runs across the upper cheeks just below the eyes in a smooth curve, leaving the eyes, the under-eye area and the eyebrows fully visible. The mask covers his whole nose, both nostrils, his mouth, his lips and his chin completely. On the sides it covers the cheeks back toward the ears, and the bottom edge curves under the chin and along the jawline. The fabric follows his face with gentle tension: a soft raised ridge over the nose, a slight dome over the mouth, a smooth curve under the chin, small natural folds where it bends toward the ears.
+
+EAR LOOPS
+The ear loops are part of the same piece of black fabric: wide, flat, soft fabric bands (not thin elastic strings) that come off the sides of the mask and wrap around the back of both ears. Each ear stays visible inside its loop, with a small natural gap where the band leaves the cheek.
+
+WITH THE GLASSES
+His glasses stay exactly where they are, the same frame, size and angle. The bottom of the frame and the nose pads rest lightly on top of the mask's upper edge at the nose bridge. The lenses are clean and clear, not fogged, and the eyes behind them are unchanged. The glasses' temples pass over the mask's ear bands to the ears.
+
+WITH THE BEARD
+His thick beard is under the mask: the fabric presses it down slightly so the face looks a little fuller at the cheeks. His natural black beard stays visible outside the mask: along the jawline below the side edges, under the chin below the bottom edge and down onto the neck, and on the sideburns in front of the ears, with individual hairs crossing the fabric edges. No beard hair drawn on top of the fabric.
+
+EXPRESSION
+Only his eyes show his expression now: keep the same warm, sharp, friendly look from the original, the same eye shape, a slight lift of the lower eyelids and cheeks as if he is smiling under the mask, the same gaze straight into the lens.
+
+LIGHT AND REALISM
+The mask is lit by the same soft key light from camera left: a soft highlight along the nose ridge and the left side of the mask, the right side falling into soft shadow, the centre seam catching a thin line of light. Soft contact shadows where the top edge meets the cheeks under the eyes and where the bottom edge meets the beard. It must look like a real photograph of him wearing a real mask: correct scale for his face, sitting on the skin, not floating, not pasted on.
+
+AVOID
+changing his face, eyes, eyebrows, glasses, hair, ears or hoodie; a different person; leaving the nose uncovered; a mask sliding below the nose; a surgical blue or white mask; a pleated mask; an N95 or valve mask; a balaclava or neck gaiter; thin string ear loops; a shiny, leather or plastic mask; a logo or text; beard hair painted on the fabric; fogged or moved glasses; a new background; a new crop; a cartoon or CGI look.
+```
