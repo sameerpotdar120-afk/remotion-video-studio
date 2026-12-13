@@ -57,3 +57,11 @@ dialect matter; Loudness at default.
 - Save the winner as "NullDynasty Narrator". Use Eleven v3 for the VO with stability around Natural.
 - Disclose on upload (YouTube "Altered or synthetic content": Yes), and check that the ElevenLabs plan allows
   commercial use.
+
+## English test script (Dec 13)
+
+For testing the saved voice on full English sentences (Indian English, natural, not American or British):
+
+```
+Look at India on a map. From Gujarat in the west to Arunachal Pradesh in the east, the country stretches across nearly thirty degrees of longitude. By the sun alone, that's almost two hours of difference. When the sun rises over Arunachal, Kutch is still in the dark. And yet... the whole country runs on one clock. Indian Standard Time. One time zone for more than 1.4 billion people. So in the northeast, in winter, it gets dark long before the working day ends. Which raises a simple question: why does India still have just one time zone?
+```
