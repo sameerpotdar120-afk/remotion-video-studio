@@ -280,3 +280,20 @@ p92-p93 (Dec 13): the top-of-cut settings from the crops (ctp23: cols 8/9/10 3.4
 (`RIM_PALE`, `LEG_RIM_W` 0.6 mm) and the right half of the gap 0.8 mm narrower at the top (`LEG_RTOP`). p92 grid 1.618:
 `LEG_RTOP` was in the leg during the camera solve, which moved the leg's silhouettes 5-8 px. With it applied after the
 solve (rig.setup), p93: grid 1.331 (rest 1.265), skin 0.62 / 0.21, the best so far (p88 1.343 / 1.277). Now defaults.
+p94-p95 (Dec 13): `OL_COL` 0.216,0.214,0.285 (the far shorts' panel: reference (123,116,129), ours read (156,141,145))
+fixed right-edge cells (3,17) 10.1 -> 5.7, (5,17) 16.4 -> 12.6; `SH_F_BACK` 0.6 hurt row 2 (dropped). The orange/cyan
+fringe along the scissors' shadow is the fine tone map (skin_ery_fine) baking the reference's offset shadow: grey skin
+(`SKIN_PLAIN`) or `SKIN_ERY_FINE`=0 removes it, `SSS_W`, Fill, Strip, denoiser and steel bounce don't. Cleaning the map
+along shadow edges (`tools/3d/fine_clean.py`, cache v12m) cost grid (p95 1.385): the map was covering a real shape
+mismatch (ring A's cast shadow lies on lit skin where the reference has none; shadow_parts.py).
+p96-p98 (Dec 13): the top-right corner. Row profiles: the reference's leg edge curves LEFT into the shorts' black
+inside above row 150 (862 at row 5, 937 at 155); ours ran straight up at 915-933. `LEG_SIL_TOP` (rig.setup, after the
+solve): the right outline tapered 8 mm from z 0.399 to 0.418, 3.3 px rms (fit/siltop2.py). p96 1.326. Then the shorts:
+a colour-coded crop (own shorts red, far shorts green) showed our hem's lowest point hanging at (1027,178), where the
+reference has one straight diagonal from the leg's edge (940,191) to (1060,54). Near hem dth 40-80 +8 mm (p97 1.309,
+cell (1,17) 21.3 -> 4.2), far hem dth 90-120 -3.5 mm (it is the edge seen through the opening beside the leg): p98
+grid 1.273 (rest 1.202), the best so far. Worst cells now: (5,17) 12.6 and (6,17) 9.8 (the far knee, right edge,
+y 300-420), (31,15) 11.4 and (30,15) 9.2 (bottom right), (2,14) 8.2.
+Motion (the clip, 4.0-7.2 s): the thread tightens and closes the gap (4.0-5.2 s, every loop slides and leans, the
+skin gathers), the scissors fly in from the bottom right (5.4 s), snip the tail (5.6-6.0 s) and leave; the camera
+drifts slowly all along. ref56 is the scissors mid-entry.
