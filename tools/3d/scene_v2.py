@@ -843,7 +843,21 @@ def add_sun(name, travel, energy, angle_deg, color):
 
 KEY_E, FILL_E = float(os.environ.get('KEY_E', 9.5)), float(os.environ.get('FILL_E', 0.45))
 # disc size: the reference's shadow edges blur ~4-6 px where a 1-degree sun gave ~2-3 px
-key_ob = add_sun('Key', rig.sun_travel_cut(cam), KEY_E, float(os.environ.get('KEY_ANGLE', 2.5)), (1.0, 0.94, 0.86))
+key_ob = None
+_lamp = rig.key_lamp(leg, cam)
+if _lamp is not None:
+    # a point lamp (rig.KEY_LAMP): power 4 pi E d^2 matches the sun's irradiance E at the cut (checked in Cycles: equal
+    # to 0.1%), and a radius d tan(KEY_ANGLE / 2) keeps the shadow edges' blur
+    _pc = leg.point(leg.centre(0.305), 0.305); _d = float(np.linalg.norm(_lamp - _pc))
+    _ld = bpy.data.lights.new('Key', 'POINT'); _ld.energy = KEY_E * 4 * math.pi * _d ** 2
+    _ld.shadow_soft_size = _d * math.tan(math.radians(float(os.environ.get('KEY_ANGLE', 2.5))) / 2); _ld.color = (1.0, 0.94, 0.86)
+    key_ob = bpy.data.objects.new('Key', _ld); scn.collection.objects.link(key_ob); key_ob.location = Vector(_lamp.tolist())
+    print('KEY_LAMP', np.round(_lamp, 3).tolist(), 'd %.3f m  P %.1f W  r %.4f m' % (_d, _ld.energy, _ld.shadow_soft_size))
+else:
+    key_ob = add_sun('Key', rig.sun_travel_cut(cam), KEY_E, float(os.environ.get('KEY_ANGLE', 2.5)), (1.0, 0.94, 0.86))
+# the key's direction where the kicks act: at the cut (thread) and at the scissors (steel), from the lamp if there is one
+KT_CUT = rig.key_travel_at(leg, cam, leg.point(leg.centre(0.305), 0.305))
+KT_STEEL = rig.key_travel_at(leg, cam, leg.point(leg.centre(0.218), 0.218))
 # the crossings in the gap stay out of the key (THREAD_GAP_NOKEY=1): the reference's are an even grey-lavender, all in
 # the walls' shadow, where the key slips over our left lip onto their right half (deeper, the walls hide them from the
 # camera first: at 0.85 of the depth they broke into pills). Light linking with an exclude-only collection: the key
@@ -866,7 +880,7 @@ if thr_gap_ob is not None and os.environ.get('THREAD_GAP_NOKEY', '0') != '0':
 KICK_E = float(os.environ.get('STEEL_KICK_E', 50.0))
 if KICK_E > 0:
     kdir = os.environ.get('STEEL_KICK_DIR', 'key')
-    ktravel = rig.sun_travel_cut(cam) if kdir == 'key' else (
+    ktravel = KT_STEEL if kdir == 'key' else (
         -np.asarray(rig.STRIP_DIR, float) if kdir == 'strip' else np.array([float(v) for v in kdir.split(',')]))
     kick = add_sun('SteelKick', ktravel, KICK_E, float(os.environ.get('STEEL_KICK_ANGLE', 60.0)), (1.0, 0.97, 0.94))
     kc = bpy.data.collections.new('SteelOnly')
@@ -885,7 +899,7 @@ if TKICK_E > 0:
     # (Dec 12: from the key's side, not the camera: a camera-side kick lit the whole visible tube, clipped 7 px wide;
     # the reference's loops clip 3-5 px on the lit edge and fall to ~60 % on the underside, which this gives)
     tdir = os.environ.get('THREAD_KICK_DIR', 'key')
-    ttravel = (np.array(f, float) if tdir == 'cam' else np.asarray(rig.sun_travel_cut(cam), float) if tdir == 'key'
+    ttravel = (np.array(f, float) if tdir == 'cam' else np.asarray(KT_CUT, float) if tdir == 'key'
                else np.array([float(v) for v in tdir.split(',')]))
     tkick = add_sun('ThreadKick', ttravel, TKICK_E, float(os.environ.get('THREAD_KICK_ANGLE', 30.0)),
                     tuple(float(v) for v in os.environ.get('THREAD_KICK_COL', '0.7,0.9,1.0').split(',')))
@@ -902,7 +916,7 @@ if TKICK_E > 0:
 TFILL_E = float(os.environ.get('THREAD_FILL_E', 0.0))
 if TFILL_E > 0:
     fdir = os.environ.get('THREAD_FILL_DIR', 'cam')
-    ktr = np.asarray(rig.sun_travel_cut(cam), float)
+    ktr = np.asarray(KT_CUT, float)
     ftravel = (np.array(f, float) if fdir == 'cam' else -ktr if fdir == 'anti'
                else np.array([float(v) for v in fdir.split(',')]))
     tfill = add_sun('ThreadFill', ftravel, TFILL_E, float(os.environ.get('THREAD_FILL_ANGLE', 90.0)),
@@ -920,8 +934,9 @@ if FLAG:
     fpx = np.array([[float(v) for v in q.split(',')] for q in FLAG.split(';')])
     fd = cam.skin_depth(leg, np.clip(fpx[:, 0], 0, 1079), np.clip(fpx[:, 1], 0, 1919), d0=0.40)
     fd = np.where(np.isfinite(fd) & (fd < 0.6), fd, 0.52)
-    ktr = np.asarray(rig.sun_travel_cut(cam), float); ktr /= np.linalg.norm(ktr)
-    fw = cam.ray_point(fpx[:, 0], fpx[:, 1], fd) - ktr * float(os.environ.get('FLAG_D', 0.15))
+    _fs = cam.ray_point(fpx[:, 0], fpx[:, 1], fd)
+    ktr = rig.key_travel_at(leg, cam, _fs)                 # (per vertex: a key lamp's rays fan out)
+    fw = _fs - ktr * float(os.environ.get('FLAG_D', 0.15))
     fme = bpy.data.meshes.new('Flag'); fme.from_pydata([tuple(v) for v in fw], [], [list(range(len(fw)))])
     flag = bpy.data.objects.new('Flag', fme); scn.collection.objects.link(flag)
     fmat, fN, fL = new_mat('FlagMat')
@@ -1028,7 +1043,7 @@ bpy.context.view_layer.update()
 for o in scn.objects:
     if o.type == 'LIGHT':
         print('LIGHT', o.name, 'rot', tuple(round(x, 3) for x in o.rotation_euler), 'dir', np.round(np.array(o.matrix_world.to_3x3() @ Vector((0, 0, -1))), 3), 'E', o.data.energy)
-print('KEY travel', np.round(rig.sun_travel_cut(cam), 3), 'wound normal', np.round(leg.frame_at(0.0, 0.3)[1], 3))
+print('KEY travel', np.round(KT_CUT, 3), 'at steel', np.round(KT_STEEL, 3), 'wound normal', np.round(leg.frame_at(0.0, 0.3)[1], 3))
 if os.environ.get('NORENDER'):
     raise SystemExit
 if BLEND:

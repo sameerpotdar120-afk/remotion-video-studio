@@ -192,6 +192,37 @@ def sun_travel_cut(cam, inc=SUN_INC, tilt=SUN_TILT):
     return t / np.linalg.norm(t)
 
 
+# Key as a point lamp (Dec 13): KEY_LAMP='auto' or 'x,y,z' (m). The loops' '>' shadows fit a key travelling almost
+# level (inc 59, tilt 3: shadow cost 15.7 px against 20.8 under 56/17) while ring B's shadow, 4 cm lower, keeps 56/17;
+# one lamp ~0.45 m up-left gives both (its two back-traced rays pass within 2 cm). 'auto' places it where the ray that
+# travels like sun(KEY_LAMP_A inc, tilt) through the cut at z_A meets the one like sun(KEY_LAMP_B) at z_B.
+KEY_LAMP = __import__('os').environ.get('KEY_LAMP', '')
+KEY_LAMP_A = tuple(float(v) for v in __import__('os').environ.get('KEY_LAMP_A', '0.305,59,3').split(','))
+KEY_LAMP_B = tuple(float(v) for v in __import__('os').environ.get('KEY_LAMP_B', '0.218,56,17').split(','))
+
+
+def key_lamp(leg, cam):
+    """The key lamp's position (m), or None for the sun key."""
+    if not KEY_LAMP:
+        return None
+    if KEY_LAMP != 'auto':
+        return np.array([float(v) for v in KEY_LAMP.split(',')])
+    (z1, i1, e1), (z2, i2, e2) = KEY_LAMP_A, KEY_LAMP_B
+    p1, p2 = leg.point(leg.centre(z1), z1), leg.point(leg.centre(z2), z2)
+    t1, t2 = sun_travel_cut(cam, i1, e1), sun_travel_cut(cam, i2, e2)
+    (s1, s2), *_ = np.linalg.lstsq(np.c_[-t1, t2], p2 - p1, rcond=None)
+    return 0.5 * ((p1 - s1 * t1) + (p2 - s2 * t2))
+
+
+def key_travel_at(leg, cam, p):
+    """Direction the key's light travels at point(s) p: from the lamp, or the sun's one direction."""
+    L = key_lamp(leg, cam)
+    if L is None:
+        return np.broadcast_to(sun_travel_cut(cam), np.shape(p)).copy()
+    d = np.asarray(p, float) - L
+    return d / np.linalg.norm(d, axis=-1, keepdims=True)
+
+
 def sun_travel(cam, az=SUN_AZ, el=SUN_EL):
     """Direction a light travels (unit), from the camera's horizontal frame (az: from the left of the view axis)."""
     fh = cam.f * np.array([1, 1, 0.0]); fh /= np.linalg.norm(fh)
