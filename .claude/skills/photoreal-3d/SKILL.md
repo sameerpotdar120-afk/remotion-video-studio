@@ -416,3 +416,11 @@ Compute
   soft; the reference keeps them crisp over soft skin (edge: 87% of the drop within 3 px against our 77%). A thread
   coverage pass (`THREAD_MASK=1`) lets post blur the thread at `POST_THREAD_K` 0.5 of the skin's sigma: the edge then
   matches to 2-6 levels.
+- **When two shadows disagree about a sun, try a lamp.** The loops' shadows fitted a level key (inc 59 / tilt 3) and
+  ring B's shadow, 4 cm lower, a falling one (56/17); every sun traded one for the other (p72: loops better, ring B
+  30 px off). Trace each shadow's ray back from where it lands: they met within 2 cm, 0.42 m up-left, i.e. a studio lamp
+  near the leg, whose rays fan out. Light-link far objects (the other leg) to their own sun so the lamp's falloff does
+  not darken them, and plan two or three tone rounds after any light change (p77 1.744 -> p81 1.364).
+- **Score a change in the place it changes.** The all-cell grid barely moves for loop shadows (thin shapes in 60 px
+  cells); judge them with a shadow overlap or chamfer cost on the shadows alone, and use the grid only to make sure the
+  rest did not get worse.
