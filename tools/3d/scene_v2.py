@@ -870,6 +870,23 @@ if thr_gap_ob is not None and os.environ.get('THREAD_GAP_NOKEY', '0') != '0':
     for co in kx.collection_objects:
         co.light_linking.link_state = 'EXCLUDE'
     print('THREAD_GAP_NOKEY')
+# with a key lamp, the far leg and its shorts (~0.8 m from the lamp, the cut 0.42 m) got a quarter of the light and read
+# dark grey where the reference's are lit like the rest (p79: the cell at the right edge went 8 -> 22 dE): there the
+# key stays a sun (its old direction), light-linked to them alone, and the lamp leaves them out
+_far = [o for o in (bpy.data.objects.get('OtherShorts'), bpy.data.objects.get('OtherKnee')) if o is not None]
+if _lamp is not None and _far:
+    kx2 = key_ob.light_linking.receiver_collection or bpy.data.collections.new('KeyExclude')
+    for o in _far:
+        kx2.objects.link(o)
+    key_ob.light_linking.receiver_collection = kx2
+    for co in kx2.collection_objects:
+        co.light_linking.link_state = 'EXCLUDE'
+    kfar = add_sun('KeyFar', rig.sun_travel_cut(cam), KEY_E, float(os.environ.get('KEY_ANGLE', 2.5)), (1.0, 0.94, 0.86))
+    kfc = bpy.data.collections.new('KeyFarOnly')
+    for o in _far:
+        kfc.objects.link(o)
+    kfar.light_linking.receiver_collection = kfc
+    print('KEY_FAR sun for', [o.name for o in _far])
 # steel kick: the reference's rings carry broad white highlights on the faces turned to the key (ring A at 9 and 4
 # o'clock), where the 2.5-degree key alone gives a pin-point glint; a broad sun from the key's side, light-linked to the
 # steel only, so the skin's shadows keep the small key's edge

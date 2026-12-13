@@ -129,9 +129,12 @@ class Leg:
             # (Dec 12) each end's own taper: 'L_lo,L_hi,p' (taper length in m at the bottom/top end, profile power).
             # The reference's gap ends blunt: at the bottom it keeps its width to ~1.5 mm from the end, where the
             # default (both ends 7.6 mm, power 0.6) drew a long V
-            l_lo, l_hi, pw = (float(v) for v in ge.split(','))
-            f = np.minimum(np.clip((z - self.Z0) / l_lo, 0, 1), np.clip((self.Z1 - z) / l_hi, 0, 1))
-            w = self.W * f ** pw
+            # (Dec 13: 'L_lo,L_hi,p_lo[,p_hi]': the reference's bottom end narrows over its last ~2.5 mm, near linear
+            # (33 -> 20 -> 14 -> 11 px), the top keeps the round start of power 0.35)
+            gv = [float(v) for v in ge.split(',')]
+            l_lo, l_hi, p_lo = gv[:3]
+            p_hi = gv[3] if len(gv) > 3 else p_lo
+            w = self.W * (np.clip((z - self.Z0) / l_lo, 0, 1) ** p_lo) * (np.clip((self.Z1 - z) / l_hi, 0, 1) ** p_hi)
         else:
             w = self.W * np.clip(np.sin(pi * t) * 4.0, 0, 1) ** 0.6
         prof = getattr(self, 'w_prof', None)              # (z knots ascending, multipliers): width along the cut
