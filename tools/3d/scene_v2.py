@@ -1,0 +1,1177 @@
+"""Stitches test frame v2: anatomy + thread physics + layered skin + steel scissors, rendered in Cycles.
+
+Run: blender -b --factory-startup -P tools/3d/scene_v2.py -- <out.png> <res%> <samples> [save.blend]
+Matches the reference moment ~5.6 s (thread pulled tight, scissors about to snip the tail).
+"""
+import sys, os, math, time, json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np
+import bpy
+from mathutils import Vector, Matrix, Quaternion
+
+from leg import Leg
+import suture
+
+argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else ['/tmp/v2.png', '25', '16']
+OUT, RES, SAMPLES = argv[0], int(argv[1]), int(argv[2])
+BLEND = argv[3] if len(argv) > 3 else None
+W_PX, H_PX = 1080, 1920
+LENS, SENSOR = 100.0, 36.0
+F_PX = H_PX * LENS / SENSOR
+
+for o in list(bpy.data.objects):
+    bpy.data.objects.remove(o)
+scn = bpy.context.scene
+T0 = time.time()
+
+# =========================================================== geometry + camera, fitted to the reference frame (rig.py)
+import rig
+leg, cam = rig.setup(Leg, suture.plan)
+# the gap's opening, after the camera and the cut line are solved (Dec 12). fit_centre back-projects the reference's
+# gap pixels onto the wound's floor, 3 mm down, and seen at this angle the opening then rendered ~9 px left of the
+# reference's on both edges, every row (the loops, anchored to the line, were right). GAP_DX moves the opening only
+GAP_DX = float(os.environ.get('GAP_DX', 0.0008))   # 0.8 mm: edges within ~1 px (crop, rows 480-960)
+if GAP_DX:
+    leg.gap_dx = GAP_DX; leg.build()
+    print('GAP_DX', GAP_DX)
+C, f, r, u = cam.C, cam.f, cam.r, cam.u
+Wc = cam.Wc
+print('LEG fitted', round(time.time() - T0, 1), 's')
+
+
+def mesh_from_grid(name, P, wrap_k=False, attrs=None, smooth=True):
+    """Quad mesh from a (rows, cols, 3) grid; wrap_k closes the columns into a ring."""
+    rows, cols = P.shape[:2]
+    i = np.arange(rows - 1)[:, None]
+    j = np.arange(cols if wrap_k else cols - 1)[None, :]
+    a = i * cols + j; b = i * cols + (j + 1) % cols; c = (i + 1) * cols + (j + 1) % cols; d = (i + 1) * cols + j
+    quads = np.stack([a, b, c, d], -1).reshape(-1, 4)
+    me = bpy.data.meshes.new(name)
+    me.vertices.add(rows * cols)
+    me.vertices.foreach_set('co', P.reshape(-1, 3).astype(np.float32).ravel())
+    me.loops.add(len(quads) * 4)
+    me.loops.foreach_set('vertex_index', quads.astype(np.int32).ravel())
+    me.polygons.add(len(quads))
+    me.polygons.foreach_set('loop_start', (np.arange(len(quads)) * 4).astype(np.int32))
+    me.update(calc_edges=True)
+    me.polygons.foreach_set('use_smooth', np.full(len(quads), smooth))
+    for k, v in (attrs or {}).items():
+        at = me.attributes.new(k, 'FLOAT', 'POINT')
+        at.data.foreach_set('value', np.asarray(v, np.float32).ravel())
+    ob = bpy.data.objects.new(name, me)
+    scn.collection.objects.link(ob)
+    return ob
+
+
+
+# =========================================================== camera (solved in rig.setup)
+project = cam.project
+print('CAM dist', round(cam.dist, 4), 'top', project(leg.surface_at(0.0, leg.Z1 - 0.001)).round(1),
+      'bot', project(leg.surface_at(0.0, leg.Z0 + 0.001)).round(1))
+
+cd = bpy.data.cameras.new('Cam'); cd.lens = LENS; cd.sensor_fit = 'VERTICAL'; cd.sensor_height = SENSOR
+cd.clip_start = 0.002
+cam_ob = bpy.data.objects.new('Cam', cd); scn.collection.objects.link(cam_ob)
+cam_ob.matrix_world = Matrix(((r[0], u[0], -f[0], C[0]), (r[1], u[1], -f[1], C[1]), (r[2], u[2], -f[2], C[2]), (0, 0, 0, 1)))
+cd.dof.use_dof = os.environ.get('DOF', '0') != '0'      # default all sharp: post.py blurs by row, side and depth (DOF=1: lens)
+# focus: FOCUS_T along the cut (0 bottom, 1 top; 0.5 = the solve's centre). The reference is sharpest at rows
+# ~800-1300 and its fine texture falls ~5x by the top of the frame: shallow focus, set low on the cut
+FOCUS_T = float(os.environ.get('FOCUS_T', 0.36))
+Wf = leg.surface_at(0.0, leg.Z0 + FOCUS_T * (leg.Z1 - leg.Z0))
+cd.dof.focus_distance = float((Wf - C) @ f)
+cd.dof.aperture_fstop = float(os.environ.get('FSTOP', 6.0))   # p23: f/5 matched the falloff, ring A too soft
+cd.dof.aperture_blades = 0
+scn.camera = cam_ob
+
+
+ray_point = cam.ray_point
+
+
+# =========================================================== scissors: built from swept sections, posed from the reference
+# =========================================================== materials
+def new_mat(name):
+    m = bpy.data.materials.new(name)
+    return m, m.node_tree.nodes, m.node_tree.links
+
+
+class NB:
+    """Tiny node-building helper."""
+    def __init__(self, nodes, links):
+        self.N, self.L = nodes, links
+        self.tc = nodes.new('ShaderNodeTexCoord')
+
+    def noise(self, scale, detail=4.0, rough=0.55, dist=0.0, stretch=None):
+        n = self.N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = scale
+        n.inputs['Detail'].default_value = detail; n.inputs['Roughness'].default_value = rough
+        n.inputs['Distortion'].default_value = dist
+        self.L.new(self._vec(stretch), n.inputs['Vector']); return n
+
+    def voronoi(self, scale, feature='F1', rand=1.0, stretch=None):
+        v = self.N.new('ShaderNodeTexVoronoi'); v.feature = feature
+        v.inputs['Scale'].default_value = scale; v.inputs['Randomness'].default_value = rand
+        self.L.new(self._vec(stretch), v.inputs['Vector']); return v
+
+    def _vec(self, stretch):
+        if stretch is None:
+            return self.tc.outputs['Object']
+        mp = self.N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = stretch
+        self.L.new(self.tc.outputs['Object'], mp.inputs['Vector']); return mp.outputs['Vector']
+
+    def ramp(self, sock, stops):
+        r = self.N.new('ShaderNodeValToRGB'); self.L.new(sock, r.inputs['Fac'])
+        cr = r.color_ramp
+        while len(cr.elements) < len(stops):
+            cr.elements.new(0.5)
+        for e, (pos, col) in zip(cr.elements, stops):
+            e.position = pos; e.color = col if len(col) == 4 else (*col, 1.0)
+        return r.outputs['Color']
+
+    def mix(self, a, b, fac, blend='MIX'):
+        x = self.N.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.blend_type = blend
+        self._in(x.inputs['Factor'], fac); self._in(x.inputs['A'], a); self._in(x.inputs['B'], b)
+        return x.outputs['Result']
+
+    def math(self, op, a, b=0.0):
+        m = self.N.new('ShaderNodeMath'); m.operation = op
+        self._in(m.inputs[0], a); self._in(m.inputs[1], b); return m.outputs['Value']
+
+    def maprange(self, v, a, b, c, d):
+        m = self.N.new('ShaderNodeMapRange'); self._in(m.inputs['Value'], v)
+        m.inputs['From Min'].default_value = a; m.inputs['From Max'].default_value = b
+        m.inputs['To Min'].default_value = c; m.inputs['To Max'].default_value = d
+        return m.outputs['Result']
+
+    def attr(self, name):
+        a = self.N.new('ShaderNodeAttribute'); a.attribute_name = name; return a.outputs['Fac']
+
+    def bump(self, height, strength, distance, normal=None):
+        b = self.N.new('ShaderNodeBump'); b.inputs['Strength'].default_value = strength
+        b.inputs['Distance'].default_value = distance
+        self._in(b.inputs['Height'], height)
+        if normal is not None:
+            self.L.new(normal, b.inputs['Normal'])
+        return b.outputs['Normal']
+
+    def _in(self, sock, v):
+        if hasattr(v, 'is_linked') or hasattr(v, 'links'):
+            self.L.new(v, sock)
+        elif isinstance(v, (tuple, list)):
+            sock.default_value = v if len(v) == 4 or len(sock.default_value) == len(v) else (*v, 1.0)
+        else:
+            sock.default_value = v
+
+
+SKIN_DIR = os.path.abspath(os.environ.get('SKIN_MAPS', os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                                                   '..', '..', 'out', '3d_cache')))
+SKIN_META = json.load(open(os.path.join(SKIN_DIR, 'skin_meta.json')))   # run tools/3d/skin_maps.py first
+
+
+def skin_map(N, L, name, interp='Linear'):
+    """Image node for one of skin_maps' textures on the leg's 'SkinUV' (values are data, not colour)."""
+    im = bpy.data.images.load(os.path.join(SKIN_DIR, name)); im.colorspace_settings.name = 'Non-Color'
+    t = N.new('ShaderNodeTexImage'); t.image = im; t.interpolation = interp; t.extension = 'EXTEND'
+    uv = N.new('ShaderNodeUVMap'); uv.uv_map = 'SkinUV'; L.new(uv.outputs['UV'], t.inputs['Vector'])
+    return t
+
+
+def skin_material():
+    m, N, L = new_mat('Skin')
+    b = N['Principled BSDF']; nb = NB(N, L)
+    alb_t = skin_map(N, L, 'skin_albedo.png')
+    hgt_t = skin_map(N, L, 'skin_height.png', 'Cubic')
+    rgh_t = skin_map(N, L, 'skin_rough.png')
+    pig_t = skin_map(N, L, 'skin_pig.png')
+    base = (0.50, 0.205, 0.088, 1)
+    # broad blood/pigment patches (2-6 cm), paler patches, mid mottling (2-8 mm), freckles, follicles
+    hemo = nb.ramp(nb.noise(16, 3, 0.5, 0.3).outputs['Fac'], [(0.40, (1.02, 1.01, 1.01)), (0.68, (1.0, 0.88, 0.85))])
+    pale = nb.ramp(nb.noise(6.5, 2, 0.5).outputs['Fac'], [(0.45, (0, 0, 0)), (0.70, (1, 1, 1))])
+    col = nb.mix(base, hemo, 1.0, 'MULTIPLY')
+    col = nb.mix(col, (0.56, 0.31, 0.19, 1), nb.math('MULTIPLY', pale, 0.40))
+    # mottling, follicle specks and stubble, freckles, furrow cavities, dry scale: skin_maps (physical scale)
+    albv = N.new('ShaderNodeVectorMath'); albv.operation = 'SCALE'; L.new(alb_t.outputs['Color'], albv.inputs[0])
+    albv.inputs['Scale'].default_value = SKIN_META['ALB_SCALE']
+    # speck density fitted to the reference (fit_skin_tone.py, skin_speck.png, byte / 128): where the reference's skin
+    # is clean the fine albedo detail and the pigment specks thin out, where it is stubbly they stay (pigment up to 1.9x)
+    speck = 1.0
+    if os.environ.get('SKIN_SPECK', '1') != '0' and os.path.exists(os.path.join(SKIN_DIR, 'skin_speck.png')):
+        spk_t = skin_map(N, L, 'skin_speck.png', 'Linear')
+        speck = nb.math('MULTIPLY', spk_t.outputs['Color'], 255.0 / 128.0)
+        print('SKIN_SPECK on')
+    # edge fade (Dec 12): toward the silhouette the texture foreshortens and the dark specks and albedo detail bunch into
+    # a dark line 10-15 px inside the leg's edge (p45: 10-15 levels below the reference, whose edge is clean); fade
+    # both with the view cosine n.v from EDGE_C1 (full) down to EDGE_MIN at EDGE_C0. EDGE_MIN=1 turns it off
+    edge_min = float(os.environ.get('EDGE_MIN', 0.25))
+    if edge_min < 1.0:
+        geo = N.new('ShaderNodeNewGeometry'); dv = N.new('ShaderNodeVectorMath'); dv.operation = 'DOT_PRODUCT'
+        L.new(geo.outputs['Normal'], dv.inputs[0]); L.new(geo.outputs['Incoming'], dv.inputs[1])
+        efade = nb.maprange(dv.outputs['Value'], float(os.environ.get('EDGE_C0', 0.12)),
+                            float(os.environ.get('EDGE_C1', 0.35)), edge_min, 1.0)
+        speck = nb.math('MULTIPLY', speck, efade)
+        print('EDGE_FADE on', edge_min)
+    else:
+        efade = None
+    # (the speck map thins ONLY the pigment layer below: applied to the albedo detail too it also flattened the
+    # mottling and flakes, which the reference's 'clean' left side has plenty of)
+    alb_k = speck if os.environ.get('SPECK_ALB', '0') == '1' else 1.0
+    # texture amplitude fitted to the reference (fit_skin_tone.py --only=detail, skin_detail.png, byte / 128): the
+    # reference is nearly smooth at the far left and right and has strong flakes left of the cut; it scales the
+    # albedo detail (about its mean, 0.778 x ALB_SCALE) and the relief below
+    det = None
+    if os.environ.get('SKIN_DETAIL', '1') != '0' and os.path.exists(os.path.join(SKIN_DIR, 'skin_detail.png')):
+        det_t = skin_map(N, L, 'skin_detail.png', 'Linear')
+        det = nb.math('MULTIPLY', det_t.outputs['Color'], 255.0 / 128.0 * float(os.environ.get('SKIN_DETAIL_K', 1.0)))
+        if efade is not None:
+            det = nb.math('MULTIPLY', det, efade)
+        # (Dec 12) DET_NEAR: beside the cut the reference's albedo is smooth tan (its texture there is raised bumps, the
+        # iso layer), so the albedo detail fades by DET_NEAR x the cut falloff ('redness' ^ ISO_NEAR)
+        dnear = float(os.environ.get('DET_NEAR', 0.8 if os.path.exists(os.path.join(SKIN_DIR, 'skin_isoh.png')) else 0.0))
+        if dnear > 0:
+            fall = nb.math('POWER', nb.math('MAXIMUM', nb.attr('redness'), 0.0), float(os.environ.get('ISO_NEAR', 0.2)))
+            det = nb.math('MULTIPLY', det, nb.math('SUBTRACT', 1.0, nb.math('MULTIPLY', fall, dnear)))
+        am = 0.778 * SKIN_META['ALB_SCALE']
+        albd = nb.mix((am, am, am, 1.0), albv.outputs['Vector'], det)
+        albd.node.clamp_factor = False; albd.node.clamp_result = False        # det runs to 1.9: extrapolate
+        print('SKIN_DETAIL on')
+    else:
+        albd = albv.outputs['Vector']
+    col = nb.mix(col, nb.mix((1.0, 1.0, 1.0, 1.0), albd, alb_k), 1.0, 'MULTIPLY')
+    # big dry flakes (skin_maps' skin_flake.png) placed by a zone fitted to the reference (fit_skin_tone.py
+    # --only=flake, skin_flakez.png, byte / 128): pale raised plates where its skin is dry, none where it is smooth
+    flk = None
+    if os.environ.get('SKIN_FLAKE', '1') != '0' and all(os.path.exists(os.path.join(SKIN_DIR, f))
+                                                        for f in ('skin_flake.png', 'skin_flakez.png')):
+        fl_t = skin_map(N, L, 'skin_flake.png', 'Cubic'); fz_t = skin_map(N, L, 'skin_flakez.png', 'Linear')
+        flk = nb.math('MULTIPLY', nb.math('MULTIPLY', fl_t.outputs['Color'], fz_t.outputs['Color']),
+                      255.0 / 128.0 * float(os.environ.get('FLAKE_K', 1.0)))
+        _dn = float(os.environ.get('DET_NEAR', 0.8 if os.path.exists(os.path.join(SKIN_DIR, 'skin_isoh.png')) else 0.0))
+        if _dn > 0:    # the big flakes fade beside the cut too (see DET_NEAR)
+            fall = nb.math('POWER', nb.math('MAXIMUM', nb.attr('redness'), 0.0), float(os.environ.get('ISO_NEAR', 0.2)))
+            flk = nb.math('MULTIPLY', flk, nb.math('SUBTRACT', 1.0, nb.math('MULTIPLY', fall, _dn)))
+        fa = float(os.environ.get('FLAKE_ALB', 0.35))
+        ftg, ftb = (float(v) for v in os.environ.get('FLAKE_TINT', '1.8,2.5').split(','))   # whitish: g, b gain more (1.05,1.10 kept them orange)
+        col = nb.mix(col, (1.0 + fa, 1.0 + ftg * fa, 1.0 + ftb * fa, 1.0), flk, 'MULTIPLY')
+        print('SKIN_FLAKE on')
+    # isotropic albedo mottle (Dec 13, tools/3d/crumb.py, skin_crumb.png): the reference's far left is round crumbly
+    # pale-pink blotches where ours were the sideways streaks. Placed by skin_crumbz.png (byte / 128) or a uniform
+    # CRUMB_Z for crop tests
+    crz = None
+    if os.environ.get('SKIN_CRUMB', '1') != '0' and os.path.exists(os.path.join(SKIN_DIR, 'skin_crumb.png')):
+        if os.environ.get('CRUMB_Z'):
+            crz = float(os.environ['CRUMB_Z'])
+        elif os.path.exists(os.path.join(SKIN_DIR, 'skin_crumbz.png')):
+            crz = nb.math('MULTIPLY', skin_map(N, L, 'skin_crumbz.png', 'Linear').outputs['Color'], 255.0 / 128.0)
+    if crz is not None:
+        cr_t = skin_map(N, L, 'skin_crumb.png', 'Cubic')
+        ck = float(os.environ.get('CRUMB_K', 0.06))           # albedo change per sigma at zone 1
+        ctg, ctb = (float(v) for v in os.environ.get('CRUMB_TINT', '1.15,1.2').split(','))   # paler = whiter (ref a/L, b/L < 0)
+        crv = nb.math('MULTIPLY', nb.math('MULTIPLY', nb.math('SUBTRACT', cr_t.outputs['Color'], 0.5), 8.0 * ck), crz)
+        cr_rgb = N.new('ShaderNodeCombineColor')
+        for i_, g_ in enumerate((1.0, ctg, ctb)):
+            L.new(nb.math('ADD', 1.0, nb.math('MULTIPLY', crv, g_)), cr_rgb.inputs[i_])
+        col = nb.mix(col, cr_rgb.outputs['Color'], 1.0, 'MULTIPLY')
+        print('SKIN_CRUMB on')
+    # broad skin tone fitted to the reference frame (tools/3d/fit_skin_tone.py): blood under the skin, sallow and pale
+    # patches at a few mm and up, stored as a multiplier (byte / 128); skipped if not fitted or SKIN_ERY=0
+    if os.environ.get('SKIN_ERY', '1') != '0' and os.path.exists(os.path.join(SKIN_DIR, 'skin_ery.png')):
+        ery_t = skin_map(N, L, 'skin_ery.png')
+        eryv = N.new('ShaderNodeVectorMath'); eryv.operation = 'SCALE'; L.new(ery_t.outputs['Color'], eryv.inputs[0])
+        eryv.inputs['Scale'].default_value = 255.0 / 128.0
+        col = nb.mix(col, eryv.outputs['Vector'], 1.0, 'MULTIPLY')
+        print('SKIN_ERY on')
+    # finer residual tone (fit_skin_tone.py with TONE_FINE=1): the sharp pale-to-tan edge left of the cut
+    if os.environ.get('SKIN_ERY_FINE', '1') != '0' and os.path.exists(os.path.join(SKIN_DIR, 'skin_ery_fine.png')):
+        eryf_t = skin_map(N, L, 'skin_ery_fine.png')
+        eryf = N.new('ShaderNodeVectorMath'); eryf.operation = 'SCALE'; L.new(eryf_t.outputs['Color'], eryf.inputs[0])
+        eryf.inputs['Scale'].default_value = 255.0 / 128.0
+        col = nb.mix(col, eryf.outputs['Vector'], 1.0, 'MULTIPLY')
+        print('SKIN_ERY_FINE on')
+    # wound rim inflammation
+    red = nb.attr('redness')
+    col = nb.mix(col, nb.mix(col, (1.0, 0.70, 0.66, 1), 1.0, 'MULTIPLY'), nb.math('MULTIPLY', red, 0.25))
+    # the cut: pale cut epidermis -> dermis -> dark wet blood at the bottom
+    wd = nb.attr('wdepth'); wc = nb.attr('wcut')
+    # the rim's top keeps skin (SSS, colour): the reference's right lip reads (225,167,147) right up to the gap, so the
+    # wound treatment only starts once the wall has dropped a little
+    wc = nb.math('MULTIPLY', wc, nb.maprange(wd, 0.02, 0.10, 0.0, 1.0))
+    tissue_n = nb.noise(900, 6, 0.7, 0.4).outputs['Fac']
+    # (reference: the sloped right wall reads as pale cut skin for most of its height, the floor dark maroon)
+    # (reference, row 990: the lip keeps the skin's colour, the wall turns dark within a few px and the gap's core is
+    # near-black maroon, graded ~(30-49, 0, 0); no pale band, no lit floor)
+    # (reference, c-crops: the lit top of the right wall is the bright rim, pale pink ~(225,167,147) graded, b/r 0.65
+    # against the skin's 0.5, then within ~2 px it is near-black maroon: cut dermis on top, blood below)
+    # WOUND_DEEP (Dec 13) = the two deep stops 'r,g,b;r,g,b'. In the gap the reference reads median L 11.9, a* 17.1 (dark
+    # but red-brown, clotted); ours 7.8 / 14.9 with the old stops (0.13,0.018,0.012;0.05,0.002,0.002, clot ramp
+    # 0.38,0.50,0.62,1.45 at scale 260); crops: wall stop 0.20,0.03,0.032 gave 11.8 / 18.2 but redder walls (60 px cells
+    # a* +2..+6, p89); 0.15,0.024,0.024 gives 11.4 / 17.7 with cells 0.4 dE from the old colour's
+    _wd1, _wd2 = (tuple(float(v) for v in t.split(',')) for t in
+                  os.environ.get('WOUND_DEEP', '0.15,0.024,0.024;0.085,0.005,0.008').split(';'))
+    # WOUND_STOPS (Dec 13) = depth fractions where the pale cut tissue ends and the dark begins. Median profiles across
+    # the cut (y 900-1200): the reference steps from ~15 in the gap to its rim's ~169 within 2-4 px; ours ramped
+    # 24 -> 78 -> 126 -> 161 over 8-12 px, the key lighting the pale upper wall (0.45 / 0.52 before)
+    _ws0, _ws1 = (float(v) for v in os.environ.get('WOUND_STOPS', '0.15,0.22').split(','))
+    # WOUND_TOP = 't0,t1,k' (Dec 13): above cutz t0..t1 the depth that picks the colour is scaled by 1 - k, so the top of
+    # the cut keeps the old pale upper wall (the reference's right wall shows lit beige there, dark lower down)
+    _wt = [float(v) for v in os.environ.get('WOUND_TOP', '0.45,0.6,-3').split(',')]
+    wd_c = wd if _wt[2] == 0 else nb.math('MULTIPLY', wd, nb.math('SUBTRACT', 1.0, nb.math('MULTIPLY', nb.maprange(nb.attr('cutz'), _wt[0], _wt[1], 0.0, 1.0), _wt[2])))
+    wcol = nb.ramp(wd_c, [(0.0, (0.60, 0.38, 0.31)), (_ws0, (0.54, 0.31, 0.25)), (_ws1, _wd1), (1.0, _wd2)])
+    wcol = nb.mix(wcol, nb.ramp(tissue_n, [(0.3, (0.75, 0.70, 0.70)), (0.7, (1.15, 1.1, 1.1))]), 1.0, 'MULTIPLY')
+    # blood pools and clots: the reference's gap is blotchy (patches from ~(60,27,26) to (30,0,0)), never an even tube
+    clot_n = nb.noise(float(os.environ.get('CLOT_SCALE', 160)), 3, 0.6, 0.6).outputs['Fac']
+    # CLOT_RAMP (Dec 13) = lo position, lo gain, hi position, hi gain (the tints keep their ratios): the reference's gap
+    # interior is blotchier than ours, L p10/50/90 2.9/12.4/35 against our 5.0/9.8/35
+    c0, g0, c1, g1 = (float(v) for v in os.environ.get('CLOT_RAMP', '0.36,0.25,0.64,1.8').split(','))
+    wcol = nb.mix(wcol, nb.ramp(clot_n, [(c0, (g0, g0 * 0.84, g0 * 0.9)), (c1, (g1, g1 * 0.93, g1))]),
+                  nb.maprange(wd, _ws0, _ws1 + 0.08, 0.0, 1.0), 'MULTIPLY')   # (was 0.45-0.6)
+    # WOUND_TOP_DARK (Dec 13): above WOUND_TOP's t0..t1 the wound albedo is scaled by this. At the top of the cut the
+    # right wall faces the key and rendered (116,55,55) where the reference stays (58,10,0)..(72,27,31) right up to its rim
+    _wtd = float(os.environ.get('WOUND_TOP_DARK', 6.0))
+    if _wtd != 1.0:
+        wcol = nb.mix(wcol, (_wtd, _wtd, _wtd, 1.0), nb.maprange(nb.attr('cutz'), _wt[0], _wt[1], 0.0, 1.0), 'MULTIPLY')
+    # RWALL_TOP = 't0,t1,gain' (Dec 13): the right wall's wound albedo scaled by gain above cutz t0..t1. That wall faces
+    # the key: with the floor's colour it rendered a (60-116, red) strip between the gap and the rim, where the
+    # reference's dark band is one even maroon right up to its rim. '' = off
+    _rwt = os.environ.get('RWALL_TOP', '0.45,0.6,0.15')
+    if _rwt:
+        q0, q1, qg = (float(v) for v in _rwt.split(','))
+        qf = nb.math('MULTIPLY', nb.attr('rwall'), nb.maprange(nb.attr('cutz'), q0, q1, 0.0, 1.0))
+        wcol = nb.mix(wcol, (qg, qg, qg, 1.0), qf, 'MULTIPLY')
+    col = nb.mix(col, wcol, wc)
+    # RIM_PALE = 't0,t1,amount,r,g,b' (Dec 13): the right rim's albedo pulled toward a pale pink above cutz t0..t1 (the
+    # cut dermis edge: the reference's rim reads (230,176,156) beside skin (177,123,89)). '' = off
+    _rp = os.environ.get('RIM_PALE', '0.55,0.7,1.0,0.80,0.52,0.42')
+    if _rp:
+        p0, p1, pam, pr, pg, pb = (float(v) for v in _rp.split(','))
+        col = nb.mix(col, (pr, pg, pb, 1.0), nb.math('MULTIPLY', nb.math('MULTIPLY', nb.attr('rim'),
+                     nb.maprange(nb.attr('cutz'), p0, p1, 0.0, 1.0)), pam))
+    L.new(col, b.inputs['Base Color'])
+    # surface response
+    sk_r = nb.math('MULTIPLY', rgh_t.outputs['Color'], float(os.environ.get('SKIN_ROUGH', 1.0)))
+    L.new(nb.math('ADD', nb.math('MULTIPLY', sk_r, nb.math('SUBTRACT', 1.0, wc)), nb.math('MULTIPLY', wc, 0.50)), b.inputs['Roughness'])
+    # coat = the thin sebum film: a second, broader specular lobe that follows the skin relief (its normal is linked
+    # below; left on the smooth geometric normal it reads as a glass varnish over the texture)
+    coat_w = nb.maprange(wc, 0, 1, float(os.environ.get('SKIN_COAT', 0.08)), 0.02)
+    coat_r = nb.maprange(wc, 0, 1, float(os.environ.get('SKIN_COAT_R', 0.42)), 0.30)
+    # RIM_WET = 't0,t1,weight,rough' (Dec 13): a wet film on the right rim above cutz t0..t1. Across the top of the
+    # cut the reference steps from its dark gap straight onto a whitish rim, (230,176,156) against skin (177,123,89):
+    # a specular lobe, not a paler skin; our rim peaked at lit skin's (206,145,114). '' = off
+    _rw = os.environ.get('RIM_WET', '')
+    if _rw:
+        r0, r1, rwt, rrg = (float(v) for v in _rw.split(','))
+        rim = nb.math('MULTIPLY', nb.attr('rim'), nb.maprange(nb.attr('cutz'), r0, r1, 0.0, 1.0))
+        coat_w = nb.math('ADD', coat_w, nb.math('MULTIPLY', rim, rwt))
+        coat_r = nb.math('ADD', coat_r, nb.math('MULTIPLY', rim, nb.math('SUBTRACT', rrg, coat_r)))
+    L.new(coat_w, b.inputs['Coat Weight'])
+    L.new(coat_r, b.inputs['Coat Roughness'])
+    L.new(nb.maprange(wc, 0, 1, float(os.environ.get('SSS_W', 1.0)), 0.15), b.inputs['Subsurface Weight'])
+    b.inputs['Subsurface Radius'].default_value = (3.67, 1.37, 0.68)
+    # real skin's mean free path (mm) blurs sub-mm shadows and relief at this macro scale; the reference keeps them crisp
+    b.inputs['Subsurface Scale'].default_value = float(os.environ.get('SSS_SCALE', 0.0002))
+    b.subsurface_method = 'RANDOM_WALK_SKIN'
+    b.inputs['Subsurface IOR'].default_value = 1.4
+    # deep in the cut the reference is pure maroon (g, b ~2): no white sheen down the floor
+    # (WOUND_TOP_SPEC=1: the specular follows the top's rescaled depth, so a darkened top wall loses its grey sheen too)
+    L.new(nb.maprange(wd_c if os.environ.get('WOUND_TOP_SPEC', '1') == '1' else wd, 0.4, 0.8,
+                      float(os.environ.get('SKIN_SPEC', 0.2)), float(os.environ.get('WOUND_SPEC', 0.05))),
+          b.inputs['Specular IOR Level'])
+    b.inputs['Sheen Weight'].default_value = float(os.environ.get('SKIN_SHEEN', 0.0))
+    # relief: skin lines (cell edges), pores, fine grain, soft lumps, the odd raised bump, wet tissue inside the cut
+    # relief at physical scale from skin_maps (skin lines, follicle pits and papules, orange peel, undulation), in
+    # metres: height value x H_RANGE (centred), faded out inside the cut; plus sub-texel grain for the specular
+    skin_h = nb.math('MULTIPLY', nb.math('SUBTRACT', hgt_t.outputs['Color'], 0.5), nb.math('SUBTRACT', 1.0, wc))
+    if det is not None:
+        skin_h = nb.math('MULTIPLY', skin_h, det)
+    if flk is not None:     # raised plates (metres / H_RANGE): a raking light gives pale tops and darker lower rims
+        skin_h = nb.math('ADD', skin_h, nb.math('MULTIPLY', flk, float(os.environ.get('FLAKE_H', 0.000014)) / SKIN_META['H_RANGE']))
+    # isotropic bumps (Dec 12, tools/3d/iso_relief.py, skin_isoh.png): beside the cut and at the far left the reference's
+    # fine texture has no direction (raised bumps under the key), where every skin_maps layer runs round the leg. Placed
+    # by its own zone (skin_isoz.png, byte / 128, fit_skin_tone.py --only=orient) or a uniform ISO_Z for tests
+    if os.environ.get('SKIN_ISO', '1') != '0' and os.path.exists(os.path.join(SKIN_DIR, 'skin_isoh.png')):
+        iso_z = None
+        if os.environ.get('ISO_Z'):
+            iso_z = float(os.environ['ISO_Z'])
+        elif os.path.exists(os.path.join(SKIN_DIR, 'skin_isoz.png')):
+            iso_z = nb.math('MULTIPLY', skin_map(N, L, 'skin_isoz.png', 'Linear').outputs['Color'], 255.0 / 128.0)
+        else:     # (p71: 1.5 x ISO_K 8, beside the cut on the left, the best so far)
+            iso_z = 1.5
+        # (p67: fitted over the whole frame it put a field of brown goosebumps on the left, where the reference's isotropic
+        # texture is soft mottling; its bumps are a strip beside the cut. ISO_NEAR: the zone times the 4 mm 'redness'
+        # falloff from the cut edge, to this power; 0 = off)
+        inear = float(os.environ.get('ISO_NEAR', 0.2))
+        if iso_z is not None and inear > 0:
+            iso_z = nb.math('MULTIPLY', iso_z, nb.math('POWER', nb.math('MAXIMUM', nb.attr('redness'), 0.0), inear))
+        # ISO_SIDE (Dec 12, p69): L = left of the cut only. The reference's bumps are on the left lip's side; to the right
+        # its texture runs round the leg (1 px band 1.5-2.2; bumps on both sides made ours 1.0-1.3)
+        if iso_z is not None and os.environ.get('ISO_SIDE', 'L') in ('L', 'R'):
+            sgn = -1.0 if os.environ.get('ISO_SIDE', 'L') == 'L' else 1.0
+            iso_z = nb.math('MULTIPLY', iso_z, nb.maprange(nb.math('MULTIPLY', nb.attr('cutd'), sgn), -0.02, 0.02, 0.0, 1.0))
+        if iso_z is not None:
+            isoh_t = skin_map(N, L, 'skin_isoh.png', 'Cubic')
+            iso_h = nb.math('MULTIPLY', nb.math('SUBTRACT', isoh_t.outputs['Color'], 0.5), nb.math('SUBTRACT', 1.0, wc))
+            iso_h = nb.math('MULTIPLY', iso_h, nb.math('MULTIPLY', iso_z, float(os.environ.get('ISO_K', 8.0))))
+            skin_h = nb.math('ADD', skin_h, iso_h)
+            print('SKIN_ISO on')
+    # relief (Dec 12): 1.3 -> 0.6. Under the key from the left, relief shades along x, so it is what put ~45 % too much
+    # vertical-edge energy in our skin (1.5-6 px band: reference d/dy : d/dx 2.6 everywhere, ours 1.5-1.8); 0.6 matches
+    # the reference's vertical energy on both sides of the cut (crops: 20.5 vs 18.6 right, 79.5 vs 77 left)
+    nrm = nb.bump(skin_h, float(os.environ.get('SKIN_RELIEF', 0.6)), SKIN_META['H_RANGE'])
+    grain = nb.noise(4200, 2, 0.5).outputs['Fac']
+    nrm = nb.bump(grain, 0.02, 0.00002, nrm)
+    nrm = nb.bump(nb.math('MULTIPLY', tissue_n, wc), 0.5, 0.00015, nrm)
+    L.new(nrm, b.inputs['Normal']); L.new(nrm, b.inputs['Coat Normal'])
+    # epidermal pigment (follicle dots, brown spots): a non-scattering brown layer mixed over the skin by skin_pig, so
+    # the dermis' subsurface light can't wash it out (melanin sits above it in real skin)
+    sp = N.new('ShaderNodeBsdfPrincipled')
+    L.new(nb.mix(col, (0.40, 0.27, 0.21, 1), 1.0, 'MULTIPLY'), sp.inputs['Base Color'])
+    L.new(sk_r, sp.inputs['Roughness']); L.new(nrm, sp.inputs['Normal']); L.new(nrm, sp.inputs['Coat Normal'])
+    sp.inputs['Specular IOR Level'].default_value = float(os.environ.get('SKIN_SPEC', 0.2))
+    sp.inputs['Coat Weight'].default_value = float(os.environ.get('SKIN_COAT', 0.08))
+    sp.inputs['Coat Roughness'].default_value = float(os.environ.get('SKIN_COAT_R', 0.42))
+    mx = N.new('ShaderNodeMixShader')
+    pig_in = nb.math('MULTIPLY', pig_t.outputs['Color'], speck)
+    if os.path.exists(os.path.join(SKIN_DIR, 'skin_crease.png')) and os.environ.get('SKIN_CREASE', '1') != '0':
+        # crease net (Dec 12): its own map, added outside the speck density (the reference's net is even), faded at
+        # the silhouette like the specks
+        crs_t = skin_map(N, L, 'skin_crease.png')
+        crs = crs_t.outputs['Color'] if efade is None else nb.math('MULTIPLY', crs_t.outputs['Color'], efade)
+        cdp = float(os.environ.get('SKIN_CREASE_DET', 2.0))
+        if cdp and det is not None:
+            # p55: the net put lines on the reference's smooth pale strip (band-pass std 2.28 vs 1.08); the fitted
+            # texture amplitude (det, already edge-faded, capped at 1 so textured zones keep full strength) keeps it
+            # where the reference has texture (crops: pale strip 1.43 at power 2, uncapped det^2 overshot the dry band)
+            crs = nb.math('MULTIPLY', crs, nb.math('POWER', nb.math('MINIMUM', nb.math('MAXIMUM', det, 0.0), 1.0), cdp))
+        pig_in = nb.math('ADD', pig_in, nb.math('MULTIPLY', crs, float(os.environ.get('SKIN_CREASE_K', 0.85))))
+    # PIG_LEFT (Dec 13): pigment factor left of the cut, specks and crease net together. SKIN_PIG 3.2 matched the dark
+    # specks right of the cut (skew at 0.7 px -1.06 against -1.37) but put dark dashes all over the dry band, where the
+    # reference has pale plates and almost no dark specks (skew +0.10, ours -0.51). (Applied before the crease net was
+    # added it did nothing: the dashes there are the net.) Ramped over +-1 cm across the cut ('cutd' < 0 = left)
+    _pl = float(os.environ.get('PIG_LEFT', 0.5))     # (crop cdl4: dry band skew at 0.7 px +0.06, energy 0.64 against 0.63)
+    if _pl != 1.0:
+        pig_in = nb.math('MULTIPLY', pig_in, nb.maprange(nb.attr('cutd'), -0.5, 0.5, _pl, 1.0))   # cutd = d / 2 cm: +-1 cm
+    L.new(nb.math('MULTIPLY', nb.math('MULTIPLY', pig_in, float(os.environ.get('SKIN_PIG', 2.2))),
+                  nb.math('SUBTRACT', 1.0, wc)), mx.inputs['Fac'])
+    L.new(b.outputs['BSDF'], mx.inputs[1]); L.new(sp.outputs['BSDF'], mx.inputs[2])
+    L.new(mx.outputs['Shader'], N['Material Output'].inputs['Surface'])
+    if os.environ.get('DEBUG_ATTR'):    # debug: show a mesh attribute as emission (value 1 = white)
+        em = N.new('ShaderNodeEmission'); L.new(nb.attr(os.environ['DEBUG_ATTR']), em.inputs['Color'])
+        L.new(em.outputs[0], N['Material Output'].inputs['Surface'])
+    return m
+
+
+def principled(name, color, rough, metal=0.0, **kw):
+    m, N, L = new_mat(name)
+    b = N['Principled BSDF']
+    b.inputs['Base Color'].default_value = color; b.inputs['Roughness'].default_value = rough
+    b.inputs['Metallic'].default_value = metal
+    for k, v in kw.items():
+        b.inputs[k].default_value = v
+    return m
+
+
+def hair_material():
+    m, N, L = new_mat('Hair')
+    out = N['Material Output']
+    N.remove(N['Principled BSDF'])
+    h = N.new('ShaderNodeBsdfHairPrincipled')
+    h.parametrization = 'MELANIN'
+    h.inputs['Melanin'].default_value = 0.88
+    h.inputs['Roughness'].default_value = 0.32
+    h.inputs['Radial Roughness'].default_value = 0.4
+    L.new(h.outputs[0], out.inputs['Surface'])
+    return m
+
+
+mats = dict(
+    skin=skin_material(),
+    # (reference: the thread shades like an opaque white cylinder, bright top and a grey underside; subsurface 0.3
+    # flattened ours to an even white)
+    # thread colour pre-compensates the skin-fitted grade (r gain 1.11 / power 0.71 warms everything): the reference's
+    # thread reads neutral (210,206,212), ours read pink (215,194,194) and ~8 % dim from (0.88,0.90,0.93)
+    thread=principled('Nylon', tuple(float(v) for v in os.environ.get('THREAD_COL', '0.72,1.0,1.0').split(',')) + (1,), 0.32, **{'Subsurface Weight': float(os.environ.get('THREAD_SSS', 0.05)), 'Subsurface Scale': 0.0004,
+                                                                 'Coat Weight': 0.25, 'Coat Roughness': 0.2,
+                                                                 # fibre sheen: p25 read median 202 against 221
+                                                                 'Sheen Weight': float(os.environ.get('THREAD_SHEEN', 0.6)),
+                                                                 'Sheen Roughness': 0.4}),
+    steel=principled('Steel', tuple(float(v) for v in os.environ.get('STEEL_COL', '0.45,0.75,1.0').split(',')) + (1,),
+                     float(os.environ.get('STEEL_R', 0.28)), 1.0),   # graded: (104,115,153) vs ref (105,121,152)
+    # screw head (Dec 12): the reference's is a saturated yellow gold, (147,126,84) at its centre against our (128,110,86)
+    gold=principled('Brass', tuple(float(v) for v in os.environ.get('GOLD_COL', '1.0,0.74,0.34').split(',')) + (1,),
+                    float(os.environ.get('GOLD_R', 0.24)), 1.0),
+    brass_dark=principled('BrassDark', (0.55, 0.36, 0.12, 1), 0.45, 1.0),
+    hair=hair_material(),
+)
+if os.environ.get('SKIN_PLAIN') == '1':     # diagnostic (Dec 13): plain grey diffuse skin, no maps, no SSS, no coat
+    mats['skin'] = principled('PlainSkin', (0.5, 0.5, 0.5, 1), 0.6, 0.0)
+    print('SKIN_PLAIN')
+# nylon lets light through: the reference's loop shadows bottom out at 0.77 of the lit skin, ours (opaque) at 0.59.
+# On shadow rays only, the thread turns partly transparent (camera and glossy rays still see the opaque white tube)
+THREAD_SHADOW_T = float(os.environ.get('THREAD_SHADOW_T', 0.3))
+if THREAD_SHADOW_T > 0:
+    _tN = mats['thread'].node_tree.nodes; _tL = mats['thread'].node_tree.links
+    _out = _tN['Material Output']; _bs = _tN['Principled BSDF']
+    _lp = _tN.new('ShaderNodeLightPath'); _tr = _tN.new('ShaderNodeBsdfTransparent'); _mx = _tN.new('ShaderNodeMixShader')
+    _mth = _tN.new('ShaderNodeMath'); _mth.operation = 'MULTIPLY'; _mth.inputs[1].default_value = THREAD_SHADOW_T
+    _tL.new(_lp.outputs['Is Shadow Ray'], _mth.inputs[0]); _tL.new(_mth.outputs[0], _mx.inputs['Fac'])
+    _tL.new(_bs.outputs['BSDF'], _mx.inputs[1]); _tL.new(_tr.outputs['BSDF'], _mx.inputs[2])
+    _tL.new(_mx.outputs['Shader'], _out.inputs['Surface'])
+# rounded edges catch the softbox band as thin bright lines (the reference's steel edges): a shading bevel, since the
+# plate mesh's own edge rounding is coarser than the highlight
+_st = mats['steel'].node_tree
+_bv = _st.nodes.new('ShaderNodeBevel'); _bv.samples = 8
+_bv.inputs['Radius'].default_value = float(os.environ.get('STEEL_BEVEL', 0.0012))
+_st.links.new(_bv.outputs['Normal'], _st.nodes['Principled BSDF'].inputs['Normal'])
+
+# =========================================================== scissors: built from the reference's pixel measurements
+import scissors as SC
+
+
+pose = rig.ScissorPose(cam, leg)                      # measured pixels, tilted off the skin by the shadow fit
+s_px = pose.s
+plates, rings, caps_local, dims = SC.build(s_px)
+sc_root = bpy.data.objects.new('Scissors', None); scn.collection.objects.link(sc_root)
+
+
+def to_pose(ob, half=None):
+    """Bake an object's local scissor-space vertices into world space through the fitted pose."""
+    me = ob.data
+    V = np.array([ob.matrix_basis @ v.co for v in me.vertices])
+    W = pose.to_world(V, half)
+    me.vertices.foreach_set('co', W.astype(np.float32).ravel())
+    ob.matrix_basis = Matrix.Identity(4)
+    me.update()
+    ob.parent = sc_root
+
+
+def plate_mesh(name, outline, z0, thick):
+    """One flat steel plate: the measured outline extruded to the plate thickness, edges rounded."""
+    import bmesh
+    bm = bmesh.new()
+    vs = [bm.verts.new((float(x), float(y), z0 - thick / 2)) for x, y in outline]
+    face = bm.faces.new(vs)
+    ext = bmesh.ops.extrude_face_region(bm, geom=[face])
+    for v in [g for g in ext['geom'] if isinstance(g, bmesh.types.BMVert)]:
+        v.co.z += thick
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new(name, me); scn.collection.objects.link(ob)
+    bv = ob.modifiers.new('bevel', 'BEVEL'); bv.width = thick * 0.42; bv.segments = 5
+    bv.limit_method = 'ANGLE'; bv.harden_normals = False
+    ob.modifiers.new('smooth', 'TRIANGULATE')
+    return ob
+
+
+def fuse_half(key, pl, rg, voxel=0.00010):
+    """Plate + ring as ONE forged piece: a voxel union (so the shank flows into the ring without the ledge two
+    overlapping meshes leave), lightly smoothed. Voxel 0.1 mm keeps the 1.6 mm plate's edges and the blade line."""
+    import bmesh
+    dg = bpy.context.evaluated_depsgraph_get()
+    bm = bmesh.new()
+    for ob in (pl, rg):
+        ev = ob.evaluated_get(dg); me = ev.to_mesh(); bm.from_mesh(me); ev.to_mesh_clear()
+    me = bpy.data.meshes.new(key + '_half'); bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new(key + '_half', me); scn.collection.objects.link(ob)
+    for o in (pl, rg):
+        bpy.data.objects.remove(o, do_unlink=True)
+    rm = ob.modifiers.new('fuse', 'REMESH'); rm.mode = 'VOXEL'; rm.voxel_size = voxel; rm.adaptivity = 0.0
+    rm.use_smooth_shade = True
+    sm = ob.modifiers.new('soften', 'CORRECTIVE_SMOOTH'); sm.iterations = 4; sm.factor = 0.5
+    sm.smooth_type = 'SIMPLE'; sm.use_only_smooth = True if hasattr(sm, 'use_only_smooth') else False
+    return ob
+
+
+for key, spec in SC.HALVES.items():
+    z0 = spec['layer'] * SC.LAYER_Z
+    pl = plate_mesh(key + '_plate', plates[key], z0, SC.THICK)
+    rg = mesh_from_grid(key + '_ring', rings[key], wrap_k=True)
+    if os.environ.get('SC_UNION', '1') == '1':
+        pl = fuse_half(key, pl, rg)
+    else:
+        rg.data.materials.append(mats['steel']); to_pose(rg, key)
+    pl.data.materials.append(mats['steel']); to_pose(pl, key)
+# ring A as a round wire for the camera only (Dec 12): its broader highlights read like the reference's, but a round
+# wire's taller shadow darkened the skin below the pivot (L 37 vs 43). The fused half keeps the flat ring, which casts
+# the shadow as before; this thicker shell hides it and casts none. SC_VIS_ROUND_A=0 turns it off
+for key in ('A',):
+    vr = float(os.environ.get('SC_VIS_ROUND_' + key, 2.0))
+    if vr > 0:
+        vis = mesh_from_grid(key + '_ring_vis', SC.ring(dict(SC.HALVES[key], key=key, round=vr), s_px), wrap_k=True)
+        vis.data.materials.append(mats['steel']); to_pose(vis, key)
+        vis.visible_shadow = False
+        for poly in vis.data.polygons:
+            poly.use_smooth = True
+        print('RING_VIS', key, vr)
+zf = SC.LAYER_Z + SC.THICK / 2
+bpy.ops.mesh.primitive_cylinder_add(radius=dims['screw_r'], depth=0.0005, vertices=96, location=(0, 0, zf + 0.00025))
+screw = bpy.context.active_object
+bvs = screw.modifiers.new('bevel', 'BEVEL'); bvs.width = 0.00022; bvs.segments = 5
+screw.data.materials.append(mats['gold'])
+for poly in screw.data.polygons:
+    poly.use_smooth = True
+to_pose(screw)
+SLOT_W = float(os.environ.get('SLOT_W', 0.16)); SLOT_ANG = float(os.environ.get('SLOT_ANG', 20.0))
+for ang in (0.0, 90.0):
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, zf + 0.00052))
+    slot = bpy.context.active_object; slot.scale = (dims['screw_r'] * 1.3, dims['screw_r'] * SLOT_W, 0.00008)
+    slot.rotation_euler = (0, 0, math.radians(ang + SLOT_ANG))
+    slot.data.materials.append(mats['brass_dark'])
+    to_pose(slot)
+# the recess round the head (Dec 12): the reference has a dark ring just outside it, (101,108,125) at 17-20 px from
+# the centre where our plate reads (116,127,141). A thin dark annulus on the plate, SCREW_RIM x the head's radius wide
+SCREW_RIM = float(os.environ.get('SCREW_RIM', 0.0))
+if SCREW_RIM > 0:
+    bpy.ops.mesh.primitive_circle_add(vertices=96, radius=dims['screw_r'] * (1 + SCREW_RIM), fill_type='NGON',
+                                      location=(0, 0, zf + 0.00002))
+    rim = bpy.context.active_object
+    rim.data.materials.append(principled('ScrewRecess', (0.02, 0.025, 0.035, 1), 0.6, 0.0))
+    to_pose(rim)
+    print('SCREW_RIM', SCREW_RIM)
+halves = ['A'] * 4 + ['B'] * 4
+capsules = [(pose.to_world(a, h), pose.to_world(b, h), rr) for (a, b, rr), h in zip(caps_local, halves)]
+print('SCISSORS pivot depth', round(pose.depth_pivot, 4), 'm/px', round(s_px * 1000, 4), 'mm')
+for ob in [o for o in sc_root.children if o.type == 'MESH']:
+    V = np.array([v.co for v in ob.data.vertices])
+    Pp = project(V[::7])
+    print('PROJ', ob.name, 'x', Pp[:, 0].min().round(), Pp[:, 0].max().round(), 'y', Pp[:, 1].min().round(),
+          Pp[:, 1].max().round(), 'clear mm', round(float(leg.sdf(V).min()) * 1000, 2))
+
+# =========================================================== where the tail leaves the skin: hidden under the front blade
+pE = cam.skin_point(leg, 690, 1468)[0]
+zE, dE = rig.to_cut_coords(leg, pE)
+leg.holes[-1] = (float(zE), float(dE))
+M = leg.build()
+leg_ob = mesh_from_grid('Leg', M['P'], wrap_k=True, attrs=M['masks'])
+leg_ob.data.materials.append(mats['skin'])
+
+# =========================================================== shorts: the hem crosses the frame's top-right corner
+# (reference 5.6 s: a dark, out-of-focus fabric edge over the leg's top right, light grey where it is lit; 2.5 s shows
+# they are light grey shorts whose hem sits just above the knee and drops at the back)
+if os.environ.get('SHORTS', '1') == '1':
+    # hem fitted to the reference's dark edge (860,0) -> lowest ~(980,160) -> (1080,60), scoring only the part of
+    # the hem that faces the camera (a fit over the whole ring matched through points hidden behind the leg): 7.1 px
+    # (Dec 12: the hem's front-left (dth -60..-50 deg from the cut line) sat at the frame's top-left corner and blacked
+    # it out, where the reference is lit skin (row 30: 14 vs 135). Raising the whole hem fixed that but lifted the
+    # visible V at the top right too (dth 30 and 50 rose 60-80 px, the V went blunt). So only the front-left rises:
+    # SH_LIFT, smoothly from dth SH_LIFT_D1 (none) to SH_LIFT_D0 (all), radians)
+    SH_LIFT = float(os.environ.get('SH_LIFT', 0.0166))
+    # ...and the lift still left the far hem (dth 80-120) hanging below the V as a dark mass where the reference has
+    # sky, and the V's point at y 159 against 208. So the hem is now knots (deg from the cut line: z, m), each solved
+    # from two renders at different hem heights (p47, p48) for the reference's V: left edge through (870, 0), point
+    # ~(955, 208), right edge through ~(1015, 110) and (1056, 55); the far hem high enough to clear the opening.
+    # SH_KNOTS='' falls back to the dip + lift above
+    # (Dec 13) refit after LEG_SIL_TOP pulled the leg's top-right outline in: the reference's shorts end in ONE straight
+    # diagonal from the leg's edge (940,191) up to (1060,54); ours hung a V with its point at (1027,178) (cell 21 dE).
+    # Near hem dth 40-80 raised 8 mm (x 1030-1060), far hem dth 90-120 lowered 3.5 mm (it is the edge seen through the
+    # opening beside the leg: x 940-1000), crop htrI: 191/186/176/165/150/92/41 against 191/180/170/155/135/94/54
+    _kn = os.environ.get('SH_KNOTS', '-180:0.42,20:0.4165,30:0.3972,40:0.386,50:0.4005,60:0.4111,70:0.4204,80:0.428,'
+                                     '90:0.418,100:0.4165,120:0.4165,180:0.42')
+    SH_KNOTS = np.array([[float(v) for v in k.split(':')] for k in _kn.split(',')]) if _kn else None
+    SH_LIFT_D1, SH_LIFT_D0 = float(os.environ.get('SH_LIFT_D1', 0.35)), float(os.environ.get('SH_LIFT_D0', -0.70))
+    SH_Z = float(os.environ.get('SH_Z', 0.4034))        # hem height away from the dip
+    SH_DROP = float(os.environ.get('SH_DROP', 0.0203))  # how far it dips
+    SH_BACK = float(os.environ.get('SH_BACK', 0.680))   # where it is lowest, radians from the cut line (+ = right)
+    SH_W = float(os.environ.get('SH_W', 0.215))         # width of the dip (radians)
+    # flare: gap between skin and cloth at the hem (m). Dec 12: 0.021 opens the hem enough to show its black lining
+    # beside the thigh's edge at the top right, as the reference does (crop cells 8.6 -> 7.7; 0.006 hid it: 15.1)
+    SH_F = float(os.environ.get('SH_F', 0.021))
+    SH_F_BACK = float(os.environ.get('SH_F_BACK', 1.0))
+    tc = float(leg.centre(0.44))
+    ths = np.linspace(-np.pi, np.pi, 361)[:-1] + tc
+    ss = np.linspace(0.0, 1.0, 40)
+    rng_sh = np.random.default_rng(3)
+    ph = rng_sh.uniform(0, 2 * np.pi, 4)
+    G = np.zeros((len(ss), len(ths), 3))
+    for i, sv in enumerate(ss):
+        dth = np.angle(np.exp(1j * (ths - tc)))
+        zh = SH_Z - SH_DROP * np.exp(-((dth - SH_BACK) / SH_W) ** 2)
+        tl = np.clip((SH_LIFT_D1 - dth) / (SH_LIFT_D1 - SH_LIFT_D0), 0, 1)
+        zh = zh + SH_LIFT * tl * tl * (3 - 2 * tl)
+        if SH_KNOTS is not None:
+            zh = np.interp(np.degrees(dth), SH_KNOTS[:, 0], SH_KNOTS[:, 1])
+        z = zh + sv * (0.60 - zh)
+        # loose cotton: flares at the hem, soft vertical folds that fade upward
+        folds = (np.sin(ths * 5 + ph[0] + 30 * z) * 0.5 + np.sin(ths * 9 + ph[1] - 18 * z) * 0.3) * (1 - sv) ** 1.2
+        # SH_F_BACK (Dec 13): the flare scaled toward the back right (dth 60 -> 90 deg). The far hem's edge is what
+        # bounds the dark V on the right; it sat ~40 px right of the reference's at y 80-120
+        fb = 1.0 - (1.0 - SH_F_BACK) * np.clip((np.degrees(dth) - 60.0) / 30.0, 0.0, 1.0)
+        gap = 0.005 + (SH_F - 0.005) * fb * (1 - sv) ** 1.6 + 0.0012 * folds   # 3 mm folds scalloped the hem
+        ax, ay = leg.axis(z)
+        R = leg.radius(ths, z) + gap
+        G[i] = np.stack([ax + R * np.cos(ths), ay + R * np.sin(ths), z], -1)
+    sh_ob = mesh_from_grid('Shorts', G, wrap_k=True)
+    so = sh_ob.modifiers.new('cloth', 'SOLIDIFY'); so.thickness = 0.0025; so.offset = 1.0
+    sv_ = sh_ob.modifiers.new('soft', 'SUBSURF'); sv_.levels = 1; sv_.render_levels = 2
+    # (the visible part of our own hem is its shaded underside: reference (31-44, 28-43, 36-52))
+    # reference: near-black (20-28, 15-25, 20-32) all over; sheen 0.6 under the grazing key lit it pale grey (64)
+    # Dec 12: under the (56, +17) key (it now comes down the leg onto the hem) sheen 0.12 read ~45 where the reference
+    # is 0-20: sheen 0.03, cloth 0.03
+    cm = principled('Cotton', tuple(float(v) for v in os.environ.get('SH_COL', '0.03,0.03,0.04').split(',')) + (1,),
+                    0.9, 0.0, **{'Sheen Weight': float(os.environ.get('SH_SHEEN', 0.03)), 'Sheen Roughness': 0.5})
+    sh_ob.data.materials.append(cm)
+    Pp = project(G[0][::10])
+    # the other leg, far behind and out of focus (reference: grey shorts from (1000,100) to (1080,480) at the right
+    # edge, a pink knee patch below them at ~(1070,390), sky everywhere else); a thigh in shorts, then the knee
+    # turning off to the right
+    if os.environ.get('OTHER_LEG', '1') == '1':
+        OL_D = float(os.environ.get('OL_D', 0.95))
+        s_ol = OL_D / rig.F_PX
+        R_sh, R_k = 0.085, 0.055
+        def edge_x(y):
+            # Dec 12: slope 0.10 and shift 37 put the sky strip's right edge within 1-4 px of the reference's at
+            # y 180-330 (slope 80/380, shift 75 left it 15-42 px short: the strip too narrow)
+            return 1000.0 + (y - 100.0) * float(os.environ.get('OL_SLOPE', 0.10)) - float(os.environ.get('OL_SHIFT', 37))
+        def tube(name, ys, rads, xshift, mat):
+            rings = []
+            for y, rr in zip(ys, rads):
+                ctr = ray_point(edge_x(y) + rr / s_ol + xshift(y), y, OL_D + rr)
+                tt = np.linspace(0, 2 * np.pi, 72, endpoint=False)
+                rings.append(ctr + rr * (np.cos(tt)[:, None] * cam.r + np.sin(tt)[:, None] * cam.f))
+            ob = mesh_from_grid(name, np.array(rings), wrap_k=True)
+            ob.data.materials.append(mat)
+            return ob
+        # OL_SH_END / OL_K_Y0 / OL_K_SLOPE / OL_K_DX (Dec 13): the reference's far shorts end at y ~300 and its knee shows
+        # below them from ~310 to 440 with a left edge running (1020,330) -> (1080,440); ours kept the shorts to 400,
+        # whose open end read as a dark band at 390-420 (cells (5,17) 12.6, (6,17) 9.8)
+        ys = np.linspace(-900, float(os.environ.get('OL_SH_END', 400)), 30)
+        # OL_COL (Dec 13): the reference's panel reads (123,116,129), L 50 b* -6; (0.36,0.35,0.42) rendered (156,141,145)
+        cm_far = principled('CottonFar', tuple(float(v) for v in os.environ.get('OL_COL', '0.216,0.214,0.285').split(',')) + (1,),
+                            0.85, 0.0, **{'Sheen Weight': float(os.environ.get('OL_SHEEN', 0.6)), 'Sheen Roughness': 0.5})
+        tube('OtherShorts', ys, np.full(len(ys), R_sh) * (1 + 0.08 * (ys - 400) / -1300), lambda y: 0.0 * y, cm_far)
+        ky0, kslope, kdx = (float(os.environ.get(k, d)) for k, d in (('OL_K_Y0', 380), ('OL_K_SLOPE', 0.35), ('OL_K_DX', 0)))
+        yk = np.linspace(float(os.environ.get('OL_K_TOP', 360)), 1500, 30)
+        # the knee and shin go off to the right (the far leg steps back): shift grows below the hem
+        kn = tube('OtherKnee', yk, np.full(len(yk), R_k), lambda y: kslope * np.maximum(y - ky0, 0) + (R_sh - R_k) / s_ol + kdx,
+                  mats['skin'] if not os.environ.get('OL_K_COL') else
+                  principled('KneeFar', tuple(float(v) for v in os.environ['OL_K_COL'].split(',')) + (1,), 0.6, 0.0))
+        _kv = np.array([v.co[:] for v in kn.data.vertices]); _kq = project(_kv)
+        for _y in (300, 350, 400, 450):
+            _s = np.abs(_kq[:, 1] - _y) < 6
+            if _s.any():
+                print('OTHER KNEE row', _y, 'x %.0f-%.0f' % (_kq[_s, 0].min(), _kq[_s, 0].max()))
+    print('SHORTS hem proj x', Pp[:, 0].round().astype(int).tolist()[:36], 'y', Pp[:, 1].round().astype(int).tolist()[:36])
+
+
+def skin_uv(P):
+    """skin_maps' UV: arc length around the leg from TH0 (m, at the local radius) and height, normalised."""
+    ax, ay = leg.axis(P[:, 2])
+    th = np.arctan2(P[:, 1] - ay, P[:, 0] - ax)
+    th = SKIN_META['TH0'] + np.mod(th - SKIN_META['TH0'], 2 * np.pi)
+    u = (th - SKIN_META['TH0']) * leg.radius(th, P[:, 2]) / SKIN_META['U_SPAN']
+    v = (P[:, 2] - SKIN_META['V0']) / SKIN_META['V_SPAN']
+    return np.c_[u, v]
+
+
+me = leg_ob.data
+uvl = me.uv_layers.new(name='SkinUV')
+lv = np.zeros(len(me.loops), np.int32); me.loops.foreach_get('vertex_index', lv)
+uvl.data.foreach_set('uv', skin_uv(M['P'].reshape(-1, 3))[lv].astype(np.float32).ravel())
+
+# =========================================================== thread physics
+# the taut tail presses on the FRONT blade's cutting edge where it appears from behind it (730, 1457 px), just
+# behind that blade's back face, then runs across the open jaws to the needle off-frame right
+dJ = pose.plane_depth(732, 1457) + 0.0006
+J = ray_point(732, 1457, dJ)
+tail_target = ray_point(1420, 1466, dJ + 0.002)
+Ts = time.time()
+# thread radius: the reference's strokes are ~6 px wide where ours were 11 at 0.52 mm
+THREAD_R = float(os.environ.get('THREAD_R', 0.0003))    # p18: 0.29 mm read 6.0 px; Dec 11 FWHM at matched brightness: ref 6.0 px (lower loops), 0.27 reads 6.75;
+# Dec 13, desaturation FWHM (thread_width.py --total, which takes in the grey underside): mid loops ref 7.85 px, 0.27 mm 7.17, 0.30 mm 7.82
+sim = suture.simulate(leg, tail_target, tail_via=[J], capsules=capsules, loop_model='elastica', slack=1.5, thread_r=THREAD_R,
+                      exit_deg=20.0, entry_deg=40.0)
+print('SIM', round(time.time() - Ts, 1), 's  stretch %', np.round(sim['stretch'] * 100, 2))
+thread_path = suture.path(sim, leg, THREAD_R + 0.00015)
+
+
+def add_curve(name, P, radius, mat):
+    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'
+    cu.bevel_depth = radius; cu.bevel_resolution = 6; cu.use_fill_caps = True
+    sp = cu.splines.new('POLY'); sp.points.add(len(P) - 1)
+    sp.points.foreach_set('co', np.hstack([P, np.ones((len(P), 1))]).astype(np.float32).ravel())
+    ob = bpy.data.objects.new(name, cu); scn.collection.objects.link(ob); ob.data.materials.append(mat)
+    return ob
+
+
+# taper where the thread goes through the skin: every loop's end comes in foreshortened (2.6-5 px per mm against
+# ~10.7 side-on), so the half of the tube still above the surface showed as a round cap (a 'ball' on the loop's end at
+# 6x). The reference's ends taper to points, as the skin closes over a thread entering at a slant: the radius runs
+# from full at +0.5 r above the skin down to THREAD_TAPER_MIN at -r
+TAPER = float(os.environ.get('THREAD_TAPER', 1.0))
+thr_sdf = leg.sdf(thread_path)
+fr_all = np.ones(len(thread_path))
+if TAPER > 0:
+    rmin = float(os.environ.get('THREAD_TAPER_MIN', 0.3))
+    fr_all = 1.0 - TAPER * (1.0 - (rmin + (1.0 - rmin) * np.clip((thr_sdf / THREAD_R + 1.0) / 1.5, 0.0, 1.0)))
+    print('THREAD_TAPER', TAPER, 'tapered pts', int((fr_all < 0.99).sum()))
+# (Dec 12) the reference's top three loops read ~1 px wider than its lower ones at every threshold (140: 8-9 px against
+# 6-7; the bright core 7-8 against 4.5-5.7), ours a flat 6-7: THREAD_R_TOP scales the radius up the cut, from 1 at
+# THREAD_R_TOP_Z (m, z up the leg) to the full factor 2 cm above it
+RTOP = float(os.environ.get('THREAD_R_TOP', 1.25))   # (1.35 on 0.27 mm; 1.25 on 0.30 keeps the top loops' radius)
+if RTOP != 1.0:
+    z_lo = float(os.environ.get('THREAD_R_TOP_Z', 0.300))
+    fr_all = fr_all * (1.0 + (RTOP - 1.0) * np.clip((thread_path[:, 2] - z_lo) / 0.02, 0.0, 1.0))
+    print('THREAD_R_TOP', RTOP, z_lo)
+# the crossings inside the gap go to their own object, so the thread kick (a camera-side light: shadows can't stop it)
+# does not light them: the reference's are grey-lavender, dim, deep between the walls; ours read pure white. A run is
+# thread in the gap's air below the uncut skin level, extended both ways until the tube is fully inside a wall, where
+# the two objects meet unseen
+GAP_SPLIT = os.environ.get('THREAD_GAP_SPLIT', '1') != '0'
+segs_main, segs_gap = [(0, len(thread_path))], []
+if GAP_SPLIT:
+    zt = thread_path[:, 2]; axx, axy = leg.axis(zt)
+    vx, vy = thread_path[:, 0] - axx, thread_path[:, 1] - axy
+    below = leg.radius(np.arctan2(vy, vx), zt) - np.hypot(vx, vy)          # depth under the uncut level
+    # (0.8 mm: a loop passes a little below the uncut level as it crosses the gap, and at 0.3 mm a whole loop went grey)
+    ingap = (thr_sdf > 0) & (below > float(os.environ.get('THREAD_GAP_BELOW', 0.0008)))
+    runs = []
+    k = 0
+    while k < len(ingap):
+        if ingap[k]:
+            a = k
+            while k < len(ingap) and ingap[k]:
+                k += 1
+            b = k
+            while a > 0 and thr_sdf[a] > -1.05 * THREAD_R:
+                a -= 1
+            while b < len(ingap) - 1 and thr_sdf[b] > -1.05 * THREAD_R:
+                b += 1
+            if runs and a <= runs[-1][1]:
+                runs[-1] = (runs[-1][0], b)
+            else:
+                runs.append((a, b))
+            k = max(k, b)
+        k += 1
+    segs_gap = [(a, b + 1) for a, b in runs]
+    segs_main, prev = [], 0
+    for a, b in runs:
+        if a + 1 > prev + 1:
+            segs_main.append((prev, a + 1))
+        prev = b
+    segs_main.append((prev, len(thread_path)))
+    print('THREAD_GAP_SPLIT runs', len(runs))
+
+
+def add_curve_segs(name, P, segs, radius, mat, fr):
+    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'
+    cu.bevel_depth = radius; cu.bevel_resolution = 6; cu.use_fill_caps = True
+    for a, b in segs:
+        if b - a < 2:
+            continue
+        sp = cu.splines.new('POLY'); sp.points.add(b - a - 1)
+        sp.points.foreach_set('co', np.hstack([P[a:b], np.ones((b - a, 1))]).astype(np.float32).ravel())
+        sp.points.foreach_set('radius', fr[a:b].astype(np.float32))
+    ob = bpy.data.objects.new(name, cu); scn.collection.objects.link(ob); ob.data.materials.append(mat)
+    return ob
+
+
+thr_ob = add_curve_segs('Thread', thread_path, segs_main, THREAD_R, mats['thread'], fr_all)
+# THREAD_GAP_R (Dec 13): radius factor of the crossings in the gap. At 2x the reference's bars are ~5 px tall and shorter
+# than the gap; ours 7-8 px with rounded ends (1.0 = the thread's own radius, as before; 0.7 read ~5 px, crop cgp1)
+thr_gap_ob = add_curve_segs('ThreadGap', thread_path, segs_gap, THREAD_R, mats['thread'],
+                            fr_all * float(os.environ.get('THREAD_GAP_R', 0.7))) if segs_gap else None
+# braid: the reference's thread shows fine diagonal ridges where it is sharp (bottom loops); a helical bump from the
+# curve's own UV (U along the length, V round the bevel)
+BRAID = float(os.environ.get('THREAD_BRAID', 0.0))
+if BRAID > 0:
+    # (Blender 5 curves: the evaluated mesh's 'UVMap' runs U 0..1 by POINT INDEX, V round the bevel; the path is
+    # resampled evenly, so index x median step = length)
+    segs = np.linalg.norm(np.diff(thread_path, axis=0), axis=1)
+    Lthr = float(len(segs) * np.median(segs))
+    pitch = float(os.environ.get('THREAD_PITCH', 0.00045))
+    tn = mats['thread'].node_tree.nodes; tl = mats['thread'].node_tree.links
+    tco = tn.new('ShaderNodeUVMap'); tco.uv_map = 'UVMap'
+    sep = tn.new('ShaderNodeSeparateXYZ'); tl.new(tco.outputs['UV'], sep.inputs[0])
+    m1 = tn.new('ShaderNodeMath'); m1.operation = 'MULTIPLY'; m1.inputs[1].default_value = 2 * math.pi * Lthr / pitch
+    tl.new(sep.outputs['X'], m1.inputs[0])
+    m2 = tn.new('ShaderNodeMath'); m2.operation = 'MULTIPLY_ADD'; m2.inputs[1].default_value = 2 * math.pi * 3.0
+    tl.new(sep.outputs['Y'], m2.inputs[0]); tl.new(m1.outputs[0], m2.inputs[2])
+    m3 = tn.new('ShaderNodeMath'); m3.operation = 'SINE'; tl.new(m2.outputs[0], m3.inputs[0])
+    bmp = tn.new('ShaderNodeBump'); bmp.inputs['Strength'].default_value = BRAID; bmp.inputs['Distance'].default_value = 0.00004
+    tl.new(m3.outputs[0], bmp.inputs['Height'])
+    tl.new(bmp.outputs['Normal'], tn['Principled BSDF'].inputs['Normal'])
+    print('BRAID', BRAID, 'length m', round(Lthr, 3), 'ridges', int(Lthr / pitch))
+if os.environ.get('DEBUG_THREAD'):
+    np.savez(os.environ['DEBUG_THREAD'], path=thread_path, sdf=leg.sdf(thread_path), proj=project(thread_path),
+             A=sim['A'], B=sim['B'])
+    print('DEBUG_THREAD saved'); sys.exit(0)
+
+# =========================================================== hair
+# hairs grow from skin_maps' follicles (2 % of those with a shaft: the reference leg is nearly bare, its stubble
+# reads as dark specks, which the albedo map carries)
+F = np.load(os.path.join(SKIN_DIR, 'follicles.npz'))
+sel = F['hair'] & (np.random.default_rng(5).random(len(F['u'])) < float(os.environ.get('HAIR_FRAC', 0.02)))
+fz = F['v'][sel]; fth = np.full(sel.sum(), -1.9)
+for _ in range(4):                                   # invert u = (th - TH0) R(th, z)
+    fth = SKIN_META['TH0'] + F['u'][sel] / leg.radius(fth, fz)
+HP, HR = leg.hair(roots=(fth, fz, F['lean'][sel]))
+hc = bpy.data.hair_curves.new('LegHair'); hc.add_curves([HP.shape[1]] * len(HP))
+hc.position_data.foreach_set('vector', HP.reshape(-1, 3).astype(np.float32).ravel())
+ra = hc.attributes.new('radius', 'FLOAT', 'POINT')
+ra.data.foreach_set('value', np.tile(HR, len(HP)).astype(np.float32))
+hob = bpy.data.objects.new('LegHair', hc); scn.collection.objects.link(hob); hc.materials.append(mats['hair'])
+print('HAIRS', len(HP))
+
+# =========================================================== light: low sun from the left, blue sky, warm ground bounce
+w = bpy.data.worlds.new('Sky'); scn.world = w
+N, Lk = w.node_tree.nodes, w.node_tree.links
+tc = N.new('ShaderNodeTexCoord'); sep = N.new('ShaderNodeSeparateXYZ'); Lk.new(tc.outputs['Generated'], sep.inputs['Vector'])
+rmp = N.new('ShaderNodeValToRGB'); Lk.new(sep.outputs['Z'], rmp.inputs['Fac'])
+mr = N.new('ShaderNodeMapRange'); Lk.new(sep.outputs['Z'], mr.inputs['Value'])
+mr.inputs['From Min'].default_value = -1; mr.inputs['From Max'].default_value = 1
+Lk.new(mr.outputs['Result'], rmp.inputs['Fac'])
+cr = rmp.color_ramp
+cr.elements[0].position = 0.0; cr.elements[0].color = (0.16, 0.12, 0.09, 1)     # ground below
+cr.elements[1].position = 1.0; cr.elements[1].color = (0.20, 0.42, 0.90, 1)     # zenith
+e = cr.elements.new(0.47); e.color = (0.20, 0.17, 0.14, 1)
+e = cr.elements.new(0.53); e.color = (0.55, 0.74, 0.98, 1)                      # bright horizon sky
+bg = N['Background']; Lk.new(rmp.outputs['Color'], bg.inputs['Color']); bg.inputs['Strength'].default_value = float(os.environ.get('WORLD_E', 0.22))
+studio = N.new('ShaderNodeBackground')
+srmp = N.new('ShaderNodeValToRGB'); Lk.new(mr.outputs['Result'], srmp.inputs['Fac'])
+# studio seen only by glossy rays (the steel): dark floor, a bright softbox band at the horizon, blue sky above
+sc = srmp.color_ramp
+sc.elements[0].color = (0.05, 0.06, 0.10, 1); sc.elements[1].color = (0.40, 0.55, 0.92, 1)
+for pos, c in ((0.36, (0.16, 0.21, 0.38)), (0.47, (0.30, 0.38, 0.62)), (0.50, (1.30, 1.40, 1.60)), (0.55, (1.10, 1.20, 1.40)),
+               (0.58, (0.22, 0.30, 0.55))):
+    e = sc.elements.new(pos); e.color = (*c, 1)
+Lk.new(srmp.outputs['Color'], studio.inputs['Color']); studio.inputs['Strength'].default_value = 1.0
+lpath = N.new('ShaderNodeLightPath'); mixw = N.new('ShaderNodeMixShader')
+Lk.new(lpath.outputs['Is Glossy Ray'], mixw.inputs['Fac'])
+Lk.new(bg.outputs['Background'], mixw.inputs[1]); Lk.new(studio.outputs['Background'], mixw.inputs[2])
+Lk.new(mixw.outputs['Shader'], N['World Output'].inputs['Surface'])
+
+# key: hard sun, grazing from the left (rig.SUN_*); fill: broad soft light from the front-right (rig.FILL_*)
+def add_sun(name, travel, energy, angle_deg, color):
+    ld = bpy.data.lights.new(name, 'SUN'); ld.energy = energy; ld.angle = math.radians(angle_deg); ld.color = color
+    ob = bpy.data.objects.new(name, ld); scn.collection.objects.link(ob)
+    ob.rotation_euler = Vector(np.asarray(travel, float).tolist()).to_track_quat('-Z', 'Y').to_euler()
+    return ob
+
+
+KEY_E, FILL_E = float(os.environ.get('KEY_E', 9.5)), float(os.environ.get('FILL_E', 0.45))
+# disc size: the reference's shadow edges blur ~4-6 px where a 1-degree sun gave ~2-3 px
+key_ob = None
+_lamp = rig.key_lamp(leg, cam)
+if _lamp is not None:
+    # a point lamp (rig.KEY_LAMP): power 4 pi E d^2 matches the sun's irradiance E at the cut (checked in Cycles: equal
+    # to 0.1%), and a radius d tan(KEY_ANGLE / 2) keeps the shadow edges' blur
+    _pc = leg.point(leg.centre(0.305), 0.305); _d = float(np.linalg.norm(_lamp - _pc))
+    _ld = bpy.data.lights.new('Key', 'POINT'); _ld.energy = KEY_E * 4 * math.pi * _d ** 2
+    _ld.shadow_soft_size = _d * math.tan(math.radians(float(os.environ.get('KEY_ANGLE', 2.5))) / 2); _ld.color = (1.0, 0.94, 0.86)
+    key_ob = bpy.data.objects.new('Key', _ld); scn.collection.objects.link(key_ob); key_ob.location = Vector(_lamp.tolist())
+    print('KEY_LAMP', np.round(_lamp, 3).tolist(), 'd %.3f m  P %.1f W  r %.4f m' % (_d, _ld.energy, _ld.shadow_soft_size))
+else:
+    key_ob = add_sun('Key', rig.sun_travel_cut(cam), KEY_E, float(os.environ.get('KEY_ANGLE', 2.5)), (1.0, 0.94, 0.86))
+# the key's direction where the kicks act: at the cut (thread) and at the scissors (steel), from the lamp if there is one
+KT_CUT = rig.key_travel_at(leg, cam, leg.point(leg.centre(0.305), 0.305))
+KT_STEEL = rig.key_travel_at(leg, cam, leg.point(leg.centre(0.218), 0.218))
+# the crossings in the gap stay out of the key (THREAD_GAP_NOKEY=1): the reference's are an even grey-lavender, all in
+# the walls' shadow, where the key slips over our left lip onto their right half (deeper, the walls hide them from the
+# camera first: at 0.85 of the depth they broke into pills). Light linking with an exclude-only collection: the key
+# still lights everything else
+# (Dec 12: off by default. With the lower crossings near the top of the gap (suture.py SUT_DASH_LOCAL, 0.4 deep) the
+# reference's are clipped white bars wall to wall, which only the key gives; the upper ones stay deep and hidden)
+if thr_gap_ob is not None and os.environ.get('THREAD_GAP_NOKEY', '0') != '0':
+    kx = bpy.data.collections.new('KeyExclude'); kx.objects.link(thr_gap_ob)
+    key_ob.light_linking.receiver_collection = kx
+    for co in kx.collection_objects:
+        co.light_linking.link_state = 'EXCLUDE'
+    print('THREAD_GAP_NOKEY')
+# with a key lamp, the far leg and its shorts (~0.8 m from the lamp, the cut 0.42 m) got a quarter of the light and read
+# dark grey where the reference's are lit like the rest (p79: the cell at the right edge went 8 -> 22 dE): there the
+# key stays a sun (its old direction), light-linked to them alone, and the lamp leaves them out
+_far = [o for o in (bpy.data.objects.get('OtherShorts'), bpy.data.objects.get('OtherKnee')) if o is not None]
+if _lamp is not None and _far:
+    kx2 = key_ob.light_linking.receiver_collection or bpy.data.collections.new('KeyExclude')
+    for o in _far:
+        kx2.objects.link(o)
+    key_ob.light_linking.receiver_collection = kx2
+    for co in kx2.collection_objects:
+        co.light_linking.link_state = 'EXCLUDE'
+    kfar = add_sun('KeyFar', rig.sun_travel_cut(cam), KEY_E, float(os.environ.get('KEY_ANGLE', 2.5)), (1.0, 0.94, 0.86))
+    kfc = bpy.data.collections.new('KeyFarOnly')
+    for o in _far:
+        kfc.objects.link(o)
+    kfar.light_linking.receiver_collection = kfc
+    print('KEY_FAR sun for', [o.name for o in _far])
+# steel kick: the reference's rings carry broad white highlights on the faces turned to the key (ring A at 9 and 4
+# o'clock), where the 2.5-degree key alone gives a pin-point glint; a broad sun from the key's side, light-linked to the
+# steel only, so the skin's shadows keep the small key's edge
+# (Dec 12: with ring A round, a 60-degree kick at E 30-80 stretches its pin-point glints into the reference's streaks
+# at 9-10 and 3-5 o'clock (15 degrees at E 3 did nothing), but the halves are fused, so it also lit shank A flat
+# (L 63 vs 53). Now linked to ring A's visual shell only (STEEL_KICK_ONLY): streaks kept, shank untouched, block grid
+# 2.24 with or without it)
+KICK_E = float(os.environ.get('STEEL_KICK_E', 50.0))
+if KICK_E > 0:
+    kdir = os.environ.get('STEEL_KICK_DIR', 'key')
+    ktravel = KT_STEEL if kdir == 'key' else (
+        -np.asarray(rig.STRIP_DIR, float) if kdir == 'strip' else np.array([float(v) for v in kdir.split(',')]))
+    kick = add_sun('SteelKick', ktravel, KICK_E, float(os.environ.get('STEEL_KICK_ANGLE', 60.0)), (1.0, 0.97, 0.94))
+    kc = bpy.data.collections.new('SteelOnly')
+    konly = os.environ.get('STEEL_KICK_ONLY', '_ring_vis')   # a name filter; '' = every steel object
+    for o in scn.objects:
+        if o.type == 'MESH' and any(sl.material == mats['steel'] for sl in o.material_slots) and konly in o.name:
+            kc.objects.link(o)
+    kick.light_linking.receiver_collection = kc
+    kick.data.use_shadow = False
+    print('STEEL_KICK', KICK_E, 'objects', len(kc.objects))
+# thread kick: the reference's nylon reads cool white and clipped (median BGR 255,242,239) where ours, lit by the warm
+# key with albedo already at 1, reads 203,208,223. A broad cool sun from beside the camera, light-linked to the thread
+# only and casting no shadow, lifts it without touching the skin or the loops' shadows
+TKICK_E = float(os.environ.get('THREAD_KICK_E', 14.0))
+if TKICK_E > 0:
+    # (Dec 12: from the key's side, not the camera: a camera-side kick lit the whole visible tube, clipped 7 px wide;
+    # the reference's loops clip 3-5 px on the lit edge and fall to ~60 % on the underside, which this gives)
+    tdir = os.environ.get('THREAD_KICK_DIR', 'key')
+    ttravel = (np.array(f, float) if tdir == 'cam' else np.asarray(KT_CUT, float) if tdir == 'key'
+               else np.array([float(v) for v in tdir.split(',')]))
+    tkick = add_sun('ThreadKick', ttravel, TKICK_E, float(os.environ.get('THREAD_KICK_ANGLE', 30.0)),
+                    tuple(float(v) for v in os.environ.get('THREAD_KICK_COL', '0.7,0.9,1.0').split(',')))
+    tc = bpy.data.collections.new('ThreadOnly'); tc.objects.link(thr_ob)
+    tkick.light_linking.receiver_collection = tc
+    # shadows on (THREAD_KICK_SHADOW=1, with THREAD_KICK_DIR=key): the gap's walls then shade the crossings deep in
+    # the gap as the key does (the reference's are grey; a shadowless kick lit them as bright as the loops)
+    tkick.data.use_shadow = os.environ.get('THREAD_KICK_SHADOW', '1') != '0'
+    print('THREAD_KICK', TKICK_E, tdir, 'shadow', tkick.data.use_shadow)
+# thread fill (Dec 12): the reference's loops read as whole tubes, a white top over a light grey-blue underside, so the
+# top loops measure 8-9 px at L 140; ours showed only the lit top, the underside sank into the skin and the loops read
+# thin (6-7 px). A broad shadowless cool sun, light-linked to the thread only, lifts the underside without touching
+# the skin or the loops' shadows. THREAD_FILL_DIR: 'cam' (from the camera), 'anti' (opposite the key) or 'x,y,z'
+TFILL_E = float(os.environ.get('THREAD_FILL_E', 0.0))
+if TFILL_E > 0:
+    fdir = os.environ.get('THREAD_FILL_DIR', 'cam')
+    ktr = np.asarray(KT_CUT, float)
+    ftravel = (np.array(f, float) if fdir == 'cam' else -ktr if fdir == 'anti'
+               else np.array([float(v) for v in fdir.split(',')]))
+    tfill = add_sun('ThreadFill', ftravel, TFILL_E, float(os.environ.get('THREAD_FILL_ANGLE', 90.0)),
+                    tuple(float(v) for v in os.environ.get('THREAD_FILL_COL', '0.75,0.85,1.0').split(',')))
+    tfc = bpy.data.collections.new('ThreadFillOnly'); tfc.objects.link(thr_ob)
+    tfill.light_linking.receiver_collection = tfc
+    tfill.data.use_shadow = False
+    print('THREAD_FILL', TFILL_E, fdir)
+# flag: a card in the key's path, invisible to the camera, that shades the top right of the leg where the reference
+# is 0.58-0.83 as bright as ours (the shorts' side cuts the key there; our shorts can't, the key rises toward the
+# right). Built from an image-space polygon: each vertex goes to the skin along its pixel ray, then FLAG_D back toward
+# the key, so the shadow lands on that polygon and its edge softens by FLAG_D x tan(KEY_ANGLE)
+FLAG = os.environ.get('FLAG', '520,-120;1150,-120;1150,430;780,430')
+if FLAG:
+    fpx = np.array([[float(v) for v in q.split(',')] for q in FLAG.split(';')])
+    fd = cam.skin_depth(leg, np.clip(fpx[:, 0], 0, 1079), np.clip(fpx[:, 1], 0, 1919), d0=0.40)
+    fd = np.where(np.isfinite(fd) & (fd < 0.6), fd, 0.52)
+    _fs = cam.ray_point(fpx[:, 0], fpx[:, 1], fd)
+    ktr = rig.key_travel_at(leg, cam, _fs)                 # (per vertex: a key lamp's rays fan out)
+    fw = _fs - ktr * float(os.environ.get('FLAG_D', 0.15))
+    fme = bpy.data.meshes.new('Flag'); fme.from_pydata([tuple(v) for v in fw], [], [list(range(len(fw)))])
+    flag = bpy.data.objects.new('Flag', fme); scn.collection.objects.link(flag)
+    fmat, fN, fL = new_mat('FlagMat')
+    tr = fN.new('ShaderNodeBsdfTransparent'); df_ = fN.new('ShaderNodeBsdfDiffuse'); mxf = fN.new('ShaderNodeMixShader')
+    df_.inputs['Color'].default_value = (0.02, 0.02, 0.02, 1)
+    mxf.inputs['Fac'].default_value = float(os.environ.get('FLAG_DENSITY', 0.85))   # share of the key it stops
+    fL.new(tr.outputs['BSDF'], mxf.inputs[1]); fL.new(df_.outputs['BSDF'], mxf.inputs[2])
+    fL.new(mxf.outputs['Shader'], fN['Material Output'].inputs['Surface'])
+    flag.data.materials.append(fmat)
+    flag.visible_camera = False; flag.visible_glossy = False; flag.visible_transmission = False
+    print('FLAG', fpx.tolist(), 'depths', np.round(fd, 3).tolist())
+FILL_COL = tuple(float(v) for v in os.environ.get('FILL_COL', '0.78,0.90,1.20').split(','))
+add_sun('Fill', rig.sun_travel(cam, rig.FILL_AZ, rig.FILL_EL), FILL_E, 35.0, FILL_COL)
+
+# strip softbox seen only in reflections: the reference's bright band down the lit side (x ~230) is a mirror image of a
+# tall light (its skin there reflects the view ray toward rig.STRIP_DIR), not diffuse key light; diffuse key + ambient
+# alone explains the rest of the profile
+STRIP_E = float(os.environ.get('STRIP_E', 120.0))
+if STRIP_E > 0:
+    sd = np.asarray(rig.STRIP_DIR, float); sd /= np.linalg.norm(sd)
+    la = bpy.data.lights.new('Strip', 'AREA'); la.shape = 'RECTANGLE'
+    la.size, la.size_y = rig.STRIP_W, rig.STRIP_L; la.energy = STRIP_E; la.color = (1.0, 0.97, 0.93)
+    so = bpy.data.objects.new('Strip', la); scn.collection.objects.link(so)
+    c0 = np.array([0.0, 0.0, 0.30]); so.location = Vector((c0 + rig.STRIP_DIST * sd).tolist())
+    so.rotation_euler = Vector((-sd).tolist()).to_track_quat('-Z', 'Z').to_euler()   # long side along the leg
+    so.visible_diffuse = False; so.visible_transmission = False; so.visible_volume_scatter = False
+    so.visible_glossy = True; so.visible_camera = False
+
+# STEEL_NOBOUNCE=1 (diagnostic, Dec 13): the steel stops reflecting light onto other surfaces (still seen and casting)
+if os.environ.get('STEEL_NOBOUNCE') == '1':
+    for o in scn.objects:
+        if o.type == 'MESH' and any(sl.material in (mats['steel'], mats['gold'], mats['brass_dark']) for sl in o.material_slots):
+            o.visible_diffuse = False; o.visible_glossy = False; o.visible_transmission = False
+    print('STEEL_NOBOUNCE')
+# =========================================================== render
+rd = scn.render
+rd.engine = 'CYCLES'; scn.cycles.device = 'CPU'
+scn.cycles.samples = SAMPLES; scn.cycles.use_adaptive_sampling = True; scn.cycles.adaptive_threshold = 0.012
+scn.cycles.use_denoising = os.environ.get('DENOISE', '1') != '0'
+# pixel filter: Cycles' default 1.5 px Blackman-Harris plus the denoiser left edges ~30% softer than the reference's
+scn.cycles.filter_width = float(os.environ.get('FILTER_W', 1.5))
+scn.cycles.max_bounces = 10; scn.cycles.caustics_reflective = False; scn.cycles.caustics_refractive = False
+rd.resolution_x, rd.resolution_y, rd.resolution_percentage = W_PX, H_PX, RES
+if os.environ.get('BORDER'):                       # x0,y0,x1,y1 in reference pixels (1080x1920, y down): crop render
+    x0, y0, x1, y1 = (float(v) for v in os.environ['BORDER'].split(','))
+    rd.use_border = True; rd.use_crop_to_border = True
+    rd.border_min_x, rd.border_max_x = x0 / W_PX, x1 / W_PX
+    rd.border_min_y, rd.border_max_y = 1 - y1 / H_PX, 1 - y0 / H_PX
+rd.film_transparent = True
+rd.image_settings.color_mode = 'RGBA'
+scn.view_settings.view_transform = 'Standard'; scn.view_settings.exposure = float(os.environ.get('EXPOSURE', -1.6))
+rd.filepath = OUT
+if os.environ.get('DEBUG_REFL'):
+    # direction probe: the steel becomes a perfect mirror of a world whose colour IS the direction (rgb = d/2 + 0.5,
+    # linear, no lights, no grade), so a pixel on the steel reads the world direction reflected there: put a light
+    # (or a softbox) in that direction to put a highlight on that spot
+    for o in [o for o in scn.objects if o.type == 'LIGHT']:
+        bpy.data.objects.remove(o)
+    wn = scn.world.node_tree.nodes; wl = scn.world.node_tree.links
+    for n in list(wn):
+        if n.type != 'OUTPUT_WORLD':
+            wn.remove(n)
+    tc = wn.new('ShaderNodeTexCoord'); vm = wn.new('ShaderNodeVectorMath'); vm.operation = 'MULTIPLY_ADD'
+    vm.inputs[1].default_value = (0.5, 0.5, 0.5); vm.inputs[2].default_value = (0.5, 0.5, 0.5)
+    em = wn.new('ShaderNodeBackground')
+    wl.new(tc.outputs['Generated'], vm.inputs[0]); wl.new(vm.outputs['Vector'], em.inputs['Color'])
+    lp = wn.new('ShaderNodeLightPath'); mxw = wn.new('ShaderNodeMixShader'); blk = wn.new('ShaderNodeBackground')
+    blk.inputs['Color'].default_value = (0, 0, 0, 1)                 # only mirror rays see the direction colours
+    wl.new(lp.outputs['Is Glossy Ray'], mxw.inputs['Fac']); wl.new(blk.outputs['Background'], mxw.inputs[1])
+    wl.new(em.outputs['Background'], mxw.inputs[2])
+    wl.new(mxw.outputs['Shader'], [n for n in wn if n.type == 'OUTPUT_WORLD'][0].inputs['Surface'])
+    st = mats['steel'].node_tree.nodes['Principled BSDF']
+    st.inputs['Base Color'].default_value = (1, 1, 1, 1); st.inputs['Roughness'].default_value = 0.0
+    scn.view_settings.view_transform = 'Raw'; scn.view_settings.exposure = 0.0; rd.film_transparent = False
+    rd.image_settings.color_depth = '16'
+    cd.dof.use_dof = False; scn.cycles.use_denoising = False
+if os.environ.get('STEEL_MASK') or os.environ.get('THREAD_MASK'):
+    # (THREAD_MASK=1: the same pass for the thread instead, alpha = thread coverage, for post's thread-sharp blur)
+    # steel layer pass for post's near-object defocus (the reference's scissors, nearer the camera than the skin, are
+    # out of focus: ring A's edges smear 5-8 px, ring B's more): steel and brass emit their camera depth (m, linear,
+    # 16-bit), everything else is a holdout, so alpha = steel coverage (occluded by the thread where it passes in front)
+    hold = bpy.data.materials.new('MaskHold'); hold.use_nodes = True
+    hn = hold.node_tree.nodes; [hn.remove(n) for n in list(hn) if n.type != 'OUTPUT_MATERIAL']
+    hh = hn.new('ShaderNodeHoldout'); hold.node_tree.links.new(hh.outputs[0], hn['Material Output'].inputs['Surface'])
+    dep = bpy.data.materials.new('MaskDepth'); dep.use_nodes = True
+    dn = dep.node_tree.nodes; [dn.remove(n) for n in list(dn) if n.type != 'OUTPUT_MATERIAL']
+    cdn = dn.new('ShaderNodeCameraData'); emn = dn.new('ShaderNodeEmission')
+    dep.node_tree.links.new(cdn.outputs['View Z Depth'], emn.inputs['Color'])
+    dep.node_tree.links.new(emn.outputs[0], dn['Material Output'].inputs['Surface'])
+    # STEEL_MASK_GOLD=0 keeps the screw off the defocused steel layer (the reference's screw is crisp)
+    steel_mats = {mats['steel'].name} | ({mats['gold'].name} if os.environ.get('STEEL_MASK_GOLD', '1') == '1' else set())
+    if os.environ.get('THREAD_MASK'):
+        steel_mats = {mats['thread'].name}
+    nsteel = 0
+    for o in scn.objects:
+        if o.type in ('MESH', 'CURVE', 'CURVES') and o.data is not None and hasattr(o.data, 'materials'):
+            is_steel = any(m is not None and m.name in steel_mats for m in o.data.materials)
+            o.data.materials.clear(); o.data.materials.append(dep if is_steel else hold)
+            nsteel += is_steel
+    for o in [o for o in scn.objects if o.type == 'LIGHT']:
+        bpy.data.objects.remove(o)
+    scn.world = bpy.data.worlds.new('MaskWorld')
+    scn.view_settings.view_transform = 'Raw'; scn.view_settings.exposure = 0.0
+    rd.image_settings.color_depth = '16'; rd.film_transparent = True
+    scn.cycles.samples = int(os.environ.get('STEEL_MASK_SPP', 16)); scn.cycles.use_denoising = False
+    scn.cycles.max_bounces = 0
+    print('STEEL_MASK objects', nsteel)
+print('BUILD', round(time.time() - T0, 1))
+bpy.context.view_layer.update()
+for o in scn.objects:
+    if o.type == 'LIGHT':
+        print('LIGHT', o.name, 'rot', tuple(round(x, 3) for x in o.rotation_euler), 'dir', np.round(np.array(o.matrix_world.to_3x3() @ Vector((0, 0, -1))), 3), 'E', o.data.energy)
+print('KEY travel', np.round(KT_CUT, 3), 'at steel', np.round(KT_STEEL, 3), 'wound normal', np.round(leg.frame_at(0.0, 0.3)[1], 3))
+if os.environ.get('NORENDER'):
+    raise SystemExit
+if BLEND:
+    bpy.ops.wm.save_as_mainfile(filepath=BLEND)
+t = time.time(); bpy.ops.render.render(write_still=True); print('RENDER_SECONDS', round(time.time() - t, 1))
