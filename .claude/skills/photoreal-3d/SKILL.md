@@ -452,3 +452,9 @@ Compute
   -edge cells went +3 dE (grid 1.356 -> 1.618) while the crop it was tuned on improved. Crops cannot show this. Any
   change to the leg's shape goes in after the solve (rig.setup: `WOUND_W_VIS`, `WOUND_PROF`, `LEG_RTOP`), and after
   every full render diff the `CAM dist` line against the last good render's.
+- **A tone map fitted against the reference bakes in every mismatch it can see, shadows included.** The scissors'
+  shadow carried an orange band and a cyan rim since p88. Six crops ruled out fill, subsurface, denoiser, key size,
+  strip and steel bounce; plain grey skin (`SKIN_PLAIN=1`) cleared it, and `SKIN_ERY_FINE=0` named it: the fine tone
+  pass (10 px smoothing) had painted the reference's slightly offset shadow edge into the albedo. Bisect a shader
+  artifact by switching layers off one at a time (`SKIN_PLAIN`, `SSS_W`, `STEEL_NOBOUNCE`, `SKIN_ERY*`), and keep
+  fine fits away from cast-shadow edges (`tools/3d/fine_clean.py` pulls the map to 1 within 20 px of one).

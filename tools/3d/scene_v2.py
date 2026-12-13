@@ -362,7 +362,7 @@ def skin_material():
         coat_r = nb.math('ADD', coat_r, nb.math('MULTIPLY', rim, nb.math('SUBTRACT', rrg, coat_r)))
     L.new(coat_w, b.inputs['Coat Weight'])
     L.new(coat_r, b.inputs['Coat Roughness'])
-    L.new(nb.maprange(wc, 0, 1, 1.0, 0.15), b.inputs['Subsurface Weight'])
+    L.new(nb.maprange(wc, 0, 1, float(os.environ.get('SSS_W', 1.0)), 0.15), b.inputs['Subsurface Weight'])
     b.inputs['Subsurface Radius'].default_value = (3.67, 1.37, 0.68)
     # real skin's mean free path (mm) blurs sub-mm shadows and relief at this macro scale; the reference keeps them crisp
     b.inputs['Subsurface Scale'].default_value = float(os.environ.get('SSS_SCALE', 0.0002))
@@ -499,6 +499,9 @@ mats = dict(
     brass_dark=principled('BrassDark', (0.55, 0.36, 0.12, 1), 0.45, 1.0),
     hair=hair_material(),
 )
+if os.environ.get('SKIN_PLAIN') == '1':     # diagnostic (Dec 13): plain grey diffuse skin, no maps, no SSS, no coat
+    mats['skin'] = principled('PlainSkin', (0.5, 0.5, 0.5, 1), 0.6, 0.0)
+    print('SKIN_PLAIN')
 # nylon lets light through: the reference's loop shadows bottom out at 0.77 of the lit skin, ours (opaque) at 0.59.
 # On shadow rays only, the thread turns partly transparent (camera and glossy rays still see the opaque white tube)
 THREAD_SHADOW_T = float(os.environ.get('THREAD_SHADOW_T', 0.3))
@@ -664,6 +667,7 @@ if os.environ.get('SHORTS', '1') == '1':
     # flare: gap between skin and cloth at the hem (m). Dec 12: 0.021 opens the hem enough to show its black lining
     # beside the thigh's edge at the top right, as the reference does (crop cells 8.6 -> 7.7; 0.006 hid it: 15.1)
     SH_F = float(os.environ.get('SH_F', 0.021))
+    SH_F_BACK = float(os.environ.get('SH_F_BACK', 1.0))
     tc = float(leg.centre(0.44))
     ths = np.linspace(-np.pi, np.pi, 361)[:-1] + tc
     ss = np.linspace(0.0, 1.0, 40)
@@ -680,7 +684,10 @@ if os.environ.get('SHORTS', '1') == '1':
         z = zh + sv * (0.60 - zh)
         # loose cotton: flares at the hem, soft vertical folds that fade upward
         folds = (np.sin(ths * 5 + ph[0] + 30 * z) * 0.5 + np.sin(ths * 9 + ph[1] - 18 * z) * 0.3) * (1 - sv) ** 1.2
-        gap = 0.005 + (SH_F - 0.005) * (1 - sv) ** 1.6 + 0.0012 * folds   # 3 mm folds scalloped the hem
+        # SH_F_BACK (Dec 13): the flare scaled toward the back right (dth 60 -> 90 deg). The far hem's edge is what
+        # bounds the dark V on the right; it sat ~40 px right of the reference's at y 80-120
+        fb = 1.0 - (1.0 - SH_F_BACK) * np.clip((np.degrees(dth) - 60.0) / 30.0, 0.0, 1.0)
+        gap = 0.005 + (SH_F - 0.005) * fb * (1 - sv) ** 1.6 + 0.0012 * folds   # 3 mm folds scalloped the hem
         ax, ay = leg.axis(z)
         R = leg.radius(ths, z) + gap
         G[i] = np.stack([ax + R * np.cos(ths), ay + R * np.sin(ths), z], -1)
@@ -716,7 +723,9 @@ if os.environ.get('SHORTS', '1') == '1':
             ob.data.materials.append(mat)
             return ob
         ys = np.linspace(-900, 400, 30)
-        cm_far = principled('CottonFar', (0.36, 0.35, 0.42, 1), 0.85, 0.0, **{'Sheen Weight': 0.6, 'Sheen Roughness': 0.5})
+        # OL_COL (Dec 13): the reference's panel reads (123,116,129), L 50 b* -6; (0.36,0.35,0.42) rendered (156,141,145)
+        cm_far = principled('CottonFar', tuple(float(v) for v in os.environ.get('OL_COL', '0.216,0.214,0.285').split(',')) + (1,),
+                            0.85, 0.0, **{'Sheen Weight': float(os.environ.get('OL_SHEEN', 0.6)), 'Sheen Roughness': 0.5})
         tube('OtherShorts', ys, np.full(len(ys), R_sh) * (1 + 0.08 * (ys - 400) / -1300), lambda y: 0.0 * y, cm_far)
         yk = np.linspace(360, 1500, 30)
         # the knee and shin go off to the right (the far leg steps back): shift grows below the hem
@@ -1061,6 +1070,12 @@ if STRIP_E > 0:
     so.visible_diffuse = False; so.visible_transmission = False; so.visible_volume_scatter = False
     so.visible_glossy = True; so.visible_camera = False
 
+# STEEL_NOBOUNCE=1 (diagnostic, Dec 13): the steel stops reflecting light onto other surfaces (still seen and casting)
+if os.environ.get('STEEL_NOBOUNCE') == '1':
+    for o in scn.objects:
+        if o.type == 'MESH' and any(sl.material in (mats['steel'], mats['gold'], mats['brass_dark']) for sl in o.material_slots):
+            o.visible_diffuse = False; o.visible_glossy = False; o.visible_transmission = False
+    print('STEEL_NOBOUNCE')
 # =========================================================== render
 rd = scn.render
 rd.engine = 'CYCLES'; scn.cycles.device = 'CPU'

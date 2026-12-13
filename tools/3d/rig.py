@@ -404,4 +404,15 @@ def setup(Leg, plan, **leg_kw):
     if _rt:
         # the right half of the gap narrowed at the top (leg.py), after the solve so the camera stays put
         leg.rtop = tuple(float(v) for v in _rt.split(',')); leg.build()
+    _st = __import__('os').environ.get('LEG_SIL_TOP', '0.399,0.418,0.008')
+    if _st:
+        # (Dec 13) the reference's right outline curves LEFT above row ~150 (skin -> the shorts' black inside: x 862 at
+        # row 5, 900 at 80, 937 at 155) where the table's knots, unconstrained above the sky (fit rows 200+), ran it
+        # straight up at 915-933: 53 px off at the top. A linear taper of the right side from z0 to z1 (m, amp) fitted
+        # it to 3.3 px rms (fit/siltop2.py); rows 170+ unchanged. After the solve, so the camera stays put
+        z0, z1, amp = (float(v) for v in _st.split(','))
+        zk, dl, dr = leg.sil_tab
+        zz = np.unique(np.r_[zk, np.linspace(0.38, 0.50, 61)])
+        leg.sil_tab = (zz, np.interp(zz, zk, dl), np.interp(zz, zk, dr) - amp * np.clip((zz - z0) / (z1 - z0), 0, 1))
+        leg.build()
     return leg, cam
