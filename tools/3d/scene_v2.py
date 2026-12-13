@@ -299,14 +299,19 @@ def skin_material():
     # near-black maroon, graded ~(30-49, 0, 0); no pale band, no lit floor)
     # (reference, c-crops: the lit top of the right wall is the bright rim, pale pink ~(225,167,147) graded, b/r 0.65
     # against the skin's 0.5, then within ~2 px it is near-black maroon: cut dermis on top, blood below)
-    wcol = nb.ramp(wd, [(0.0, (0.60, 0.38, 0.31)), (0.45, (0.54, 0.31, 0.25)), (0.52, (0.13, 0.018, 0.012)),
-                        (1.0, (0.05, 0.002, 0.002))])
+    # WOUND_DEEP (Dec 13) = the two deep stops 'r,g,b;r,g,b'. In the gap the reference reads median L 11.9, a* 17.1 (dark
+    # but red-brown, clotted); ours 7.8 / 14.9 with the old stops (0.13,0.018,0.012;0.05,0.002,0.002, clot ramp
+    # 0.38,0.50,0.62,1.45 at scale 260); crops: wall stop 0.20,0.03,0.032 gave 11.8 / 18.2 but redder walls (60 px cells
+    # a* +2..+6, p89); 0.15,0.024,0.024 gives 11.4 / 17.7 with cells 0.4 dE from the old colour's
+    _wd1, _wd2 = (tuple(float(v) for v in t.split(',')) for t in
+                  os.environ.get('WOUND_DEEP', '0.15,0.024,0.024;0.085,0.005,0.008').split(';'))
+    wcol = nb.ramp(wd, [(0.0, (0.60, 0.38, 0.31)), (0.45, (0.54, 0.31, 0.25)), (0.52, _wd1), (1.0, _wd2)])
     wcol = nb.mix(wcol, nb.ramp(tissue_n, [(0.3, (0.75, 0.70, 0.70)), (0.7, (1.15, 1.1, 1.1))]), 1.0, 'MULTIPLY')
     # blood pools and clots: the reference's gap is blotchy (patches from ~(60,27,26) to (30,0,0)), never an even tube
-    clot_n = nb.noise(float(os.environ.get('CLOT_SCALE', 260)), 3, 0.6, 0.6).outputs['Fac']
+    clot_n = nb.noise(float(os.environ.get('CLOT_SCALE', 160)), 3, 0.6, 0.6).outputs['Fac']
     # CLOT_RAMP (Dec 13) = lo position, lo gain, hi position, hi gain (the tints keep their ratios): the reference's gap
     # interior is blotchier than ours, L p10/50/90 2.9/12.4/35 against our 5.0/9.8/35
-    c0, g0, c1, g1 = (float(v) for v in os.environ.get('CLOT_RAMP', '0.38,0.50,0.62,1.45').split(','))
+    c0, g0, c1, g1 = (float(v) for v in os.environ.get('CLOT_RAMP', '0.36,0.25,0.64,1.8').split(','))
     wcol = nb.mix(wcol, nb.ramp(clot_n, [(c0, (g0, g0 * 0.84, g0 * 0.9)), (c1, (g1, g1 * 0.93, g1))]),
                   nb.maprange(wd, 0.45, 0.6, 0.0, 1.0), 'MULTIPLY')
     col = nb.mix(col, wcol, wc)
@@ -394,6 +399,13 @@ def skin_material():
             # where the reference has texture (crops: pale strip 1.43 at power 2, uncapped det^2 overshot the dry band)
             crs = nb.math('MULTIPLY', crs, nb.math('POWER', nb.math('MINIMUM', nb.math('MAXIMUM', det, 0.0), 1.0), cdp))
         pig_in = nb.math('ADD', pig_in, nb.math('MULTIPLY', crs, float(os.environ.get('SKIN_CREASE_K', 0.85))))
+    # PIG_LEFT (Dec 13): pigment factor left of the cut, specks and crease net together. SKIN_PIG 3.2 matched the dark
+    # specks right of the cut (skew at 0.7 px -1.06 against -1.37) but put dark dashes all over the dry band, where the
+    # reference has pale plates and almost no dark specks (skew +0.10, ours -0.51). (Applied before the crease net was
+    # added it did nothing: the dashes there are the net.) Ramped over +-1 cm across the cut ('cutd' < 0 = left)
+    _pl = float(os.environ.get('PIG_LEFT', 0.5))     # (crop cdl4: dry band skew at 0.7 px +0.06, energy 0.64 against 0.63)
+    if _pl != 1.0:
+        pig_in = nb.math('MULTIPLY', pig_in, nb.maprange(nb.attr('cutd'), -0.5, 0.5, _pl, 1.0))   # cutd = d / 2 cm: +-1 cm
     L.new(nb.math('MULTIPLY', nb.math('MULTIPLY', pig_in, float(os.environ.get('SKIN_PIG', 2.2))),
                   nb.math('SUBTRACT', 1.0, wc)), mx.inputs['Fac'])
     L.new(b.outputs['BSDF'], mx.inputs[1]); L.new(sp.outputs['BSDF'], mx.inputs[2])
@@ -786,9 +798,9 @@ def add_curve_segs(name, P, segs, radius, mat, fr):
 
 thr_ob = add_curve_segs('Thread', thread_path, segs_main, THREAD_R, mats['thread'], fr_all)
 # THREAD_GAP_R (Dec 13): radius factor of the crossings in the gap. At 2x the reference's bars are ~5 px tall and shorter
-# than the gap; ours 7-8 px with rounded ends (1.0 = the thread's own radius, as before)
+# than the gap; ours 7-8 px with rounded ends (1.0 = the thread's own radius, as before; 0.7 read ~5 px, crop cgp1)
 thr_gap_ob = add_curve_segs('ThreadGap', thread_path, segs_gap, THREAD_R, mats['thread'],
-                            fr_all * float(os.environ.get('THREAD_GAP_R', 1.0))) if segs_gap else None
+                            fr_all * float(os.environ.get('THREAD_GAP_R', 0.7))) if segs_gap else None
 # braid: the reference's thread shows fine diagonal ridges where it is sharp (bottom loops); a helical bump from the
 # curve's own UV (U along the length, V round the bevel)
 BRAID = float(os.environ.get('THREAD_BRAID', 0.0))
