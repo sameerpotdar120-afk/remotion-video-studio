@@ -256,3 +256,21 @@ Grid: p85 1.384, p86 1.443 (the detail scaling brightened the skin 0.25 L), p87 
 p88: `THREAD_R` 0.30 mm (crop: mid loops 7.82 px against the reference's 7.85; 0.27 gave 7.17) with `THREAD_R_TOP` 1.25,
 and a fine tone round from p87. Grid 1.343 (rest 1.277), skin mean 0.60 / median 0.21: the best so far (p82 1.357 /
 1.291, 0.64 / 0.22). New knobs for the next tests: `CLOT_RAMP` (gap interior contrast) and `THREAD_GAP_R` (the bars).
+p89-p90: the dry band's dark dashes were the crease net (added to the pigment after the speck map) under `SKIN_PIG`
+3.2; `PIG_LEFT` 0.5 eases specks and net left of the cut (crop: skew at 0.7 px -0.51 -> +0.06, reference +0.10; fine
+energy 0.64 against 0.63). The gap: `WOUND_DEEP` '0.15,0.024,0.024;0.085,0.005,0.008' with `CLOT_RAMP`
+'0.36,0.25,0.64,1.8' at `CLOT_SCALE` 160 (interior median L 7.8 -> 11.4, reference 11.9; a* 17.7 against 17.1; a
+redder wall stop put the 60 px cells at a* +2..+6). `THREAD_GAP_R` 0.7 (bars ~5 px tall). Cache v12l = v12k with the
+big flakes rebuilt at 1.1-4.0 mm (`tools/3d/flake_map.py`, same draw as skin_maps; the dry band's 5.6 px direction
+1.09 -> 1.23 against the reference's 1.94: these flakes are not its main pattern) and a tone round from p89.
+p90: grid 1.346 (rest 1.282), skin 0.61 / 0.21, level with p88 with the gap and dry band closer. Median profiles across
+the cut: the reference's right wall stays dark up to a rim that steps to ~169 within 2-4 px; ours ramps over 8-12 px
+and peaks 4-6 px further right (the 0.6 mm right shoulder lit by the key). Next: `LEG_SHOULDER_R`, `WOUND_STOPS`.
+p91 + top-of-cut crops (Dec 13, box 470,400,690,880, cells cols 8-10 rows 7-13): p91 (`LEG_SHOULDER_R` 0.3 mm,
+`LEG_WCUT0` 0.7, `WOUND_STOPS` 0.15,0.22) grid 1.356, the middle of the gap closer, its top 4-10 L too dark. Row
+profiles at y 500/650: the reference steps from its dark gap (58,10,0)..(72,27,31) in one 3 px sample to a whitish rim
+(230,176,156) ~6-9 px wide; ours went through a 9-12 px reddish band (the right wall, facing the key: (116,55,55),
+grey sheen) to a lit-skin rim (206,145,114). A sloped beige wall (`LEG_EDGE_R_TOP`) ramped worse (col 9 4.8 but the
+wrong shape). Dark wall + pale rim (`LEG_WCUT_TOP` v 1.0, `WOUND_TOP` k -3, `WOUND_TOP_DARK`, `WOUND_TOP_SPEC`,
+`RIM_PALE`, mask `rim`): col 9 6.90 -> 5.16 (ctp10). Loops 0-4 refitted with the exit floor at 20 deg (stitchN):
+loops 0, 2, 3 leave at 33-36 deg (the reference's C-hooks), centreline 6.56 -> 5.90 and 6.33 -> 4.67 px.

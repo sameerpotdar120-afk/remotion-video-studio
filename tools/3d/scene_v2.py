@@ -305,7 +305,15 @@ def skin_material():
     # a* +2..+6, p89); 0.15,0.024,0.024 gives 11.4 / 17.7 with cells 0.4 dE from the old colour's
     _wd1, _wd2 = (tuple(float(v) for v in t.split(',')) for t in
                   os.environ.get('WOUND_DEEP', '0.15,0.024,0.024;0.085,0.005,0.008').split(';'))
-    wcol = nb.ramp(wd, [(0.0, (0.60, 0.38, 0.31)), (0.45, (0.54, 0.31, 0.25)), (0.52, _wd1), (1.0, _wd2)])
+    # WOUND_STOPS (Dec 13) = depth fractions where the pale cut tissue ends and the dark begins. Median profiles across
+    # the cut (y 900-1200): the reference steps from ~15 in the gap to its rim's ~169 within 2-4 px; ours ramped
+    # 24 -> 78 -> 126 -> 161 over 8-12 px, the key lighting the pale upper wall (0.45 / 0.52 before)
+    _ws0, _ws1 = (float(v) for v in os.environ.get('WOUND_STOPS', '0.15,0.22').split(','))
+    # WOUND_TOP = 't0,t1,k' (Dec 13): above cutz t0..t1 the depth that picks the colour is scaled by 1 - k, so the top of
+    # the cut keeps the old pale upper wall (the reference's right wall shows lit beige there, dark lower down)
+    _wt = [float(v) for v in os.environ.get('WOUND_TOP', '0.60,0.70,0.65').split(',')]
+    wd_c = wd if _wt[2] == 0 else nb.math('MULTIPLY', wd, nb.math('SUBTRACT', 1.0, nb.math('MULTIPLY', nb.maprange(nb.attr('cutz'), _wt[0], _wt[1], 0.0, 1.0), _wt[2])))
+    wcol = nb.ramp(wd_c, [(0.0, (0.60, 0.38, 0.31)), (_ws0, (0.54, 0.31, 0.25)), (_ws1, _wd1), (1.0, _wd2)])
     wcol = nb.mix(wcol, nb.ramp(tissue_n, [(0.3, (0.75, 0.70, 0.70)), (0.7, (1.15, 1.1, 1.1))]), 1.0, 'MULTIPLY')
     # blood pools and clots: the reference's gap is blotchy (patches from ~(60,27,26) to (30,0,0)), never an even tube
     clot_n = nb.noise(float(os.environ.get('CLOT_SCALE', 160)), 3, 0.6, 0.6).outputs['Fac']
@@ -313,16 +321,39 @@ def skin_material():
     # interior is blotchier than ours, L p10/50/90 2.9/12.4/35 against our 5.0/9.8/35
     c0, g0, c1, g1 = (float(v) for v in os.environ.get('CLOT_RAMP', '0.36,0.25,0.64,1.8').split(','))
     wcol = nb.mix(wcol, nb.ramp(clot_n, [(c0, (g0, g0 * 0.84, g0 * 0.9)), (c1, (g1, g1 * 0.93, g1))]),
-                  nb.maprange(wd, 0.45, 0.6, 0.0, 1.0), 'MULTIPLY')
+                  nb.maprange(wd, _ws0, _ws1 + 0.08, 0.0, 1.0), 'MULTIPLY')   # (was 0.45-0.6)
+    # WOUND_TOP_DARK (Dec 13): above WOUND_TOP's t0..t1 the wound albedo is scaled by this. At the top of the cut the
+    # right wall faces the key and rendered (116,55,55) where the reference stays (58,10,0)..(72,27,31) right up to its rim
+    _wtd = float(os.environ.get('WOUND_TOP_DARK', 1.0))
+    if _wtd != 1.0:
+        wcol = nb.mix(wcol, (_wtd, _wtd, _wtd, 1.0), nb.maprange(nb.attr('cutz'), _wt[0], _wt[1], 0.0, 1.0), 'MULTIPLY')
     col = nb.mix(col, wcol, wc)
+    # RIM_PALE = 't0,t1,amount,r,g,b' (Dec 13): the right rim's albedo pulled toward a pale pink above cutz t0..t1 (the
+    # cut dermis edge: the reference's rim reads (230,176,156) beside skin (177,123,89)). '' = off
+    _rp = os.environ.get('RIM_PALE', '')
+    if _rp:
+        p0, p1, pam, pr, pg, pb = (float(v) for v in _rp.split(','))
+        col = nb.mix(col, (pr, pg, pb, 1.0), nb.math('MULTIPLY', nb.math('MULTIPLY', nb.attr('rim'),
+                     nb.maprange(nb.attr('cutz'), p0, p1, 0.0, 1.0)), pam))
     L.new(col, b.inputs['Base Color'])
     # surface response
     sk_r = nb.math('MULTIPLY', rgh_t.outputs['Color'], float(os.environ.get('SKIN_ROUGH', 1.0)))
     L.new(nb.math('ADD', nb.math('MULTIPLY', sk_r, nb.math('SUBTRACT', 1.0, wc)), nb.math('MULTIPLY', wc, 0.50)), b.inputs['Roughness'])
     # coat = the thin sebum film: a second, broader specular lobe that follows the skin relief (its normal is linked
     # below; left on the smooth geometric normal it reads as a glass varnish over the texture)
-    L.new(nb.maprange(wc, 0, 1, float(os.environ.get('SKIN_COAT', 0.08)), 0.02), b.inputs['Coat Weight'])
-    L.new(nb.maprange(wc, 0, 1, float(os.environ.get('SKIN_COAT_R', 0.42)), 0.30), b.inputs['Coat Roughness'])
+    coat_w = nb.maprange(wc, 0, 1, float(os.environ.get('SKIN_COAT', 0.08)), 0.02)
+    coat_r = nb.maprange(wc, 0, 1, float(os.environ.get('SKIN_COAT_R', 0.42)), 0.30)
+    # RIM_WET = 't0,t1,weight,rough' (Dec 13): a wet film on the right rim above cutz t0..t1. Across the top of the
+    # cut the reference steps from its dark gap straight onto a whitish rim, (230,176,156) against skin (177,123,89):
+    # a specular lobe, not a paler skin; our rim peaked at lit skin's (206,145,114). '' = off
+    _rw = os.environ.get('RIM_WET', '')
+    if _rw:
+        r0, r1, rwt, rrg = (float(v) for v in _rw.split(','))
+        rim = nb.math('MULTIPLY', nb.attr('rim'), nb.maprange(nb.attr('cutz'), r0, r1, 0.0, 1.0))
+        coat_w = nb.math('ADD', coat_w, nb.math('MULTIPLY', rim, rwt))
+        coat_r = nb.math('ADD', coat_r, nb.math('MULTIPLY', rim, nb.math('SUBTRACT', rrg, coat_r)))
+    L.new(coat_w, b.inputs['Coat Weight'])
+    L.new(coat_r, b.inputs['Coat Roughness'])
     L.new(nb.maprange(wc, 0, 1, 1.0, 0.15), b.inputs['Subsurface Weight'])
     b.inputs['Subsurface Radius'].default_value = (3.67, 1.37, 0.68)
     # real skin's mean free path (mm) blurs sub-mm shadows and relief at this macro scale; the reference keeps them crisp
@@ -330,7 +361,9 @@ def skin_material():
     b.subsurface_method = 'RANDOM_WALK_SKIN'
     b.inputs['Subsurface IOR'].default_value = 1.4
     # deep in the cut the reference is pure maroon (g, b ~2): no white sheen down the floor
-    L.new(nb.maprange(wd, 0.4, 0.8, float(os.environ.get('SKIN_SPEC', 0.2)), float(os.environ.get('WOUND_SPEC', 0.05))),
+    # (WOUND_TOP_SPEC=1: the specular follows the top's rescaled depth, so a darkened top wall loses its grey sheen too)
+    L.new(nb.maprange(wd_c if os.environ.get('WOUND_TOP_SPEC') == '1' else wd, 0.4, 0.8,
+                      float(os.environ.get('SKIN_SPEC', 0.2)), float(os.environ.get('WOUND_SPEC', 0.05))),
           b.inputs['Specular IOR Level'])
     b.inputs['Sheen Weight'].default_value = float(os.environ.get('SKIN_SHEEN', 0.0))
     # relief: skin lines (cell edges), pores, fine grain, soft lumps, the odd raised bump, wet tissue inside the cut

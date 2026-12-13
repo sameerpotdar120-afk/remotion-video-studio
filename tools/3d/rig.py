@@ -357,11 +357,11 @@ REF_SIL_TAB = (np.linspace(0.18, 0.42, 13),
 # (Dec 13, later: loops 5-11 refit against a filled shadow mask, fit/stitchL.py: the reference's shadows are soft bands
 # 8-10 px wide and the old mask kept only their outlines; loop 7's shadow cost 23.6 -> 12.0, loop 9's 17.3 -> 12.8)
 REF_STITCHES = [
-    dict(zA=0.34510, dA=-0.00320, zB=0.35080, dB=0.00220, slack=1.57, exit=63, entry=86, twist=-4, side_a=-38, side_b=-28),   # centreline 6.92 px, shadow 7.9 px (key lamp)
-    dict(zA=0.33630, dA=-0.00410, zB=0.34280, dB=0.00310, slack=1.84, exit=55, entry=88, twist=-5, side_a=-40, side_b=-30),   # centreline 6.28 px, shadow 5.4 px (key lamp)
-    dict(zA=0.33180, dA=-0.00280, zB=0.33360, dB=0.00310, slack=2.11, exit=60, entry=88, twist=7, side_a=-42, side_b=-27),   # centreline 5.93 px, shadow 7.6 px (key lamp)
-    dict(zA=0.32390, dA=-0.00420, zB=0.32550, dB=0.00300, slack=1.76, exit=67, entry=70, twist=23, side_a=-47, side_b=-24),   # centreline 3.60 px, shadow 8.7 px (key lamp)
-    dict(zA=0.31520, dA=-0.00310, zB=0.31720, dB=0.00300, slack=2.56, exit=68, entry=80, twist=12, side_a=-39, side_b=-27),   # centreline 7.73 px, shadow 6.5 px (key lamp)
+    dict(zA=0.34510, dA=-0.00320, zB=0.35080, dB=0.00220, slack=1.67, exit=33, entry=86, twist=-13, side_a=-36, side_b=-20),   # centreline 5.90 px, shadow 6.9 px (exit floor 20 deg, Dec 13)
+    dict(zA=0.33630, dA=-0.00410, zB=0.34280, dB=0.00310, slack=1.86, exit=54, entry=88, twist=-3, side_a=-40, side_b=-28),   # centreline 5.62 px, shadow 5.0 px (exit floor 20 deg, Dec 13)
+    dict(zA=0.33180, dA=-0.00280, zB=0.33360, dB=0.00310, slack=1.92, exit=35, entry=86, twist=2, side_a=-28, side_b=-5),   # centreline 4.67 px, shadow 7.6 px (exit floor 20 deg, Dec 13)
+    dict(zA=0.32390, dA=-0.00420, zB=0.32550, dB=0.00300, slack=1.88, exit=36, entry=66, twist=10, side_a=-47, side_b=-17),   # centreline 3.05 px, shadow 7.7 px (exit floor 20 deg, Dec 13)
+    dict(zA=0.31520, dA=-0.00310, zB=0.31720, dB=0.00300, slack=2.52, exit=69, entry=79, twist=13, side_a=-39, side_b=-26),   # centreline 8.04 px, shadow 6.6 px (exit floor 20 deg, Dec 13)
     dict(zA=0.30390, dA=-0.00470, zB=0.31160, dB=0.00410, slack=1.36, exit=75, entry=70, twist=1, side_a=-36, side_b=-35),   # centreline 8.19 px, shadow 10.9 px (filled shadow mask, Dec 13)
     dict(zA=0.29680, dA=-0.00390, zB=0.30360, dB=0.00320, slack=1.41, exit=88, entry=65, twist=-14, side_a=-32, side_b=-39),   # centreline 5.07 px, shadow 9.3 px (filled shadow mask, Dec 13)
     dict(zA=0.28810, dA=-0.00310, zB=0.29560, dB=0.00310, slack=1.72, exit=66, entry=77, twist=-3, side_a=-44, side_b=-23),   # centreline 2.84 px, shadow 12.0 px (filled shadow mask, Dec 13)

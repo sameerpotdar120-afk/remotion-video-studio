@@ -35,8 +35,18 @@ class Leg:
         # and the left lip darkens over ~1-2 mm into the gap (a shoulder facing away from it).
         self.EDGE = float(os.environ.get('LEG_EDGE_L', 0.0003))   # left wall width
         self.EDGE_R = 0.00015                # right wall width
+        # LEG_EDGE_R_TOP = 't0,t1,width' (Dec 13): above cutz t0..t1 the right wall slopes over 'width' metres, its foot
+        # moved into the gap so the rim (w + EDGE_R, where the thread enters) stays put. The reference's right wall at the
+        # top of the cut is a beige face ~half the gap's visible width; ours was a 0.15 mm step. '' = off
+        _et = os.environ.get('LEG_EDGE_R_TOP', '')
+        self.EDGE_R_TOP = tuple(float(v) for v in _et.split(',')) if _et else None
+        # 't0,t1[,v]': above cutz t0..t1 the wall's skin colour starts at v (fraction of the wall width; v < 0 reaches into
+        # the floor so the whole wall face, foot included, shades as skin)
+        _wt = [float(v) for v in os.environ.get('LEG_WCUT_TOP', '0.60,0.70').split(',')]
+        self.WCUT_TOP = (_wt[0], _wt[1], _wt[2] if len(_wt) > 2 else 0.0)
+        self.WCUT0 = float(os.environ.get('LEG_WCUT0', 0.7))    # (crop cgp11: gap-column cells 2.38 -> 1.85 dE with the two below)
         self.SHOULDER_L = 0.0015
-        self.SHOULDER_R = float(os.environ.get('LEG_SHOULDER_R', 0.0006))
+        self.SHOULDER_R = float(os.environ.get('LEG_SHOULDER_R', 0.0003))   # (Dec 13: 0.6 mm lit a 6-7 px ramp to the rim; the reference steps in 2-4 px)
         # (Dec 12) the left shoulder's horizontal reach, if wider than its drop (an elliptical roll-off): the reference's
         # left lip darkens over ~28 px (~3.2 mm) into the gap where our 1.5 mm quarter-round took ~17 px (crop: 2.8 mm
         # follows the reference's gap-aligned profile within 5 levels from -44 to -16 px; 3.5 overshoots). 0 = round
@@ -178,9 +188,20 @@ class Leg:
         depth = self.D * np.sin(pi * t) ** 0.35
         # the cut: steep walls with a rounded edge, a slightly rounded floor
         edge = np.where(d > 0, self.EDGE_R, self.EDGE)
+        w_rim = w
+        if self.EDGE_R_TOP is not None:
+            extra = np.where(d > 0, (self.EDGE_R_TOP[2] - self.EDGE_R) * smoothstep(self.EDGE_R_TOP[0], self.EDGE_R_TOP[1], t), 0.0)
+            extra = np.minimum(extra, 0.85 * w)               # (the top end tapers: never past the centreline)
+            edge = edge + extra
+            w = w - extra                                     # the foot moves in, the rim stays
         rs = np.minimum(np.where(d > 0, self.SHOULDER_R, self.SHOULDER_L), 0.5 * depth)
         x = ad - w                                            # outward from the wall's foot
         wall = 1.0 - smoothstep(0.0, edge, x)                 # 1 on the floor, 0 once the wall reaches the shoulder
+        if self.EDGE_R_TOP is not None:
+            # the sloped top wall is a plane (linear in x): a crisp foot against the dark floor, as the reference's
+            # beige face meets its gap; the smoothstep rounded the foot into a 5-8 px dark-to-beige gradient
+            s_top = np.where(d > 0, smoothstep(self.EDGE_R_TOP[0], self.EDGE_R_TOP[1], t), 0.0)
+            wall = wall * (1.0 - s_top) + (1.0 - np.clip(x / np.maximum(edge, 1e-9), 0.0, 1.0)) * s_top
         floor = 1.0 - 0.25 * (ad / np.maximum(w, 1e-6)) ** 2
         sx = np.where(d > 0, rs, np.maximum(rs, self.SHOULDER_LX * rs / max(self.SHOULDER_L, 1e-9))) if self.SHOULDER_LX > 0 else rs
         xs = np.clip(x - edge, 0.0, sx)
@@ -192,7 +213,7 @@ class Leg:
         cut = np.where(inz, cut, 0.0)
         # lips: a soft ridge on both sides, higher where a stitch presses them together
         ridge = np.where(d > 0,
-                         self.LIP_R * np.exp(-((ad - w - self.EDGE_R - self.SHOULDER_R) / self.LIP_R_W) ** 2),
+                         self.LIP_R * np.exp(-((ad - w_rim - self.EDGE_R - self.SHOULDER_R) / self.LIP_R_W) ** 2),
                          self.LIP_L * np.exp(-((ad - w - 0.0007) / 0.0011) ** 2))
         ridge = ridge * (1.0 - wall)                          # the lips sit outside the wall, never on the floor
         lip_amp = self.LIP * np.sin(pi * t) ** 0.3
@@ -211,7 +232,7 @@ class Leg:
         # tension crease (see PUCKER_*): ONE soft crease ~4.5 mm out, wandering slowly, stronger opposite a stitch.
         # (a field of cosine folds read as contour-line ripples at 2x; the reference has a smooth lip and at most a
         # faint crease.) Zero inside the wall so the cut's centre normal (the camera solve) is unchanged
-        px = np.maximum(ad - w - np.where(d > 0, self.EDGE_R + self.SHOULDER_R, self.EDGE + self.SHOULDER_L), 0.0)
+        px = np.maximum(ad - w_rim - np.where(d > 0, self.EDGE_R + self.SHOULDER_R, self.EDGE + self.SHOULDER_L), 0.0)
         wander = 0.0004 * np.sin(z / 0.009 * 2 * pi + 1.3) + 0.0002 * np.sin(z / 0.0047 * 2 * pi + 0.4)
         amp = np.where(d > 0, self.PUCKER_R, self.PUCKER_L)
         if self.zs is not None:
@@ -220,8 +241,20 @@ class Leg:
         h = cut + lips + dimple + folds
         masks = {
             'wdepth': np.clip(-cut / np.maximum(depth, 1e-6), 0, 1) * inz,
-            'wcut': np.where(inz, 1.0 - smoothstep(w, w + edge * 1.15, ad), 0.0),
-            'redness': np.where(inz | (np.abs(z - 0.305) < 0.06), np.exp(-((ad - w) / 0.004) ** 2), 0.0),
+            # (Dec 13) LEG_WCUT0: where across the wall the skin colour starts (fraction of the wall's width). At 0 the
+            # upper half of the right wall shaded as lit skin, a 12 px ramp up to the rim the reference does not have
+            # (LEG_WCUT_TOP: the top of the cut keeps the skin-coloured wall: there the reference's right wall shows lit
+            # beige, 60 px cells L -4..-9 too dark with the dark wall; 'cutz' 0 at the bottom end, 1 at the top)
+            'wcut': np.where(inz, 1.0 - smoothstep(w + edge * (self.WCUT0 + (self.WCUT_TOP[2] - self.WCUT0) * smoothstep(self.WCUT_TOP[0], self.WCUT_TOP[1], t)),
+                                                   w + edge * 1.15, ad), 0.0),
+            'cutz': t,
+            # the right rim: the rounded shoulder where the wall meets the skin (scene_v2 RIM_WET puts a wet film on it)
+            # one-sided: 0 on the wall (ad < rim), so a pale rim never climbs down into the gap (crop ctp10: a
+            # two-sided 0.4 mm band put a 15 px pale ramp on the wall where the reference steps in 3 px)
+            'rim': np.where(inz & (d > 0), np.exp(-((ad - w_rim - self.EDGE_R - 0.5 * self.SHOULDER_R)
+                                                    / float(os.environ.get('LEG_RIM_W', 0.0004))) ** 2)
+                            * smoothstep(0.0, 0.5 * self.SHOULDER_R, ad - w_rim - self.EDGE_R), 0.0),
+            'redness': np.where(inz | (np.abs(z - 0.305) < 0.06), np.exp(-((ad - w_rim) / 0.004) ** 2), 0.0),
             # signed distance across the cut, metres / 20 mm, clipped: which side a shader effect sits on (scene_v2 ISO_SIDE)
             'cutd': np.clip(d / 0.02, -1.0, 1.0),
         }

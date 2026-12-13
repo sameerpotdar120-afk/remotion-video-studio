@@ -439,3 +439,11 @@ Compute
   `SKIN_CRUMB=0` was still exported, so it rendered identical to p84 and the zone fit read "no effect" (iso layer
   y/x 1.00 1.00 1.00: a ratio pinned at 1 means the layer added nothing). Start each render of a chain with
   `env -u ... $(cat x.env)` or a fresh `bash -c`, and grep the log for the layer's "on" line before fitting on it.
+- **Name a feature from a pixel profile, not from a zoomed look.** At 2-3x the top of the reference's cut read as "a
+  lit beige right wall", and three crops went into widening and sloping our wall (`LEG_EDGE_R_TOP`, ctp4-ctp7): every
+  one ramped over 15-18 px and the cells barely moved. A row profile every 3 px across the gap showed the truth in one
+  line: dark (58,10,0) steps in ONE sample to a whitish rim (230,176,156), 6-9 px wide, then skin. Our "wall" band was
+  the real wall facing the key with a grey sheen (G = B), the opposite fix (dark wall, no sheen, pale rim). Print the
+  profile before choosing the knob.
+- **A fit pinned on a bound is not a fit.** stitchM left loops 0-2 at exit 55, the lower bound, and moved nothing; the
+  reference's C-hooks needed a steeper exit (33-36 once the floor went to 20). Print which parameters sit on LO/HI.
