@@ -31,3 +31,10 @@ solve identical, `CAM dist 0.4881 top [560.3 429.4] bot [ 575.6 1419.4]`).
   the sky in post fixed most of it (fitted by post-only runs, ~30 s each, no re-render).
 - Cache generations: v12n (fine map cleaned round shadows, from p98), v12o/v12p/v12q (tone rounds from p100, p102,
   p104). Render with SKIN_MAPS=out/3d_cache_v12q SKIN_PIG=3.2; everything else is a default now.
+| p106 | **1.082** | tone round with the clean-skin thresholds lowered (SKIN_RB_MIN 6, SKIN_L_MIN 15; cache v12r) | yes |
+
+- **Dark skin.** Binned by the reference's lightness, its darkest skin looked deeper and warmer than ours (L < 30:
+  (35,14,8) vs (45,25,24)), but binned by OUR value the mapping is identity within 1-3 levels (except red +8 at
+  35-56): the difference is where the dark pixels are, not a tone curve. A shadow LUT in post made the grid worse
+  (1.082 -> 1.118-1.142) and was removed. The top-right patch under the shorts (x 840-960, y 60-180) did not move with
+  the wider tone fit: those leg points likely sit outside the texture's UV range at the top of the calf.
