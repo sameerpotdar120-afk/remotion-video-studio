@@ -274,3 +274,9 @@ grey sheen) to a lit-skin rim (206,145,114). A sloped beige wall (`LEG_EDGE_R_TO
 wrong shape). Dark wall + pale rim (`LEG_WCUT_TOP` v 1.0, `WOUND_TOP` k -3, `WOUND_TOP_DARK`, `WOUND_TOP_SPEC`,
 `RIM_PALE`, mask `rim`): col 9 6.90 -> 5.16 (ctp10). Loops 0-4 refitted with the exit floor at 20 deg (stitchN):
 loops 0, 2, 3 leave at 33-36 deg (the reference's C-hooks), centreline 6.56 -> 5.90 and 6.33 -> 4.67 px.
+p92-p93 (Dec 13): the top-of-cut settings from the crops (ctp23: cols 8/9/10 3.41 / 4.50 / 2.18 against 4.38 / 6.90 /
+2.03): dark right wall and the last 0.8 mm of floor before it (`RWALL_TOP`, `LEG_RWALL_IN`), wound albedo x6 above cutz
+0.45-0.6 (`WOUND_TOP_DARK`: the reference's gap core is L ~28 there, ours was 17-20), a pale one-sided rim
+(`RIM_PALE`, `LEG_RIM_W` 0.6 mm) and the right half of the gap 0.8 mm narrower at the top (`LEG_RTOP`). p92 grid 1.618:
+`LEG_RTOP` was in the leg during the camera solve, which moved the leg's silhouettes 5-8 px. With it applied after the
+solve (rig.setup), p93: grid 1.331 (rest 1.265), skin 0.62 / 0.21, the best so far (p88 1.343 / 1.277). Now defaults.

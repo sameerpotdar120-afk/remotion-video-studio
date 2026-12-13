@@ -42,7 +42,7 @@ class Leg:
         self.EDGE_R_TOP = tuple(float(v) for v in _et.split(',')) if _et else None
         # 't0,t1[,v]': above cutz t0..t1 the wall's skin colour starts at v (fraction of the wall width; v < 0 reaches into
         # the floor so the whole wall face, foot included, shades as skin)
-        _wt = [float(v) for v in os.environ.get('LEG_WCUT_TOP', '0.60,0.70').split(',')]
+        _wt = [float(v) for v in os.environ.get('LEG_WCUT_TOP', '0.45,0.6,1.0').split(',')]
         self.WCUT_TOP = (_wt[0], _wt[1], _wt[2] if len(_wt) > 2 else 0.0)
         self.WCUT0 = float(os.environ.get('LEG_WCUT0', 0.7))    # (crop cgp11: gap-column cells 2.38 -> 1.85 dE with the two below)
         self.SHOULDER_L = 0.0015
@@ -189,9 +189,10 @@ class Leg:
         # the cut: steep walls with a rounded edge, a slightly rounded floor
         # LEG_RTOP = 't0,t1,metres' (Dec 13): the right half of the gap narrowed by 'metres' above cutz t0..t1, rim and
         # all. At y 480-780 the reference's left gap edge matches ours but its rim sits 6-8 px further left. '' = off
-        _rt = os.environ.get('LEG_RTOP', '')
-        if _rt:
-            r0, r1, rm = (float(v) for v in _rt.split(','))
+        # (applied after the camera solve: rig.setup sets self.rtop once it has solved, as WOUND_PROF; p92 narrowed it
+        # during the solve, the camera moved 0.2 mm and the leg's silhouettes 5-8 px, and the frame-edge cells +3 dE)
+        if getattr(self, 'rtop', None):
+            r0, r1, rm = self.rtop
             w = w - np.where(d > 0, np.minimum(rm * smoothstep(r0, r1, t), 0.7 * w), 0.0)
         edge = np.where(d > 0, self.EDGE_R, self.EDGE)
         w_rim = w
@@ -257,12 +258,12 @@ class Leg:
             # the right wall's face (foot to rim) plus LEG_RWALL_IN metres of the floor before it: 1 there, 0 elsewhere
             # (scene_v2 RWALL_TOP). (ctp16/17: with the wall alone darkened a red strip stayed: the floor's bowl rises
             # toward the right wall and faces the key over its last ~0.5-1 mm)
-            'rwall': np.where(inz & (d > 0), (x > -float(os.environ.get('LEG_RWALL_IN', 0.00004))) * (x < edge + 0.00002), 0.0).astype(float),
+            'rwall': np.where(inz & (d > 0), (x > -float(os.environ.get('LEG_RWALL_IN', 0.0008))) * (x < edge + 0.00002), 0.0).astype(float),
             # the right rim: the rounded shoulder where the wall meets the skin (scene_v2 RIM_WET puts a wet film on it)
             # one-sided: 0 on the wall (ad < rim), so a pale rim never climbs down into the gap (crop ctp10: a
             # two-sided 0.4 mm band put a 15 px pale ramp on the wall where the reference steps in 3 px)
             'rim': np.where(inz & (d > 0), np.exp(-((ad - w_rim - self.EDGE_R - 0.5 * self.SHOULDER_R)
-                                                    / float(os.environ.get('LEG_RIM_W', 0.0004))) ** 2)
+                                                    / float(os.environ.get('LEG_RIM_W', 0.0006))) ** 2)
                             * smoothstep(0.0, 0.5 * self.SHOULDER_R, ad - w_rim - self.EDGE_R), 0.0),
             'redness': np.where(inz | (np.abs(z - 0.305) < 0.06), np.exp(-((ad - w_rim) / 0.004) ** 2), 0.0),
             # signed distance across the cut, metres / 20 mm, clipped: which side a shader effect sits on (scene_v2 ISO_SIDE)

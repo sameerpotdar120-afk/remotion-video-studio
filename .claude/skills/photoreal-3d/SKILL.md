@@ -447,3 +447,8 @@ Compute
   profile before choosing the knob.
 - **A fit pinned on a bound is not a fit.** stitchM left loops 0-2 at exit 55, the lower bound, and moved nothing; the
   reference's C-hooks needed a steeper exit (33-36 once the floor went to 20). Print which parameters sit on LO/HI.
+- **A local geometry knob can move the whole frame.** `LEG_RTOP` only narrows the right half of the gap's top, yet the
+  camera and leg solve read the built cut, so p92's camera moved 0.2 mm, the leg's silhouettes 5-8 px, and the frame
+  -edge cells went +3 dE (grid 1.356 -> 1.618) while the crop it was tuned on improved. Crops cannot show this. Any
+  change to the leg's shape goes in after the solve (rig.setup: `WOUND_W_VIS`, `WOUND_PROF`, `LEG_RTOP`), and after
+  every full render diff the `CAM dist` line against the last good render's.

@@ -311,7 +311,7 @@ def skin_material():
     _ws0, _ws1 = (float(v) for v in os.environ.get('WOUND_STOPS', '0.15,0.22').split(','))
     # WOUND_TOP = 't0,t1,k' (Dec 13): above cutz t0..t1 the depth that picks the colour is scaled by 1 - k, so the top of
     # the cut keeps the old pale upper wall (the reference's right wall shows lit beige there, dark lower down)
-    _wt = [float(v) for v in os.environ.get('WOUND_TOP', '0.60,0.70,0.65').split(',')]
+    _wt = [float(v) for v in os.environ.get('WOUND_TOP', '0.45,0.6,-3').split(',')]
     wd_c = wd if _wt[2] == 0 else nb.math('MULTIPLY', wd, nb.math('SUBTRACT', 1.0, nb.math('MULTIPLY', nb.maprange(nb.attr('cutz'), _wt[0], _wt[1], 0.0, 1.0), _wt[2])))
     wcol = nb.ramp(wd_c, [(0.0, (0.60, 0.38, 0.31)), (_ws0, (0.54, 0.31, 0.25)), (_ws1, _wd1), (1.0, _wd2)])
     wcol = nb.mix(wcol, nb.ramp(tissue_n, [(0.3, (0.75, 0.70, 0.70)), (0.7, (1.15, 1.1, 1.1))]), 1.0, 'MULTIPLY')
@@ -324,13 +324,13 @@ def skin_material():
                   nb.maprange(wd, _ws0, _ws1 + 0.08, 0.0, 1.0), 'MULTIPLY')   # (was 0.45-0.6)
     # WOUND_TOP_DARK (Dec 13): above WOUND_TOP's t0..t1 the wound albedo is scaled by this. At the top of the cut the
     # right wall faces the key and rendered (116,55,55) where the reference stays (58,10,0)..(72,27,31) right up to its rim
-    _wtd = float(os.environ.get('WOUND_TOP_DARK', 1.0))
+    _wtd = float(os.environ.get('WOUND_TOP_DARK', 6.0))
     if _wtd != 1.0:
         wcol = nb.mix(wcol, (_wtd, _wtd, _wtd, 1.0), nb.maprange(nb.attr('cutz'), _wt[0], _wt[1], 0.0, 1.0), 'MULTIPLY')
     # RWALL_TOP = 't0,t1,gain' (Dec 13): the right wall's wound albedo scaled by gain above cutz t0..t1. That wall faces
     # the key: with the floor's colour it rendered a (60-116, red) strip between the gap and the rim, where the
     # reference's dark band is one even maroon right up to its rim. '' = off
-    _rwt = os.environ.get('RWALL_TOP', '')
+    _rwt = os.environ.get('RWALL_TOP', '0.45,0.6,0.15')
     if _rwt:
         q0, q1, qg = (float(v) for v in _rwt.split(','))
         qf = nb.math('MULTIPLY', nb.attr('rwall'), nb.maprange(nb.attr('cutz'), q0, q1, 0.0, 1.0))
@@ -338,7 +338,7 @@ def skin_material():
     col = nb.mix(col, wcol, wc)
     # RIM_PALE = 't0,t1,amount,r,g,b' (Dec 13): the right rim's albedo pulled toward a pale pink above cutz t0..t1 (the
     # cut dermis edge: the reference's rim reads (230,176,156) beside skin (177,123,89)). '' = off
-    _rp = os.environ.get('RIM_PALE', '')
+    _rp = os.environ.get('RIM_PALE', '0.55,0.7,1.0,0.80,0.52,0.42')
     if _rp:
         p0, p1, pam, pr, pg, pb = (float(v) for v in _rp.split(','))
         col = nb.mix(col, (pr, pg, pb, 1.0), nb.math('MULTIPLY', nb.math('MULTIPLY', nb.attr('rim'),
@@ -370,7 +370,7 @@ def skin_material():
     b.inputs['Subsurface IOR'].default_value = 1.4
     # deep in the cut the reference is pure maroon (g, b ~2): no white sheen down the floor
     # (WOUND_TOP_SPEC=1: the specular follows the top's rescaled depth, so a darkened top wall loses its grey sheen too)
-    L.new(nb.maprange(wd_c if os.environ.get('WOUND_TOP_SPEC') == '1' else wd, 0.4, 0.8,
+    L.new(nb.maprange(wd_c if os.environ.get('WOUND_TOP_SPEC', '1') == '1' else wd, 0.4, 0.8,
                       float(os.environ.get('SKIN_SPEC', 0.2)), float(os.environ.get('WOUND_SPEC', 0.05))),
           b.inputs['Specular IOR Level'])
     b.inputs['Sheen Weight'].default_value = float(os.environ.get('SKIN_SHEEN', 0.0))
