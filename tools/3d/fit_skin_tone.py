@@ -231,14 +231,20 @@ def main():
             *np.percentile((Ry / Rx)[okd], [10, 50, 90]), *np.percentile((Hy / Hx)[okd], [10, 50, 90]),
             *np.percentile((Iy / Ix)[okd], [10, 50, 90])))
         ys3, xs3 = np.nonzero(okd[::STEP, ::STEP]); ys3 *= STEP; xs3 *= STEP
-        vals = np.c_[np.sqrt(np.clip(a[ys3, xs3], 0.04, 3.6)), np.sqrt(np.clip(b[ys3, xs3], 0.0, 230.0)) / float(os.environ.get('ISO_K', 8.0))]   # zone x ISO_K = the ISO_Z it stands for
+        # ORIENT_ZONE (Dec 13): which layer the --iso render switched on. 'iso' (default): skin_isoh relief at ISO_Z,
+        # stored as zone = ISO_Z / ISO_K in skin_isoz.png. 'crumb': crumb.py's albedo mottle at CRUMB_Z = --isoz, stored
+        # as the CRUMB_Z itself in skin_crumbz.png (byte / 128, up to 1.9)
+        ozone = os.environ.get('ORIENT_ZONE', 'iso')
+        zdiv, bmax = (1.0, 3.6) if ozone == 'crumb' else (float(os.environ.get('ISO_K', 8.0)), 230.0)
+        vals = np.c_[np.sqrt(np.clip(a[ys3, xs3], 0.04, 3.6)), np.sqrt(np.clip(b[ys3, xs3], 0.0, bmax)) / zdiv]   # zone x ISO_K = the ISO_Z it stands for
         D, cnt3, cw3 = splat(leg, cam, meta, xs3, ys3, vals, eps=0.02)
         _, (iy, ix) = ndi.distance_transform_edt(cw3 <= 0.5, return_indices=True)
         D = D[iy, ix]
         print('detail scale p5-50-95 %.2f %.2f %.2f | iso zone p5-50-95 %.2f %.2f %.2f' % (
             *np.percentile(D[..., 0][cw3 > 0.5], [5, 50, 95]), *np.percentile(D[..., 1][cw3 > 0.5], [5, 50, 95])))
-        save_map(D[..., :1], 'skin_detail.png', True)
-        save_map(D[..., 1:], 'skin_isoz.png', False, lo=0.0)
+        if os.environ.get('ORIENT_DETAIL', '1') == '1':
+            save_map(D[..., :1], 'skin_detail.png', True)
+        save_map(D[..., 1:], 'skin_crumbz.png' if ozone == 'crumb' else 'skin_isoz.png', False, lo=0.0)
         return
     if only == 'detail':
         # texture amplitude: the reference is nearly smooth at the far left and has strong flakes left of the cut;

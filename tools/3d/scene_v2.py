@@ -251,6 +251,25 @@ def skin_material():
         ftg, ftb = (float(v) for v in os.environ.get('FLAKE_TINT', '1.8,2.5').split(','))   # whitish: g, b gain more (1.05,1.10 kept them orange)
         col = nb.mix(col, (1.0 + fa, 1.0 + ftg * fa, 1.0 + ftb * fa, 1.0), flk, 'MULTIPLY')
         print('SKIN_FLAKE on')
+    # isotropic albedo mottle (Dec 13, tools/3d/crumb.py, skin_crumb.png): the reference's far left is round crumbly
+    # pale-pink blotches where ours were the sideways streaks. Placed by skin_crumbz.png (byte / 128) or a uniform
+    # CRUMB_Z for crop tests
+    crz = None
+    if os.environ.get('SKIN_CRUMB', '1') != '0' and os.path.exists(os.path.join(SKIN_DIR, 'skin_crumb.png')):
+        if os.environ.get('CRUMB_Z'):
+            crz = float(os.environ['CRUMB_Z'])
+        elif os.path.exists(os.path.join(SKIN_DIR, 'skin_crumbz.png')):
+            crz = nb.math('MULTIPLY', skin_map(N, L, 'skin_crumbz.png', 'Linear').outputs['Color'], 255.0 / 128.0)
+    if crz is not None:
+        cr_t = skin_map(N, L, 'skin_crumb.png', 'Cubic')
+        ck = float(os.environ.get('CRUMB_K', 0.06))           # albedo change per sigma at zone 1
+        ctg, ctb = (float(v) for v in os.environ.get('CRUMB_TINT', '1.15,1.2').split(','))   # paler = whiter (ref a/L, b/L < 0)
+        crv = nb.math('MULTIPLY', nb.math('MULTIPLY', nb.math('SUBTRACT', cr_t.outputs['Color'], 0.5), 8.0 * ck), crz)
+        cr_rgb = N.new('ShaderNodeCombineColor')
+        for i_, g_ in enumerate((1.0, ctg, ctb)):
+            L.new(nb.math('ADD', 1.0, nb.math('MULTIPLY', crv, g_)), cr_rgb.inputs[i_])
+        col = nb.mix(col, cr_rgb.outputs['Color'], 1.0, 'MULTIPLY')
+        print('SKIN_CRUMB on')
     # broad skin tone fitted to the reference frame (tools/3d/fit_skin_tone.py): blood under the skin, sallow and pale
     # patches at a few mm and up, stored as a multiplier (byte / 128); skipped if not fitted or SKIN_ERY=0
     if os.environ.get('SKIN_ERY', '1') != '0' and os.path.exists(os.path.join(SKIN_DIR, 'skin_ery.png')):
