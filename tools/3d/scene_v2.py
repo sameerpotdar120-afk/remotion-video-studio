@@ -727,15 +727,25 @@ if os.environ.get('SHORTS', '1') == '1':
             ob = mesh_from_grid(name, np.array(rings), wrap_k=True)
             ob.data.materials.append(mat)
             return ob
-        ys = np.linspace(-900, 400, 30)
+        # OL_SH_END / OL_K_Y0 / OL_K_SLOPE / OL_K_DX (Dec 13): the reference's far shorts end at y ~300 and its knee shows
+        # below them from ~310 to 440 with a left edge running (1020,330) -> (1080,440); ours kept the shorts to 400,
+        # whose open end read as a dark band at 390-420 (cells (5,17) 12.6, (6,17) 9.8)
+        ys = np.linspace(-900, float(os.environ.get('OL_SH_END', 400)), 30)
         # OL_COL (Dec 13): the reference's panel reads (123,116,129), L 50 b* -6; (0.36,0.35,0.42) rendered (156,141,145)
         cm_far = principled('CottonFar', tuple(float(v) for v in os.environ.get('OL_COL', '0.216,0.214,0.285').split(',')) + (1,),
                             0.85, 0.0, **{'Sheen Weight': float(os.environ.get('OL_SHEEN', 0.6)), 'Sheen Roughness': 0.5})
         tube('OtherShorts', ys, np.full(len(ys), R_sh) * (1 + 0.08 * (ys - 400) / -1300), lambda y: 0.0 * y, cm_far)
-        yk = np.linspace(360, 1500, 30)
+        ky0, kslope, kdx = (float(os.environ.get(k, d)) for k, d in (('OL_K_Y0', 380), ('OL_K_SLOPE', 0.35), ('OL_K_DX', 0)))
+        yk = np.linspace(float(os.environ.get('OL_K_TOP', 360)), 1500, 30)
         # the knee and shin go off to the right (the far leg steps back): shift grows below the hem
-        tube('OtherKnee', yk, np.full(len(yk), R_k), lambda y: 0.35 * np.maximum(y - 380, 0) + (R_sh - R_k) / s_ol,
-             mats['skin'])
+        kn = tube('OtherKnee', yk, np.full(len(yk), R_k), lambda y: kslope * np.maximum(y - ky0, 0) + (R_sh - R_k) / s_ol + kdx,
+                  mats['skin'] if not os.environ.get('OL_K_COL') else
+                  principled('KneeFar', tuple(float(v) for v in os.environ['OL_K_COL'].split(',')) + (1,), 0.6, 0.0))
+        _kv = np.array([v.co[:] for v in kn.data.vertices]); _kq = project(_kv)
+        for _y in (300, 350, 400, 450):
+            _s = np.abs(_kq[:, 1] - _y) < 6
+            if _s.any():
+                print('OTHER KNEE row', _y, 'x %.0f-%.0f' % (_kq[_s, 0].min(), _kq[_s, 0].max()))
     print('SHORTS hem proj x', Pp[:, 0].round().astype(int).tolist()[:36], 'y', Pp[:, 1].round().astype(int).tolist()[:36])
 
 
