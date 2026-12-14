@@ -1014,8 +1014,8 @@ if _lamp is not None:
 else:
     key_ob = add_sun('Key', rig.sun_travel_cut(cam_h), KEY_E, float(os.environ.get('KEY_ANGLE', 2.5)), (1.0, 0.94, 0.86))
 # the key's direction where the kicks act: at the cut (thread) and at the scissors (steel), from the lamp if there is one
-KT_CUT = rig.key_travel_at(leg, cam, leg.point(leg.centre(0.305), 0.305))
-KT_STEEL = rig.key_travel_at(leg, cam, leg.point(leg.centre(0.218), 0.218))
+KT_CUT = rig.key_travel_at(leg, cam_h, leg.point(leg.centre(0.305), 0.305))
+KT_STEEL = rig.key_travel_at(leg, cam_h, leg.point(leg.centre(0.218), 0.218))
 # the crossings in the gap stay out of the key (THREAD_GAP_NOKEY=1): the reference's are an even grey-lavender, all in
 # the walls' shadow, where the key slips over our left lip onto their right half (deeper, the walls hide them from the
 # camera first: at 0.85 of the depth they broke into pills). Light linking with an exclude-only collection: the key
@@ -1106,9 +1106,10 @@ if TFILL_E > 0:
 # the key, so the shadow lands on that polygon and its edge softens by FLAG_D x tan(KEY_ANGLE)
 FLAG = os.environ.get('FLAG', '520,-120;1150,-120;1150,430;780,430')
 if FLAG:
-    # FLAG_CAM (Dec 14): 'render' places the card from the render camera's pixels. At 7.0 s the reference's dark wedge
-    # under the shorts moved with the view; through the hero camera (world-fixed) ours stayed and read 40 % too dark
-    cam_f = cam if os.environ.get('FLAG_CAM', 'render') == 'render' else cam_h
+    # FLAG_CAM (Dec 14): 'render' places the card from the render camera's pixels (default 'hero': world-fixed). The
+    # 40 % dark block at 7.0 s was not the card's place but its offset toward the key: key_travel_at took the lamp from
+    # the render camera, so the card was pushed toward a lamp that wasn't there. All key directions use cam_h now
+    cam_f = cam if os.environ.get('FLAG_CAM', 'hero') == 'render' else cam_h
     fpx0 = np.array([[float(v) for v in q.split(',')] for q in FLAG.split(';')])
     # Dec 14: FLAG_FEATHER (px on the skin) / FLAG_LAYERS: the flag is built as nested layers, each inset by
     # FEATHER/LAYERS px, so its shadow edge stays soft (the reference's is ~60 px) even when the key lamp is made small
@@ -1144,7 +1145,7 @@ if FLAG:
         fd = cam_f.skin_depth(leg, np.clip(fpx[:, 0], 0, 1079), np.clip(fpx[:, 1], 0, 1919), d0=0.40)
         fd = np.where(np.isfinite(fd) & (fd < 0.6), fd, 0.52)
         _fs = cam_f.ray_point(fpx[:, 0], fpx[:, 1], fd)
-        ktr = rig.key_travel_at(leg, cam, _fs)                 # (per vertex: a key lamp's rays fan out)
+        ktr = rig.key_travel_at(leg, cam_h, _fs)                 # (per vertex: a key lamp's rays fan out)
         fw = _fs - ktr * (float(os.environ.get('FLAG_D', 0.15)) + 0.002 * _li)
         fme = bpy.data.meshes.new('Flag%d' % _li); fme.from_pydata([tuple(v) for v in fw], [], [list(range(len(fw)))])
         flag = bpy.data.objects.new('Flag%d' % _li, fme); scn.collection.objects.link(flag)
