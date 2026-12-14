@@ -410,6 +410,22 @@ def skin_material():
             iso_h = nb.math('MULTIPLY', iso_h, nb.math('MULTIPLY', iso_z, float(os.environ.get('ISO_K', 8.0))))
             skin_h = nb.math('ADD', skin_h, iso_h)
             print('SKIN_ISO on')
+    # sparse papules (Dec 14, tools/3d/papules.py, skin_paph.png): the reference's low-left skin has 3-4x our count of
+    # small bright bumps. Placed by skin_papz.png (byte / 128, fit_skin_tone.py --only=papule) or a uniform PAP2_Z;
+    # PAP2_K scales the height. Off when the map is missing or PAP2_K = 0
+    if float(os.environ.get('PAP2_K', 1.0)) > 0 and os.path.exists(os.path.join(SKIN_DIR, 'skin_paph.png')):
+        if os.environ.get('PAP2_Z'):
+            pz = float(os.environ['PAP2_Z'])
+        elif os.path.exists(os.path.join(SKIN_DIR, 'skin_papz.png')):
+            pz = nb.math('MULTIPLY', skin_map(N, L, 'skin_papz.png', 'Linear').outputs['Color'], 255.0 / 128.0)
+        else:
+            pz = None
+        if pz is not None:
+            pap_t = skin_map(N, L, 'skin_paph.png', 'Cubic')
+            pap_h = nb.math('MULTIPLY', nb.math('SUBTRACT', pap_t.outputs['Color'], 0.5), nb.math('SUBTRACT', 1.0, wc))
+            pap_h = nb.math('MULTIPLY', pap_h, nb.math('MULTIPLY', pz, float(os.environ.get('PAP2_K', 1.0))))
+            skin_h = nb.math('ADD', skin_h, pap_h)
+            print('SKIN_PAP2 on')
     # relief (Dec 12): 1.3 -> 0.6. Under the key from the left, relief shades along x, so it is what put ~45 % too much
     # vertical-edge energy in our skin (1.5-6 px band: reference d/dy : d/dx 2.6 everywhere, ours 1.5-1.8); 0.6 matches
     # the reference's vertical energy on both sides of the cut (crops: 20.5 vs 18.6 right, 79.5 vs 77 left)
