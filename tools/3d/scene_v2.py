@@ -432,7 +432,14 @@ def skin_material():
                 top = nb.maprange(pap_t.outputs['Color'], 0.5 + float(os.environ.get('PAP2_T0', 0.15)), 1.0, 0.0, 1.0)
                 tf = nb.math('MINIMUM', nb.math('MULTIPLY', top, nb.math('MULTIPLY', pz, pw)), 1.0)
                 pale = tuple(float(v) for v in os.environ.get('PAP2_COL', '0.80,0.66,0.58').split(',')) + (1.0,)
+                # mean-neutral (p112: the tint alone paled the whole leg by L +0.17, b -0.33 and cost 0.06 on the grid):
+                # subtract the zone's mean tint (PAP2_M = mean of the top ramp over the map, papules.py prints it) and
+                # let the factor go negative, so skin between the bumps moves away from the pale colour by as much
+                pm = float(os.environ.get('PAP2_M', 0.0))
+                if pm > 0:
+                    tf = nb.math('SUBTRACT', tf, nb.math('MULTIPLY', pz, pw * pm))
                 col = nb.mix(col, pale, tf)
+                col.node.clamp_factor = False
                 L.new(col, b.inputs['Base Color'])
                 print('SKIN_PAP2 tint', pw)
             print('SKIN_PAP2 on')
