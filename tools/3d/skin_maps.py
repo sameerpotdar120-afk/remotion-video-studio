@@ -257,7 +257,9 @@ def build(out_dir, seed=11, verbose=True):
     _fks = float(os.environ.get('SM_FLK_SCALE', 1.0))
     flk = band_noise(shape, 0.00025 * _fks, 0.0009 * _fks, rng, aniso=float(os.environ.get('SM_FLK_ANISO', 2.5)))
     fzone = np.clip(0.6 + 0.6 * band_noise(shape, 0.008, 0.025, rng), 0, 1.3)
-    flake = np.clip(flk - 1.1, 0, 1.2) * fzone
+    # SM_FLK_K (Dec 14): strength of these baked pale dashes alone. At 1.0 they read as pale horizontal streaks
+    # all over the leg (p119, x 240-600); the reference's left skin has none. Scales the value, not the draws
+    flake = np.clip(flk - 1.1, 0, 1.2) * fzone * float(os.environ.get('SM_FLK_K', 1.0))
     ALB *= (1.0 + STREAK * 0.16 * flake[..., None] * np.array([1.0, PALE_TINT_F[0], PALE_TINT_F[1]], np.float32))
     H += STREAK * 0.000008 * flake
     # big dry flakes (reference, left of the cut, x 240-500 at 4x: pale plates ~0.5 x 0.25 mm, 13 px, crowded, with
