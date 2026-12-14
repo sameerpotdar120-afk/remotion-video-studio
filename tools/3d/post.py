@@ -29,7 +29,7 @@ if SHARPEN[0] <= 0:
 # allows while the scissor rings at the bottom (nearer the camera) stay crisp, so the blur follows the frame's height
 # fitted on p28 (DOF=0) against the reference's per-row fine and mid contrast (score 7.8 -> 3.9); POST_DOF='' = off
 DOF_KNOTS = [tuple(float(v) for v in k.split(':')) for k in os.environ.get(
-    'POST_DOF', '0:2.75,300:2.40,600:1.15,900:0.45,1200:0.55,1500:1.00,1920:0.80').split(',') if k]
+    'POST_DOF', '0:2.75,300:2.40,600:1.15,900:0.80,1200:0.90,1500:1.00,1920:0.80').split(',') if k]
 
 
 DOF_KNOTS_R = [tuple(float(v) for v in k.split(':')) for k in os.environ.get(
@@ -314,6 +314,20 @@ def finish(src, dst, vig=0.22, grade=GRADE, sharpen=SHARPEN):
             ((x + float(os.environ.get('POST_X0', 0) or 0) * w / 1080.0) <= w / 2)
         bg = np.where(half[..., None], bg * m, bg)
     out = rgb * a + bg * (1 - a)
+    # video grain (Dec 14): the reference's flat sky carries hp(sigma 1) noise B 1.07 G 0.55 R 0.84 levels, ours
+    # 0.4-0.65; most of it is chroma (4:2:0 video), so luma noise at full size plus Cb/Cr noise at half size.
+    # POST_GRAIN='luma,chroma' in 8-bit levels, '' = off. Fixed seed: stills and crops stay reproducible
+    _g = os.environ.get('POST_GRAIN', '0.6,1.5')
+    if _g:
+        gy, gc = (float(v) for v in _g.split(','))
+        rng = np.random.default_rng(int(os.environ.get('POST_GRAIN_SEED', 56)))
+        H, W = out.shape[:2]
+        ny = rng.standard_normal((H, W)) * gy / 255.0
+        cb, cr = (np.kron(rng.standard_normal(((H + 1) // 2, (W + 1) // 2)), np.ones((2, 2)))[:H, :W] * gc / 255.0
+                  for _ in range(2))
+        # fade out near 0 and 1: the sky's blue sits at 255 and clipped noise would darken it (-1.2 levels)
+        hr = np.clip(np.minimum(out, 1.0 - out) / (4.0 * max(gy, gc) / 255.0), 0.0, 1.0)
+        out = out + hr * np.stack([ny + 1.402 * cr, ny - 0.344 * cb - 0.714 * cr, ny + 1.772 * cb], -1)
     Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)).save(dst, quality=95)
 
 
