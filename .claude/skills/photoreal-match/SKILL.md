@@ -1,0 +1,74 @@
+---
+name: photoreal-match
+description: Match a photoreal 3D reference video frame by frame in Blender (Cycles, CPU) - one hero still first, then walk outward through the shot, each frame reusing the last one's world. Use when the user sends a reference clip and wants our render to look the same, says "match the quality", "match every frame", "make it look like the reference", or continues the stitches (ref56) work.
+---
+
+# photoreal-match
+
+Match a reference shot by measuring it, never by eye alone. One frame is made right first (the hero still); the rest
+of the shot reuses its world and only moves what the story moves.
+
+Code lives in `tools/3d/` (scene `scene_v2.py`, rig `rig.py`, post `post.py`, fits `fit_skin_tone.py`, maps
+`skin_maps.py`), match tools in `tools/3d/match/`. The running record is `docs/refs/3d_ref56_log.md`: read it before
+changing anything, add a row for every full render.
+
+## Rules (the creator's)
+
+- The repo is public. Never commit the reference video, its frames, renders, comparisons, or maps fitted from the
+  reference (caches live in `out/`, gitignored). Code and notes only.
+- Don't delete: new cache folder and new render name for every change (`out/3d_cache_<gen>`, `p<NNN>`, `f<TTT><x>`).
+- No helper sessions. Don't stop while it is short of the reference; when you report, say plainly what still differs.
+- A change is kept only if the full-frame score improves AND it looks closer at 2-3x. Log both.
+
+## 1. Measure the shot
+
+```bash
+F=<clip.mp4>; D=<work>/refvid
+ffmpeg -i $F -vf "fps=1,scale=216:384" $D/sec/s%02d.png        # contact sheet: phases, cuts, story beats
+ffmpeg -ss <t> -i $F -frames:v 1 $D/ref_<t>.png                 # a reference frame
+BASE_REF=<hero ref.png> python3 tools/3d/match/camsim.py $D/ref_<t>.png   # camera move hero -> t (CAM_SIM string)
+```
+
+Scene detection may find no cuts: a continuous move with a story (this clip: 0-2 s wide, 3-9 s close on the cut,
+scissors snip at 5.6, 10-18 push in + inflammation, 19-24 healing tissue, 25-30 pull back to walking legs).
+
+## 2. The loop (one frame)
+
+1. Score: `python3 tools/3d/match/gridf.py ref.png ours.jpg` (mean CIEDE2000 over 60 px cells; sky/rest split).
+2. List the worst cells, zoom the region ref vs ours side by side at 2-3x. Name the difference in words.
+3. Find its cause before fixing: switch layers off one at a time in crops (`run_crop2.sh` box renders, 4 min) until
+   the difference goes away. Then change that layer only.
+4. Full render (~15 min CPU), score, look. Keep or revert. Log the row.
+5. When the colour error is spread out, run a tone round (coarse, then `TONE_FINE=1`) into a NEW cache copy.
+   Rounds converge in 3-4 (0.009 gain on the last one: stop).
+
+## 3. The next frame of the same shot
+
+- World stays fixed (fitted to the hero frame). Only the camera moves: `CAM_SIM=<affine from camsim.py>`
+  re-solves the camera so the cut's ends land where the reference moved them.
+- Copy the hero cache to `out/3d_cache_f<TTT>` and rebuild the camera-bound maps there:
+  `CAM_SIM=... python3 tools/3d/legmask.py out/3d_cache_f<TTT>/legmask.png` (post's far-blur mask and depth).
+- Story state by env: `SCISSORS=0` (after the snip: scissors hidden, thread cut TAIL_MM past its last exit).
+- Render, score against that frame's reference, then run the same loop. What a frame teaches goes back into the
+  defaults so every later frame starts better.
+
+## 4. Lessons that carry to any shot
+
+- **Score is coarse.** 60 px cell means ignore texture. Check fine detail separately: sharpness per 120 px block
+  (high-pass energy ours/ref at sigma 1 and 3), bump counts (`match/bumps.py`), grain on flat sky.
+- **Defocus is regional.** The reference's softness follows depth AND frame position; fit post DOF knots per side
+  until the sharpness ratio is ~1.0 everywhere.
+- **Video grain is mostly chroma** (4:2:0). Add luma + half-size chroma noise, faded near 0 and 1 (clipped sky
+  otherwise darkens and the score drops).
+- **Masks leak.** A test meant for one thing (dark-green = wound) silently removed a whole region (shaded skin) from
+  the tone fit. When a region never improves, check it is in the fit's mask at all.
+- **Baked texture terms show as artefacts.** Horizontal streaks were a baked flake term in the albedo; found only by
+  switching layers off until it went away (`SM_FLK_K` now scales it).
+- **Mean shifts cost more than they look.** A tint that moves the whole leg by 0.2 L costs 0.06 on the grid; make
+  added detail mean-neutral or follow it with a tone round.
+- **Cleaning the fine tone map always hurt** (it holds real shadow detail). Don't.
+- **Shadow edge width** is set by key-lamp size x occluder height; check it with an edge-width trace, not by eye.
+
+## 5. Report
+
+Every stop: the score table, a side-by-side at 2x of the worst region, and in plain words what still differs.
