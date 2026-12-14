@@ -291,6 +291,18 @@ def skin_material():
     # wound rim inflammation
     red = nb.attr('redness')
     col = nb.mix(col, nb.mix(col, (1.0, 0.70, 0.66, 1), 1.0, 'MULTIPLY'), nb.math('MULTIPLY', red, 0.25))
+    # (Dec 15) inflammation on the healing swell (leg 'swell' mask, LEG_SWELL): INFLAM = 'k' 0..1 blends the swollen lips
+    # to the reference's red (median sRGB ~(200,102,97) at 11-14 s) with a thin yellow-orange halo at their outer foot
+    _inf = float(os.environ.get('INFLAM', 0.0))
+    if _inf > 0:
+        swm = nb.attr('swell')
+        _ic = tuple(float(v) for v in os.environ.get('INFLAM_COL', '0.58,0.13,0.12').split(','))
+        _hc = tuple(float(v) for v in os.environ.get('INFLAM_HALO', '0.80,0.42,0.12').split(','))
+        core = nb.maprange(swm, *(float(v) for v in os.environ.get('INFLAM_CORE', '0.15,0.45').split(',')), 0.0, 1.0)
+        _h0, _h1, _h2 = (float(v) for v in os.environ.get('INFLAM_HB', '0.03,0.10,0.22').split(','))
+        halo = nb.math('SUBTRACT', nb.maprange(swm, _h0, _h1, 0.0, 1.0), nb.maprange(swm, _h1, _h2, 0.0, 1.0))
+        col = nb.mix(col, _hc + (1,), nb.math('MULTIPLY', halo, _inf * float(os.environ.get('INFLAM_HALO_K', 0.6))))
+        col = nb.mix(col, _ic + (1,), nb.math('MULTIPLY', core, _inf))
     # the cut: pale cut epidermis -> dermis -> dark wet blood at the bottom
     wd = nb.attr('wdepth'); wc = nb.attr('wcut')
     # the rim's top keeps skin (SSS, colour): the reference's right lip reads (225,167,147) right up to the gap, so the

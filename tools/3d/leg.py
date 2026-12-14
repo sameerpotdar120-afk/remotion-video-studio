@@ -181,7 +181,7 @@ class Leg:
         # arc distance from the cut's centre line; gap_dx moves the opening (not the line, the stitches or the solved
         # camera) toward + (picture right)
         d = phi * R - getattr(self, 'gap_dx', 0.0)
-        w = self.halfwidth(z)
+        w = self.halfwidth(z) * getattr(self, 'gap_k', 1.0)   # gap_k (rig LEG_GAP_K, after the solve): the gap closing
         inz = self.in_cut(z)
         ad = np.abs(d)
         t = np.clip((z - self.Z0) / (self.Z1 - self.Z0), 0, 1)
@@ -245,7 +245,21 @@ class Leg:
         if self.zs is not None:
             amp = amp * (0.4 + 0.6 * near)
         folds = np.where(inz, -amp * np.exp(-((px - 0.0045 - wander) / 0.0009) ** 2), 0.0)
-        h = cut + lips + dimple + folds
+        # (Dec 15) healing swell, set after the camera solve (rig LEG_SWELL = 'amp,width,offset,lobe' in metres): both lips
+        # rise into a rounded band just outside the rim, pinched where each stitch holds them (lobe 0..1), as the
+        # reference's lips do from 10 s on (puffed ridges, then glossy red lobes between the stitches at 11-14 s)
+        swell = np.zeros_like(d)
+        sw = getattr(self, 'swell', None)
+        if sw is not None:
+            s_amp, s_w, s_off, s_lobe = sw
+            band = np.exp(-((ad - w_rim - edge - s_off) / s_w) ** 2) * (1.0 - wall)
+            pinch = np.zeros_like(z)
+            if self.zs is not None:
+                for zc in self.zs:
+                    pinch = np.maximum(pinch, np.exp(-((z - zc) / 0.0018) ** 2))
+            zt = np.sin(pi * np.clip((z - self.Z0 + 0.003) / (self.Z1 - self.Z0 + 0.006), 0, 1)) ** 0.5
+            swell = s_amp * band * (1.0 - s_lobe * pinch) * zt
+        h = cut + lips + dimple + folds + swell
         masks = {
             'wdepth': np.clip(-cut / np.maximum(depth, 1e-6), 0, 1) * inz,
             # (Dec 13) LEG_WCUT0: where across the wall the skin colour starts (fraction of the wall's width). At 0 the
@@ -268,6 +282,8 @@ class Leg:
             'redness': np.where(inz | (np.abs(z - 0.305) < 0.06), np.exp(-((ad - w_rim) / 0.004) ** 2), 0.0),
             # signed distance across the cut, metres / 20 mm, clipped: which side a shader effect sits on (scene_v2 ISO_SIDE)
             'cutd': np.clip(d / 0.02, -1.0, 1.0),
+            # the healing swell's height, 0..1 of its peak (scene_v2 INFLAM_* colours it)
+            'swell': swell / max(sw[0], 1e-9) if sw is not None else np.zeros_like(d),
         }
         return h, masks
 
