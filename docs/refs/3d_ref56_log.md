@@ -38,3 +38,22 @@ solve identical, `CAM dist 0.4881 top [560.3 429.4] bot [ 575.6 1419.4]`).
   35-56): the difference is where the dark pixels are, not a tone curve. A shadow LUT in post made the grid worse
   (1.082 -> 1.118-1.142) and was removed. The top-right patch under the shorts (x 840-960, y 60-180) did not move with
   the wider tone fit: those leg points likely sit outside the texture's UV range at the top of the calf.
+
+## Dec 14, later rounds
+
+| Render | Grid dE | Change | Kept |
+|---|---|---|---|
+| p107 | 1.140 | feathered flag (FLAG_FEATHER, nested inset layers) + KEY_ANGLE 0.7 | no |
+| p108 | 1.134 | as p107, other feather width | no |
+| p109 | 1.092 | KEY_ANGLE 0.7 + FLAG_D 0.28 (flag farther off the skin), cache v12r: crisper scissor edges, pivot 2.43 / rest 0.948 | tie with p106 |
+| p110 | 1.156 | fine_clean + tone rounds from p109 (v12t) | no |
+| p111 | 1.105 | tone rounds from p109, no clean (v12u) | no |
+
+- Cleaning the fine tone map hurts every time (p95, p110): the fine map is holding real shadow detail.
+- **Bump density.** Small bright bumps (3-25 px, 10 % over a 15 px median) are 3-4x denser in the reference at
+  x 240-600, y 1320-1920. Added a sparse papule layer: `papules.py` builds `skin_paph.png` (jittered 3 mm lattice,
+  lognormal radius 0.18 mm, 80-200 um), `fit_skin_tone.py --only=papule` fits a per-texel zone `skin_papz.png` from the
+  density ratio; `PAP2_K` scales it. Off unless the cache holds `skin_paph.png`.
+- **Ring B capsule.** The reference's shank-B shadow ends in a rounded capsule closing at y ~1915 (x 558-566);
+  ours runs off the frame. The cheap model's best ring-B twist/tilt is the current twist with SC_TILT_B +1e-5
+  (IoU 0.47 -> 0.51), being tested in crops.
