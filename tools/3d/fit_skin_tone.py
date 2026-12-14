@@ -64,6 +64,10 @@ def clean_skin(a):
     med = ndi.median_filter(L, size=31)
     shadow = L < 0.85 * med
     cut = ndi.binary_dilation(a[..., 1] < 45, iterations=25)
+    # SKIN_CUT_XMAX (Dec 14): the dark-green test meant for the cut also dropped the shaded skin under the shorts
+    # (x 800-900, y 40-200, G 26-36), so that patch was never fitted; there is no cut right of this x
+    if os.environ.get('SKIN_CUT_XMAX'):
+        cut[:, int(float(os.environ['SKIN_CUT_XMAX']) * a.shape[1] / 1080):] = False
     return skin & ~shadow & ~cut
 
 
