@@ -138,3 +138,15 @@ Still different: ours slightly darker and more saturated on the right third; sky
 - The leg's left edge drifted outward each frame (7.0 s -4..-10 px, 9.0 s -5..-14): camorbit scored only rows where
   both edges were in frame. Now each edge counts on its own; 8.5 deg fits 3.8 px against 8's 5.7.
 - 10.0 s pre-fit: CAM_DAZ 11.5, CAM_BETA 10 (2.4 px, left edge only).
+
+## 10.0 s and the healing stages (Dec 15)
+
+From 9.0 s's cache (f090d), CAM_DAZ 11.5, CAM_BETA 10, measured sky. f100a 3.081 (sky 1.37, rest 3.28), f100b 2.443.
+The rest is the cut: from 9.5 to 10 s the reference closes the gap (25 -> ~10 px) and puffs both lips into rounded
+ridges that hide the thread crossings; from 11 s the lips are glossy red lobes (median sRGB ~(200,102,97), 80-100 px
+across, 130-166 px by 14 s) with a thin yellow-orange halo, pinched at each stitch.
+
+New world dials (off by default): LEG_GAP_K (gap width scale), LEG_SWELL='amp,width,offset,lobe' (m), INFLAM (0..1,
+colours the swell mask; INFLAM_COL, INFLAM_HALO, INFLAM_CORE, INFLAM_HB). Crop tests at 10.0 s (cut area, 30 px cells,
+against a crop with the dials off, 6.15): swell 0.4 mm 5.67, 0.9 mm x 2 mm 5.49, 1.6 mm x 1.3 mm 5.97 (too deep a fold).
+11.0 s camera: anchors scale 1.10 (the push-in starts), orbit 14.5, beta 7 (2.3 px).

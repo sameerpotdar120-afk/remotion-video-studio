@@ -54,6 +54,11 @@ scissors snip at 5.6, 10-18 push in + inflammation, 19-24 healing tissue, 25-30 
   Sweep in 0.5 deg steps and with beta too, and score each edge on its own (`ORBIT_ROWS=450,...,1700`):
   once the leg fills the frame on one side, only the other edge carries the fit (9.0 s: 8 deg -> 5.7 px, 8.5 -> 3.8).
   Check the render's edges against the reference every frame; a small error grows with each frame if left.
+- The subject can change, not only the camera: at 10 s the stitched cut starts healing (gap closing, lips puffing),
+  from 11 s red swollen lobes with a yellow halo. Model each stage as a dial on the world (`LEG_GAP_K`, `LEG_SWELL`,
+  `INFLAM`), not as a tone map: the tone round would bake it into the skin and carry it into every later frame.
+  Dials that reshape the surface go AFTER every camera solve (the swell moved the 10.0 s camera 2 cm before).
+  Judge a dial on a crop against a crop with the dial off: crop renders skip passes and score higher than full ones.
 - The sky changes per frame too: as the camera tilts, the deep blue at the top grows. `match/skyprof.py ref_t.png`
   prints the height profile as `BG_PROFILE` (it reproduces the hand-tuned hero sky within 3 levels; at 9.0 s the
   top read R 66 against the hero's 118, sky dE 5.79 -> 4.85 from a re-post alone). `frame.sh` sets it.
