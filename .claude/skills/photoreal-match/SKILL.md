@@ -55,6 +55,12 @@ scissors snip at 5.6, 10-18 push in + inflammation, 19-24 healing tissue, 25-30 
   affine mixes parallax into its scale.
 - Tone maps fitted on the hero frame carry that frame's occluders: under the removed scissors the fine map's
   shadow corrections showed as pink stains. Run a tone round on each new frame (into its own cache).
+- **Anything placed from the hero frame's pixels must go through the hero camera** (`leg.cam_hero`): lights
+  (`sun_travel(cam)` is camera-relative), the far leg, the flag card, tracked anchors. Otherwise they ride along
+  with the moved camera: at 7.0 s the far knee stayed on screen where the reference shows open sky, and the
+  light turned with the 4.5 deg orbit.
+- Stains of the old occluder that tone rounds can't erase: `match/unstain.py` (both signs), then one tone round
+  on the clean render to restore the real tone.
 - Story state by env: `SCISSORS=0` (after the snip: scissors hidden, thread cut TAIL_MM past its last exit).
 - Render, score against that frame's reference, then run the same loop. What a frame teaches goes back into the
   defaults so every later frame starts better.
