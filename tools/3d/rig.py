@@ -426,6 +426,7 @@ def setup(Leg, plan, **leg_kw):
         zz = np.unique(np.r_[zk, np.linspace(0.38, 0.50, 61)])
         leg.sil_tab = (zz, np.interp(zz, zk, dl), np.interp(zz, zk, dr) - amp * np.clip((zz - z0) / (z1 - z0), 0, 1))
         leg.build()
+    leg.cam_hero = cam      # the hero frame's camera: things placed from its pixels (lights, far leg) stay world-fixed
     _sim = __import__('os').environ.get('CAM_SIM', '')
     if _sim:
         # (Dec 14) other frames of the same continuous shot: the world stays as fitted to ref56 and only the camera

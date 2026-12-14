@@ -66,6 +66,9 @@ def mesh_from_grid(name, P, wrap_k=False, attrs=None, smooth=True):
 
 # =========================================================== camera (solved in rig.setup)
 project = cam.project
+# (Dec 14) everything placed from the hero frame's pixels, and the lights, go through the hero camera so they stay
+# fixed in the world when CAM_SIM moves the render camera (same object without CAM_SIM)
+cam_h = getattr(leg, 'cam_hero', cam)
 print('CAM dist', round(cam.dist, 4), 'top', project(leg.surface_at(0.0, leg.Z1 - 0.001)).round(1),
       'bot', project(leg.surface_at(0.0, leg.Z0 + 0.001)).round(1))
 
@@ -84,7 +87,7 @@ cd.dof.aperture_blades = 0
 scn.camera = cam_ob
 
 
-ray_point = cam.ray_point
+ray_point = cam_h.ray_point
 
 
 # =========================================================== scissors: built from swept sections, posed from the reference
@@ -557,7 +560,7 @@ _st.links.new(_bv.outputs['Normal'], _st.nodes['Principled BSDF'].inputs['Normal
 import scissors as SC
 
 
-pose = rig.ScissorPose(cam, leg)                      # measured pixels, tilted off the skin by the shadow fit
+pose = rig.ScissorPose(cam_h, leg)                      # measured pixels, tilted off the skin by the shadow fit
 s_px = pose.s
 plates, rings, caps_local, dims = SC.build(s_px)
 sc_root = bpy.data.objects.new('Scissors', None); scn.collection.objects.link(sc_root)
@@ -667,7 +670,7 @@ for ob in [o for o in sc_root.children if o.type == 'MESH']:
           Pp[:, 1].max().round(), 'clear mm', round(float(leg.sdf(V).min()) * 1000, 2))
 
 # =========================================================== where the tail leaves the skin: hidden under the front blade
-pE = cam.skin_point(leg, 690, 1468)[0]
+pE = cam_h.skin_point(leg, 690, 1468)[0]
 zE, dE = rig.to_cut_coords(leg, pE)
 leg.holes[-1] = (float(zE), float(dE))
 M = leg.build()
@@ -756,7 +759,7 @@ if os.environ.get('SHORTS', '1') == '1':
             for y, rr in zip(ys, rads):
                 ctr = ray_point(edge_x(y) + rr / s_ol + xshift(y), y, OL_D + rr)
                 tt = np.linspace(0, 2 * np.pi, 72, endpoint=False)
-                rings.append(ctr + rr * (np.cos(tt)[:, None] * cam.r + np.sin(tt)[:, None] * cam.f))
+                rings.append(ctr + rr * (np.cos(tt)[:, None] * cam_h.r + np.sin(tt)[:, None] * cam_h.f))
             ob = mesh_from_grid(name, np.array(rings), wrap_k=True)
             ob.data.materials.append(mat)
             return ob
@@ -999,7 +1002,7 @@ def add_sun(name, travel, energy, angle_deg, color):
 KEY_E, FILL_E = float(os.environ.get('KEY_E', 9.5)), float(os.environ.get('FILL_E', 0.45))
 # disc size: the reference's shadow edges blur ~4-6 px where a 1-degree sun gave ~2-3 px
 key_ob = None
-_lamp = rig.key_lamp(leg, cam)
+_lamp = rig.key_lamp(leg, cam_h)
 if _lamp is not None:
     # a point lamp (rig.KEY_LAMP): power 4 pi E d^2 matches the sun's irradiance E at the cut (checked in Cycles: equal
     # to 0.1%), and a radius d tan(KEY_ANGLE / 2) keeps the shadow edges' blur
@@ -1009,7 +1012,7 @@ if _lamp is not None:
     key_ob = bpy.data.objects.new('Key', _ld); scn.collection.objects.link(key_ob); key_ob.location = Vector(_lamp.tolist())
     print('KEY_LAMP', np.round(_lamp, 3).tolist(), 'd %.3f m  P %.1f W  r %.4f m' % (_d, _ld.energy, _ld.shadow_soft_size))
 else:
-    key_ob = add_sun('Key', rig.sun_travel_cut(cam), KEY_E, float(os.environ.get('KEY_ANGLE', 2.5)), (1.0, 0.94, 0.86))
+    key_ob = add_sun('Key', rig.sun_travel_cut(cam_h), KEY_E, float(os.environ.get('KEY_ANGLE', 2.5)), (1.0, 0.94, 0.86))
 # the key's direction where the kicks act: at the cut (thread) and at the scissors (steel), from the lamp if there is one
 KT_CUT = rig.key_travel_at(leg, cam, leg.point(leg.centre(0.305), 0.305))
 KT_STEEL = rig.key_travel_at(leg, cam, leg.point(leg.centre(0.218), 0.218))
@@ -1036,7 +1039,7 @@ if _lamp is not None and _far:
     key_ob.light_linking.receiver_collection = kx2
     for co in kx2.collection_objects:
         co.light_linking.link_state = 'EXCLUDE'
-    kfar = add_sun('KeyFar', rig.sun_travel_cut(cam), KEY_E, float(os.environ.get('KEY_ANGLE', 2.5)), (1.0, 0.94, 0.86))
+    kfar = add_sun('KeyFar', rig.sun_travel_cut(cam_h), KEY_E, float(os.environ.get('KEY_ANGLE', 2.5)), (1.0, 0.94, 0.86))
     kfc = bpy.data.collections.new('KeyFarOnly')
     for o in _far:
         kfc.objects.link(o)
@@ -1135,9 +1138,9 @@ if FLAG:
     fL.new(mxf.outputs['Shader'], fN['Material Output'].inputs['Surface'])
     for _li in range(_fn):
         fpx = _inset(fpx0, (_li + 0.5) * _ff / _fn - _ff / 2) if _fn > 1 else fpx0
-        fd = cam.skin_depth(leg, np.clip(fpx[:, 0], 0, 1079), np.clip(fpx[:, 1], 0, 1919), d0=0.40)
+        fd = cam_h.skin_depth(leg, np.clip(fpx[:, 0], 0, 1079), np.clip(fpx[:, 1], 0, 1919), d0=0.40)
         fd = np.where(np.isfinite(fd) & (fd < 0.6), fd, 0.52)
-        _fs = cam.ray_point(fpx[:, 0], fpx[:, 1], fd)
+        _fs = cam_h.ray_point(fpx[:, 0], fpx[:, 1], fd)
         ktr = rig.key_travel_at(leg, cam, _fs)                 # (per vertex: a key lamp's rays fan out)
         fw = _fs - ktr * (float(os.environ.get('FLAG_D', 0.15)) + 0.002 * _li)
         fme = bpy.data.meshes.new('Flag%d' % _li); fme.from_pydata([tuple(v) for v in fw], [], [list(range(len(fw)))])
@@ -1146,7 +1149,7 @@ if FLAG:
         flag.visible_camera = False; flag.visible_glossy = False; flag.visible_transmission = False
     print('FLAG', fpx0.tolist(), 'layers', _fn, 'per-layer density %.3f' % _dl, 'depths', np.round(fd, 3).tolist())
 FILL_COL = tuple(float(v) for v in os.environ.get('FILL_COL', '0.78,0.90,1.20').split(','))
-add_sun('Fill', rig.sun_travel(cam, rig.FILL_AZ, rig.FILL_EL), FILL_E, 35.0, FILL_COL)
+add_sun('Fill', rig.sun_travel(cam_h, rig.FILL_AZ, rig.FILL_EL), FILL_E, 35.0, FILL_COL)
 
 # strip softbox seen only in reflections: the reference's bright band down the lit side (x ~230) is a mirror image of a
 # tall light (its skin there reflects the view ray toward rig.STRIP_DIR), not diffuse key light; diffuse key + ambient
