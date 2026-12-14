@@ -57,3 +57,21 @@ solve identical, `CAM dist 0.4881 top [560.3 429.4] bot [ 575.6 1419.4]`).
 - **Ring B capsule.** The reference's shank-B shadow ends in a rounded capsule closing at y ~1915 (x 558-566);
   ours runs off the frame. The cheap model's best ring-B twist/tilt is the current twist with SC_TILT_B +1e-5
   (IoU 0.47 -> 0.51), being tested in crops.
+
+| Render | Grid dE | Change | Kept |
+|---|---|---|---|
+| p112-p116 | 1.10-1.15 | papule layer with a pale cap tint (PAP2_W), uniform, zone-fitted, mean-neutral (PAP2_M) | no |
+| d_new (post only) | 1.086 | left DOF 900:0.80 1200:0.90, grain 0.6,1.5 | yes (defaults) |
+| p117 | 1.012 | tone round with SKIN_CUT_XMAX 760 (cache v13a) | yes |
+| p118 | **0.981** | second round (v13b) | yes |
+
+- **Papules.** Ring-B tilt (SC_TILT_B) made the pivot worse in crops (3.05 -> 3.22-4.01). Bump height alone never
+  makes the reference's pinpoints; a pale cap tint does (count 160 -> 291-310 vs the reference's 339) but reads as
+  white milia on the defocused left, and every full frame scored worse. Left off (PAP2_W 0).
+- **Focus.** Fine contrast ours/reference per 120 px block: ours 1.3-1.7x too sharp at x 120-480, y 840-1320 (the
+  reference is defocused there); the left DOF knots now match it (0.97-0.99).
+- **Grain.** The reference's flat sky has hp noise B 0.94 G 0.56 R 0.78 levels, mostly chroma (4:2:0); ours had
+  0.4-0.65. Seeded luma + half-size chroma noise in post, faded near 0 and 1 (clipped blue sky otherwise darkens).
+- **Top-right shade.** The fit's cut test (G < 45, dilated 25 px) also removed the dark shaded skin under the shorts,
+  so it was never fitted (both maps held 1.0 there). With the cut test limited to x < 760 the patch is fitted:
+  cells (2,14) 7.8 -> 5.5, (1,14) 7.0 -> 3.9.
