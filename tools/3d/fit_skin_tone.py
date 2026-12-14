@@ -68,6 +68,12 @@ def clean_skin(a):
     # (x 800-900, y 40-200, G 26-36), so that patch was never fitted; there is no cut right of this x
     if os.environ.get('SKIN_CUT_XMAX', '760'):
         cut[:, int(float(os.environ.get('SKIN_CUT_XMAX', '760')) * a.shape[1] / 1080):] = False
+    # SKIN_INFLAM_RG (Dec 15, frames 11 s on): the healing swell is modelled (leg LEG_SWELL, scene INFLAM), so its red
+    # must not be baked into the skin tone, where it would carry into every later frame: drop pixels with R - G above
+    # this (the red lobes read ~95, plain skin ~55), dilated SKIN_INFLAM_DIL px. '' = off
+    if os.environ.get('SKIN_INFLAM_RG'):
+        red = a[..., 0].astype(float) - a[..., 1] > float(os.environ['SKIN_INFLAM_RG'])
+        cut |= ndi.binary_dilation(red, iterations=int(float(os.environ.get('SKIN_INFLAM_DIL', 20)) * a.shape[1] / 1080))
     return skin & ~shadow & ~cut
 
 
