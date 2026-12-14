@@ -815,6 +815,9 @@ thread_path = suture.path(sim, leg, THREAD_R + 0.00015)
 # kept to where it last leaves the skin plus TAIL_MM of free end; the loops keep the taut shape of the snip moment
 SCISSORS = os.environ.get('SCISSORS', '1') != '0'
 if not SCISSORS:
+    # orient: the path may start at the tail (it does here); flip it so the tail is at the end
+    if np.linalg.norm(thread_path[0] - np.asarray(tail_target)) < np.linalg.norm(thread_path[-1] - np.asarray(tail_target)):
+        thread_path = thread_path[::-1].copy()
     _sd = leg.sdf(thread_path)
     # the tail's far end is aimed into the leg's depth, so 'last point inside' is not the exit: start from the point
     # nearest the last hole (pE) and take the first point after it that is out of the skin
