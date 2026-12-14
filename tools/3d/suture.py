@@ -94,7 +94,15 @@ def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, caps
             up = _unit(lean * _unit(v - (v @ ch) * ch) + (1 - lean) * _unit(nA_ - (nA_ @ ch) * ch))
             tab = getattr(leg, 'stitch_table', None)
             sl, e0, e1 = (tab[i]['slack'], tab[i]['exit'], tab[i]['entry']) if tab else (slack, exit_deg, entry_deg)
-            tw = np.radians(tab[i].get('twist', 0.0)) if tab else 0.0
+            # (Dec 15) SUT_TIGHT 0..1: the loops pulled tight as the wound swells (reference 10-14 s: flat loops lying
+            # across the swollen lips, little shadow). Slack goes toward 1 + SUT_TIGHT_MIN, the ends toward flat, and
+            # the S (side angles) and twist ease out
+            _t = float(os.environ.get('SUT_TIGHT', 0.0))
+            if _t > 0:
+                sl = 1.0 + (sl - 1.0) * (1.0 - _t) + float(os.environ.get('SUT_TIGHT_MIN', 0.06)) * _t
+                e0 = e0 * (1.0 - _t) + float(os.environ.get('SUT_TIGHT_EXIT', 15.0)) * _t
+                e1 = e1 * (1.0 - _t) + float(os.environ.get('SUT_TIGHT_ENTRY', 20.0)) * _t
+            tw = np.radians(tab[i].get('twist', 0.0)) * (1.0 - _t) if tab else 0.0
             if tw:                               # the loop's plane turned about its chord (an out-of-plane lean)
                 side = np.cross(ch, up)
                 up = _unit(np.cos(tw) * up + np.sin(tw) * side)
@@ -103,8 +111,8 @@ def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, caps
             # sideways angles at each end (deg, about the normal): a whip stitch is pulled along the cut, so the
             # thread leaves A and enters B turned along it; with the two turned opposite ways the loop is no longer
             # planar and reads as the reference's S
-            pa = np.radians(tab[i].get('side_a', 0.0)) if tab else 0.0
-            pb = np.radians(tab[i].get('side_b', 0.0)) if tab else 0.0
+            pa = np.radians(tab[i].get('side_a', 0.0)) * (1.0 - _t) if tab else 0.0
+            pb = np.radians(tab[i].get('side_b', 0.0)) * (1.0 - _t) if tab else 0.0
             side = np.cross(ch, up)
             d0 = _unit(np.cos(ea) * up + np.sin(ea) * (np.cos(pa) * ch + np.sin(pa) * side))
             d1 = _unit(-np.cos(eb) * up + np.sin(eb) * (np.cos(pb) * ch + np.sin(pb) * side))
