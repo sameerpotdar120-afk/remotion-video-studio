@@ -433,5 +433,8 @@ def setup(Leg, plan, **leg_kw):
         # frames, refvid tools); the cut's ends are mapped through it and the camera alone is re-solved
         A = np.array([float(v) for v in _sim.split(',')]).reshape(2, 3)
         tp, bt = (A @ np.r_[q, 1.0] for q in (REF_TOP, REF_BOT))
-        cam = solve_camera(leg, az, top=tp, bot=bt)
+        # CAM_DAZ / CAM_BETA (deg): the move also orbits the leg (7.0 s: the outline moved +30 px, the cut +12); fitted
+        # on the silhouette with match/camorbit.py
+        cam = solve_camera(leg, az + math.radians(float(__import__('os').environ.get('CAM_DAZ', 0.0))),
+                           beta_deg=float(__import__('os').environ.get('CAM_BETA', 14.0)), top=tp, bot=bt)
     return leg, cam

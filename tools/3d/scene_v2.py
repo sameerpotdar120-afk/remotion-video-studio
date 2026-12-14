@@ -816,7 +816,11 @@ thread_path = suture.path(sim, leg, THREAD_R + 0.00015)
 SCISSORS = os.environ.get('SCISSORS', '1') != '0'
 if not SCISSORS:
     _sd = leg.sdf(thread_path)
-    _last_in = int(np.nonzero(_sd < 0)[0].max())
+    # the tail's far end is aimed into the leg's depth, so 'last point inside' is not the exit: start from the point
+    # nearest the last hole (pE) and take the first point after it that is out of the skin
+    _iE = int(np.argmin(np.linalg.norm(thread_path - np.asarray(pE), axis=1)))
+    _out = np.nonzero(_sd[_iE:] > 0)[0]
+    _last_in = _iE + (int(_out[0]) if len(_out) else 0)
     _seg = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(thread_path[_last_in:], axis=0), axis=1))]
     _keep = _last_in + int(np.searchsorted(_seg, float(os.environ.get('TAIL_MM', 2.0)) * 1e-3)) + 1
     print('SCISSORS off: thread', len(thread_path), '->', _keep, 'pts')

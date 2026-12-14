@@ -48,6 +48,13 @@ scissors snip at 5.6, 10-18 push in + inflammation, 19-24 healing tissue, 25-30 
   re-solves the camera so the cut's ends land where the reference moved them.
 - Copy the hero cache to `out/3d_cache_f<TTT>` and rebuild the camera-bound maps there:
   `CAM_SIM=... python3 tools/3d/legmask.py out/3d_cache_f<TTT>/legmask.png` (post's far-blur mask and depth).
+- The move is rarely a pure pan: fit the orbit too. `CAM_SIM=... python3 tools/3d/match/camorbit.py ref_t.png`
+  sweeps CAM_DAZ / CAM_BETA with the cut's ends held and matches the leg outline to the frame's sky edge
+  (7.0 s: a pan alone left the outline 40 px off and moving the wrong way; +4.5 deg orbit, 4.5 px rms).
+- Track the anchor points directly (template match around the cut's ends) to check the affine: a global ECC
+  affine mixes parallax into its scale.
+- Tone maps fitted on the hero frame carry that frame's occluders: under the removed scissors the fine map's
+  shadow corrections showed as pink stains. Run a tone round on each new frame (into its own cache).
 - Story state by env: `SCISSORS=0` (after the snip: scissors hidden, thread cut TAIL_MM past its last exit).
 - Render, score against that frame's reference, then run the same loop. What a frame teaches goes back into the
   defaults so every later frame starts better.
