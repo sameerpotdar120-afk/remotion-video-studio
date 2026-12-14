@@ -18,7 +18,8 @@ R = cv2.cvtColor(cv2.imread(sys.argv[1]), cv2.COLOR_BGR2LAB).astype(float)
 O = cv2.cvtColor(cv2.resize(cv2.imread(sys.argv[2]), (R.shape[1], R.shape[0])), cv2.COLOR_BGR2LAB).astype(float)
 Rb, Ob = (cv2.GaussianBlur(x, (0, 0), 4) for x in (R, O))
 dL, da = Ob[..., 0] - Rb[..., 0], Ob[..., 1] - Rb[..., 1]                # OpenCV Lab: L 0-255, a offset 128
-m = (da > float(os.environ.get('UNSTAIN_DA', 6))) | (dL > float(os.environ.get('UNSTAIN_DL', 14)))
+# both signs: the corrections brightened the shadow cores AND darkened their rims (f070e kept a dark outline)
+m = (np.abs(da) > float(os.environ.get('UNSTAIN_DA', 6))) | (np.abs(dL) > float(os.environ.get('UNSTAIN_DL', 14)))
 if len(sys.argv) > 3:
     x0, y0, x1, y1 = (int(v) for v in sys.argv[3].split(','))
     box = np.zeros_like(m); box[y0:y1, x0:x1] = True; m &= box
