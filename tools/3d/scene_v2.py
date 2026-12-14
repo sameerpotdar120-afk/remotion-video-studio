@@ -294,15 +294,17 @@ def skin_material():
     # (Dec 15) inflammation on the healing swell (leg 'swell' mask, LEG_SWELL): INFLAM = 'k' 0..1 blends the swollen lips
     # to the reference's red (median sRGB ~(200,102,97) at 11-14 s) with a thin yellow-orange halo at their outer foot
     _inf = float(os.environ.get('INFLAM', 0.0))
+    _infc = None                     # inflamed core weight (0..1), used again below for pigment, relief and gloss
     if _inf > 0:
         swm = nb.attr('swell')
-        _ic = tuple(float(v) for v in os.environ.get('INFLAM_COL', '0.58,0.13,0.12').split(','))
+        _ic = tuple(float(v) for v in os.environ.get('INFLAM_COL', '0.61,0.10,0.076').split(','))
         _hc = tuple(float(v) for v in os.environ.get('INFLAM_HALO', '0.80,0.42,0.12').split(','))
         core = nb.maprange(swm, *(float(v) for v in os.environ.get('INFLAM_CORE', '0.15,0.45').split(',')), 0.0, 1.0)
         _h0, _h1, _h2 = (float(v) for v in os.environ.get('INFLAM_HB', '0.03,0.10,0.22').split(','))
         halo = nb.math('SUBTRACT', nb.maprange(swm, _h0, _h1, 0.0, 1.0), nb.maprange(swm, _h1, _h2, 0.0, 1.0))
         col = nb.mix(col, _hc + (1,), nb.math('MULTIPLY', halo, _inf * float(os.environ.get('INFLAM_HALO_K', 0.6))))
         col = nb.mix(col, _ic + (1,), nb.math('MULTIPLY', core, _inf))
+        _infc = nb.math('MULTIPLY', core, _inf)
     # the cut: pale cut epidermis -> dermis -> dark wet blood at the bottom
     wd = nb.attr('wdepth'); wc = nb.attr('wcut')
     # the rim's top keeps skin (SSS, colour): the reference's right lip reads (225,167,147) right up to the gap, so the
@@ -361,6 +363,8 @@ def skin_material():
     L.new(col, b.inputs['Base Color'])
     # surface response
     sk_r = nb.math('MULTIPLY', rgh_t.outputs['Color'], float(os.environ.get('SKIN_ROUGH', 1.0)))
+    if _infc is not None:   # swollen skin is taut and glossy (INFLAM_GLOSS: roughness cut on the core)
+        sk_r = nb.math('MULTIPLY', sk_r, nb.math('SUBTRACT', 1.0, nb.math('MULTIPLY', _infc, float(os.environ.get('INFLAM_GLOSS', 0.5)))))
     L.new(nb.math('ADD', nb.math('MULTIPLY', sk_r, nb.math('SUBTRACT', 1.0, wc)), nb.math('MULTIPLY', wc, 0.50)), b.inputs['Roughness'])
     # coat = the thin sebum film: a second, broader specular lobe that follows the skin relief (its normal is linked
     # below; left on the smooth geometric normal it reads as a glass varnish over the texture)
@@ -393,6 +397,8 @@ def skin_material():
     # relief at physical scale from skin_maps (skin lines, follicle pits and papules, orange peel, undulation), in
     # metres: height value x H_RANGE (centred), faded out inside the cut; plus sub-texel grain for the specular
     skin_h = nb.math('MULTIPLY', nb.math('SUBTRACT', hgt_t.outputs['Color'], 0.5), nb.math('SUBTRACT', 1.0, wc))
+    if _infc is not None:   # stretched over the swell: pores and lines flatten (INFLAM_SMOOTH)
+        skin_h = nb.math('MULTIPLY', skin_h, nb.math('SUBTRACT', 1.0, nb.math('MULTIPLY', _infc, float(os.environ.get('INFLAM_SMOOTH', 0.8)))))
     if det is not None:
         skin_h = nb.math('MULTIPLY', skin_h, det)
     if flk is not None:     # raised plates (metres / H_RANGE): a raking light gives pale tops and darker lower rims
@@ -495,6 +501,8 @@ def skin_material():
     _pl = float(os.environ.get('PIG_LEFT', 0.5))     # (crop cdl4: dry band skew at 0.7 px +0.06, energy 0.64 against 0.63)
     if _pl != 1.0:
         pig_in = nb.math('MULTIPLY', pig_in, nb.maprange(nb.attr('cutd'), -0.5, 0.5, _pl, 1.0))   # cutd = d / 2 cm: +-1 cm
+    if _infc is not None:   # the red swell hides the follicle dots and brown spots
+        pig_in = nb.math('MULTIPLY', pig_in, nb.math('SUBTRACT', 1.0, _infc))
     L.new(nb.math('MULTIPLY', nb.math('MULTIPLY', pig_in, float(os.environ.get('SKIN_PIG', 2.2))),
                   nb.math('SUBTRACT', 1.0, wc)), mx.inputs['Fac'])
     L.new(b.outputs['BSDF'], mx.inputs[1]); L.new(sp.outputs['BSDF'], mx.inputs[2])
