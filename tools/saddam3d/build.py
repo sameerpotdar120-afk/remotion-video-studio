@@ -15,6 +15,7 @@ import numpy as np
 from mathutils import Euler, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hand  # noqa: E402
 import lib  # noqa: E402
 from lib import P, S, X, Z  # noqa: E402
 
@@ -511,86 +512,17 @@ def build_arms():
         lib.set_mat(cuff, tun)
         lib.add_outline(cuff, 6.0)
         OBJ[cuff.name] = cuff
-        build_hand(k, wr, (wr - el).normalized())
 
 
-FIST = {  # the drawing's fists: centre and ink creases (px); his left hand mirrors his right
-    'R': dict(c=(66, 690), creases=[[(61, 675), (69, 684), (73, 694)], [(72, 685), (80, 679)],
-                                    [(88, 713), (96, 707), (101, 699)]]),
-}
+HAND_TIP = {'R': (62, 700), 'L': (2 * 178 - 62, 700)}     # the hand bone's tail (rig.py BONES)
 
 
-def mirror_px(pts):
-    return [(2 * 178 - x, y) for x, y in pts]
-
-
-def wrist_stub(wrist, centre, r_px):
-    """A wrist that runs from the hand up into the cuff, so the hand stays attached at any arm angle
-    (the drawing shows the wrist going into the sleeve)."""
-    d = (centre - wrist).normalized()
-    a = wrist + (centre - wrist) * 0.45
-    b = wrist - d * (18 * S)
-    return dict(type='CAPSULE', co=(a + b) / 2, radius=r_px * S / 0.575, size=((a - b).length / 2, 0, 0),
-                rot=Vector((1, 0, 0)).rotation_difference(d))
-
-
-def build_hand(k, wrist, down):
-    """The drawing's mitten fist (a chunky block with the thumb over the front and the fingers rolled under on
-    the inner side) plus an open hand for waving, hidden until a shot swaps it in."""
-    gl = M('glove', rim=0.35, ao=0.6, ao_dist=0.03, hi_pos=0.82)
-    inward = 1 if k == 'R' else -1                # toward the body's centre line
-    cpx = FIST['R']['c'] if k == 'R' else (2 * 178 - FIST['R']['c'][0], FIST['R']['c'][1])
-    c = P(cpx[0], cpx[1], 0.0)
-
-    def q(dx, dy, dpy):
-        return c + Vector((inward * dx * S, dy * S, -dpy * S))
-
-    el = [lib.ell(q(-4, 0, -2), 40 * S, 32 * S, 40 * S)]
-    for dx, dy, dpy in ((20, -10, 6), (24, -8, 20), (22, -6, 34), (14, -4, 44)):
-        el.append(lib.ell(q(dx, dy, dpy), 17 * S, 18 * S, 13 * S))
-    th_a, th_b = q(-22, -26, -14), q(14, -28, 0)
-    mid = (th_a + th_b) / 2
-    ax = (th_b - th_a)
-    rot = Vector((1, 0, 0)).rotation_difference(ax.normalized())
-    el.append(dict(type='CAPSULE', co=mid, radius=13 * S / 0.575, size=(ax.length / 2, 0, 0), rot=rot))
-    el.append(wrist_stub(wrist, c, 19))
-    fist = lib.metaball_mesh('fist_' + k, el, resolution=0.004)
-    lib.remesh_smooth(fist, voxel=0.003, smooth_iter=6)
-    lib.set_mat(fist, gl)
-    lib.add_outline(fist, 7.0)
-    OBJ[fist.name] = fist
-    fsurf = lib.Surface([fist])
-    creases = FIST['R']['creases'] if k == 'R' else [mirror_px(p) for p in FIST['R']['creases']]
-    for i, pts in enumerate(creases):
-        s = lib.stroke_on(fsurf, 'fistcrease_%s_%d' % (k, i), pts, 3.0, off_mm=0.8, taper=(0.25, 0.35),
-                          thick_mm=0.6)
-        lib.set_mat(s, M('ink'))
-        s.parent = fist
-        OBJ[s.name] = s
-    # open hand: a flat palm facing the camera, four fat fingers with gaps between them, the thumb out to the side
-    side = Vector((inward, 0, 0))
-    pc = wrist + down * (34 * S)
-    el = [lib.ell(pc, 31 * S, 12 * S, 30 * S)]
-    for i, a in enumerate((-0.30, -0.10, 0.10, 0.30)):
-        d = (down * math.cos(a) + side * math.sin(a)).normalized()
-        base = pc + down * (18 * S) + side * ((i - 1.5) * 18 * S)
-        L = (40, 46, 44, 36)[i] * S
-        tip = base + d * L
-        rot = Vector((1, 0, 0)).rotation_difference(d)
-        el.append(dict(type='CAPSULE', co=(base + tip) / 2, radius=8.6 * S / 0.575, size=(L / 2, 0, 0),
-                       rot=rot, stiffness=1.6))
-    td = (-side * 0.85 + down * 0.35 + Vector((0, -0.25, 0))).normalized()
-    tb = pc - side * (22 * S) - down * (8 * S)
-    el.append(dict(type='CAPSULE', co=tb + td * (16 * S), radius=9 * S / 0.575, size=(15 * S, 0, 0),
-                   rot=Vector((1, 0, 0)).rotation_difference(td), stiffness=1.6))
-    el.append(wrist_stub(wrist, pc, 17))
-    op = lib.metaball_mesh('open_' + k, el, resolution=0.004)
-    lib.remesh_smooth(op, voxel=0.003, smooth_iter=6)
-    lib.set_mat(op, gl)
-    lib.add_outline(op, 6.0)
-    op.hide_render = True
-    lib.OUTLINES[op.name].hide_render = True
-    OBJ[op.name] = op
+def build_hands():
+    """Articulated hands (tools/saddam3d/hand.py): the fists, the wave and every finger pose come from the rig."""
+    gl = M('glove', rim=0.35, ao=0.6, ao_dist=0.025, hi_pos=0.82)
+    for k, a in ARMS.items():
+        ob = hand.build_hand(k, P(*a['wr'], 0.0), P(*HAND_TIP[k], 0.0), gl, 1 if k == 'R' else -1)
+        OBJ[ob.name] = ob
 
 
 LEGS = {'R': ((152, 674), (134, 924)), 'L': ((205, 674), (222, 924))}
@@ -719,6 +651,7 @@ def main():
     build_hair()
     build_body()
     build_arms()
+    build_hands()
     build_legs()
     build_ground()
     blend = arg('--blend')

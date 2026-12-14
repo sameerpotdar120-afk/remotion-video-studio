@@ -91,18 +91,69 @@ def key_all(frame):
         pb.keyframe_insert('scale', frame=frame)
 
 
-def hand(side, mode, frame=None):
-    """Swap between the fist and the open hand."""
-    O = bpy.data.objects
-    for n, show in (('fist_' + side, mode == 'fist'), ('open_' + side, mode == 'open')):
-        objs = [O[n], O.get(n + '_ol')] + [c for c in O[n].children if not c.name.endswith('_ol')]
-        for o in objs:
-            if o is None:
-                continue
-            o.hide_render = not show
-            o.hide_viewport = not show
-            if frame is not None:
-                o.keyframe_insert('hide_render', frame=frame)
+def _hand_axes(side):
+    import json
+    fr = json.loads(bpy.data.objects['hand_' + side]['frame'])
+    D, F, N = (Vector(fr[k]) for k in ('D', 'F', 'N'))
+    return D, F, N
+
+
+def _local_rot(pb, axis_world, deg):
+    ax = pb.bone.matrix_local.to_3x3().inverted() @ Vector(axis_world)
+    return Quaternion(ax.normalized(), math.radians(deg))
+
+
+# finger poses: curls added to the rest curl (MCP, PIP, DIP per finger, index..pinky), spread per finger,
+# thumb (opposition at the root, flex at the two outer joints)
+HANDS = {
+    'rest': dict(curl=[(0, 0, 0)] * 4, spread=(0, 0, 0, 0), thumb=(0, 0, 0)),
+    'relaxed': dict(curl=[(8, 14, 8), (12, 18, 10), (16, 22, 12), (20, 26, 14)], spread=(0, 0, 0, 0),
+                    thumb=(8, 10, 8)),
+    'fist': dict(curl=[(74, 86, 44), (78, 88, 44), (80, 90, 44), (82, 92, 42)], spread=(-4, -1, 2, 6),
+                 thumb=(46, 30, 34)),
+    'open': dict(curl=[(-14, -14, -8), (-14, -16, -8), (-16, -18, -10), (-18, -20, -10)], spread=(15, 2, -10, -21),
+                 thumb=(-14, -6, -4)),
+    'flat': dict(curl=[(-12, -16, -10), (-14, -18, -10), (-16, -20, -12), (-18, -22, -12)], spread=(2, 0, -2, -4),
+                 thumb=(4, -6, -6)),
+}
+
+
+def mix_hand(a, b, t):
+    A, B = (HANDS[a] if isinstance(a, str) else a), (HANDS[b] if isinstance(b, str) else b)
+    lerp = (lambda x, y: x + (y - x) * t)
+    return dict(curl=[tuple(lerp(x, y) for x, y in zip(ca, cb)) for ca, cb in zip(A['curl'], B['curl'])],
+                spread=tuple(lerp(x, y) for x, y in zip(A['spread'], B['spread'])),
+                thumb=tuple(lerp(x, y) for x, y in zip(A['thumb'], B['thumb'])))
+
+
+def fingers(side, hp, lag=None, sway=0.0):
+    """Pose the fingers from a hand pose dict (or a name in HANDS). lag: optional extra curl per joint level
+    (mcp, pip, dip) for drag/overlap, added to every finger. sway: extra sideways bend (deg, + toward the
+    thumb) at the knuckles, for fingers dragging behind a sideways swing."""
+    hp = HANDS[hp] if isinstance(hp, str) else hp
+    D, F, N = _hand_axes(side)
+    curl_ax = D.cross(N)
+    spread_ax = D.cross(F)
+    pbs = arm().pose.bones
+    for i in range(4):
+        for j, seg in enumerate('abc'):
+            pb = pbs['f%d%s.%s' % (i, seg, side)]
+            c = hp['curl'][i][j] + (lag[j] if lag else 0.0)
+            q = _local_rot(pb, curl_ax, c)
+            if j == 0:
+                q = _local_rot(pb, spread_ax, hp['spread'][i] + sway) @ q
+            pb.rotation_quaternion = q
+    opp, f1, f2 = hp['thumb']
+    for j, deg in enumerate((opp, f1, f2)):
+        pb = pbs['t%d.%s' % (j, side)]
+        u = (pb.bone.tail_local - pb.bone.head_local).normalized()
+        if j == 0:
+            ax = F.cross(N)
+        else:
+            w = (N - 0.7 * F).normalized()
+            ax = u.cross(w)
+        pb.rotation_quaternion = _local_rot(pb, ax, deg)
+    update()
 
 
 def _frame(d, n):
@@ -123,3 +174,24 @@ def aim2(name, direction, normal, rest_normal=(0, -1, 0)):
     head = _base(pb).translation
     pb.matrix = Matrix.Translation(head) @ R.to_4x4() @ rest.to_3x3().to_4x4()
     update()
+
+
+def _ss(x):
+    x = min(1.0, max(0.0, x))
+    return x * x * (3 - 2 * x)
+
+
+def mouth(k, wide=0.0, rnd=0.0, jaw_max=14.0):
+    """Open the mouth: k 0..1 drops the jaw (the mouth mesh opens with the skin); wide (E) and round (O)
+    reshape it. The 'closed' key folds the opening into a line at the lower lip while the jaw is shut."""
+    rot_world('jaw', (1, 0, 0), jaw_max * k)
+    kb = bpy.data.objects['mouth'].data.shape_keys.key_blocks
+    kb['closed'].value = 1.0 - _ss(k / 0.22)
+    kb['wide'].value = max(0.0, min(1.0, wide))
+    kb['round'].value = max(0.0, min(1.0, rnd))
+
+
+def key_mouth(frame):
+    kb = bpy.data.objects['mouth'].data.shape_keys.key_blocks
+    for n in ('closed', 'wide', 'round'):
+        kb[n].keyframe_insert('value', frame=frame)
