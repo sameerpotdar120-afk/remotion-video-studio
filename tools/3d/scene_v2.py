@@ -825,7 +825,9 @@ if not SCISSORS:
     _out = np.nonzero(_sd[_iE:] > 0)[0]
     _last_in = _iE + (int(_out[0]) if len(_out) else 0)
     _seg = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(thread_path[_last_in:], axis=0), axis=1))]
-    _keep = _last_in + int(np.searchsorted(_seg, float(os.environ.get('TAIL_MM', 2.0)) * 1e-3)) + 1
+    _tmm = float(os.environ.get('TAIL_MM', 0.0))
+    # TAIL_MM 0 (default): end a few points back, inside the skin, so the tube's end cap doesn't show as a white dot
+    _keep = (_last_in + int(np.searchsorted(_seg, _tmm * 1e-3)) + 1) if _tmm > 0 else max(1, _last_in - 4)
     print('SCISSORS off: thread', len(thread_path), '->', _keep, 'pts')
     thread_path = thread_path[:_keep]
 
