@@ -697,7 +697,9 @@ if os.environ.get('SHORTS', '1') == '1':
     # diagonal from the leg's edge (940,191) up to (1060,54); ours hung a V with its point at (1027,178) (cell 21 dE).
     # Near hem dth 40-80 raised 8 mm (x 1030-1060), far hem dth 90-120 lowered 3.5 mm (it is the edge seen through the
     # opening beside the leg: x 940-1000), crop htrI: 191/186/176/165/150/92/41 against 191/180/170/155/135/94/54
-    _kn = os.environ.get('SH_KNOTS', '-180:0.42,20:0.4165,30:0.3972,40:0.386,50:0.4005,60:0.4111,70:0.4204,80:0.428,'
+    # (Dec 15) the back-left hem (dth -150..-100), never on screen in the hero frame, dropped into the top-left corner
+    # at 9.0 s as a black patch where the reference shows sky beside the thigh: raised 5 cm (sky dE 4.7 -> 2.5)
+    _kn = os.environ.get('SH_KNOTS', '-180:0.42,-150:0.47,-100:0.47,-60:0.4185,20:0.4165,30:0.3972,40:0.386,50:0.4005,60:0.4111,70:0.4204,80:0.428,'
                                      '90:0.418,100:0.4165,120:0.4165,180:0.42')
     SH_KNOTS = np.array([[float(v) for v in k.split(':')] for k in _kn.split(',')]) if _kn else None
     SH_LIFT_D1, SH_LIFT_D0 = float(os.environ.get('SH_LIFT_D1', 0.35)), float(os.environ.get('SH_LIFT_D0', -0.70))

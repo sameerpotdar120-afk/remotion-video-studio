@@ -120,3 +120,21 @@ then two tone rounds.
 
 Reused the 7.0 s world with no new fixes: one frame.sh run reached 1.97 (7.0 s needed 18 renders to reach 1.57).
 Still different: ours slightly darker and more saturated on the right third; sky edge on the left.
+
+## 9.0 s (from 8.0 s's cache, CAM_DAZ 8 then 8.5)
+
+| Render | Grid dE (vs 9.0 s) | sky | rest | Change |
+|---|---|---|---|---|
+| f090a | 2.845 | 5.79 | 2.484 | frame.sh first render |
+| f090b | 2.501 | 5.64 | 2.115 | tone round |
+| f090c | 2.271 | 5.64 | 1.857 | tone round |
+| f090d | **1.858** | 2.46 | 1.783 | measured sky (match/skyprof.py), back-left hem raised, orbit 8.5 + legmask rebuilt, tone round |
+
+- The sky is not one profile for the whole shot: at 9.0 s the top is deep blue (R 66 against the hero's 118).
+  Re-posting with the measured profile alone took the sky from 5.79 to 4.85.
+- The rest of the sky error was the shorts' back-left hem, never visible in the hero frame, showing as a black patch in
+  the top-left corner where the reference has sky. SH_PRINT lists the on-screen hem points; raised dth -150..-100 by 5 cm
+  (now the default).
+- The leg's left edge drifted outward each frame (7.0 s -4..-10 px, 9.0 s -5..-14): camorbit scored only rows where
+  both edges were in frame. Now each edge counts on its own; 8.5 deg fits 3.8 px against 8's 5.7.
+- 10.0 s pre-fit: CAM_DAZ 11.5, CAM_BETA 10 (2.4 px, left edge only).
