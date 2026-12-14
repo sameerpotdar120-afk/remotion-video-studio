@@ -106,3 +106,17 @@ in + inflammation, 19-24 healing tissue, 25-30 pull back to walking legs. Walk o
 
 Camera orbit per frame (outline fit): 7.0 s +4.5 deg, 8.0 s +6, 9.0 s +8 (2.6-2.9 px rms); at 10.0 s the leg fills the
 frame width, no outline to fit (trend ~ +10).
+
+## 8.0 s (fit3/frame.sh 8.0 6 3d_cache_f071g f080)
+
+Starts from 7.0 s's final cache; CAM_SIM from match/anchors.py (similarity), CAM_DAZ 6. legmask with the new camera,
+then two tone rounds.
+
+| Render | Grid dE (vs 8.0 s) | sky | rest |
+|---|---|---|---|
+| f080a | 2.462 | 3.54 | 2.356 |
+| f080b | 2.182 | 3.53 | 2.048 |
+| f080c | **1.965** | 3.46 | 1.816 |
+
+Reused the 7.0 s world with no new fixes: one frame.sh run reached 1.97 (7.0 s needed 18 renders to reach 1.57).
+Still different: ours slightly darker and more saturated on the right third; sky edge on the left.
