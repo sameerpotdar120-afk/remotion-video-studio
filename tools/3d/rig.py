@@ -411,14 +411,6 @@ def setup(Leg, plan, **leg_kw):
         # at the top, 19-24 in the middle and 29-37 at the bottom, where ours ran a flat 25-29
         kv = sorted((float(a), float(b)) for a, b in (q.split(':') for q in WOUND_PROF.split(',')))
         leg.w_prof = (np.array([k for k, _ in kv]), np.array([v for _, v in kv])); leg.build()
-    # (Dec 15) the healing stages, after the solve so the camera stays put: LEG_GAP_K scales the gap's width (the lips
-    # closing, 10 s on), LEG_SWELL = 'amp,width,offset,lobe' (m) raises both lips (leg.height)
-    _gk = __import__('os').environ.get('LEG_GAP_K', '')
-    if _gk:
-        leg.gap_k = float(_gk); leg.build()
-    _sw = __import__('os').environ.get('LEG_SWELL', '')
-    if _sw:
-        leg.swell = tuple(float(v) for v in _sw.split(',')); leg.build()
     _rt = __import__('os').environ.get('LEG_RTOP', '0.4,0.6,0.0008')
     if _rt:
         # the right half of the gap narrowed at the top (leg.py), after the solve so the camera stays put
@@ -446,4 +438,13 @@ def setup(Leg, plan, **leg_kw):
         # on the silhouette with match/camorbit.py
         cam = solve_camera(leg, az + math.radians(float(__import__('os').environ.get('CAM_DAZ', 0.0))),
                            beta_deg=float(__import__('os').environ.get('CAM_BETA', 14.0)), top=tp, bot=bt)
+    # (Dec 15) the healing stages, after every camera solve (the CAM_SIM re-solve
+    # included: before it, the swell moved the 10.0 s camera from 0.476 to 0.454 m) so the camera stays put: LEG_GAP_K scales the gap's width (the lips
+    # closing, 10 s on), LEG_SWELL = 'amp,width,offset,lobe' (m) raises both lips (leg.height)
+    _gk = __import__('os').environ.get('LEG_GAP_K', '')
+    if _gk:
+        leg.gap_k = float(_gk); leg.build()
+    _sw = __import__('os').environ.get('LEG_SWELL', '')
+    if _sw:
+        leg.swell = tuple(float(v) for v in _sw.split(',')); leg.build()
     return leg, cam
