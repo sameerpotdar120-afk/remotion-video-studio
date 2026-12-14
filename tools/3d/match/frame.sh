@@ -3,7 +3,9 @@
 # camera, first render, then two tone rounds. Scores in v5/frame_<tag>.log
 cd "$(dirname "$0")/../../.."; V=${V:-out/frames}; t=$1; daz=$2; src=$3; tag=$4; shift 4
 R=${REFDIR:-out/refvid}/ref_$t.png; S=$(cat ${REFDIR:-out/refvid}/sim_$t.txt)
-E="SKIN_PIG=3.2 SCISSORS=0 CAM_SIM=$S CAM_DAZ=$daz $*"
+# the sky per frame: its height profile measured from the reference frame (deep blue grows as the camera tilts)
+BGP=$(python3 tools/3d/match/skyprof.py $R)
+E="SKIN_PIG=3.2 SCISSORS=0 CAM_SIM=$S CAM_DAZ=$daz BG_PROFILE=$BGP $*"
 cp -r out/$src out/3d_cache_${tag}a
 env $E python3 tools/3d/legmask.py out/3d_cache_${tag}a/legmask.png > /dev/null 2>&1
 bash tools/3d/match/full.sh ${tag}a SKIN_MAPS=out/3d_cache_${tag}a $E

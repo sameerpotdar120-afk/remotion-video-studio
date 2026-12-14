@@ -6,7 +6,7 @@ import numpy as np, cv2
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import rig, suture
 from leg import Leg
-ROWS = (450, 600, 900, 1200, 1500)
+ROWS = tuple(int(v) for v in os.environ.get('ORBIT_ROWS', '450,600,900,1200,1500').split(','))
 a = cv2.imread(sys.argv[1]).astype(float); sky = (a[..., 0] - a[..., 2] > 60) & (a[..., 0] > 150)
 ref = {}
 for y in ROWS:
@@ -23,7 +23,9 @@ res = []
 for daz, beta in itertools.product(dazs, betas):
     cam = rig.solve_camera(leg, math.radians(rig.CAM_AZIM_DEG + daz), beta_deg=beta, top=tp, bot=bt)
     sil = rig.silhouette(leg, cam, rows=ROWS, P=P)
-    err = [(sil[y][0] - ref[y][0], sil[y][1] - ref[y][1]) for y in ROWS if ref[y][0] > 5 and ref[y][1] < 1074]
+    # each edge counts on its own: an edge at the frame border says nothing (left/right fill the frame alike)
+    err = [(sil[y][0] - ref[y][0] if ref[y][0] > 5 else np.nan, sil[y][1] - ref[y][1] if ref[y][1] < 1074 else np.nan)
+           for y in ROWS]
     e = np.array(err, float); rms = float(np.sqrt(np.nanmean(e ** 2)))
     res.append((rms, daz, beta))
     print('daz %+.1f beta %.1f rms %.1f  L/R err' % (daz, beta, rms), ' '.join('%+.0f/%+.0f' % t for t in err), flush=True)

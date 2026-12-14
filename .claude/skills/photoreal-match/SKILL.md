@@ -51,6 +51,12 @@ scissors snip at 5.6, 10-18 push in + inflammation, 19-24 healing tissue, 25-30 
 - The move is rarely a pure pan: fit the orbit too. `CAM_SIM=... python3 tools/3d/match/camorbit.py ref_t.png`
   sweeps CAM_DAZ / CAM_BETA with the cut's ends held and matches the leg outline to the frame's sky edge
   (7.0 s: a pan alone left the outline 40 px off and moving the wrong way; +4.5 deg orbit, 4.5 px rms).
+  Sweep in 0.5 deg steps and with beta too, and score each edge on its own (`ORBIT_ROWS=450,...,1700`):
+  once the leg fills the frame on one side, only the other edge carries the fit (9.0 s: 8 deg -> 5.7 px, 8.5 -> 3.8).
+  Check the render's edges against the reference every frame; a small error grows with each frame if left.
+- The sky changes per frame too: as the camera tilts, the deep blue at the top grows. `match/skyprof.py ref_t.png`
+  prints the height profile as `BG_PROFILE` (it reproduces the hand-tuned hero sky within 3 levels; at 9.0 s the
+  top read R 66 against the hero's 118, sky dE 5.79 -> 4.85 from a re-post alone). `frame.sh` sets it.
 - Track the anchor points directly (template match around the cut's ends) to check the affine: a global ECC
   affine mixes parallax into its scale.
 - Tone maps fitted on the hero frame carry that frame's occluders: under the removed scissors the fine map's
