@@ -196,6 +196,42 @@ def main():
         print('flake zone p5-p50-p95 %.2f %.2f %.2f' % tuple(np.percentile(F[..., 0], [5, 50, 95])))
         save_map(F, 'skin_flakez.png', update, lo=0.0)
         return
+    if only == 'papule':
+        # (Dec 14) sparse raised papules (papules.py): small bright blobs (3-25 px, 10 % above the 15 px median) per
+        # 1e4 skin px. First round (no skin_papz.png or no --update): zone = (reference - ours) / reference p95, where
+        # the reference has MORE than ours; later rounds (--update, on a render made with the zone): ratio ref / ours
+        def small_bright(a, m, cell=60):
+            L = a.mean(2)
+            f = (L > 1.10 * ndi.median_filter(L, size=15)) & m
+            lab, n = ndi.label(f)
+            H, W = L.shape
+            cnt = np.zeros((H // cell + 1, W // cell + 1)); area = np.zeros_like(cnt)
+            if n:
+                idx = np.arange(1, n + 1)
+                size = ndi.sum(f, lab, idx); com = np.array(ndi.center_of_mass(f, lab, idx))
+                for kk in np.nonzero((size >= 3) & (size <= 25))[0]:
+                    cnt[int(com[kk, 0]) // cell, int(com[kk, 1]) // cell] += 1
+            np.add.at(area, (np.arange(H)[:, None] // cell * np.ones((1, W), int), np.arange(W)[None, :] // cell), m)
+            dens = ndi.uniform_filter(cnt, 3) / np.maximum(ndi.uniform_filter(area, 3), 1) * 1e4
+            return np.kron(dens, np.ones((cell, cell)))[:H, :W], np.kron(ndi.uniform_filter(area, 3), np.ones((cell, cell)))[:H, :W]
+
+        def plain(a):
+            return (a[..., 0] - a[..., 2] > 30) & (a.mean(2) > 60) & ~ndi.binary_dilation(a[..., 1] < 45, iterations=25)
+        mp = plain(R) & plain(O); mp[:200] = False
+        dr, ar = small_bright(R, mp); do, _ = small_bright(O, mp)
+        if update and os.path.exists(os.path.join(CACHE, 'skin_papz.png')):
+            val = np.clip((dr + 1.0) / (do + 1.0), 0.3, 1.9)
+        else:
+            update = False
+            val = np.clip((dr - do) / max(np.percentile(dr[mp & (ar > 1500)], 95), 1e-3), 0.0, 1.5)
+        okp = mp & (ar > 1500)
+        ys4, xs4 = np.nonzero(okp[::STEP, ::STEP]); ys4 *= STEP; xs4 *= STEP
+        F, cnt4, cw4 = splat(leg, cam, meta, xs4, ys4, val[ys4, xs4][:, None], eps=0.02)
+        _, (iy, ix) = ndi.distance_transform_edt(cw4 <= 0.5, return_indices=True)
+        F = F[iy, ix]
+        print('papule zone p5-p50-p95 %.2f %.2f %.2f' % tuple(np.percentile(F[..., 0], [5, 50, 95])))
+        save_map(F, 'skin_papz.png', update, lo=0.0)
+        return
     if only == 'orient':
         # (Dec 12) direction of the fine texture as well as its amount. Two renders with the same skin_detail: ours
         # (our_p) with the isotropic relief off, and one (--iso=<jpg>) with it at a uniform zone --isoz=Z0. Their
