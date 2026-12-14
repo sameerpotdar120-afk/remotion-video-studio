@@ -75,3 +75,16 @@ solve identical, `CAM dist 0.4881 top [560.3 429.4] bot [ 575.6 1419.4]`).
 - **Top-right shade.** The fit's cut test (G < 45, dilated 25 px) also removed the dark shaded skin under the shorts,
   so it was never fitted (both maps held 1.0 there). With the cut test limited to x < 760 the patch is fitted:
   cells (2,14) 7.8 -> 5.5, (1,14) 7.0 -> 3.9.
+| p119 | 0.972 | third tone round (v13c) | yes |
+| p120 | 0.974 | skin base rebuilt with SM_FLK_K 0.3 (v13d): the baked pale dashes were the horizontal streaks | yes (look) |
+| p121 | **0.966** | tone round on v13d (v13e) | **current best** |
+| p122 | 0.977 | KEY_ANGLE 0.7 + FLAG_D 0.28 on v13e: pivot box 1.79 -> 1.85 | no |
+
+- **Streaks.** Switching layers off in crops (flake, crumb, detail, fine tone, iso, all relief) left the streaks:
+  they were in the base albedo, the baked `flake` term of skin_maps.py. Rebuilt with the handoff recipe plus
+  `SM_FLK_K=0.3` into a side folder (pigment, crease, roughness, follicles came out byte-identical), copied albedo
+  (as raw) and height into v13d, and re-matched the broad tone to v13c's albedo (downsampled 8x, blurred 115/8).
+- **Still different at ref56 (0.966):** ring B is a thicker, rounder band in the reference; its shadow is a crisp
+  bar into a narrow filled capsule (ours a broad soft blob, with a greenish core and an orange rim in places);
+  edge width 6-12 px vs our 20-50; the wall/sky boundary at the far right (x 1020, y 360-420).
+- Render ref56 now: `SKIN_MAPS=out/3d_cache_v13e SKIN_PIG=3.2`, everything else default.
