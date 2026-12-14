@@ -425,6 +425,16 @@ def skin_material():
             pap_h = nb.math('MULTIPLY', nb.math('SUBTRACT', pap_t.outputs['Color'], 0.5), nb.math('SUBTRACT', 1.0, wc))
             pap_h = nb.math('MULTIPLY', pap_h, nb.math('MULTIPLY', pz, float(os.environ.get('PAP2_K', 1.0))))
             skin_h = nb.math('ADD', skin_h, pap_h)
+            # PAP2_W (Dec 14): pale tint on the bump tops. At 2-3x zoom the reference's bumps are 2-4 px near-white
+            # pinpoints (dry papule caps); height alone (PAP2_Z 1, K 3) gave no pinpoints, only +5 blob count
+            pw = float(os.environ.get('PAP2_W', 0.0))
+            if pw > 0:
+                top = nb.maprange(pap_t.outputs['Color'], 0.5 + float(os.environ.get('PAP2_T0', 0.15)), 1.0, 0.0, 1.0)
+                tf = nb.math('MINIMUM', nb.math('MULTIPLY', top, nb.math('MULTIPLY', pz, pw)), 1.0)
+                pale = tuple(float(v) for v in os.environ.get('PAP2_COL', '0.80,0.66,0.58').split(',')) + (1.0,)
+                col = nb.mix(col, pale, tf)
+                L.new(col, b.inputs['Base Color'])
+                print('SKIN_PAP2 tint', pw)
             print('SKIN_PAP2 on')
     # relief (Dec 12): 1.3 -> 0.6. Under the key from the left, relief shades along x, so it is what put ~45 % too much
     # vertical-edge energy in our skin (1.5-6 px band: reference d/dy : d/dx 2.6 everywhere, ours 1.5-1.8); 0.6 matches
