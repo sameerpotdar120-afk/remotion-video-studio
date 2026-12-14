@@ -1106,6 +1106,9 @@ if TFILL_E > 0:
 # the key, so the shadow lands on that polygon and its edge softens by FLAG_D x tan(KEY_ANGLE)
 FLAG = os.environ.get('FLAG', '520,-120;1150,-120;1150,430;780,430')
 if FLAG:
+    # FLAG_CAM (Dec 14): 'render' places the card from the render camera's pixels. At 7.0 s the reference's dark wedge
+    # under the shorts moved with the view; through the hero camera (world-fixed) ours stayed and read 40 % too dark
+    cam_f = cam if os.environ.get('FLAG_CAM', 'render') == 'render' else cam_h
     fpx0 = np.array([[float(v) for v in q.split(',')] for q in FLAG.split(';')])
     # Dec 14: FLAG_FEATHER (px on the skin) / FLAG_LAYERS: the flag is built as nested layers, each inset by
     # FEATHER/LAYERS px, so its shadow edge stays soft (the reference's is ~60 px) even when the key lamp is made small
@@ -1138,9 +1141,9 @@ if FLAG:
     fL.new(mxf.outputs['Shader'], fN['Material Output'].inputs['Surface'])
     for _li in range(_fn):
         fpx = _inset(fpx0, (_li + 0.5) * _ff / _fn - _ff / 2) if _fn > 1 else fpx0
-        fd = cam_h.skin_depth(leg, np.clip(fpx[:, 0], 0, 1079), np.clip(fpx[:, 1], 0, 1919), d0=0.40)
+        fd = cam_f.skin_depth(leg, np.clip(fpx[:, 0], 0, 1079), np.clip(fpx[:, 1], 0, 1919), d0=0.40)
         fd = np.where(np.isfinite(fd) & (fd < 0.6), fd, 0.52)
-        _fs = cam_h.ray_point(fpx[:, 0], fpx[:, 1], fd)
+        _fs = cam_f.ray_point(fpx[:, 0], fpx[:, 1], fd)
         ktr = rig.key_travel_at(leg, cam, _fs)                 # (per vertex: a key lamp's rays fan out)
         fw = _fs - ktr * (float(os.environ.get('FLAG_D', 0.15)) + 0.002 * _li)
         fme = bpy.data.meshes.new('Flag%d' % _li); fme.from_pydata([tuple(v) for v in fw], [], [list(range(len(fw)))])
