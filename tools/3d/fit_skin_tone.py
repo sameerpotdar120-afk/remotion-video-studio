@@ -220,7 +220,7 @@ def main():
         mp = plain(R) & plain(O); mp[:200] = False
         dr, ar = small_bright(R, mp); do, _ = small_bright(O, mp)
         if update and os.path.exists(os.path.join(CACHE, 'skin_papz.png')):
-            val = np.clip((dr + 1.0) / (do + 1.0), 0.3, 1.9)
+            val = np.clip((dr + 1.0) / (do + 1.0), float(os.environ.get('PAPZ_LO', 0.3)), 1.9)
         else:
             update = False
             val = np.clip((dr - do) / max(np.percentile(dr[mp & (ar > 1500)], 95), 1e-3), 0.0, 1.5)
