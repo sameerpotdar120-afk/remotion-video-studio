@@ -1051,23 +1051,48 @@ if TFILL_E > 0:
 # the key, so the shadow lands on that polygon and its edge softens by FLAG_D x tan(KEY_ANGLE)
 FLAG = os.environ.get('FLAG', '520,-120;1150,-120;1150,430;780,430')
 if FLAG:
-    fpx = np.array([[float(v) for v in q.split(',')] for q in FLAG.split(';')])
-    fd = cam.skin_depth(leg, np.clip(fpx[:, 0], 0, 1079), np.clip(fpx[:, 1], 0, 1919), d0=0.40)
-    fd = np.where(np.isfinite(fd) & (fd < 0.6), fd, 0.52)
-    _fs = cam.ray_point(fpx[:, 0], fpx[:, 1], fd)
-    ktr = rig.key_travel_at(leg, cam, _fs)                 # (per vertex: a key lamp's rays fan out)
-    fw = _fs - ktr * float(os.environ.get('FLAG_D', 0.15))
-    fme = bpy.data.meshes.new('Flag'); fme.from_pydata([tuple(v) for v in fw], [], [list(range(len(fw)))])
-    flag = bpy.data.objects.new('Flag', fme); scn.collection.objects.link(flag)
+    fpx0 = np.array([[float(v) for v in q.split(',')] for q in FLAG.split(';')])
+    # Dec 14: FLAG_FEATHER (px on the skin) / FLAG_LAYERS: the flag is built as nested layers, each inset by
+    # FEATHER/LAYERS px, so its shadow edge stays soft (the reference's is ~60 px) even when the key lamp is made small
+    # for crisp scissor shadows (KEY_ANGLE). Total density in the middle is FLAG_DENSITY. 0 = one sharp-edged card
+    _ff = float(os.environ.get('FLAG_FEATHER', 0)); _fn = max(int(os.environ.get('FLAG_LAYERS', 6)), 1) if _ff > 0 else 1
+    _dens = float(os.environ.get('FLAG_DENSITY', 0.85))
+    _dl = 1.0 - (1.0 - _dens) ** (1.0 / _fn)                 # per-layer density so the stack totals FLAG_DENSITY
+
+    def _inset(P, dpx):
+        # inward offset of a convex polygon (image px): move each edge along its inner normal, intersect neighbours
+        n = len(P); c = P.mean(0); lines = []
+        for i in range(n):
+            a_, b_ = P[i], P[(i + 1) % n]; t = (b_ - a_) / np.linalg.norm(b_ - a_); nn = np.array([-t[1], t[0]])
+            if (c - a_) @ nn < 0:
+                nn = -nn
+            lines.append((a_ + nn * dpx, t))
+        out = []
+        for i in range(n):
+            (p1, t1), (p2, t2) = lines[i - 1], lines[i]
+            A = np.array([t1, -t2]).T
+            k = np.linalg.solve(A, p2 - p1)
+            out.append(p1 + t1 * k[0])
+        return np.array(out)
+
     fmat, fN, fL = new_mat('FlagMat')
     tr = fN.new('ShaderNodeBsdfTransparent'); df_ = fN.new('ShaderNodeBsdfDiffuse'); mxf = fN.new('ShaderNodeMixShader')
     df_.inputs['Color'].default_value = (0.02, 0.02, 0.02, 1)
-    mxf.inputs['Fac'].default_value = float(os.environ.get('FLAG_DENSITY', 0.85))   # share of the key it stops
+    mxf.inputs['Fac'].default_value = _dl                   # share of the key each layer stops
     fL.new(tr.outputs['BSDF'], mxf.inputs[1]); fL.new(df_.outputs['BSDF'], mxf.inputs[2])
     fL.new(mxf.outputs['Shader'], fN['Material Output'].inputs['Surface'])
-    flag.data.materials.append(fmat)
-    flag.visible_camera = False; flag.visible_glossy = False; flag.visible_transmission = False
-    print('FLAG', fpx.tolist(), 'depths', np.round(fd, 3).tolist())
+    for _li in range(_fn):
+        fpx = _inset(fpx0, (_li + 0.5) * _ff / _fn - _ff / 2) if _fn > 1 else fpx0
+        fd = cam.skin_depth(leg, np.clip(fpx[:, 0], 0, 1079), np.clip(fpx[:, 1], 0, 1919), d0=0.40)
+        fd = np.where(np.isfinite(fd) & (fd < 0.6), fd, 0.52)
+        _fs = cam.ray_point(fpx[:, 0], fpx[:, 1], fd)
+        ktr = rig.key_travel_at(leg, cam, _fs)                 # (per vertex: a key lamp's rays fan out)
+        fw = _fs - ktr * (float(os.environ.get('FLAG_D', 0.15)) + 0.002 * _li)
+        fme = bpy.data.meshes.new('Flag%d' % _li); fme.from_pydata([tuple(v) for v in fw], [], [list(range(len(fw)))])
+        flag = bpy.data.objects.new('Flag%d' % _li, fme); scn.collection.objects.link(flag)
+        flag.data.materials.append(fmat)
+        flag.visible_camera = False; flag.visible_glossy = False; flag.visible_transmission = False
+    print('FLAG', fpx0.tolist(), 'layers', _fn, 'per-layer density %.3f' % _dl, 'depths', np.round(fd, 3).tolist())
 FILL_COL = tuple(float(v) for v in os.environ.get('FILL_COL', '0.78,0.90,1.20').split(','))
 add_sun('Fill', rig.sun_travel(cam, rig.FILL_AZ, rig.FILL_EL), FILL_E, 35.0, FILL_COL)
 
