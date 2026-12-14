@@ -88,3 +88,21 @@ solve identical, `CAM dist 0.4881 top [560.3 429.4] bot [ 575.6 1419.4]`).
   bar into a narrow filled capsule (ours a broad soft blob, with a greenish core and an orange rim in places);
   edge width 6-12 px vs our 20-50; the wall/sky boundary at the far right (x 1020, y 360-420).
 - Render ref56 now: `SKIN_MAPS=out/3d_cache_v13e SKIN_PIG=3.2`, everything else default.
+
+## Next frames of the shot (Dec 14): 7.0 s
+
+The clip is one continuous 31 s move (no cuts): 0-2 s wide, 3-9 s close on the cut with the snip at 5.6, 10-18 push
+in + inflammation, 19-24 healing tissue, 25-30 pull back to walking legs. Walk outward from ref56: 7.0 s first.
+
+| Render | Grid dE (vs 7.0 s) | Change |
+|---|---|---|
+| f070a | 5.74 | CAM_SIM from a global ECC affine, SCISSORS=0 (pan only: the outline 40 px off, moving the wrong way) |
+| f070b | 2.48 | + orbit CAM_DAZ 4.5 (match/camorbit.py, outline 4.5 px rms) |
+| f070c-d | 1.86, 1.63 | tone rounds; tail trimmed from the last hole; pink stain of ring B's old shadow corrections |
+| f070e-g | 1.75-1.85, 1.67 | unstain.py (both signs) + a round: stain gone |
+| f070i | 2.22 | lights and the far leg through the hero camera (sky 4.07 -> 2.43: no far knee where the reference shows sky) |
+| f070l-n | 2.67-2.18 | restart from the hero maps (world-fixed lighting) + unstain + round; a 40 % dark block at the top remained |
+| f070p-s | 2.46 -> **1.57** | the flag's offset and the kick directions also from the hero camera (the card was pushed toward a lamp derived from the moved camera) + three rounds |
+
+Camera orbit per frame (outline fit): 7.0 s +4.5 deg, 8.0 s +6, 9.0 s +8 (2.6-2.9 px rms); at 10.0 s the leg fills the
+frame width, no outline to fit (trend ~ +10).
