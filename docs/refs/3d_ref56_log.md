@@ -150,3 +150,16 @@ New world dials (off by default): LEG_GAP_K (gap width scale), LEG_SWELL='amp,wi
 colours the swell mask; INFLAM_COL, INFLAM_HALO, INFLAM_CORE, INFLAM_HB). Crop tests at 10.0 s (cut area, 30 px cells,
 against a crop with the dials off, 6.15): swell 0.4 mm 5.67, 0.9 mm x 2 mm 5.49, 1.6 mm x 1.3 mm 5.97 (too deep a fold).
 11.0 s camera: anchors scale 1.10 (the push-in starts), orbit 14.5, beta 7 (2.3 px).
+
+10.0 s passes: f100c 2.317, f100d **2.095** (LEG_GAP_K 0.4, LEG_SWELL 0.0009,0.0020,0.0010,0.3, legmask rebuilt).
+
+### 11.0 s crop tests (cut area x 420-780, y 500-1300, 30 px cells)
+
+| Crop | dE | Change |
+|---|---|---|
+| c110i1 | 7.36 | swell 1.4 mm x 2.8 mm, lobe 0.5, gap 0.3, INFLAM 1 (colour 0.58,0.13,0.12): pinker than the reference |
+| c110i2 | **6.21** | colour 0.61,0.10,0.076 (red median 183,98,83 against 191,97,80), swell 1.8 mm, pigment dots / relief / roughness faded on the swell |
+| c110i3 | 6.36 | SUT_TIGHT 0.8 + THREAD_R 0.45 mm: loops straight and tight like the reference's, cells about even |
+
+The thread thickens through the shot: 6.4 px at 5.6 s, 10 px at 11 s (the push-in alone gives ~7).
+Tone rounds from 11 s on use SKIN_INFLAM_RG=75 so the modelled red stays out of the skin maps.
