@@ -783,6 +783,10 @@ if os.environ.get('SHORTS', '1') == '1':
             if _s.any():
                 print('OTHER KNEE row', _y, 'x %.0f-%.0f' % (_kq[_s, 0].min(), _kq[_s, 0].max()))
     print('SHORTS hem proj x', Pp[:, 0].round().astype(int).tolist()[:36], 'y', Pp[:, 1].round().astype(int).tolist()[:36])
+    if os.environ.get('SH_PRINT'):   # every 10 deg of the hem ring with its angle from the cut line, on-screen ones only
+        _d = np.degrees(np.angle(np.exp(1j * (ths[::10] - tc))))
+        print('SHORTS hem dth:x,y', ' '.join('%+.0f:%.0f,%.0f' % (d, q[0], q[1]) for d, q in zip(_d, Pp)
+                                              if -200 < q[0] < 1280 and -200 < q[1] < 400))
 
 
 def skin_uv(P):
