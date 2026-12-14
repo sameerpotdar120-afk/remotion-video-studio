@@ -811,6 +811,16 @@ sim = suture.simulate(leg, tail_target, tail_via=[J], capsules=capsules, loop_mo
                       exit_deg=20.0, entry_deg=40.0)
 print('SIM', round(time.time() - Ts, 1), 's  stretch %', np.round(sim['stretch'] * 100, 2))
 thread_path = suture.path(sim, leg, THREAD_R + 0.00015)
+# (Dec 14) SCISSORS=0: the frames after the snip (6.2 s on): the scissors are gone and the tail is cut. The thread is
+# kept to where it last leaves the skin plus TAIL_MM of free end; the loops keep the taut shape of the snip moment
+SCISSORS = os.environ.get('SCISSORS', '1') != '0'
+if not SCISSORS:
+    _sd = leg.sdf(thread_path)
+    _last_in = int(np.nonzero(_sd < 0)[0].max())
+    _seg = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(thread_path[_last_in:], axis=0), axis=1))]
+    _keep = _last_in + int(np.searchsorted(_seg, float(os.environ.get('TAIL_MM', 2.0)) * 1e-3)) + 1
+    print('SCISSORS off: thread', len(thread_path), '->', _keep, 'pts')
+    thread_path = thread_path[:_keep]
 
 
 def add_curve(name, P, radius, mat):
@@ -1228,6 +1238,10 @@ for o in scn.objects:
     if o.type == 'LIGHT':
         print('LIGHT', o.name, 'rot', tuple(round(x, 3) for x in o.rotation_euler), 'dir', np.round(np.array(o.matrix_world.to_3x3() @ Vector((0, 0, -1))), 3), 'E', o.data.energy)
 print('KEY travel', np.round(KT_CUT, 3), 'at steel', np.round(KT_STEEL, 3), 'wound normal', np.round(leg.frame_at(0.0, 0.3)[1], 3))
+if not SCISSORS:
+    for o in sc_root.children_recursive:
+        o.hide_render = True; o.hide_viewport = True
+    print('SCISSORS hidden', len(sc_root.children_recursive))
 if os.environ.get('NORENDER'):
     raise SystemExit
 if BLEND:

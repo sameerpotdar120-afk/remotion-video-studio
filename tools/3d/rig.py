@@ -80,8 +80,10 @@ class Cam:
         return self.ray_point(px, py, self.skin_depth(leg, px, py))
 
 
-def solve_camera(leg, azim=0.0, beta_deg=14.0, dist=0.55):
-    """Camera that puts the cut's ends on REF_TOP / REF_BOT. azim swings it around the leg (radians, about +Z)."""
+def solve_camera(leg, azim=0.0, beta_deg=14.0, dist=0.55, top=None, bot=None):
+    """Camera that puts the cut's ends on REF_TOP / REF_BOT (or top / bot). azim swings it around the leg (radians,
+    about +Z)."""
+    REF_TOP_, REF_BOT_ = (REF_TOP if top is None else np.asarray(top, float)), (REF_BOT if bot is None else np.asarray(bot, float))
     Ptop = leg.surface_at(0.0, leg.Z1 - 0.001)
     Pbot = leg.surface_at(0.0, leg.Z0 + 0.001)
     Wc = leg.surface_at(0.0, 0.5 * (leg.Z0 + leg.Z1))
@@ -93,14 +95,14 @@ def solve_camera(leg, azim=0.0, beta_deg=14.0, dist=0.55):
     view_dir = n_v * math.cos(beta) - u_v * math.sin(beta)
     roll = 0.0
     T = Wc.copy()
-    L_ref = np.linalg.norm(REF_BOT - REF_TOP)
-    ang_ref = math.atan2(REF_BOT[0] - REF_TOP[0], REF_BOT[1] - REF_TOP[1])
+    L_ref = np.linalg.norm(REF_BOT_ - REF_TOP_)
+    ang_ref = math.atan2(REF_BOT_[0] - REF_TOP_[0], REF_BOT_[1] - REF_TOP_[1])
     for _ in range(80):
         C = Wc + view_dir * dist
         cam = Cam(C, *look_basis(C, T, roll))
         pt, pb = cam.project(Ptop), cam.project(Pbot)
         dist *= np.linalg.norm(pb - pt) / L_ref
-        mid_err = 0.5 * (pt + pb) - 0.5 * (REF_TOP + REF_BOT)
+        mid_err = 0.5 * (pt + pb) - 0.5 * (REF_TOP_ + REF_BOT_)
         depth = cam.depth(Wc)
         T = T + cam.r * (mid_err[0] * depth / F_PX) - cam.u * (mid_err[1] * depth / F_PX)
         roll += (math.atan2(pb[0] - pt[0], pb[1] - pt[1]) - ang_ref) * 0.8
@@ -424,4 +426,12 @@ def setup(Leg, plan, **leg_kw):
         zz = np.unique(np.r_[zk, np.linspace(0.38, 0.50, 61)])
         leg.sil_tab = (zz, np.interp(zz, zk, dl), np.interp(zz, zk, dr) - amp * np.clip((zz - z0) / (z1 - z0), 0, 1))
         leg.build()
+    _sim = __import__('os').environ.get('CAM_SIM', '')
+    if _sim:
+        # (Dec 14) other frames of the same continuous shot: the world stays as fitted to ref56 and only the camera
+        # moves. CAM_SIM = 'a,b,tx,c,d,ty' is the 2x3 affine taking ref56 pixels to this frame's pixels (ECC on the
+        # frames, refvid tools); the cut's ends are mapped through it and the camera alone is re-solved
+        A = np.array([float(v) for v in _sim.split(',')]).reshape(2, 3)
+        tp, bt = (A @ np.r_[q, 1.0] for q in (REF_TOP, REF_BOT))
+        cam = solve_camera(leg, az, top=tp, bot=bt)
     return leg, cam
