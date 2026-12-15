@@ -407,7 +407,27 @@ if DEF:
         m_ = dm if v == 'side' else dm[:, ::-1].copy()
         # flat skin, not an inpaint: the polygons touch the brow's and cap's ink, which an inpaint smears inward.
         # Skin = the polygon's warm, light pixels (R - B > 40, mean > 100: not ink, not the eye's white); feathered edge.
-        src_ = EXT[v][0]; px_ = src_[m_ > 0].astype(np.float32)
+        src_ = EXT[v][0]
+        # no silhouette ink either: the drawing's outline belongs to its own angle. Turned 45 deg off (225, 300) the
+        # side drawing's cheek and jaw outline lay across the surface the camera now faces (C11 p7: an inked jaw and
+        # a second ear rim). Dark pixels within OUTW px inside the drawing's edge (and the extension past it) take the
+        # nearest interior non-ink colour; the 3D outline draws the silhouette at every angle. A dark material at the
+        # edge (black beret, boots) has no light pixel near enough and keeps its colour.
+        OUTW = float(CH.get('deoutline_px', 45))
+        if OUTW > 0:
+            mk_ = MASK[v].astype(np.uint8)
+            din_ = cv2.distanceTransform(mk_, cv2.DIST_L2, 5)
+            keep_ = (mk_ > 0) & ~(((src_.mean(2) < 70) & (din_ < OUTW)) | (din_ < 10))   # + the anti-aliased rim
+            d2_, l2_ = cv2.distanceTransformWithLabels((~keep_).astype(np.uint8), cv2.DIST_L2, cv2.DIST_MASK_PRECISE,
+                                                       labelType=cv2.DIST_LABEL_PIXEL)
+            ky_, kx_ = np.nonzero(keep_)
+            ly_ = np.zeros(l2_.max() + 1, np.int32); lx_ = np.zeros(l2_.max() + 1, np.int32)
+            ly_[l2_[ky_, kx_]] = ky_; lx_[l2_[ky_, kx_]] = kx_
+            rep_ = ~keep_ & (d2_ < OUTW + 30)
+            src_ = src_.copy(); src_[rep_] = src_[ly_[l2_[rep_]], lx_[l2_[rep_]]]
+            del l2_, d2_, din_
+            print(v, 'deoutlined', int(rep_.sum()), 'px')
+        px_ = src_[m_ > 0].astype(np.float32)
         sk = px_[(px_[:, 2] - px_[:, 0] > 40) & (px_.mean(1) > 100)]
         fill = np.median(sk, 0) if len(sk) else np.median(px_, 0)
         fa = cv2.GaussianBlur((m_ > 0).astype(np.float32), (0, 0), 4)[:, :, None]
