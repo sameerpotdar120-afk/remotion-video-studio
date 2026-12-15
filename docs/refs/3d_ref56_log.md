@@ -240,3 +240,15 @@ side-on, not a fill. WALL_FAT (scene) colours leg's rwall mask. f154a (gap 0.7) 
 lobe; f155a (gap 1.0, LEG_RWALL_IN 1.2 mm, thread crossing buried at 2x the cut depth) looks right up close (black +
 yellow, no white thread bits) but scores 3.673, then 3.925 / 3.703 (the round moved the right skin's hue 1-2 dE).
 16.0 s starts from f153d2's maps with the f155 gap set-up.
+
+## 16.0 s, and the stitch-anchored camera
+
+f160a 6.545 (gap 1.2: a wide lit red floor where the reference is black + a yellow strip), f163a 6.744 (darker floor;
+two launches lost WOUND_DEEP after its ';' again: match/mkgo.py now writes launchers with every value quoted).
+The stitches sat 40-80 px low in mid-frame at 15-16 s: the SIFT chain (skin texture) under-reads the zoom by ~5% this
+close. match/camstitch.py fits the cut's end targets + orbit so the projected stitch anchors (hole midpoints, 1 mm
+up, plus the render's own per-stitch offset) land on the reference's stitch centroids: 15 s 37.9 -> 14.6 px (scale
+2.26 not 2.14, beta +6 not -3), 16 s 49.1 -> 18.2 px (beta +4.6). The camera must be re-solved on the leg before the
+healing dials, as rig.setup does, or the x=0 camera differs (49.6 vs 37.9 px).
+f164 (stitch camera, gap 0.7): a 6.477, b 5.149, c 4.484, d **4.305**. 17-18 s are chained from the 16 s stitch fit
+(refvid simst_*.txt; frame.sh REFSIM=simst).
