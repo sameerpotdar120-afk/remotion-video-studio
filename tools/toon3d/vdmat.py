@@ -70,6 +70,7 @@ PAIRS = int(os.environ.get('TOON_PAIRS', 1))     # use pairs.py's seams when the
 # the edge-on hand-over off a drawn angle follows the pair seams too (C11 p13: no doubled chin, nose or profile ink
 # at 20, 60, 160; at 300 the seam moved but a grey smear stayed on the wreath)
 PAIR_NG = int(os.environ.get('TOON_PAIR_NG', 1))
+PAIR_NG_DEG0 = float(os.environ.get('TOON_PAIR_NG_DEG0', 5.0))   # degrees off a drawn angle where the seam hand-over starts (full at NGRAZE)
 NSM_SHARP = float(os.environ.get('TOON_NSM_SHARP', 32.0))
 
 
@@ -274,6 +275,7 @@ def view_material(md, name='toon_vd'):
             # with pairs.py's seams the hand-over follows the min cut too (the texels the neighbour wins at the midpoint
             # go to it), so off a drawn angle the seam sits where the two drawings agree instead of on an n.d contour:
             # at 300 deg the back drawing's hair met the side drawing's along a hard line across the back of the head
+            sweep = None
             ks_ = [j for j, (kk, _) in enumerate(KEYS) if os.path.exists(os.path.join(md, 'tex_%s.png' % kk))]
             if PAIR_NG and PAIRS and i in ks_:
                 p_ = ks_.index(i); nx_, pv_ = ks_[(p_ + 1) % len(ks_)], ks_[p_ - 1]
@@ -288,13 +290,30 @@ def view_material(md, name='toon_vd'):
                     sd_ = N('ShaderNodeMath'); sd_.operation = 'GREATER_THAN'; L(dd, sd_.inputs[0]); sd_.inputs[1].default_value = 0
                     mw = N('ShaderNodeMix'); mw.data_type = 'FLOAT'; L(sd_.outputs[0], mw.inputs['Factor'])
                     L(tp_.outputs['Color'], mw.inputs['A']); L(inn.outputs[0], mw.inputs['B'])
-                    ng = N('ShaderNodeMapRange'); ng.clamp = True; L(mw.outputs['Result'], ng.inputs['Value'])
-                    ng.inputs['From Min'].default_value = 0.4; ng.inputs['From Max'].default_value = 0.6
+                    pg = N('ShaderNodeMapRange'); pg.clamp = True; L(mw.outputs['Result'], pg.inputs['Value'])
+                    pg.inputs['From Min'].default_value = 0.4; pg.inputs['From Max'].default_value = 0.6
+                    # near the drawn angle the 0-12 deg ramp mixed a third of the neighbour into the middle of the
+                    # face (C03 p17 at 86 deg: a faint second eye), so the seam hand-over starts PAIR_NG_DEG0 deg off.
+                    # (Gating it by n.d instead brought the doubled teeth back at 20/60/160 on C03 p18 and C11 p15.)
+                    # and it sweeps instead of cross-fading: a texel switches once the camera's progress through the
+                    # ramp passes its n.d to this drawing, so the grazing texels go first and the seam moves inward
+                    # (a cross-fade showed a faint second face at 80 deg)
+                    ab2 = N('ShaderNodeMath'); ab2.operation = 'ABSOLUTE'; L(dd, ab2.inputs[0])
+                    rp = N('ShaderNodeMapRange'); rp.clamp = True; L(ab2.outputs[0], rp.inputs['Value'])
+                    rp.inputs['From Min'].default_value = PAIR_NG_DEG0; rp.inputs['From Max'].default_value = NGRAZE
+                    rp.inputs['To Max'].default_value = 1.05
+                    sw = N('ShaderNodeMath'); sw.operation = 'SUBTRACT'; L(rp.outputs['Result'], sw.inputs[0]); L(dk.outputs['Value'], sw.inputs[1])
+                    gt = N('ShaderNodeMapRange'); gt.clamp = True; L(sw.outputs[0], gt.inputs['Value'])
+                    gt.inputs['From Min'].default_value = -0.04; gt.inputs['From Max'].default_value = 0.04
+                    pm = N('ShaderNodeMath'); pm.operation = 'MULTIPLY'; L(pg.outputs['Result'], pm.inputs[0]); L(gt.outputs['Result'], pm.inputs[1])
+                    sweep = pm      # applied after the 0-NGRAZE cross-fade below, not under it
             # texels past this drawing's outline (alpha < 1: the body is a little fat there) carry its outline ink
             # stretched outward (black blocks by the brow at 20 deg): off the angle they go to the neighbour too
             ia = N('ShaderNodeMath'); ia.operation = 'SUBTRACT'; ia.inputs[0].default_value = 1; L(tx.outputs['Alpha'], ia.inputs[1])
             gm = N('ShaderNodeMath'); gm.operation = 'MAXIMUM'; L(ng.outputs[0], gm.inputs[0]); L(ia.outputs[0], gm.inputs[1])
             g = N('ShaderNodeMath'); g.operation = 'MULTIPLY'; L(off.outputs['Result'], g.inputs[0]); L(gm.outputs[0], g.inputs[1])
+            if sweep is not None:
+                g2 = N('ShaderNodeMath'); g2.operation = 'MAXIMUM'; L(g.outputs[0], g2.inputs[0]); L(sweep.outputs[0], g2.inputs[1]); g = g2
             mxc = N('ShaderNodeMix'); mxc.data_type = 'RGBA'; L(g.outputs[0], mxc.inputs['Factor'])
             L(col, mxc.inputs['A']); L(nb.outputs['Result'], mxc.inputs['B']); col = mxc.outputs['Result']
         sc_ = N('ShaderNodeVectorMath'); sc_.operation = 'SCALE'; L(col, sc_.inputs[0]); L(w, sc_.inputs['Scale'])
