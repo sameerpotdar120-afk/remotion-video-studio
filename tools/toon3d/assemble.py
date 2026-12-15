@@ -69,6 +69,65 @@ def two_tone(name, top, under):
     return m
 
 
+def painted(name, gob, gs):
+    """The group's vertex colours (parts.py "paint") as flat emission, plus the drawings' painted gloss streak and
+    rivets. The gloss sits where the drawings put it in every view (upper left of the dome, front, back and side
+    alike), so it follows the camera: a band of camera-space normals (z 0.53-0.67, angle 97-152 deg)."""
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree; nt.nodes.clear(); N = nt.nodes.new; L = nt.links.new
+    at = N('ShaderNodeAttribute'); at.attribute_type = 'GEOMETRY'; at.attribute_name = gob.data.color_attributes[0].name
+    out = at.outputs['Color']
+
+    def mix(fac, a, b_rgb):
+        mx = N('ShaderNodeMix'); mx.data_type = 'RGBA'; L(fac, mx.inputs['Factor']); L(a, mx.inputs['A'])
+        mx.inputs['B'].default_value = lib.srgb(tuple(b_rgb)); return mx.outputs['Result']
+
+    def mrange(v, a, b):
+        r = N('ShaderNodeMapRange'); r.clamp = True; L(v, r.inputs['Value'])
+        r.inputs['From Min'].default_value = a; r.inputs['From Max'].default_value = b; return r.outputs['Result']
+
+    def mul(a, b):
+        mm = N('ShaderNodeMath'); mm.operation = 'MULTIPLY'
+        for i, x in enumerate((a, b)):
+            if isinstance(x, (int, float)):
+                mm.inputs[i].default_value = x
+            else:
+                L(x, mm.inputs[i])
+        return mm.outputs[0]
+
+    gl = gs.get('gloss')
+    if gl:
+        geo = N('ShaderNodeNewGeometry')
+        vt = N('ShaderNodeVectorTransform'); vt.vector_type = 'NORMAL'; vt.convert_from = 'WORLD'; vt.convert_to = 'CAMERA'
+        L(geo.outputs['Normal'], vt.inputs[0])
+        sp = N('ShaderNodeSeparateXYZ'); L(vt.outputs[0], sp.inputs[0])
+        # Cycles' camera space looks down +z: a normal facing the camera has z < 0
+        z0, z1 = gl['nz']; e = gl.get('soft', 0.04)
+        band = mul(mrange(sp.outputs[2], -z0 + e, -z0 - e), mrange(sp.outputs[2], -z1 - e, -z1 + e))
+        # angle of the normal's screen direction, as a dot with the streak's middle direction
+        cx = N('ShaderNodeCombineXYZ'); L(sp.outputs[0], cx.inputs[0]); L(sp.outputs[1], cx.inputs[1])
+        nm = N('ShaderNodeVectorMath'); nm.operation = 'NORMALIZE'; L(cx.outputs[0], nm.inputs[0])
+        dt = N('ShaderNodeVectorMath'); dt.operation = 'DOT_PRODUCT'; L(nm.outputs[0], dt.inputs[0])
+        a0 = math.radians(gl['angle']); dt.inputs[1].default_value = (math.cos(a0), math.sin(a0), 0)
+        half = math.radians(gl['half'])
+        sec = mrange(dt.outputs['Value'], math.cos(half), math.cos(half * 0.45))
+        out = mix(mul(mul(band, sec), gl.get('alpha', 0.9)), out, gl['rgb'])
+    rv = gs.get('rivets')
+    if rv:
+        from mathutils.bvhtree import BVHTree
+        bvh = BVHTree.FromObject(gob, bpy.context.evaluated_depsgraph_get())
+        tc = N('ShaderNodeTexCoord')
+        r_in, r_out = rv['r']
+        for c in rv['at']:
+            co, *_ = bvh.find_nearest(Vector(c) * K)
+            d = N('ShaderNodeVectorMath'); d.operation = 'DISTANCE'; L(tc.outputs['Object'], d.inputs[0]); d.inputs[1].default_value = co
+            ring = mul(mrange(d.outputs['Value'], (r_in - 5) * K, r_in * K), mrange(d.outputs['Value'], (r_out + 5) * K, r_out * K))
+            out = mix(ring, out, rv['rgb'])
+    em = N('ShaderNodeEmission'); L(out, em.inputs[0])
+    o = N('ShaderNodeOutputMaterial'); L(em.outputs[0], o.inputs[0])
+    return m
+
+
 for grp, gs in CH.get('groups', {}).items():
     gp = os.path.abspath(os.path.join(MD, grp + '.ply'))
     if not os.path.exists(gp):
@@ -79,7 +138,11 @@ for grp, gs in CH.get('groups', {}).items():
     bpy.ops.object.select_all(action='DESELECT'); gob.select_set(True); bpy.context.view_layer.objects.active = gob
     bpy.ops.object.transform_apply(scale=True)
     bpy.ops.object.shade_smooth()
-    gob.data.materials.clear(); gob.data.materials.append(two_tone(grp + '_mat', gs['top'], gs.get('under', gs['top'])))
+    gob.data.materials.clear()
+    if gob.data.color_attributes:
+        gob.data.materials.append(painted(grp + '_mat', gob, gs))
+    else:
+        gob.data.materials.append(two_tone(grp + '_mat', gs['top'], gs.get('under', gs['top'])))
     lib.add_outline(gob, OUTLINE * gs.get('outline', 1.0))
 
 

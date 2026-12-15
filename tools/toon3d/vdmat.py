@@ -8,7 +8,12 @@ BAND = 0.08     # fraction of the gap between drawn angles that cross-fades (0 =
 HULL_NEAR_FADE = True
 FADE = 8.0      # degrees from a drawn angle over which its outline trim (texture alpha) fades out
 GRAZE = float(os.environ.get('TOON_GRAZE', 0.0))   # off: tried 10 deg on C02, the albedo brought ghost eyes in (worse than the streaks); degrees off a drawn angle over which the texels it saw edge-on fade to the blended albedo (0 = off)
-GRAZE_COS = (0.03, 0.15)   # n.d at the drawn angle: below the first fully faded, above the second kept
+GRAZE_COS = (0.03, 0.15)
+# texels a drawing saw edge-on, as the camera leaves that drawing's angle, take the NEXT drawing's colour (the one
+# the camera is turning toward), not the all-view albedo: one drawing, so no doubled eyes (C03 at 20 deg: the side
+# drawing's profile ink was stretched across the front of the face)
+NGRAZE = float(os.environ.get('TOON_NGRAZE', 0.0))   # degrees off a drawn angle to full hand-over (0 = off)
+NGRAZE_COS = tuple(float(x) for x in os.environ.get('TOON_NGRAZE_COS', '0.10,0.35').split(','))   # n.d at the drawn angle: below the first fully faded, above the second kept
 KEYS = [('side', 0.0), ('34', 45.0), ('front', 90.0), ('34m', 135.0), ('sideM', 180.0), ('back', 270.0)]
 
 
@@ -126,6 +131,31 @@ def view_material(md, name='toon_vd'):
             g = N('ShaderNodeMath'); g.operation = 'MULTIPLY'; L(off.outputs['Result'], g.inputs[0]); L(ng.outputs[0], g.inputs[1])
             mxc = N('ShaderNodeMix'); mxc.data_type = 'RGBA'; L(g.outputs[0], mxc.inputs['Factor'])
             L(col, mxc.inputs['A']); L(alb.outputs['Color'], mxc.inputs['B']); col = mxc.outputs['Result']
+        if NGRAZE > 0:
+            nbrs = []
+            for j in (i - 1, (i + 1) % len(KEYS)):
+                pj = os.path.join(md, 'tex_%s.png' % KEYS[j][0])
+                tj = N('ShaderNodeTexImage'); tj.image = _img(md, KEYS[j][0]); tj.interpolation = 'Linear'
+                nbrs.append(tj.outputs['Color'] if os.path.exists(pj) else col)
+            side = N('ShaderNodeMath'); side.operation = 'GREATER_THAN'; L(dd, side.inputs[0]); side.inputs[1].default_value = 0
+            nb = N('ShaderNodeMix'); nb.data_type = 'RGBA'; L(side.outputs[0], nb.inputs['Factor'])
+            L(nbrs[0], nb.inputs['A']); L(nbrs[1], nb.inputs['B'])
+            ab = N('ShaderNodeMath'); ab.operation = 'ABSOLUTE'; L(dd, ab.inputs[0])
+            off = N('ShaderNodeMapRange'); off.clamp = True; L(ab.outputs[0], off.inputs['Value'])
+            off.inputs['From Min'].default_value = 0; off.inputs['From Max'].default_value = NGRAZE
+            a = math.radians(tk)
+            dk = N('ShaderNodeVectorMath'); dk.operation = 'DOT_PRODUCT'; L(nob, dk.inputs[0])
+            dk.inputs[1].default_value = (math.cos(a), -math.sin(a), 0)
+            gz = N('ShaderNodeMapRange'); gz.clamp = True; L(dk.outputs['Value'], gz.inputs['Value'])
+            gz.inputs['From Min'].default_value = NGRAZE_COS[0]; gz.inputs['From Max'].default_value = NGRAZE_COS[1]
+            ng = N('ShaderNodeMath'); ng.operation = 'SUBTRACT'; ng.inputs[0].default_value = 1; L(gz.outputs['Result'], ng.inputs[1])
+            # texels past this drawing's outline (alpha < 1: the body is a little fat there) carry its outline ink
+            # stretched outward (black blocks by the brow at 20 deg): off the angle they go to the neighbour too
+            ia = N('ShaderNodeMath'); ia.operation = 'SUBTRACT'; ia.inputs[0].default_value = 1; L(tx.outputs['Alpha'], ia.inputs[1])
+            gm = N('ShaderNodeMath'); gm.operation = 'MAXIMUM'; L(ng.outputs[0], gm.inputs[0]); L(ia.outputs[0], gm.inputs[1])
+            g = N('ShaderNodeMath'); g.operation = 'MULTIPLY'; L(off.outputs['Result'], g.inputs[0]); L(gm.outputs[0], g.inputs[1])
+            mxc = N('ShaderNodeMix'); mxc.data_type = 'RGBA'; L(g.outputs[0], mxc.inputs['Factor'])
+            L(col, mxc.inputs['A']); L(nb.outputs['Result'], mxc.inputs['B']); col = mxc.outputs['Result']
         sc_ = N('ShaderNodeVectorMath'); sc_.operation = 'SCALE'; L(col, sc_.inputs[0]); L(w, sc_.inputs['Scale'])
         if acc is None:
             acc = sc_

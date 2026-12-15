@@ -13,12 +13,14 @@ Kinds:
   disc       an ear: a flattened ellipsoid turned by "yaw" degrees about z, sized so both views see its box
   box        a rounded box from a front and a side box
   tilted     an ellipsoid in world px ("c", "r"), pitched about x by "pitch" degrees; "half" keeps its top half
+  brim       a hat brim: an elliptic plate ("rx", "ry") of half-thickness "t" with a rounded rim, pitched like
+             "tilted" and drooping "droop": [at the x ends, at the y ends] px below its centre (a bowl upside down)
 The parts are unioned with a smooth minimum (k px), sampled on a grid and meshed with marching cubes.
 Writes OUTDIR/body.ply, OUTDIR/parts.npz (signed field) and OUTDIR/parts_sil.png (silhouettes against the masks).
 """
 import sys, os, json, math
 import numpy as np, cv2
-from scipy.ndimage import gaussian_filter1d, median_filter, gaussian_filter, distance_transform_edt
+from scipy.ndimage import gaussian_filter1d, median_filter, gaussian_filter, distance_transform_edt, map_coordinates
 from skimage.measure import marching_cubes
 
 argv = sys.argv[1:]
@@ -202,6 +204,36 @@ def field_tilted(name):
     return f.astype(np.float32), dict(c=c.tolist(), r=r.tolist(), pitch=p.get('pitch', 0.0))
 
 
+def brim_frame(p):
+    c = np.array(p['c'], float); a = math.radians(p.get('pitch', 0.0))
+    return c, a, p['rx'], p['ry'], p.get('t', 45.0), p.get('droop', [0.0, 0.0])
+
+
+def brim_local(p, X, Y, Z):
+    """Local coordinates of a brim: (x, yl along the pitched plate, signed height above its drooping mid-surface,
+    normalised planform radius)."""
+    c, a, rx, ry, t, (dx_, dy_) = brim_frame(p)
+    dx, dy, dz = X - c[0], Y - c[1], Z - c[2]
+    yl = dy * math.cos(a) - dz * math.sin(a)
+    zl = dy * math.sin(a) + dz * math.cos(a)
+    u2, v2 = (dx / rx) ** 2, (yl / ry) ** 2
+    h = zl + dx_ * u2 + dy_ * v2
+    return dx, yl, h, np.sqrt(u2 + v2)
+
+
+def field_brim(name):
+    """A Brodie helmet's brim. The drawings see its top from the front, the back and the side at once: no flat
+    disc does that from a level camera, a drooping one does (side tips 21 deg apart, the sides 250 px lower in the
+    front view, the brim surface 150 px above the tips' chord where the dome sits)."""
+    p = CH['parts'][name]
+    c, a, rx, ry, t, _ = brim_frame(p)
+    X, Y, Z = grid()
+    _, _, h, rho = brim_local(p, X, Y, Z)
+    d_in = (rho - 1) * min(rx, ry) + t          # in-plane distance past the rim's core circle
+    f = np.sqrt(np.maximum(d_in, 0) ** 2 + h ** 2) - t
+    return f.astype(np.float32), dict(c=c.tolist(), rx=rx, ry=ry, t=t, pitch=p.get('pitch', 0.0), droop=p.get('droop'))
+
+
 def field_ellipsoid(name):
     p = CH['parts'][name]
     x0, x1, y0, y1, z0, z1 = box_world(p['front'], p.get('side'))
@@ -252,7 +284,7 @@ def smin(a, b, k):
     return b * (1 - h) + a * h - k * h * (1 - h)
 
 
-KIND = dict(loft=field_loft, ellipsoid=field_ellipsoid, tilted=field_tilted, disc=field_disc, box=field_box)
+KIND = dict(loft=field_loft, ellipsoid=field_ellipsoid, tilted=field_tilted, brim=field_brim, disc=field_disc, box=field_box)
 names = [n for n in CH['parts'] if not ONLY or n in ONLY.split(',')]
 F = None
 log = {}
@@ -280,6 +312,7 @@ def round_part(f, r):
 
 
 GROUPS = {}    # parts with "group": built as their own mesh (OUT/<group>.ply), not merged into the body
+GPARTS = {}    # group -> {part: field}, for painting the group's vertices by part
 for nm in names:
     f, info = KIND[CH['parts'][nm]['kind']](nm)
     rr = CH['parts'][nm].get('round_r', 0)
@@ -291,26 +324,77 @@ for nm in names:
     grp = CH['parts'][nm].get('group')
     if grp:
         GROUPS[grp] = f if grp not in GROUPS else smin(GROUPS[grp], f, CH['parts'][nm].get('k', K))
+        GPARTS.setdefault(grp, {})[nm] = f
         continue
     F = f if F is None else smin(F, f, CH['parts'][nm].get('k', K))
 F = gaussian_filter(F, 1.0)
 np.savez_compressed(os.path.join(OUT, 'parts.npz'), F=F.astype(np.float16), vox=VOX, x0=xs[0], y0=ys[0], z0=zs[0])
 
-def write_ply(field, path, level):
+def write_ply(field, path, level, paint=None):
     v, faces, _, _ = marching_cubes(field, level)
     P = np.stack([xs[0] + v[:, 0] * VOX, ys[0] + v[:, 1] * VOX, zs[0] + v[:, 2] * VOX], 1)
+    col = paint(v, P) if paint else None
     with open(path, 'w') as fh:
-        fh.write('ply\nformat ascii 1.0\nelement vertex %d\nproperty float x\nproperty float y\nproperty float z\n'
-                 'element face %d\nproperty list uchar int vertex_indices\nend_header\n' % (len(P), len(faces)))
-        np.savetxt(fh, P, fmt='%.2f')
+        fh.write('ply\nformat ascii 1.0\nelement vertex %d\nproperty float x\nproperty float y\nproperty float z\n' % len(P))
+        if col is not None:
+            fh.write('property uchar red\nproperty uchar green\nproperty uchar blue\n')
+        fh.write('element face %d\nproperty list uchar int vertex_indices\nend_header\n' % len(faces))
+        if col is not None:
+            np.savetxt(fh, np.hstack([P, col]), fmt='%.2f %.2f %.2f %d %d %d')
+        else:
+            np.savetxt(fh, P, fmt='%.2f')
         np.savetxt(fh, np.hstack([np.full((len(faces), 1), 3), faces]), fmt="%d")   # skimage winding: normals point to +F (outside)
     return P
 
 
 P = write_ply(F, os.path.join(OUT, 'body.ply'), INFLATE)
+def group_paint(grp):
+    """Flat toon colours per vertex, by the part it belongs to (the nearest part surface): {"colors": {part: rgb},
+    "under": {"part": p, "rgb": ..}: a brim's underside (its normal against the drooping plate's up), "seam":
+    {"between": [a, b], "w": px, "rgb": ..}: an ink line where two parts meet (the dome's foot on the brim)."""
+    spec = CH['groups'][grp].get('paint')
+    if not spec:
+        return None
+    fields = GPARTS[grp]
+
+    def paint(v, P):
+        names_ = list(fields)
+        fv = np.stack([map_coordinates(fields[n], v.T, order=1, mode='nearest') for n in names_])
+        near = np.argmin(np.abs(fv), 0)
+        col = np.zeros((len(P), 3))
+        for i, n in enumerate(names_):
+            col[near == i] = spec['colors'].get(n, spec['colors'].get('*', [128, 128, 128]))
+        g = np.stack(np.gradient(GROUPS[grp]))
+        nrm = np.stack([map_coordinates(g[k], v.T, order=1, mode='nearest') for k in range(3)], 1)
+        nrm /= np.linalg.norm(nrm, axis=1, keepdims=True) + 1e-9
+        rm = spec.get('rim')        # a brim's top lightens toward its rolled edge (the drawings' pale ring)
+        if rm:
+            rho = brim_local(CH['parts'][rm['part']], *P.T)[3]
+            w = np.clip((rho - rm['from']) / (rm['to'] - rm['from']), 0, 1)[:, None] * (near == names_.index(rm['part']))[:, None]
+            col = col * (1 - w) + np.array(rm['rgb'], float) * w
+        u = spec.get('under')
+        if u:
+            bp = CH['parts'][u['part']]
+            e = 2.0
+            up = np.stack([(brim_local(bp, *(P + e * np.eye(3)[k]).T)[2] - brim_local(bp, *(P - e * np.eye(3)[k]).T)[2]) / (2 * e)
+                           for k in range(3)], 1)
+            up /= np.linalg.norm(up, axis=1, keepdims=True)
+            dn = (nrm * up).sum(1)
+            w = np.clip((0.05 - dn) / 0.25, 0, 1)[:, None] * (near == names_.index(u['part']))[:, None]
+            col = col * (1 - w) + np.array(u['rgb'], float) * w
+        sm = spec.get('seam')
+        if sm:
+            a, b = (names_.index(n) for n in sm['between'])
+            d = np.maximum(np.abs(fv[a]), np.abs(fv[b]))
+            w = np.clip((sm['w'] - d) / (0.35 * sm['w']), 0, 1)[:, None]
+            col = col * (1 - w) + np.array(sm['rgb'], float) * w
+        return np.clip(np.round(col), 0, 255).astype(int)
+    return paint
+
+
 for grp, fg in GROUPS.items():
     # a group is not trimmed by the drawings' outlines (it has no projected art), so no inflation
-    write_ply(gaussian_filter(fg, 1.0), os.path.join(OUT, grp + '.ply'), 0.0)
+    write_ply(gaussian_filter(fg, 1.0), os.path.join(OUT, grp + '.ply'), 0.0, group_paint(grp))
     print('group', grp)
 print('mesh', len(P), 'verts')
 

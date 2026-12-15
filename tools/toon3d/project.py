@@ -117,6 +117,24 @@ for v in ('front', 'side', 'back', '34'):
     for pts in CH.get('paint_exclude', {}).get(v, {}).values():
         m |= poly_mask(pts, (H, W))
     EXC[v] = m
+    # a part built as its own mesh (the helmet) is cut out of every drawing by its colour: the side drawing's brim
+    # underside sits right in front of the forehead, and the body's forehead took it (black blocks by the brow at
+    # 20 deg). Its ink rim goes with it (dark pixels within "grow" px), the skin and hair beside it stay.
+    pc = CH.get('paint_exclude_color')
+    if pc:
+        hsv = cv2.cvtColor(IMG[v].astype(np.uint8), cv2.COLOR_BGR2HSV_FULL).astype(np.float32)
+        hh, ss, vv_ = hsv[..., 0] * 360 / 256, hsv[..., 1] / 255, hsv[..., 2] / 255
+        hm = ((hh >= pc['h'][0]) & (hh <= pc['h'][1]) & (ss >= pc['s'][0]) & (ss <= pc['s'][1])
+              & (vv_ >= pc['v'][0]) & (vv_ <= pc['v'][1]))
+        hm[pc['rows'][1]:] = False; hm[:pc['rows'][0]] = False
+        hm = cv2.morphologyEx(hm.astype(np.uint8), cv2.MORPH_OPEN, np.ones((7, 7), np.uint8))
+        # the gloss streak and the pale rim ring fall outside the colour range: close the gaps inside the helmet
+        hm = cv2.morphologyEx(hm, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41)))
+        g = pc.get('grow', 24)
+        near = cv2.dilate(hm, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * g + 1, 2 * g + 1))) > 0
+        hm = (hm > 0) | (near & (vv_ < 0.3))
+        EXC[v] |= hm
+        cv2.imwrite(os.path.join(MD, 'excl_%s.png' % v), (hm * 255).astype(np.uint8))
 EXC['sideM'] = EXC['side'][:, ::-1].copy(); EXC['34m'] = EXC['34'][:, ::-1].copy()
 # things that sit on one side only (a satchel on his left hip): a flipped drawing would paint them on the other
 # side, so they are excluded from the flipped view (polygons in the source drawing's pixels)
@@ -176,7 +194,7 @@ def read_ply_verts(path):
                 n = int(line.split()[2])
             if line.startswith('end_header'):
                 break
-        return np.loadtxt(fh, max_rows=n)
+        return np.loadtxt(fh, max_rows=n, usecols=(0, 1, 2))
 
 
 OCC = None
