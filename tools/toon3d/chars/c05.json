@@ -30,25 +30,15 @@
    "note": "stovepipe hat, flared top (front 1300 wide at Y 200, band 900 at Y 1300), leaning back in the side view"
   },
   "brim": {
-   "kind": "tilted",
-   "c": [0, 70, 5940],
-   "r": [955, 895, 70],
+   "kind": "brim",
+   "c": [0, 70, 6000],
+   "rx": 955,
+   "ry": 895,
+   "t": 40,
    "pitch": 16,
-   "note": "front X 690-2600, Y 1250-1550; side X 360-2080, front edge Y 1300, back edge Y 1800"
-  },
-  "brim_curl_R": {
-   "kind": "tilted",
-   "c": [-810, 70, 5964],
-   "r": [160, 700, 200],
-   "pitch": 16,
-   "note": "the brim's sides curl up (front X 700-1000, Y 1250-1650)"
-  },
-  "brim_curl_L": {
-   "kind": "tilted",
-   "c": [810, 70, 5964],
-   "r": [160, 700, 200],
-   "pitch": 16,
-   "note": "the brim's sides curl up (front X 700-1000, Y 1250-1650)"
+   "droop": [-100, 0],
+   "group": "brim",
+   "note": "front X 690-2600, Y 1250-1550; side X 360-2080, front edge Y 1300, back edge Y 1800. The ends turn up ~100 px (tried -220 and +250: the front drawing's ends sit at Y 1200-1500, between the two). Its own flat-painted mesh: painted from the drawings, the thin plate came out streaked with hair and ink between the drawn angles."
   },
   "hair": {
    "kind": "ellipsoid",
@@ -104,9 +94,9 @@
   },
   "tail_mid": {
    "kind": "ellipsoid",
-   "front": [1540, 4500, 1780, 5300],
-   "side": [1350, 4400, 1700, 5300],
-   "note": "the coat behind the legs, seen between them in the front view (X 1560-1680 down to Y 5250)"
+   "front": [1350, 4400, 1970, 5300],
+   "side": [1300, 4400, 1700, 5300],
+   "note": "the coat behind the legs, seen between them in the front view (X 1560-1680 down to Y 5250); as wide as the tails' inner edges so the three read as one coat"
   },
   "leg_R": {
    "kind": "loft",
@@ -170,5 +160,21 @@
   "thumb_len": 0.32,
   "outline": 2.0,
   "tip_in": 1.0
+ },
+ "groups": {
+  "brim": {
+   "top": [233, 213, 187],
+   "under": [196, 176, 152],
+   "paint": {
+    "colors": {
+     "brim": [233, 213, 187]
+    },
+    "under": {
+     "part": "brim",
+     "rgb": [196, 176, 152]
+    }
+   },
+   "note": "cream brim sampled from the front drawing (233,213,187), shaded underside (196,176,152)"
+  }
  }
 }
