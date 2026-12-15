@@ -184,3 +184,13 @@ of the hole's projection). Our right lobe ran ~40 px past the holes, where the r
 looked cut. SUT_TIGHT 0.8 -> 0.4: 5.815; SUT_DRAPE (loops lifted out of the swell): 5.791, no visible change;
 LEG_SWELL_R 0.55 (right lobe narrower): 5.771, loops now reach the lobe's edge. Swell moved inward (1.6 mm wide, offset
 0.3 mm): 6.058, red too thin.
+
+## 12.0 s (from f110e, CAM_DAZ 18, CAM_BETA 7, anchors scale 1.20)
+
+f120a 2.384, f120b 2.052, f120c **1.927**; f120d 2.010 with LEG_SWELL_R 0.55 + SUT_TIGHT 0.4: at 12 s the reference's
+right lobe is as wide and red as the left, so narrowing it removed red the reference has (cut box 2.71 -> 3.08), and
+a greenish patch showed at the lower right. 12.0 s final: f120c.
+
+13.0 s: the bottom anchor tracked badly (cc 0.49, moving up against the push-in), so the bottom end comes from the
+trend (y 1463 -> 1497 -> 1545 -> ~1600); scale 1.33, orbit 19, beta 4 (2.5 px). Lower lobe 150-220 px wide, peak
+lower on the cut: LEG_SWELL 2.2 mm x 4.0 mm, knots moved down.
