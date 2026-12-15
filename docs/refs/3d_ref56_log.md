@@ -222,3 +222,21 @@ From 15 s a yellow layer rises in the gap (reference median sRGB (240,188,68), p
 16, 32k at 17, 53k at 18. Modelled as leg LEG_FILL (the gap's floor raised to a flat top face, level 0..1 of the
 depth, inside the walls only: unrestricted it spread up the sloped left shoulder), LEG_FILL_Z along the cut,
 scene FILL_COL / FILL_ROUGH (satin), and fit_skin_tone SKIN_FILL_GB keeps the yellow out of the skin maps.
+
+## 15.0 s
+
+Camera chained by SIFT (scale 2.14), orbit 26 / beta -3 from the trend. First passes (wound crop 30 px cells):
+f150a 4.328 (14 s dials + LEG_FILL 0.3: an olive strip all along the gap), f151a 4.522 / f152a 4.722 (thread
+0.6 mm and narrowed lobes, both by eye: wound 7.41 -> 7.82 -> 8.06), f153a **4.303** (thread 0.40 mm = 18.4 px as
+measured, bluish-white, lobe pinch 0.4, INFLAM_SMOOTH 0.95).
+
+The first tone round changed nothing (f153b = f153a to 3 decimals): rig.Cam.skin_depth marched from a fixed 0.30 m
+and the camera was nearer than that, so every ray "hit" at once and fit_skin_tone splatted the whole frame onto the
+map's edge column (56 texels of 12288). Fixed (start 6 cm before the solved distance): 951 texels; rounds f153b2
+3.638, c2 3.630, d2 **3.443** (best, 15.0 s final).
+
+Up close the reference's gap is black on the left with a yellow strip on the right: the right wall (fat) seen
+side-on, not a fill. WALL_FAT (scene) colours leg's rwall mask. f154a (gap 0.7) 3.528, the wall hidden under the
+lobe; f155a (gap 1.0, LEG_RWALL_IN 1.2 mm, thread crossing buried at 2x the cut depth) looks right up close (black +
+yellow, no white thread bits) but scores 3.673, then 3.925 / 3.703 (the round moved the right skin's hue 1-2 dE).
+16.0 s starts from f153d2's maps with the f155 gap set-up.
