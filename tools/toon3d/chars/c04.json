@@ -1,0 +1,151 @@
+{
+ "name": "C04 the Royal Navy Captain",
+ "note": "Pixel coordinates in the creator's GPT turnaround views (2880x7680 each): front (X, Y), side (X, Y), Y down. World: x = X_front - cx_front, y = X_side - cx_side, z = ground - Y. The front drawing crops his left arm at X 2880, so arm_L mirrors arm_R. The images themselves never go in the repo.",
+ "cx_front": 1660,
+ "cx_side": 1330,
+ "ground": 6790,
+ "per_edge_extents": true,
+ "exclude": {
+  "front": {
+   "hand_R": [[40, 4950], [800, 4950], [800, 5700], [40, 5700]],
+   "arm_L_cropped": [[2500, 4400], [2880, 4400], [2880, 5800], [2500, 5800]]
+  },
+  "side": {
+   "hand": [[950, 4950], [1750, 4950], [1750, 5800], [950, 5800]]
+  }
+ },
+ "paint_exclude": {
+  "side": {
+   "hand": [[950, 4950], [1750, 4950], [1750, 5800], [950, 5800]]
+  }
+ },
+ "parts": {
+  "cap": {
+   "kind": "tilted",
+   "c": [0, 200, 5190],
+   "r": [980, 820, 300],
+   "pitch": 22,
+   "note": "white-topped peaked cap: front X 700-2620, Y 1130-2050; side crown X 880-2330, top edge (900,1200) to (2300,1750)"
+  },
+  "band": {
+   "kind": "ellipsoid",
+   "front": [950, 1700, 2450, 2120],
+   "side": [650, 1700, 2200, 2150]
+  },
+  "visor": {
+   "kind": "tilted",
+   "c": [0, -580, 4760],
+   "r": [500, 280, 60],
+   "pitch": -15,
+   "note": "side X 470-1000, Y 1950-2100"
+  },
+  "hair": {
+   "kind": "ellipsoid",
+   "front": [700, 1950, 2650, 2500],
+   "side": [900, 1950, 2250, 2700],
+   "note": "white hair under the cap, front X 750-2600 at Y 2000-2300"
+  },
+  "head": {
+   "kind": "ellipsoid",
+   "front": [950, 2000, 2450, 3100],
+   "side": [700, 2000, 2150, 3100]
+  },
+  "beard": {
+   "kind": "ellipsoid",
+   "front": [600, 2300, 2760, 3600],
+   "side": [250, 2300, 2200, 3600],
+   "n_front": 3.0
+  },
+  "nose": {
+   "kind": "ellipsoid",
+   "front": [1460, 2350, 1870, 2650],
+   "side": [380, 2380, 820, 2720]
+  },
+  "ear_R": {
+   "kind": "ellipsoid",
+   "front": [640, 2330, 960, 2720],
+   "side": [1420, 2380, 1720, 2860]
+  },
+  "ear_L": {
+   "kind": "ellipsoid",
+   "front": [2400, 2330, 2720, 2720],
+   "side": [1420, 2380, 1720, 2860]
+  },
+  "coat": {
+   "kind": "loft",
+   "n": 2.5,
+   "smooth": 60,
+   "round_r": 110,
+   "front": [[950, 3550], [2370, 3550], [2600, 4200], [2620, 5700], [770, 5700], [770, 4200]],
+   "side": [[700, 3450], [1980, 3450], [2050, 4500], [2200, 5700], [530, 5700], [560, 4500], [600, 3700]]
+  },
+  "binoculars": {
+   "kind": "box",
+   "front": [1350, 4050, 2050, 4650],
+   "side": [330, 3950, 760, 4600],
+   "round": 60
+  },
+  "leg_R": {
+   "kind": "loft",
+   "n": 2.0,
+   "round_r": 50,
+   "front": [[1060, 5600], [1420, 5600], [1420, 6560], [1060, 6560]],
+   "side": [[1080, 5600], [1570, 5600], [1570, 6560], [1080, 6560]]
+  },
+  "leg_L": {
+   "kind": "loft",
+   "n": 2.0,
+   "round_r": 50,
+   "front": [[1880, 5600], [2220, 5600], [2220, 6560], [1880, 6560]],
+   "side": [[1080, 5600], [1570, 5600], [1570, 6560], [1080, 6560]]
+  },
+  "shoe_R": {
+   "kind": "loft",
+   "n": 2.3,
+   "round_r": 60,
+   "front": [[780, 6520], [1420, 6520], [1420, 6795], [780, 6795]],
+   "side": [[740, 6520], [1580, 6520], [1580, 6795], [740, 6795]]
+  },
+  "shoe_L": {
+   "kind": "loft",
+   "n": 2.3,
+   "round_r": 60,
+   "front": [[1880, 6520], [2520, 6520], [2520, 6795], [1880, 6795]],
+   "side": [[740, 6520], [1580, 6520], [1580, 6795], [740, 6795]]
+  },
+  "arm_R": {
+   "kind": "loft",
+   "n": 2.0,
+   "round": true,
+   "round_r": 40,
+   "front": [[1000, 3600], [700, 3900], [380, 4400], [220, 4800], [260, 4980], [820, 4980], [860, 4500], [950, 4100]],
+   "side": [[1150, 3500], [1950, 3500], [1800, 5000], [1100, 5000], [1050, 4200]]
+  },
+  "arm_L": {
+   "kind": "mirror",
+   "of": "arm_R"
+  }
+ },
+ "hands": {
+  "color": [248, 205, 165],
+  "fingers": 3,
+  "R": {
+   "wrist": [-1130, 70, 1840],
+   "tip": [-1360, 70, 1140]
+  },
+  "L": {
+   "wrist": [1130, 70, 1840],
+   "tip": [1360, 70, 1140]
+  },
+  "note": "front: right wrist (530,4950), fingertips (300,5650); side hand X 1000-1700, wrist X ~1400. The front drawing crops his left hand at X 2880: both hands come from the right.",
+  "palm_len": 0.5,
+  "palm_w": 0.72,
+  "palm_t": 0.22,
+  "finger_r": 0.1,
+  "spread": 12,
+  "thumb_r": 0.12,
+  "thumb_len": 0.32,
+  "outline": 2.0,
+  "tip_in": 1.0
+ }
+}

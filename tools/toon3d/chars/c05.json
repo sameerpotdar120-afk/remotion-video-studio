@@ -1,0 +1,154 @@
+{
+ "name": "C05 Uncle Sam",
+ "note": "Pixel coordinates in the creator's GPT turnaround views (2880x7680 each): front (X, Y), side (X, Y), Y down. World: x = X_front - cx_front, y = X_side - cx_side, z = ground - Y. The front drawing crops his left hand at X 2880, so arm_L mirrors arm_R. The images themselves never go in the repo.",
+ "cx_front": 1660,
+ "cx_side": 1150,
+ "ground": 7414,
+ "per_edge_extents": true,
+ "exclude": {
+  "front": {
+   "hand_R": [[60, 4480], [760, 4480], [760, 5400], [60, 5400]],
+   "arm_L_cropped": [[2500, 4300], [2880, 4300], [2880, 5500], [2500, 5500]]
+  },
+  "side": {
+   "hand": [[780, 4480], [1450, 4480], [1450, 5420], [780, 5420]]
+  }
+ },
+ "paint_exclude": {
+  "side": {
+   "hand": [[780, 4480], [1450, 4480], [1450, 5420], [780, 5420]]
+  }
+ },
+ "parts": {
+  "hat": {
+   "kind": "loft",
+   "n": 2.0,
+   "smooth": 40,
+   "round_r": 50,
+   "front": [[950, 150], [2350, 150], [2150, 1300], [1150, 1300]],
+   "side": [[820, 150], [2200, 150], [1900, 1250], [820, 1250]],
+   "note": "stovepipe hat, flared top (front 1300 wide at Y 200, band 900 at Y 1300), leaning back in the side view"
+  },
+  "brim": {
+   "kind": "tilted",
+   "c": [0, 70, 5940],
+   "r": [955, 895, 70],
+   "pitch": 16,
+   "note": "front X 690-2600, Y 1250-1550; side X 360-2080, front edge Y 1300, back edge Y 1800"
+  },
+  "hair": {
+   "kind": "ellipsoid",
+   "front": [750, 1450, 2550, 2480],
+   "side": [480, 1400, 2050, 2550]
+  },
+  "head": {
+   "kind": "ellipsoid",
+   "front": [1150, 1450, 2250, 2550],
+   "side": [480, 1400, 1500, 2600]
+  },
+  "nose": {
+   "kind": "ellipsoid",
+   "front": [1480, 1950, 1820, 2250],
+   "side": [130, 1950, 620, 2350]
+  },
+  "goatee": {
+   "kind": "loft",
+   "n": 2.0,
+   "round_r": 30,
+   "front": [[1550, 2380], [1830, 2380], [1700, 3080], [1650, 3080]],
+   "side": [[280, 2400], [950, 2400], [600, 3170], [280, 3170]]
+  },
+  "collar": {
+   "kind": "loft",
+   "n": 2.0,
+   "round_r": 40,
+   "front": [[1220, 2550], [2100, 2550], [2100, 3000], [1220, 3000]],
+   "side": [[880, 2550], [1500, 2550], [1450, 3000], [880, 3000]]
+  },
+  "torso": {
+   "kind": "loft",
+   "n": 2.5,
+   "smooth": 60,
+   "round_r": 100,
+   "front": [[1150, 2950], [2200, 2950], [2300, 4400], [1080, 4400]],
+   "side": [[650, 2950], [1450, 2950], [1470, 4400], [580, 4400], [600, 3500]]
+  },
+  "tail_R": {
+   "kind": "loft",
+   "n": 2.0,
+   "round_r": 40,
+   "front": [[960, 4400], [1350, 4400], [1280, 6000], [970, 6000]],
+   "side": [[1200, 4400], [1700, 4400], [1700, 6060], [1300, 6060]],
+   "note": "the tailcoat's two tails, behind the legs (side X 1300-1680 down to Y 6050)"
+  },
+  "tail_L": {
+   "kind": "loft",
+   "n": 2.0,
+   "round_r": 40,
+   "front": [[1950, 4400], [2380, 4400], [2350, 6000], [2050, 6000]],
+   "side": [[1200, 4400], [1700, 4400], [1700, 6060], [1300, 6060]]
+  },
+  "leg_R": {
+   "kind": "loft",
+   "n": 2.0,
+   "round_r": 50,
+   "front": [[1050, 4400], [1560, 4400], [1440, 7180], [1080, 7180]],
+   "side": [[700, 4400], [1400, 4400], [1410, 7180], [960, 7180]]
+  },
+  "leg_L": {
+   "kind": "loft",
+   "n": 2.0,
+   "round_r": 50,
+   "front": [[1640, 4400], [2130, 4400], [2220, 7180], [1880, 7180]],
+   "side": [[700, 4400], [1400, 4400], [1410, 7180], [960, 7180]]
+  },
+  "shoe_R": {
+   "kind": "loft",
+   "n": 2.3,
+   "round_r": 60,
+   "front": [[680, 7120], [1420, 7120], [1420, 7420], [680, 7420]],
+   "side": [[360, 7180], [1410, 7180], [1410, 7420], [360, 7420]]
+  },
+  "shoe_L": {
+   "kind": "loft",
+   "n": 2.3,
+   "round_r": 60,
+   "front": [[1880, 7120], [2610, 7120], [2610, 7420], [1880, 7420]],
+   "side": [[360, 7180], [1410, 7180], [1410, 7420], [360, 7420]]
+  },
+  "arm_R": {
+   "kind": "loft",
+   "n": 2.0,
+   "round": true,
+   "round_r": 35,
+   "front": [[1100, 2950], [800, 3400], [600, 3900], [420, 4300], [420, 4520], [800, 4520], [850, 4200], [1050, 3700], [1150, 3300]],
+   "side": [[850, 2950], [1450, 2950], [1450, 4520], [900, 4520]]
+  },
+  "arm_L": {
+   "kind": "mirror",
+   "of": "arm_R"
+  }
+ },
+ "hands": {
+  "color": [245, 200, 150],
+  "fingers": 3,
+  "R": {
+   "wrist": [-1040, 50, 2914],
+   "tip": [-1310, 50, 2084]
+  },
+  "L": {
+   "wrist": [1040, 50, 2914],
+   "tip": [1310, 50, 2084]
+  },
+  "note": "front: right cuff/wrist (620,4500), fingertips (350,5330); side hand X 800-1400, wrist X ~1200. The front drawing crops his left hand at X 2880: both hands come from the right.",
+  "palm_len": 0.5,
+  "palm_w": 0.72,
+  "palm_t": 0.22,
+  "finger_r": 0.1,
+  "spread": 12,
+  "thumb_r": 0.12,
+  "thumb_len": 0.32,
+  "outline": 2.0,
+  "tip_in": 1.0
+ }
+}
