@@ -252,12 +252,19 @@ class Leg:
         sw = getattr(self, 'swell', None)
         if sw is not None:
             s_amp, s_w, s_off, s_lobe = sw
-            band = np.exp(-((ad - w_rim - edge - s_off) / s_w) ** 2) * (1.0 - wall)
+            # LEG_SWELL_ZW / LEG_SWELL_Z = 'cutz:k,...' (0 = bottom end, 1 = top): the band's width and strength along
+            # the cut. At 11 s the reference's red runs from cutz ~0.15 to ~0.8, widest (70-98 px a side) near 0.25
+            _zw = os.environ.get('LEG_SWELL_ZW', '')
+            s_wz = s_w * (np.interp(t, *zip(*sorted((float(a), float(b)) for a, b in (q.split(':') for q in _zw.split(','))))) if _zw else 1.0)
+            band = np.exp(-((ad - w_rim - edge - s_off * (s_wz / s_w)) / s_wz) ** 2) * (1.0 - wall)
             pinch = np.zeros_like(z)
             if self.zs is not None:
                 for zc in self.zs:
                     pinch = np.maximum(pinch, np.exp(-((z - zc) / 0.0018) ** 2))
             zt = np.sin(pi * np.clip((z - self.Z0 + 0.003) / (self.Z1 - self.Z0 + 0.006), 0, 1)) ** 0.5
+            _zk = os.environ.get('LEG_SWELL_Z', '')
+            if _zk:
+                zt = np.interp(t, *zip(*sorted((float(a), float(b)) for a, b in (q.split(':') for q in _zk.split(',')))))
             swell = s_amp * band * (1.0 - s_lobe * pinch) * zt
         h = cut + lips + dimple + folds + swell
         masks = {
