@@ -163,3 +163,16 @@ against a crop with the dials off, 6.15): swell 0.4 mm 5.67, 0.9 mm x 2 mm 5.49,
 
 The thread thickens through the shot: 6.4 px at 5.6 s, 10 px at 11 s (the push-in alone gives ~7).
 Tone rounds from 11 s on use SKIN_INFLAM_RG=75 so the modelled red stays out of the skin maps.
+
+## 11.0 s (from 10.0 s's cache, CAM_DAZ 14.5, CAM_BETA 7, anchors scale 1.10)
+
+| Render | Grid dE | Change |
+|---|---|---|
+| f110a-c | 2.507, 2.227, 2.071 | swell + INFLAM (one band the cut's length), tight thicker thread, two tone rounds |
+| f110d | 2.098 | LEG_SWELL_Z / _ZW: two lobes with a waist (match/redprof.py), halo 0.3: gap nearly hidden at GAP_K 0.3 |
+| f110d re-post | 1.992 | focus following the camera (0.451 m against the hero's 0.488): the cut was 4-6x too soft |
+| f110e | **1.903** | GAP_K 0.5, wider lobes, deeper red, POST_DOF_K 95 and a blurrier bottom |
+
+Still different: white thread crossings show in the gap (the reference hides them); the reference's lobes are glossier
+and hug the gap more tightly.
+12.0 s: anchors scale 1.20, orbit 18, beta 7 (4.0 px); same swell profile, 10 % stronger.
