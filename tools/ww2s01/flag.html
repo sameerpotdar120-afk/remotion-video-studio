@@ -1,0 +1,112 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+</head><body>
+<script type="module">
+// WW2 Short, scene 1: a planted flag beside the dictator, waving like the reference's (a travelling
+// cartoon wave, one cycle every 0.52 s, measured on the reference's flag at 60 fps).
+// World units are the work plate's pixels (2160x3840): x right, y up (y = -row). Python draws the ink
+// outlines from the alpha of each pass, as the GPT art has them.
+import * as THREE from 'three';
+
+const P = Object.assign({
+  // crop of the work plate this canvas covers
+  x0: 1350, x1: 2160, y0: 350, y1: 2150,
+  poleX: 1545, poleBase: 2095, poleTop: 450, poleR: 15, ballR: 30,
+  flagTop: 480, L: 620, H: 430, yaw: 14,
+  // the reference's top edge swings +-0.17 of the flag's height from a quarter of the way out, wavelength
+  // ~0.7 of its length, both edges in phase (the whole cloth bends), no droop
+  amp: 0.13, lambda: 0.70, period: 0.52, droop: 0.0, edgeWave: 0.17,
+  color: '#c9442f', pole: '#5b3b22', brass: '#c9a14a',
+}, window.FLAGP || {});
+
+const W = P.x1 - P.x0, Hc = P.y1 - P.y0;
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, Hc);
+renderer.setClearColor(0x000000, 0);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const cam = new THREE.OrthographicCamera(P.x0, P.x1, -P.y0, -P.y1, -5000, 5000);
+cam.position.set(0, 0, 2000);
+
+// three flat tones, like the art's one soft shade plus a light
+const g = new Uint8Array([70, 150, 215, 255]);
+const grad = new THREE.DataTexture(g, 4, 1, THREE.RedFormat);
+grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.needsUpdate = true;
+
+scene.add(new THREE.AmbientLight(0xffd0a0, 0.75));
+const key = new THREE.DirectionalLight(0xffc488, 1.9); key.position.set(-0.8, 0.5, 0.55); scene.add(key);
+const rim = new THREE.DirectionalLight(0xffb070, 0.6); rim.position.set(-0.9, 0.2, -0.5); scene.add(rim);
+
+// fabric: faint weave, painterly mottling, darker sleeve at the hoist and hems top and bottom
+function fabric() {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 720;
+  const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 2600; i++) {
+    const r = 6 + rnd() * 40, v = 228 + rnd() * 27 | 0;
+    x.fillStyle = `rgba(${v},${v},${v},0.10)`;
+    x.beginPath(); x.ellipse(rnd() * c.width, rnd() * c.height, r * 1.6, r, rnd() * 3, 0, 7); x.fill();
+  }
+  x.globalAlpha = 0.05; x.fillStyle = '#000';
+  for (let i = 0; i < c.width; i += 4) x.fillRect(i, 0, 1, c.height);
+  for (let j = 0; j < c.height; j += 4) x.fillRect(0, j, c.width, 1);
+  x.globalAlpha = 1;
+  x.fillStyle = 'rgba(70,20,10,0.35)'; x.fillRect(0, 0, 54, c.height);          // sleeve round the pole
+  x.fillStyle = 'rgba(40,10,5,0.45)'; x.fillRect(54, 0, 5, c.height);            // its stitch line
+  x.fillStyle = 'rgba(70,20,10,0.22)'; x.fillRect(0, 0, c.width, 14); x.fillRect(0, c.height - 14, c.width, 14);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+
+const SU = 56, SV = 36;
+const geo = new THREE.PlaneGeometry(1, 1, SU, SV);
+// soft painterly shade like the reference's flag (no hard bands)
+const flagMat = new THREE.MeshLambertMaterial({ color: P.color, map: fabric(), side: THREE.DoubleSide });
+const flag = new THREE.Mesh(geo, flagMat); scene.add(flag);
+
+const poleMat = new THREE.MeshToonMaterial({ color: P.pole, gradientMap: grad });
+const brassMat = new THREE.MeshToonMaterial({ color: P.brass, gradientMap: grad });
+const plen = P.poleBase - P.poleTop;
+const pole = new THREE.Mesh(new THREE.CylinderGeometry(P.poleR, P.poleR * 1.15, plen, 24), poleMat);
+pole.position.set(P.poleX, -(P.poleTop + plen / 2), 0);
+const ball = new THREE.Mesh(new THREE.SphereGeometry(P.ballR, 32, 20), brassMat);
+ball.position.set(P.poleX, -(P.poleTop - P.ballR * 0.7), 0);
+const collar = new THREE.Mesh(new THREE.CylinderGeometry(P.poleR * 1.5, P.poleR * 1.5, 14, 24), brassMat);
+collar.position.set(P.poleX, -(P.poleTop + 4), 0);
+const poleGrp = new THREE.Group(); poleGrp.add(pole, ball, collar); scene.add(poleGrp);
+
+const th = P.yaw * Math.PI / 180, ct = Math.cos(th), st = Math.sin(th);
+function shape(t) {
+  const pos = geo.attributes.position, uv = geo.attributes.uv;
+  const L = P.L, H = P.H, A = P.amp * L, w2 = 2 * Math.PI;
+  for (let i = 0; i < pos.count; i++) {
+    const s = uv.getX(i), q = 1 - uv.getY(i);            // s along the fly, q down the hoist
+    const u = s * L, v = q * H;
+    const ph = w2 * (s / P.lambda - t / P.period) + 0.55 * q;
+    const a = A * Math.pow(s, 1.1);
+    const w = a * Math.sin(ph) + 0.22 * a * Math.sin(2 * ph + 1.3);
+    const ramp = Math.min(1, s / 0.28), rr = ramp * ramp * (3 - 2 * ramp);
+    const v2 = v + P.droop * H * s * s + P.edgeWave * H * rr * Math.sin(ph + 0.9);
+    const u2 = u - 0.18 * a * s * (1 - Math.cos(ph));
+    const X = P.poleX + P.poleR + u2 * ct + w * st;
+    const Z = -u2 * st + w * ct;
+    pos.setXYZ(i, X, -(P.flagTop + v2), Z);
+  }
+  pos.needsUpdate = true; geo.computeVertexNormals(); geo.computeBoundingSphere();
+}
+
+window.renderFrame = (t, pass) => {
+  shape(t);
+  flag.visible = pass !== 'pole';
+  poleGrp.visible = pass !== 'flag';
+  renderer.render(scene, cam);
+  return renderer.domElement.toDataURL('image/png');
+};
+window.ready = true;
+</script></body></html>
