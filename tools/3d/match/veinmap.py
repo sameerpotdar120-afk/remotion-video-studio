@@ -3,7 +3,8 @@ the bright orange tissue network that grows over the closed seam at 20-22 s, the
 The leg's height field (LEG_VEIN) raises it and the scene colours it (VEIN_*), so its shape is the reference's own.
 The map is fitted from the reference: it stays in the cache, never in the repo.
 usage (from tools/3d, the frame's env set, CAM_SIM etc.):
-    python3 match/veinmap.py ref.png out.npz [orange|dark] [dilate_px]
+    python3 match/veinmap.py ref.png out.npz [orange|dark|clot] [dilate_px]
+clot: the 19 s dark-red blobs on the lobes (see below); raise them with LEG_VEIN and colour them with VEIN_COL.
 orange: R > 200, G < 130, B < 80, R - G > 110 (the network reads ~(255,70,20)); dark: Lab a* > 150 and L < 105 inside
 the seam (the scab ~(120,40,35)), limited to 4 mm of the cut's line."""
 import os, sys
@@ -20,6 +21,17 @@ a = cv2.imread(ref)
 b, g, r = (a[..., i].astype(int) for i in range(3))
 if mode == 'orange':
     m = (r > 200) & (g < 130) & (b < 80) & (r - g > 110)
+elif mode == 'clot':
+    # the 19 s clots: small dark-red blobs on the lobes. Dark against their surroundings (22 L under a 41 px median),
+    # red (a* > 150), dark in absolute terms (blob mean L < 95), 250-3000 px: smaller marks are cracks and thread shade
+    lab = cv2.cvtColor(a, cv2.COLOR_BGR2LAB).astype(float)
+    bg = cv2.medianBlur(lab[..., 0].astype(np.uint8), 41).astype(float)
+    m0 = cv2.morphologyEx((((bg - lab[..., 0]) > 22) & (lab[..., 1] > 150)).astype(np.uint8), cv2.MORPH_OPEN,
+                          np.ones((3, 3)))
+    n, lb, st, _ = cv2.connectedComponentsWithStats(m0)
+    keep = [i for i in range(1, n) if 250 < st[i, 4] < 3000 and lab[..., 0][lb == i].mean() < 95]
+    m = np.isin(lb, keep)
+    print('clots', len(keep))
 else:
     lab = cv2.cvtColor(a, cv2.COLOR_BGR2LAB).astype(int)
     m = (lab[..., 1] > 150) & (lab[..., 0] < 105)
@@ -38,7 +50,7 @@ ax, ay = leg.axis(z)
 th = np.arctan2(P[:, 1] - ay, P[:, 0] - ax)
 phi = np.angle(np.exp(1j * (th - leg.centre(z))))
 d = phi * leg.radius(th, z) - getattr(leg, 'gap_dx', 0.0)
-if mode != 'orange':
+if mode == 'dark':
     keep = np.abs(d) < 0.004
     d, z, val = d[keep], z[keep], val[keep]
 STEP = 0.00005
