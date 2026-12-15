@@ -206,3 +206,19 @@ mean dL -0.24 -> +0.71): the tone rounds oscillate after three; keep the best.
 14.0 s: both anchors tracked poorly (cc 0.38 / 0.52); the cut's ends read off the frame against a row grid
 (top ~(660,160), bottom ~(585,1790)): scale 1.65, orbit ~23, beta ~0 (only the top-left outline is in frame).
 The lobes measure the same physical size as at 13 s (lower ~160 px / scale, upper ~90), so the 13 s dials carry over.
+
+14.0 s passes: f140a 4.634, f140b 3.526, f140c3 **2.827** (a container restart killed f140c; the first rerun f140c2 4.681
+lost its dials: a hand-written restart script left BG_PROFILE's ';' unquoted and bash ran the rest as a new command.
+Quote every env value with printf %q when writing a launcher.)
+
+## 14.5-18 s: camera by frame-to-frame tracking, and the healing fill
+
+The anchors fail as the camera pushes in, but SIFT between frames 0.5 s apart keeps 580-1050 RANSAC inliers on the skin
+texture (estimateAffinePartial2D, 4 px): chained from 13.0 s it gives 14.0 s at scale 1.662 / rot 3.8 deg against the
+row-grid fit's 1.645 / 3.5, so 14.5-18 s are chained from the fitted 14.0 s sim (scale 2.14 at 15 s, 2.73 at 16,
+3.09 at 17, 3.42 at 18). Only a corner of sky is left from 15 s on, so the orbit follows the trend (15 s: daz 26, beta -3).
+
+From 15 s a yellow layer rises in the gap (reference median sRGB (240,188,68), p10 (204,156,37)): 3k px at 15 s, 13k at
+16, 32k at 17, 53k at 18. Modelled as leg LEG_FILL (the gap's floor raised to a flat top face, level 0..1 of the
+depth, inside the walls only: unrestricted it spread up the sloped left shoulder), LEG_FILL_Z along the cut,
+scene FILL_COL / FILL_ROUGH (satin), and fit_skin_tone SKIN_FILL_GB keeps the yellow out of the skin maps.
