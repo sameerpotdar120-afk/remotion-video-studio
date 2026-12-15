@@ -66,7 +66,10 @@ SHARP = float(os.environ.get('TOON_SHARP', 8.0))   # 0 = off
 # drawings disagree there, which only back-3/4 drawings can settle) and holes on thin parts (socks at 110, the cap's
 # peak at 300) where the smoothed normal picks a drawing that never saw the texel. Off by default.
 NSM = int(os.environ.get('TOON_NSM', 0))
-PAIRS = int(os.environ.get('TOON_PAIRS', 1))   # use pairs.py's seams when the pair maps exist (0 = the normal choice)
+PAIRS = int(os.environ.get('TOON_PAIRS', 1))     # use pairs.py's seams when the pair maps exist (0 = the normal choice)
+# the edge-on hand-over off a drawn angle follows the pair seams too (C11 p13: no doubled chin, nose or profile ink
+# at 20, 60, 160; at 300 the seam moved but a grey smear stayed on the wreath)
+PAIR_NG = int(os.environ.get('TOON_PAIR_NG', 1))
 NSM_SHARP = float(os.environ.get('TOON_NSM_SHARP', 32.0))
 
 
@@ -268,6 +271,25 @@ def view_material(md, name='toon_vd'):
             gz = N('ShaderNodeMapRange'); gz.clamp = True; L(dk.outputs['Value'], gz.inputs['Value'])
             gz.inputs['From Min'].default_value = NGRAZE_COS[0]; gz.inputs['From Max'].default_value = NGRAZE_COS[1]
             ng = N('ShaderNodeMath'); ng.operation = 'SUBTRACT'; ng.inputs[0].default_value = 1; L(gz.outputs['Result'], ng.inputs[1])
+            # with pairs.py's seams the hand-over follows the min cut too (the texels the neighbour wins at the midpoint
+            # go to it), so off a drawn angle the seam sits where the two drawings agree instead of on an n.d contour:
+            # at 300 deg the back drawing's hair met the side drawing's along a hard line across the back of the head
+            ks_ = [j for j, (kk, _) in enumerate(KEYS) if os.path.exists(os.path.join(md, 'tex_%s.png' % kk))]
+            if PAIR_NG and PAIRS and i in ks_:
+                p_ = ks_.index(i); nx_, pv_ = ks_[(p_ + 1) % len(ks_)], ks_[p_ - 1]
+                pn_ = os.path.join(md, 'pair_%s_%s.png' % (k, KEYS[nx_][0])); pp_ = os.path.join(md, 'pair_%s_%s.png' % (KEYS[pv_][0], k))
+                if os.path.exists(pn_) and os.path.exists(pp_):
+                    tn_ = N('ShaderNodeTexImage'); tn_.image = bpy.data.images.load(os.path.abspath(pn_), check_existing=True)
+                    tn_.image.colorspace_settings.name = 'Non-Color'
+                    tp_ = N('ShaderNodeTexImage'); tp_.image = bpy.data.images.load(os.path.abspath(pp_), check_existing=True)
+                    tp_.image.colorspace_settings.name = 'Non-Color'
+                    # neighbour wins: toward the next drawing 1 - G_next, toward the previous G_prev
+                    inn = N('ShaderNodeMath'); inn.operation = 'SUBTRACT'; inn.inputs[0].default_value = 1; L(tn_.outputs['Color'], inn.inputs[1])
+                    sd_ = N('ShaderNodeMath'); sd_.operation = 'GREATER_THAN'; L(dd, sd_.inputs[0]); sd_.inputs[1].default_value = 0
+                    mw = N('ShaderNodeMix'); mw.data_type = 'FLOAT'; L(sd_.outputs[0], mw.inputs['Factor'])
+                    L(tp_.outputs['Color'], mw.inputs['A']); L(inn.outputs[0], mw.inputs['B'])
+                    ng = N('ShaderNodeMapRange'); ng.clamp = True; L(mw.outputs['Result'], ng.inputs['Value'])
+                    ng.inputs['From Min'].default_value = 0.4; ng.inputs['From Max'].default_value = 0.6
             # texels past this drawing's outline (alpha < 1: the body is a little fat there) carry its outline ink
             # stretched outward (black blocks by the brow at 20 deg): off the angle they go to the neighbour too
             ia = N('ShaderNodeMath'); ia.operation = 'SUBTRACT'; ia.inputs[0].default_value = 1; L(tx.outputs['Alpha'], ia.inputs[1])
