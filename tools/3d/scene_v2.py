@@ -360,6 +360,20 @@ def skin_material():
         p0, p1, pam, pr, pg, pb = (float(v) for v in _rp.split(','))
         col = nb.mix(col, (pr, pg, pb, 1.0), nb.math('MULTIPLY', nb.math('MULTIPLY', nb.attr('rim'),
                      nb.maprange(nb.attr('cutz'), p0, p1, 0.0, 1.0)), pam))
+    # (Dec 15) WALL_FAT = 'k' 0..1: the right wall of the gap turns to yellow fat (FILL_COL), as the reference's at 15 s
+    # on: up close its gap is black on the left and a yellow strip on the right, the wall seen side-on once the camera
+    # has swung round (not a layer filling the gap, which LEG_FILL models and which read as an olive strip with no
+    # black). WALL_FAT_Z = 'cutz:k,...' along the cut. Uses leg's 'rwall' mask (LEG_RWALL_IN adds floor before it)
+    _wf = float(os.environ.get('WALL_FAT', 0.0))
+    if _wf > 0:
+        _fc0 = tuple(float(v) for v in os.environ.get('FILL_COL', '0.72,0.40,0.045').split(','))
+        wfz = nb.attr('rwall')
+        _wfz = os.environ.get('WALL_FAT_Z', '')
+        if _wfz:
+            kn = sorted((float(a), float(b)) for a, b in (q.split(':') for q in _wfz.split(',')))
+            zr = nb.ramp(nb.attr('cutz'), [(a, (b, b, b)) for a, b in kn])
+            wfz = nb.math('MULTIPLY', wfz, zr)
+        col = nb.mix(col, _fc0 + (1,), nb.math('MULTIPLY', wfz, _wf))
     # (Dec 15) FILL_COL: the healing fill's top face in the gap (leg 'fill' mask, LEG_FILL): the reference's yellow
     # layer at 16-18 s reads median sRGB (240,188,68), p10 (204,156,37), p90 (251,200,104); a soft noise keeps it
     # from reading as flat paint. Only when LEG_FILL is set (the mask is 0 otherwise)
