@@ -26,7 +26,7 @@
    "smooth": 40,
    "round_r": 50,
    "front": [[950, 150], [2350, 150], [2150, 1300], [1150, 1300]],
-   "side": [[820, 150], [2200, 150], [1900, 1250], [820, 1250]],
+   "side": [[820, 150], [2250, 150], [2150, 1250], [820, 1250]],
    "note": "stovepipe hat, flared top (front 1300 wide at Y 200, band 900 at Y 1300), leaning back in the side view"
   },
   "brim": {
@@ -35,6 +35,20 @@
    "r": [955, 895, 70],
    "pitch": 16,
    "note": "front X 690-2600, Y 1250-1550; side X 360-2080, front edge Y 1300, back edge Y 1800"
+  },
+  "brim_curl_R": {
+   "kind": "tilted",
+   "c": [-810, 70, 5964],
+   "r": [160, 700, 200],
+   "pitch": 16,
+   "note": "the brim's sides curl up (front X 700-1000, Y 1250-1650)"
+  },
+  "brim_curl_L": {
+   "kind": "tilted",
+   "c": [810, 70, 5964],
+   "r": [160, 700, 200],
+   "pitch": 16,
+   "note": "the brim's sides curl up (front X 700-1000, Y 1250-1650)"
   },
   "hair": {
    "kind": "ellipsoid",
@@ -77,7 +91,7 @@
    "kind": "loft",
    "n": 2.0,
    "round_r": 40,
-   "front": [[960, 4400], [1350, 4400], [1280, 6000], [970, 6000]],
+   "front": [[960, 4400], [1330, 4400], [1280, 5100], [1150, 5500], [1000, 5980], [960, 5600], [930, 5000]],
    "side": [[1200, 4400], [1700, 4400], [1700, 6060], [1300, 6060]],
    "note": "the tailcoat's two tails, behind the legs (side X 1300-1680 down to Y 6050)"
   },
@@ -85,8 +99,14 @@
    "kind": "loft",
    "n": 2.0,
    "round_r": 40,
-   "front": [[1950, 4400], [2380, 4400], [2350, 6000], [2050, 6000]],
+   "front": [[2390, 5000], [2360, 5600], [2320, 5980], [2170, 5500], [2040, 5100], [1990, 4400], [2360, 4400]],
    "side": [[1200, 4400], [1700, 4400], [1700, 6060], [1300, 6060]]
+  },
+  "tail_mid": {
+   "kind": "ellipsoid",
+   "front": [1540, 4500, 1780, 5300],
+   "side": [1350, 4400, 1700, 5300],
+   "note": "the coat behind the legs, seen between them in the front view (X 1560-1680 down to Y 5250)"
   },
   "leg_R": {
    "kind": "loft",

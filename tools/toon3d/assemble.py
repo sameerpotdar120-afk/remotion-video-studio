@@ -39,6 +39,8 @@ K = 0.001
 bpy.ops.wm.open_mainfile(filepath=os.path.abspath(os.path.join(MD, 'body.blend')))
 body = bpy.data.objects['body']
 RV.BAND = float(opt('--band', 0.08))
+if RV.NSM > 0:
+    RV.add_smooth_normals(body)
 mat = RV.view_material(MD)
 body.data.materials.clear(); body.data.materials.append(mat)
 ol_body = lib.add_outline(body, OUTLINE)

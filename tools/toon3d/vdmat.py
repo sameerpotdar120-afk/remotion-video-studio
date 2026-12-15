@@ -53,10 +53,43 @@ def _key_weight(nt, deg, i):
 
 
 SHARP = float(os.environ.get('TOON_SHARP', 8.0))   # 0 = off
+# The per-texel choice above used the surface normal, which on a hull is bumpy: between two drawings (225 deg: side
+# and back) neighbouring texels flipped between them and the side drawing's cheek and mouth came through the back
+# drawing's hair in speckles. With NSM > 0 the choice reads a normal smoothed over the mesh (NSM Laplacian passes,
+# ~100 px), so each region of the surface takes ONE drawing and the two meet along one smooth seam. A smooth normal
+# changes slowly, so the exponent goes up (NSM_SHARP) to keep the hand-over between drawings narrow.
+# Tried on C14 (150 and 30 passes): no gain at 225 (the side drawing's grin still shows at the jaw's edge: the
+# drawings disagree there, which only back-3/4 drawings can settle) and holes on thin parts (socks at 110, the cap's
+# peak at 300) where the smoothed normal picks a drawing that never saw the texel. Off by default.
+NSM = int(os.environ.get('TOON_NSM', 0))
+NSM_SHARP = float(os.environ.get('TOON_NSM_SHARP', 32.0))
+
+
+def add_smooth_normals(ob, iters=None):
+    """Store a smoothed vertex normal on ob as the point attribute 'nsm' (object space). Laplacian passes over the
+    mesh's edges, so separate shells (cap, hands) never mix."""
+    import numpy as np
+    iters = NSM if iters is None else iters
+    me = ob.data; n = len(me.vertices)
+    nr = np.empty(n * 3, np.float32); me.vertices.foreach_get('normal', nr); v = nr.reshape(-1, 3).astype(np.float64)
+    e = np.empty(len(me.edges) * 2, np.int64); me.edges.foreach_get('vertices', e); a, b = e[0::2], e[1::2]
+    deg = np.bincount(a, minlength=n) + np.bincount(b, minlength=n) + 1.0
+    for _ in range(iters):
+        acc = v.copy()
+        for c in range(3):
+            acc[:, c] += np.bincount(a, v[b, c], minlength=n) + np.bincount(b, v[a, c], minlength=n)
+        v = acc / deg[:, None]
+    v /= np.linalg.norm(v, axis=1, keepdims=True) + 1e-12
+    at = me.attributes.get('nsm') or me.attributes.new('nsm', 'FLOAT_VECTOR', 'POINT')
+    at.data.foreach_set('vector', v.astype(np.float32).ravel())
 
 
 def _obj_normal(nt):
     N = nt.nodes.new; L = nt.links.new
+    if NSM > 0:
+        at = N('ShaderNodeAttribute'); at.attribute_type = 'GEOMETRY'; at.attribute_name = 'nsm'
+        nz = N('ShaderNodeVectorMath'); nz.operation = 'NORMALIZE'; L(at.outputs['Vector'], nz.inputs[0])
+        return nz.outputs[0]
     geo = N('ShaderNodeNewGeometry')
     nob = N('ShaderNodeVectorTransform'); nob.vector_type = 'NORMAL'; nob.convert_from = 'WORLD'; nob.convert_to = 'OBJECT'
     L(geo.outputs['Normal'], nob.inputs[0]); return nob.outputs[0]
@@ -82,7 +115,7 @@ def _weights(nt, deg, md):
         dk = N('ShaderNodeVectorMath'); dk.operation = 'DOT_PRODUCT'; L(nob, dk.inputs[0]); dk.inputs[1].default_value = (math.cos(a), -math.sin(a), 0)
         cl = N('ShaderNodeMath'); cl.operation = 'MAXIMUM'; L(dk.outputs['Value'], cl.inputs[0]); cl.inputs[1].default_value = 0.0
         ad = N('ShaderNodeMath'); ad.operation = 'ADD'; L(cl.outputs[0], ad.inputs[0]); ad.inputs[1].default_value = 0.02
-        pw = N('ShaderNodeMath'); pw.operation = 'POWER'; L(ad.outputs[0], pw.inputs[0]); pw.inputs[1].default_value = SHARP
+        pw = N('ShaderNodeMath'); pw.operation = 'POWER'; L(ad.outputs[0], pw.inputs[0]); pw.inputs[1].default_value = NSM_SHARP if NSM > 0 else SHARP
         m = N('ShaderNodeMath'); m.operation = 'MULTIPLY'; L(w, m.inputs[0]); L(pw.outputs[0], m.inputs[1])
         prod[i] = m.outputs[0]
         if tot is None:
