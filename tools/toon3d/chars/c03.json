@@ -250,12 +250,15 @@
    "colors": "wood_metal_khaki",
    "x_at": [[1970, -250], [3722, 580], [4122, 780], [4400, 900]],
    "thick_at": [[1970, 180], [3300, 180], [3500, 100], [4400, 90]],
-   "hide_at": [
-    "back"
-   ],
    "cards": {
     "side": {
-     "poly": [[1990, 2440], [2160, 2500], [2160, 2600], [2060, 2840], [2050, 2960], [2045, 3460], [2035, 3600], [1975, 3600], [1960, 4040], [2075, 4070], [2075, 4170], [1930, 4180], [1905, 4900], [1700, 4900], [1700, 4300], [1715, 3700], [1760, 3380], [1845, 2840], [1960, 2600]]
+     "poly": [[1990, 2440], [2160, 2500], [2160, 2600], [2060, 2840], [2050, 2960], [2045, 3460], [2035, 3600], [1975, 3600], [1960, 4040], [2075, 4070], [2075, 4170], [1930, 4180], [1905, 4900], [1700, 4900], [1700, 4300], [1715, 3700], [1760, 3380], [1845, 2840], [1960, 2600]],
+     "show": [
+      "side",
+      "sideM",
+      "34m",
+      "back"
+     ]
     },
     "front": {
      "poly": [[2379, 2707], [2486, 2643], [2571, 2679], [2603, 2743], [2571, 2800], [2500, 2793], [2429, 2986], [2421, 3043], [2300, 3286], [2129, 3171], [2243, 2957], [2329, 2929], [2393, 2771], [2371, 2750]],
@@ -268,7 +271,7 @@
      "depth_point": [650, 150]
     }
    },
-   "note": "front drawing: muzzle (2490,2700) x 780, wood (2290,3100) x 580, slope -0.5 px/px carried down the back; side: muzzle X 2000 Y 2467, stock to Y 4850 behind the back (y 430-720); barrel ~90 px, wood ~180. The back drawing paints its rifle on the body (on his other shoulder: GPT's drawings disagree), so no card there."
+   "note": "front drawing: muzzle (2490,2700) x 780, wood (2290,3100) x 580, slope -0.5 px/px carried down the back; side: muzzle X 2000 Y 2467, stock to Y 4850 behind the back (y 430-720); barrel ~90 px, wood ~180. The back drawing paints its rifle on his other shoulder (GPT's drawings disagree): it is erased from that drawing (filled from the mirrored drawing) and the side card shows from behind instead, so 225 deg has one rifle, not two."
   }
  },
  "paint_inpaint": {
@@ -281,10 +284,18 @@
   },
   "34": {
    "rifle": [[2371, 2514], [2450, 2464], [2500, 2479], [2579, 2557], [2543, 2607], [2500, 2600], [2436, 2793], [2414, 2864], [2229, 3357], [2140, 3357], [2050, 3214], [2157, 2986], [2250, 2793], [2357, 2557]]
+  },
+  "back": {
+   "rifle": [[2060, 2600], [2160, 2560], [2240, 2660], [2130, 2830], [2000, 2940], [1770, 3570], [1550, 4370], [1370, 4690], [1250, 5220], [970, 5220], [1010, 4560], [1190, 4150], [1450, 3510], [1810, 2910], [1970, 2660]]
   }
  },
  "paint_inpaint_colors": {
   "rifle": "wood_metal_khaki",
   "hand": "skin"
+ },
+ "paint_inpaint_mirror": {
+  "back": [
+   "rifle"
+  ]
  }
 }

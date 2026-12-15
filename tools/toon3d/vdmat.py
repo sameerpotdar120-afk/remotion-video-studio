@@ -52,6 +52,51 @@ def _key_weight(nt, deg, i):
     return w.outputs['Result'], dd.outputs[0]
 
 
+SHARP = float(os.environ.get('TOON_SHARP', 8.0))   # 0 = off
+
+
+def _obj_normal(nt):
+    N = nt.nodes.new; L = nt.links.new
+    geo = N('ShaderNodeNewGeometry')
+    nob = N('ShaderNodeVectorTransform'); nob.vector_type = 'NORMAL'; nob.convert_from = 'WORLD'; nob.convert_to = 'OBJECT'
+    L(geo.outputs['Normal'], nob.inputs[0]); return nob.outputs[0]
+
+
+def _weights(nt, deg, md):
+    """{key index: (weight, dd)} for the drawn views present. Inside a cross-fade (camera between two drawings) each
+    texel goes to the drawing that faced it best, not to a mix: at 225 deg, halfway between the right-side and back
+    drawings, a 50/50 mix put the side drawing's face over the back drawing's hair and doubled the rifle. Weight =
+    camera weight x (n.d_k + 0.02)^SHARP, normalised; with one drawing at full camera weight it stays that drawing."""
+    N = nt.nodes.new; L = nt.links.new
+    raw = {}
+    for i, (k, tk) in enumerate(KEYS):
+        if not os.path.exists(os.path.join(md, 'tex_%s.png' % k)):
+            continue
+        raw[i] = _key_weight(nt, deg, i)
+    if SHARP <= 0:
+        return raw
+    nob = _obj_normal(nt)
+    prod = {}; tot = None
+    for i, (w, dd) in raw.items():
+        a = math.radians(KEYS[i][1])
+        dk = N('ShaderNodeVectorMath'); dk.operation = 'DOT_PRODUCT'; L(nob, dk.inputs[0]); dk.inputs[1].default_value = (math.cos(a), -math.sin(a), 0)
+        cl = N('ShaderNodeMath'); cl.operation = 'MAXIMUM'; L(dk.outputs['Value'], cl.inputs[0]); cl.inputs[1].default_value = 0.0
+        ad = N('ShaderNodeMath'); ad.operation = 'ADD'; L(cl.outputs[0], ad.inputs[0]); ad.inputs[1].default_value = 0.02
+        pw = N('ShaderNodeMath'); pw.operation = 'POWER'; L(ad.outputs[0], pw.inputs[0]); pw.inputs[1].default_value = SHARP
+        m = N('ShaderNodeMath'); m.operation = 'MULTIPLY'; L(w, m.inputs[0]); L(pw.outputs[0], m.inputs[1])
+        prod[i] = m.outputs[0]
+        if tot is None:
+            tot = m.outputs[0]
+        else:
+            t2 = N('ShaderNodeMath'); t2.operation = 'ADD'; L(tot, t2.inputs[0]); L(m.outputs[0], t2.inputs[1]); tot = t2.outputs[0]
+    mx = N('ShaderNodeMath'); mx.operation = 'MAXIMUM'; L(tot, mx.inputs[0]); mx.inputs[1].default_value = 1e-12
+    out = {}
+    for i, (w, dd) in raw.items():
+        dv = N('ShaderNodeMath'); dv.operation = 'DIVIDE'; L(prod[i], dv.inputs[0]); L(mx.outputs[0], dv.inputs[1])
+        out[i] = (dv.outputs[0], dd)
+    return out
+
+
 def _img(md, k):
     p = os.path.abspath(os.path.join(md, 'tex_%s.png' % k))
     if not os.path.exists(p):
@@ -69,11 +114,12 @@ def view_alpha(nt, md, deg=None, with_near=False):
     N = nt.nodes.new; L = nt.links.new
     deg = deg or _azimuth(nt)
     acc = None
+    W = _weights(nt, deg, md)
     for i, (k, _) in enumerate(KEYS):
-        im = _img(md, k)
-        if im is None:
+        if i not in W:
             continue
-        w, dd = _key_weight(nt, deg, i)
+        im = _img(md, k)
+        w, dd = W[i]
         tx = N('ShaderNodeTexImage'); tx.image = im; tx.interpolation = 'Linear'
         ab = N('ShaderNodeMath'); ab.operation = 'ABSOLUTE'; L(dd, ab.inputs[0])
         # closeness: 1 at the angle, 0 from FADE degrees on (a reversed To range is not clamped, so 1 - ramp)
@@ -108,11 +154,11 @@ def view_material(md, name='toon_vd'):
     nob = N('ShaderNodeVectorTransform'); nob.vector_type = 'NORMAL'; nob.convert_from = 'WORLD'; nob.convert_to = 'OBJECT'
     L(geo.outputs['Normal'], nob.inputs[0]); nob = nob.outputs[0]
     acc = None
+    W = _weights(nt, deg, md)
     for i, (k, tk) in enumerate(KEYS):
-        p = os.path.join(md, 'tex_%s.png' % k)
-        if not os.path.exists(p):
+        if i not in W:
             continue
-        w, dd = _key_weight(nt, deg, i)
+        w, dd = W[i]
         tx = N('ShaderNodeTexImage'); tx.image = _img(md, k); tx.interpolation = 'Linear'
         col = tx.outputs['Color']
         if GRAZE > 0 and alb is not None:

@@ -147,7 +147,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from prop_cut import cut_mask  # noqa: E402
 
 
-def inpaint_props(img, mask, polys, colors=None):
+def inpaint_props(img, mask, polys, colors=None, mirror=None):
     """Remove a prop built in 3D (the rifle) from a drawing: fill it from the body around it, not the background
     (background pixels near it are filled too, then only the prop's own pixels are kept)."""
     out = img.copy(); hole = np.zeros(mask.shape, bool)
@@ -167,6 +167,15 @@ def inpaint_props(img, mask, polys, colors=None):
         crop = cv2.inpaint(out[y0:y1, x0:x1], unk, 25, cv2.INPAINT_TELEA)
         sel = pm[y0:y1, x0:x1]
         out[y0:y1, x0:x1][sel] = crop[sel]
+        if mirror and name in mirror['props']:
+            # fill from the drawing mirrored about the body's axis (straps, belt and pouches come back drawn, where
+            # a smear would cross them): Tommy's back drawing slings the rifle on the other shoulder from the 3D one
+            c = mirror['axis']
+            yy, xx = np.nonzero(pm)
+            xm = np.round(2 * c - xx).astype(int)
+            ok = (xm >= 0) & (xm < mask.shape[1])
+            ok[ok] &= mask[yy[ok], xm[ok]] & ~pm[yy[ok], xm[ok]]
+            out[yy[ok], xx[ok]] = img[yy[ok], xm[ok]]
         hole |= pm
     return out, hole
 
@@ -176,7 +185,9 @@ INP_W = 0.05       # an inpainted patch only fills what no real drawing sees
 for v in ('front', 'side', 'back', '34'):
     polys = list(CH.get('paint_inpaint', {}).get(v, {}).items())
     if polys:
-        IMG[v], INP[v] = inpaint_props(IMG[v], MASK[v], polys, CH.get('paint_inpaint_colors'))
+        mi = CH.get('paint_inpaint_mirror', {}).get(v)
+        IMG[v], INP[v] = inpaint_props(IMG[v], MASK[v], polys, CH.get('paint_inpaint_colors'),
+                                       dict(props=mi, axis=C[v]) if mi else None)
         cv2.imwrite(os.path.join(MD, 'inpaint_%s.jpg' % v), cv2.resize(IMG[v], None, fx=0.25, fy=0.25))
 def r_of(v):
     """image-right direction of a view (as view_geom)"""
