@@ -54,6 +54,13 @@ scissors snip at 5.6, 10-18 push in + inflammation, 19-24 healing tissue, 25-30 
   Sweep in 0.5 deg steps and with beta too, and score each edge on its own (`ORBIT_ROWS=450,...,1700`):
   once the leg fills the frame on one side, only the other edge carries the fit (9.0 s: 8 deg -> 5.7 px, 8.5 -> 3.8).
   Check the render's edges against the reference every frame; a small error grows with each frame if left.
+- The focus moves with the camera. post.py's depth blur was fitted at the hero distance; once the shot pushes in,
+  the cut fell out of focus (11.0 s: centre 4-6x softer than the reference). legmask now stores the camera distance
+  and post scales the focus with it (11.0 s 2.10 -> 1.99 from a re-post). Check sharpness per frame
+  (high-pass energy ratio per 120 px block): the side and bottom blur grow as the camera closes in (POST_DOF_K,
+  bottom knots).
+- Healing extent is measured, not guessed: `match/redprof.py` gives the red band's rows and width per row. At 11-14 s
+  it is two lobes with a waist at the cut's middle, both growing each second (LEG_SWELL_Z / LEG_SWELL_ZW knots).
 - The subject can change, not only the camera: at 10 s the stitched cut starts healing (gap closing, lips puffing),
   from 11 s red swollen lobes with a yellow halo. Model each stage as a dial on the world (`LEG_GAP_K`, `LEG_SWELL`,
   `INFLAM`), not as a tone map: the tone round would bake it into the skin and carry it into every later frame.
