@@ -194,3 +194,15 @@ a greenish patch showed at the lower right. 12.0 s final: f120c.
 13.0 s: the bottom anchor tracked badly (cc 0.49, moving up against the push-in), so the bottom end comes from the
 trend (y 1463 -> 1497 -> 1545 -> ~1600); scale 1.33, orbit 19, beta 4 (2.5 px). Lower lobe 150-220 px wide, peak
 lower on the cut: LEG_SWELL 2.2 mm x 4.0 mm, knots moved down.
+
+## 13.0 s and 14.0 s
+
+13.0 s: f130a 3.309 was blurred all over: legmask marched rays from a fixed 0.40 m and the camera had pushed in to
+0.377 m, so every depth read 0.40 (fixed: relative to the camera). Re-post with the fixed depth 3.252; the rest was
+the swell, 136k red px against the reference's 75k. Restarted as f131 (swell 2.0 mm x 2.7 mm, lobe 0.25, lighter red):
+f131a 3.052, f131b 2.808, f131c **2.298**; a further round f131d 2.514 overshot (the right side brightened 1-2 dE,
+mean dL -0.24 -> +0.71): the tone rounds oscillate after three; keep the best.
+
+14.0 s: both anchors tracked poorly (cc 0.38 / 0.52); the cut's ends read off the frame against a row grid
+(top ~(660,160), bottom ~(585,1790)): scale 1.65, orbit ~23, beta ~0 (only the top-left outline is in frame).
+The lobes measure the same physical size as at 13 s (lower ~160 px / scale, upper ~90), so the 13 s dials carry over.
