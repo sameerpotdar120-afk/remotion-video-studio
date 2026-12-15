@@ -336,4 +336,30 @@ def path(sim, leg=None, clear=None, keep_r=0.0005):
             if not m.any():
                 break
             rest[m] = rest[m] - leg.sdf_grad(rest[m]) * (sd[m] + clear)[:, None]
+    # (Dec 15) SUT_HIDE_BLIPS = 'len_mm,max_mm': with the healing swell the thread poked out 0.2-0.5 mm for ~2 mm where
+    # each loop starts at its right hole, beyond the swollen lobe (17 s: white blobs past the lobe; the reference has
+    # none). Every run above the skin shorter than len_mm and never higher than max_mm is pushed back under (the loops
+    # stand 1.8-3.4 mm proud, so they are untouched)
+    _hb = os.environ.get('SUT_HIDE_BLIPS', '')
+    if leg is not None and _hb:
+        Lmax, Hmax = (float(v) * 1e-3 for v in _hb.split(','))
+        sd = leg.sdf(rest); s_arc = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(rest, axis=0), axis=1))]
+        k, nb = 0, 0
+        while k < len(sd):
+            if sd[k] > 0:
+                a = k
+                while k < len(sd) and sd[k] > 0:
+                    k += 1
+                if 0 < a and k < len(sd) and s_arc[k - 1] - s_arc[a] < Lmax and sd[a:k].max() < Hmax:
+                    a0, b0 = max(a - 3, 1), min(k + 3, len(sd))
+                    for _ in range(4):
+                        sdd = leg.sdf(rest[a0:b0]); m = sdd > -(clear or 0.0005)
+                        if not m.any():
+                            break
+                        seg = rest[a0:b0]
+                        seg[m] = seg[m] - leg.sdf_grad(seg[m]) * (sdd[m] + (clear or 0.0005))[:, None]
+                        rest[a0:b0] = seg
+                    nb += 1
+            k += 1
+        print('SUT_HIDE_BLIPS buried', nb, 'runs')
     return np.vstack([tail, rest[1:]])
