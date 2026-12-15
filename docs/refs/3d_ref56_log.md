@@ -264,3 +264,19 @@ White blobs right of the right lobe: a dry run with DEBUG_THREAD showed short ru
 each loop starts at its right hole, beyond the swollen lobe (the loops themselves stand 1.8-3.4 mm proud).
 SUT_HIDE_BLIPS buries runs shorter than 3 mm and lower than 0.8 mm. (SUT_CUT_ENTRY, cutting the loop's far end, was
 aimed at the wrong end.)
+
+## 18.0 s
+
+f180a 5.505 (camera chained from the 17 s stitch fit; yellow 23k px against 53k), f181a 7.396 (stitch refit with
+only 6 stitches: tilt +6 deg exposed the leg's edge, left column 3.7 -> 8.1 dE; gap 1.4), f182a 6.033 (back to the
+chained camera, gap 1.2: the wider strip still sat 40-60 px right of the reference's below mid-frame).
+The yellow strip's centre line is the better anchor this close: fitted x(y) lines, ours -0.111 against the
+reference's -0.136 px/px; rotating the similarity 1.45 deg about the strip at row 960 put it on the line
+(692.7 against 691.9 at y=0). f183 a 5.670, b 5.385, c **5.207**, d 5.219.
+
+## 19-24 s, planned
+
+19 s the yellow turns orange (~(229,148,76)) with dark clots, 19.5 s the gap is closed, 20-22 s a bright orange
+network (~(255,70,20)) grows over the seam, 23-24 s it turns dark red-brown. The network is traced from each frame
+onto the skin (match/veinmap.py: a coverage map over d, z) and raised and coloured (LEG_VEIN, VEIN_*). Camera 18.5-24 s
+chained from the 18 s roll fit (360-1270 inliers a step; the zoom levels off at ~4.5 from 21 s).
