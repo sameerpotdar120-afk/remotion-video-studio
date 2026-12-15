@@ -1,6 +1,6 @@
 """Cut each turnaround view out of its flat background and measure it.
 
-usage: python3 -I views.py OUTDIR front.jpg side.jpg back.jpg 34.jpg [--flood[=GAP]]
+usage: python3 -I views.py OUTDIR front.jpg side.jpg back.jpg 34.jpg [--flood[=GAP]] [--bg=view:x,y;...]
 --flood: background is only the paper reachable from the frame edge without crossing ink (for characters whose
 colours match the paper: C12c's grey beard sits 4 units from it, and the plain colour cut left it out). =GAP seals outline breaks up to GAP px first (default 5: none).
 Writes OUTDIR/<view>_mask.png (character alpha) and OUTDIR/views.json (bbox, ground, centre line per view).
@@ -14,7 +14,7 @@ def bg_colour(im):
     b = np.concatenate([im[:40].reshape(-1, 3), im[-40:].reshape(-1, 3), im[:, :40].reshape(-1, 3), im[:, -40:].reshape(-1, 3)])
     return np.median(b, 0)
 
-def cut(path):
+def cut(path, name=''):
     im = cv2.imread(path)[:, :, ::-1].astype(np.float32)
     h, w = im.shape[:2]
     bg = bg_colour(im)
@@ -37,6 +37,20 @@ def cut(path):
             out = cv2.dilate(out, np.ones((3, 3), np.uint8)) & paper
         # the dilated ink sits 2 px into the paper all round the outline: the mask closes over it below
         raw = (1 - out).astype(np.uint8)
+        # paper pockets the outline closes off (between the legs over the ground line, between an arm and the body)
+        # can't be told from the beard's paper-grey cells by colour (both 2-5 units off the paper), so they are named:
+        # --bg=view:x,y;view:x,y marks the paper region under each point as background
+        seeds = [tuple(map(int, s.split(':')[1].split(','))) for s in BG_SEEDS if s.split(':')[0] == name]
+        # (labelled with the sealed outline, then grown back like the outside: with the thin outline a pocket can
+        # reach the hair through the same break)
+        for x, y in seeds:
+            if lab0[y, x]:
+                pk = (lab0 == lab0[y, x]).astype(np.uint8)
+                for _ in range(g // 2 + 1):
+                    pk = cv2.dilate(pk, np.ones((3, 3), np.uint8)) & paper
+                raw[pk > 0] = 0
+            else:
+                print(name, 'bg seed', (x, y), 'is not on paper')
     # a ground line drawn across the whole sheet: rows that are mostly ink (C03's is ~40 px thick, more than the
     # vertical opening below removes)
     full = raw.mean(1) > 0.7
@@ -69,6 +83,7 @@ def cut(path):
     return im, m, bg
 
 FLOOD = any(a.startswith('--flood') for a in sys.argv)
+BG_SEEDS = [p for a in sys.argv if a.startswith('--bg=') for p in a[5:].split(';') if p]
 FLOOD_GAP = int(next((a.split('=')[1] for a in sys.argv if a.startswith('--flood=')), '5'))
 
 
@@ -76,8 +91,8 @@ def main():
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     names = ['front', 'side', 'back', '34']
     info = {}
-    for nm, p in zip(names, [a for a in sys.argv[2:] if not a.startswith('--flood')]):
-        im, m, bg = cut(p)
+    for nm, p in zip(names, [a for a in sys.argv[2:] if not a.startswith('--')]):
+        im, m, bg = cut(p, nm)
         ys, xs = np.nonzero(m)
         info[nm] = dict(path=os.path.abspath(p), w=int(m.shape[1]), h=int(m.shape[0]), top=int(ys.min()), bottom=int(ys.max()),
                         left=int(xs.min()), right=int(xs.max()), bg=[float(v) for v in bg],
