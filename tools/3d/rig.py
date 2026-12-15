@@ -58,8 +58,13 @@ class Cam:
         return (self.C + self.f * depth[..., None] + self.r * (x * depth)[..., None]
                 + self.u * (y * depth)[..., None])
 
-    def skin_depth(self, leg, px, py, d0=0.30, step=0.0005):
-        """Depth along the view axis where the ray through (px, py) first meets the skin (vectorised)."""
+    def skin_depth(self, leg, px, py, d0=None, step=0.0005):
+        """Depth along the view axis where the ray through (px, py) first meets the skin (vectorised).
+        d0 (start of the march) defaults to 6 cm in front of the cut's centre, from the solved camera's distance: a fixed
+        0.30 m started INSIDE the leg once the camera pushed in past it (15 s, ~0.28 m), every ray 'hit' at once and
+        fit_skin_tone splatted the whole frame onto the map's edge column (the tone rounds then did nothing)"""
+        if d0 is None:
+            d0 = max(0.02, getattr(self, 'dist', 0.36) - 0.06)
         px = np.atleast_1d(np.asarray(px, float)); py = np.atleast_1d(np.asarray(py, float))
         d = np.full(px.shape, d0); hit = np.zeros(px.shape, bool)
         for _ in range(600):
