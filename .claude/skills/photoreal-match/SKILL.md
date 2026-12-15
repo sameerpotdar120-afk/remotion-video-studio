@@ -117,3 +117,10 @@ Every stop: the score table, a side-by-side at 2x of the worst region, and in pl
 - Camera for push-ins: when the anchors fail, chain SIFT similarities between reference frames 0.5 s apart
   (estimateAffinePartial2D + RANSAC) from the last fitted frame; check one step against a known fit.
 - Launcher scripts: write env values with printf %q. An unquoted ';' (BG_PROFILE) silently drops every later dial.
+- Stitch-anchored camera (match/camstitch.py): fit when 7+ stitches are visible, then iterate once (the per-stitch
+  offset is taken from our render, so a big camera change needs a second fit). With 6 or fewer it is poorly held:
+  at 18 s it raised the tilt 6 deg, exposed the leg's edge and the frame went 5.5 -> 7.4. Check the frame's edge
+  columns after any camera change, not only the stitch error.
+- Close-up healing stages, in order: inflamed lobes (LEG_SWELL + INFLAM, sized by featprof's red area), the gap's right
+  wall as yellow fat (WALL_FAT, 15 s), then a yellow layer filling the gap (LEG_FILL ~1, FILL_COL, 17 s on).
+  Debug thread oddities with DEBUG_THREAD (a dry run that dumps the path, its skin distance and pixels, no render).
