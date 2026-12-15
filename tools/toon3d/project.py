@@ -434,6 +434,18 @@ if DEF:
     if 'back' in COL:
         idx, col = COL['back']
         vals = out_d.copy(); vals[idx] = col
+        # texels the back drawing never saw (the face's edge at 300 deg) took the all-view blend, where the front and
+        # 3/4 drawings' eyes and glasses dominate: C08 p3 still showed a lens and an eye there after the deface. They
+        # take the defaced side drawing of their side instead (x > 0 his left: side; x < 0: sideM), where it saw them.
+        if CH.get('back_fill', 'side') == 'side':
+            seen_b = np.zeros(len(P), bool); seen_b[idx] = True
+            nfill = 0
+            for v, sgn in (('side', 1), ('sideM', -1)):
+                if v + 'B' in COL:
+                    ix, cb = COL[v + 'B']
+                    sel = ~seen_b[ix] & (P[ix, 0] * sgn > 0)
+                    vals[ix[sel]] = cb[sel]; nfill += int(sel.sum())
+            print('back fill from the defaced side drawings:', nfill, 'texels')
         # ears belong to the side drawings: at 300 deg the back drawing's ear (drawn where its outline is) and the side
         # drawing's ear (where the ear part is) showed as two ears. Texels inside the ear parts' boxes (40 px margin)
         # take the defaced side texture of their side (x > 0 his left: side; x < 0: sideM).
