@@ -186,6 +186,9 @@ def grid():
     return np.meshgrid(xs.astype(np.float32), ys.astype(np.float32), zs.astype(np.float32), indexing='ij')
 
 
+UNCUT = {}
+
+
 def field_tilted(name):
     """An ellipsoid given in world px ("c", "r"), pitched by "pitch" degrees about x (positive: its back end lower;
     a Brodie helmet's dome and flat brim, which no per-row loft can build). "half": keep only above its own
@@ -197,11 +200,54 @@ def field_tilted(name):
     dx, dy, dz = X - c[0], Y - c[1], Z - c[2]
     yl = dy * math.cos(a) - dz * math.sin(a)
     zl = dy * math.sin(a) + dz * math.cos(a)
-    q = np.sqrt((dx / r[0]) ** 2 + (yl / r[1]) ** 2 + (zl / r[2]) ** 2)
+    n = p.get('n', 2.0)        # > 2: a superellipsoid (a Stahlhelm's flat-topped, full-sided dome)
+    ax, ay = np.abs(dx / r[0]), np.abs(yl / r[1])
+    hb = None
+    if p.get('cut_by'):
+        cp = CH['parts'][p['cut_by']]
+        if p.get('ruled_cut'):
+            # the cut's height is read where this direction meets the wall and held level inward: a cut that
+            # climbs inward (the skirt's droop power 4.5) leaves the rim a thin wedge, which the edge rounding ate
+            # (C02's side flare ended at Y 1800 instead of 1950)
+            q0 = np.maximum((ax ** n + ay ** n) ** (1.0 / n), 0.05)
+            hb = brim_local(cp, c[0] + dx / q0, c[1] + dy / q0, Z)[2]
+        else:
+            hb = brim_local(cp, X, Y, Z)[2]
+    fl = p.get('flare')
+    if fl and hb is not None:
+        # the wall bells out toward the cut (a Stahlhelm's flare: C02's visor 35% past the dome, the sides 23%,
+        # the neck 4%), by direction, over the last "h" px above the rim: one shell, no separate plate
+        qh = (ax ** n + ay ** n) ** (1.0 / n) + 1e-6
+        ux, vy = (ax / qh) ** 2, (ay / qh) ** 2
+        amt = fl['x'] * ux + np.where(yl > 0, fl['back'], fl['front']) * vy
+        hh = fl['h']
+        if isinstance(hh, (list, tuple)):      # [sides, front, back]: the visor turns out over a shorter height
+            hh = hh[0] * ux + np.where(yl > 0, hh[2], hh[1]) * vy
+        # the bell, and below the cut its tangent carried on (a straight cone), which the lip's cut closes: a thin
+        # lip. Measured on C02's side drawing: visor top 25 deg down (bell slope at the cut 2*amt*R/h = 2.1), underside 8
+        t = np.clip(1 - hb / hh, 0, None)
+        s = 1 + amt * np.where(t <= 1, t ** 2, np.minimum(2 * t - 1, 6.0))
+        ax, ay = ax / s, ay / s
+        lip = fl.get('lip')
+        if lip:
+            # the flare turns down past the wall: the cut drops tan(lip) per px outside it (degrees, [sides, front,
+            # back]). A level cut left C02's visor pointing up (tip 200 px above the side drawing's) and showed its
+            # underside from the front, where the drawing shows the visor's top
+            q0 = (np.abs(dx / r[0]) ** n + np.abs(yl / r[1]) ** n) ** (1.0 / n)
+            tl = np.tan(np.radians(lip[0])) * ux + np.tan(np.radians(np.where(yl > 0, lip[2], lip[1]))) * vy
+            hb = hb + tl * np.clip(q0 - 1, 0, None) * (r[0] * ux + r[1] * vy)
+    az = np.abs(zl / r[2])
+    if p.get('wall'):
+        az = np.where(zl < 0, 0, az)    # below its equator the dome goes straight down as a wall (to the cut)
+    q = (ax ** n + ay ** n + az ** n) ** (1.0 / n)
     f = (q - 1) * r.min()
     if p.get('half'):
         f = np.maximum(f, -zl)
-    return f.astype(np.float32), dict(c=c.tolist(), r=r.tolist(), pitch=p.get('pitch', 0.0))
+    UNCUT[name] = f.astype(np.float32)      # depth inside the wall, for painting the cut's underside
+    if hb is not None:
+        # keep only what is above another part's mid-surface (a dome whose foot follows a drooping skirt)
+        f = np.maximum(f, -hb)
+    return f.astype(np.float32), dict(c=c.tolist(), r=r.tolist(), pitch=p.get('pitch', 0.0), n=n)
 
 
 def brim_frame(p):
@@ -212,12 +258,17 @@ def brim_frame(p):
 def brim_local(p, X, Y, Z):
     """Local coordinates of a brim: (x, yl along the pitched plate, signed height above its drooping mid-surface,
     normalised planform radius)."""
-    c, a, rx, ry, t, (dx_, dy_) = brim_frame(p)
+    c, a, rx, ry, t, droop = brim_frame(p)
     dx, dy, dz = X - c[0], Y - c[1], Z - c[2]
     yl = dy * math.cos(a) - dz * math.sin(a)
     zl = dy * math.sin(a) + dz * math.cos(a)
     u2, v2 = (dx / rx) ** 2, (yl / ry) ** 2
-    h = zl + dx_ * u2 + dy_ * v2
+    # droop [sides, front/back] or [sides, front, back]; "droop_pow" [pu, pv] (default 2, 2): a high side power keeps
+    # the plate flat inside and bends it down only near the rim (a Stahlhelm's flare, 815 -> 987 px wide over
+    # Y 1600-1900 in C02's front view, where a parabola put the flare 60-110 px inside the drawing)
+    dx_ = droop[0]; dyf = droop[1]; dyb = droop[2] if len(droop) > 2 else droop[1]
+    pu, pv = p.get('droop_pow', [2.0, 2.0])
+    h = zl + dx_ * np.abs(dx / rx) ** pu + np.where(yl > 0, dyb, dyf) * np.abs(yl / ry) ** pv
     return dx, yl, h, np.sqrt(u2 + v2)
 
 
@@ -285,7 +336,7 @@ def smin(a, b, k):
 
 
 KIND = dict(loft=field_loft, ellipsoid=field_ellipsoid, tilted=field_tilted, brim=field_brim, disc=field_disc, box=field_box)
-names = [n for n in CH['parts'] if not ONLY or n in ONLY.split(',')]
+names = [n for n in CH['parts'] if (not ONLY or n in ONLY.split(',')) and CH['parts'][n].get('kind') != 'off']
 F = None
 log = {}
 def round_part(f, r):
@@ -372,6 +423,11 @@ def group_paint(grp):
             rho = brim_local(CH['parts'][rm['part']], *P.T)[3]
             w = np.clip((rho - rm['from']) / (rm['to'] - rm['from']), 0, 1)[:, None] * (near == names_.index(rm['part']))[:, None]
             col = col * (1 - w) + np.array(rm['rgb'], float) * w
+        bd = spec.get('band')      # a lighter band low on the wall, by height above the cut (C02's flare band)
+        if bd:
+            hb = brim_local(CH['parts'][bd['part']], *P.T)[2]
+            w = np.clip((bd['to'] - hb) / (bd['to'] - bd['from']), 0, 1)[:, None]
+            col = col * (1 - w) + np.array(bd['rgb'], float) * w
         u = spec.get('under')
         if u:
             bp = CH['parts'][u['part']]
@@ -380,8 +436,19 @@ def group_paint(grp):
                            for k in range(3)], 1)
             up /= np.linalg.norm(up, axis=1, keepdims=True)
             dn = (nrm * up).sum(1)
-            w = np.clip((0.05 - dn) / 0.25, 0, 1)[:, None] * (near == names_.index(u['part']))[:, None]
-            col = col * (1 - w) + np.array(u['rgb'], float) * w
+            on = (near == names_.index(u['part'])) if u['part'] in names_ else np.ones(len(P), bool)
+            w = np.clip((0.05 - dn) / 0.25, 0, 1)[:, None] * on[:, None]
+            urgb = np.tile(np.array(u['rgb'], float), (len(P), 1))
+            inn = u.get('inner')
+            if inn:
+                # the drawings show the hair right under the rim (back, sides) and the dark underside only under
+                # the visor: away from the wall, or behind the dome's middle, the underside takes the hair's colour
+                d_in = -map_coordinates(UNCUT[inn['of']], v.T, order=1, mode='nearest')
+                cy = CH['parts'][inn['of']]['c'][1]
+                k = np.clip((d_in - inn['w']) / 40.0, 0, 1) if not inn.get('front_only') else \
+                    np.maximum(np.clip((d_in - inn['w']) / 40.0, 0, 1), np.clip((P[:, 1] - (cy + inn.get('hair_from', -300))) / 200.0, 0, 1))
+                urgb = urgb * (1 - k[:, None]) + np.array(inn['rgb'], float) * k[:, None]
+            col = col * (1 - w) + urgb * w
         sm = spec.get('seam')
         if sm:
             a, b = (names_.index(n) for n in sm['between'])

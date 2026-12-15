@@ -119,7 +119,12 @@ def painted(name, gob, gs):
         tc = N('ShaderNodeTexCoord')
         r_in, r_out = rv['r']
         for c in rv['at']:
-            co, *_ = bvh.find_nearest(Vector(c) * K)
+            # cast outward from the helmet's vertical axis at the rivet's height: a solid shell's inner cut surface
+            # can be nearer than its wall (C02's flared Stahlhelm put both rivets on the underside)
+            o = Vector((0.0, c[1], c[2])) * K
+            co, *_ = bvh.ray_cast(o, (Vector(c) * K - o).normalized())
+            if co is None:
+                co, *_ = bvh.find_nearest(Vector(c) * K)
             d = N('ShaderNodeVectorMath'); d.operation = 'DISTANCE'; L(tc.outputs['Object'], d.inputs[0]); d.inputs[1].default_value = co
             ring = mul(mrange(d.outputs['Value'], (r_in - 5) * K, r_in * K), mrange(d.outputs['Value'], (r_out + 5) * K, r_out * K))
             out = mix(ring, out, rv['rgb'])
