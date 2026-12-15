@@ -176,3 +176,11 @@ Tone rounds from 11 s on use SKIN_INFLAM_RG=75 so the modelled red stays out of 
 Still different: white thread crossings show in the gap (the reference hides them); the reference's lobes are glossier
 and hug the gap more tightly.
 12.0 s: anchors scale 1.20, orbit 18, beta 7 (4.0 px); same swell profile, 10 % stronger.
+
+### 11.0 s thread vs swelling (crops at f110e settings, baseline 5.908)
+
+The loops seemed to stop at the gap. They did not: the simulation reaches every right hole (loop ends within 2-3 px
+of the hole's projection). Our right lobe ran ~40 px past the holes, where the reference's ends at them, so the loops
+looked cut. SUT_TIGHT 0.8 -> 0.4: 5.815; SUT_DRAPE (loops lifted out of the swell): 5.791, no visible change;
+LEG_SWELL_R 0.55 (right lobe narrower): 5.771, loops now reach the lobe's edge. Swell moved inward (1.6 mm wide, offset
+0.3 mm): 6.058, red too thin.
