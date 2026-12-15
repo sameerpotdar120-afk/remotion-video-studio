@@ -108,3 +108,12 @@ scissors snip at 5.6, 10-18 push in + inflammation, 19-24 healing tissue, 25-30 
 ## 5. Report
 
 Every stop: the score table, a side-by-side at 2x of the worst region, and in plain words what still differs.
+
+- Measure features before changing geometry dials (match/featprof.py: red lobe edges per row, thread thickness and
+  colour, yellow area). At 15 s three eye-judged changes in a row made the wound worse (crop 7.41 -> 7.82 -> 8.06):
+  the thread "looked thin" but measured 21 px against 18, and the lobes "looked wide" but the narrowed ones missed the
+  reference's edges by more. Judge the first pass by wound-crop score and featprof, not by the full-frame score,
+  which the tone rounds will move anyway.
+- Camera for push-ins: when the anchors fail, chain SIFT similarities between reference frames 0.5 s apart
+  (estimateAffinePartial2D + RANSAC) from the last fitted frame; check one step against a known fit.
+- Launcher scripts: write env values with printf %q. An unquoted ';' (BG_PROFILE) silently drops every later dial.
