@@ -269,6 +269,17 @@ class Leg:
             if _zk:
                 zt = np.interp(t, *zip(*sorted((float(a), float(b)) for a, b in (q.split(':') for q in _zk.split(',')))))
             swell = s_amp * band * (1.0 - s_lobe * pinch) * zt
+        # (Dec 15) healing fill (rig LEG_FILL = 'level' 0..1, after the camera solve): a yellow fibrin layer rises from
+        # the floor of the gap (reference 15-19 s: first a sliver low in the cut, then a flat strip near the rim).
+        # level = how far up the wall it reaches (1 = flush with the rim's foot); LEG_FILL_Z = 'cutz:k,...' along the cut
+        fillm = np.zeros_like(d)
+        fl = getattr(self, 'fill', None)
+        if fl is not None:
+            _fz = os.environ.get('LEG_FILL_Z', '')
+            lev = fl * (np.interp(t, *zip(*sorted((float(a), float(b)) for a, b in (q.split(':') for q in _fz.split(','))))) if _fz else 1.0)
+            top = -depth * (1.0 - np.clip(lev, 0.0, 1.0)) - 0.00002
+            fillm = (inz & (x < edge) & (cut < top) & (lev > 0.01)).astype(float)
+            cut = np.where(fillm > 0, top, cut)
         h = cut + lips + dimple + folds + swell
         masks = {
             'wdepth': np.clip(-cut / np.maximum(depth, 1e-6), 0, 1) * inz,
@@ -294,6 +305,8 @@ class Leg:
             'cutd': np.clip(d / 0.02, -1.0, 1.0),
             # the healing swell's height, 0..1 of its peak (scene_v2 INFLAM_* colours it)
             'swell': swell / max(sw[0], 1e-9) if sw is not None else np.zeros_like(d),
+            # the healing fill's top face (scene_v2 FILL_COL colours it)
+            'fill': fillm,
         }
         return h, masks
 

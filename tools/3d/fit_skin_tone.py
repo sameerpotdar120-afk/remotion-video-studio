@@ -74,6 +74,11 @@ def clean_skin(a):
     if os.environ.get('SKIN_INFLAM_RG'):
         red = a[..., 0].astype(float) - a[..., 1] > float(os.environ['SKIN_INFLAM_RG'])
         cut |= ndi.binary_dilation(red, iterations=int(float(os.environ.get('SKIN_INFLAM_DIL', 20)) * a.shape[1] / 1080))
+    # SKIN_FILL_GB (Dec 15, frames 15 s on): likewise the yellow healing fill (leg LEG_FILL, scene FILL_COL): drop pixels
+    # with G - B above this (the fill reads ~120, skin ~20-45), dilated SKIN_INFLAM_DIL px. '' = off
+    if os.environ.get('SKIN_FILL_GB'):
+        yel = a[..., 1].astype(float) - a[..., 2] > float(os.environ['SKIN_FILL_GB'])
+        cut |= ndi.binary_dilation(yel, iterations=int(float(os.environ.get('SKIN_INFLAM_DIL', 20)) * a.shape[1] / 1080))
     return skin & ~shadow & ~cut
 
 

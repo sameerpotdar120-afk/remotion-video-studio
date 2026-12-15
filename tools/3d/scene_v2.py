@@ -360,12 +360,25 @@ def skin_material():
         p0, p1, pam, pr, pg, pb = (float(v) for v in _rp.split(','))
         col = nb.mix(col, (pr, pg, pb, 1.0), nb.math('MULTIPLY', nb.math('MULTIPLY', nb.attr('rim'),
                      nb.maprange(nb.attr('cutz'), p0, p1, 0.0, 1.0)), pam))
+    # (Dec 15) FILL_COL: the healing fill's top face in the gap (leg 'fill' mask, LEG_FILL): the reference's yellow
+    # layer at 16-18 s reads median sRGB (240,188,68), p10 (204,156,37), p90 (251,200,104); a soft noise keeps it
+    # from reading as flat paint. Only when LEG_FILL is set (the mask is 0 otherwise)
+    _fill = None
+    if os.environ.get('LEG_FILL', ''):
+        _fill = nb.attr('fill')
+        _fc = tuple(float(v) for v in os.environ.get('FILL_COL', '0.72,0.40,0.045').split(','))
+        fcol = nb.mix(_fc + (1,), nb.ramp(nb.noise(float(os.environ.get('FILL_NS', 400)), 4, 0.6, 0.5).outputs['Fac'],
+                      [(0.3, (0.85, 0.85, 0.8)), (0.7, (1.1, 1.08, 1.1))]), 1.0, 'MULTIPLY')
+        col = nb.mix(col, fcol, _fill)
     L.new(col, b.inputs['Base Color'])
     # surface response
     sk_r = nb.math('MULTIPLY', rgh_t.outputs['Color'], float(os.environ.get('SKIN_ROUGH', 1.0)))
+    if _fill is not None:   # the fill is moist: satin (FILL_ROUGH)
+        sk_r = nb.mix(sk_r, (float(os.environ.get('FILL_ROUGH', 0.35)),) * 3 + (1,), _fill)
     if _infc is not None:   # swollen skin is taut and glossy (INFLAM_GLOSS: roughness cut on the core)
         sk_r = nb.math('MULTIPLY', sk_r, nb.math('SUBTRACT', 1.0, nb.math('MULTIPLY', _infc, float(os.environ.get('INFLAM_GLOSS', 0.5)))))
-    L.new(nb.math('ADD', nb.math('MULTIPLY', sk_r, nb.math('SUBTRACT', 1.0, wc)), nb.math('MULTIPLY', wc, 0.50)), b.inputs['Roughness'])
+    _wcr = wc if _fill is None else nb.math('MULTIPLY', wc, nb.math('SUBTRACT', 1.0, _fill))   # (the fill keeps FILL_ROUGH)
+    L.new(nb.math('ADD', nb.math('MULTIPLY', sk_r, nb.math('SUBTRACT', 1.0, _wcr)), nb.math('MULTIPLY', _wcr, 0.50)), b.inputs['Roughness'])
     # coat = the thin sebum film: a second, broader specular lobe that follows the skin relief (its normal is linked
     # below; left on the smooth geometric normal it reads as a glass varnish over the texture)
     coat_w = nb.maprange(wc, 0, 1, float(os.environ.get('SKIN_COAT', 0.08)), 0.02)

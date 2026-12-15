@@ -447,4 +447,7 @@ def setup(Leg, plan, **leg_kw):
     _sw = __import__('os').environ.get('LEG_SWELL', '')
     if _sw:
         leg.swell = tuple(float(v) for v in _sw.split(',')); leg.build()
+    _fl = __import__('os').environ.get('LEG_FILL', '')   # healing fill level 0..1 in the gap (leg.height)
+    if _fl:
+        leg.fill = float(_fl); leg.build()
     return leg, cam
