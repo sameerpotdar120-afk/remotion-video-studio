@@ -252,3 +252,15 @@ up, plus the render's own per-stitch offset) land on the reference's stitch cent
 healing dials, as rig.setup does, or the x=0 camera differs (49.6 vs 37.9 px).
 f164 (stitch camera, gap 0.7): a 6.477, b 5.149, c 4.484, d **4.305**. 17-18 s are chained from the 16 s stitch fit
 (refvid simst_*.txt; frame.sh REFSIM=simst).
+
+## 17.0 s
+
+The yellow is now a layer filling the gap (reference 32k px, bright (240,188,68)). f170a 6.426 (chained camera,
+stitches 49 px off), f171a 6.912 (stitch camera, LEG_FILL 0.9: yellow 6k px, dull), f172a 6.615 (refit camera:
+stitches 22.6 px; fill flush, FILL_COL 0.85,0.55,0.06, gap 1.0: yellow 26k), f173a 6.578 (lobes LEG_SWELL width 2.3 mm,
+INFLAM_COL 0.66,0.09,0.10: red area 235k against 236k; at 2.7 mm it was 269k), f174 (+SUT_CUT_ENTRY, no effect)
+a 6.571, b 5.613, c 5.265, d **4.875** (d adds SUT_HIDE_BLIPS 3,0.8).
+White blobs right of the right lobe: a dry run with DEBUG_THREAD showed short runs 0.2-0.5 mm above the skin where
+each loop starts at its right hole, beyond the swollen lobe (the loops themselves stand 1.8-3.4 mm proud).
+SUT_HIDE_BLIPS buries runs shorter than 3 mm and lower than 0.8 mm. (SUT_CUT_ENTRY, cutting the loop's far end, was
+aimed at the wrong end.)
