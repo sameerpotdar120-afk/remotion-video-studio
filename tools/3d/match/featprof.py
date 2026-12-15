@@ -50,6 +50,6 @@ for f in sys.argv[2:]:
     for y in range(100, r.shape[0], 100):
         xr, xo = np.nonzero(R[y])[0], np.nonzero(O[y])[0]
         if len(xr) and len(xo):
-            le.append(xo.min() - xr.min()); re_.append(xo.max() - xr.max())
+            le.append(int(xo.min() - xr.min())); re_.append(int(xo.max() - xr.max()))
     if le:
         print('       red edge err L', le, ' R', re_, ' rms %.0f / %.0f' % (np.sqrt(np.mean(np.square(le))), np.sqrt(np.mean(np.square(re_)))))
