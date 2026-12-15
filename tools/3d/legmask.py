@@ -29,5 +29,5 @@ img = Image.fromarray((mask * 255).astype(np.uint8)).resize((1080, 1920), Image.
 img.save(out)
 # depth along the view axis where the ray meets the skin (nan where it misses), for post.py's thin-lens blur floor
 dep = np.where(hit, d, np.nan).reshape(ys.shape).astype(np.float32)
-np.savez_compressed(os.path.splitext(out)[0] + '_depth.npz', depth=dep, step=step)
+np.savez_compressed(os.path.splitext(out)[0] + '_depth.npz', depth=dep, step=step, cam_dist=cam.dist)   # cam_dist: post's focus follows it
 print('legmask', out, 'hit', round(hit.mean(), 3), round(time.time() - t0, 1), 's')

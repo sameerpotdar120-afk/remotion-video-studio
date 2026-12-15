@@ -73,6 +73,10 @@ def depth_floor(h, w):
     z = np.load(path); dep = z['depth']; st = int(z['step'])
     k = float(os.environ.get('POST_DOF_K', 48.0))   # 57 = f/6 at the solved focus; 48 keeps the fitted top
     df = float(os.environ.get('POST_DOF_DF', 0.4857))
+    # (Dec 15) the focus follows the camera: fitted at the hero camera's 0.4881 m, the cut drifted out of focus as the
+    # shot pushes in (11.0 s: camera 0.451 m, cut 4-6x softer than the reference's). POST_DOF_FOLLOW=0 keeps df fixed
+    if 'cam_dist' in z.files and os.environ.get('POST_DOF_FOLLOW', '1') != '0':
+        df = df * float(z['cam_dist']) / float(os.environ.get('POST_DOF_HERO_DIST', 0.4881))
     sig = np.where(np.isfinite(dep), k * np.abs(dep - df) / np.where(np.isfinite(dep), dep, 1.0), 0.0)
     sig = zoom(sig, (1920 / sig.shape[0], 1080 / sig.shape[1]), order=1)[:1920, :1080]
     # Dec 12: the blur is gathered (each pixel picks the level of its own sigma), so a floor set only where the ray
