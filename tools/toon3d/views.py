@@ -63,4 +63,5 @@ def main():
         print(nm, info[nm]['top'], info[nm]['bottom'], info[nm]['left'], info[nm]['right'], 'h', info[nm]['bottom'] - info[nm]['top'], 'clip', info[nm]['clip_l'], info[nm]['clip_r'])
     json.dump(info, open(os.path.join(out, 'views.json'), 'w'), indent=1)
 
-main()
+if __name__ == "__main__":
+    main()

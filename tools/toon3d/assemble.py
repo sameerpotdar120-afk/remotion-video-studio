@@ -3,7 +3,8 @@ the props cut from the drawings. Saves MESHDIR/char.blend.
 
 blender -b --factory-startup -P assemble.py -- MESHDIR CHAR.json VIEWDIR [--outline 14] [--band 0.08]
 
-CHAR.json "hands": {"color": [r,g,b], "R": {"wrist": [x,y,z], "tip": [x,y,z]}, "L": {...}, "fingers": 3, ...}
+CHAR.json "hands": {"color": [r,g,b], "R": {"wrist": [x,y,z], "tip": [x,y,z], "elbow": [x,y,z] (optional bare
+                    forearm), "arm_r": [r_elbow, r_wrist]}, "L": {...}, "fingers": 3, ...}
 CHAR.json "props": {"rifle": {"kind": "side_cutout", "poly": [[X,Y],...] (side view px),
                               "thick_at": [[z, th], ...] (thickness along z, from the front view),
                               "x_at": [[z0, x0], [z1, x1], ...] (world x along z, from the front view),
@@ -191,6 +192,13 @@ def build_hand(side, spec, hs):
     td = (D * 0.55 + F * 0.8 - N * 0.15).normalized()
     parts.append(lib.metaball_mesh('hand_th_' + side, [cap(a, a + td * (hs.get('thumb_len', 0.42) * L),
                                                            hs.get('thumb_r', fr / L * 1.1) * L)], resolution=0.010))
+    if 'elbow' in spec:
+        # a bare forearm (C14, C11): the side and 3/4 drawings swing the arms fore and aft where the front spreads
+        # them, so no drawing can paint it; it is skin, built flat with the hand, tapered elbow to wrist
+        E = Vector(spec['elbow']) * K
+        re_, rw = (r * K for r in spec.get('arm_r', (70, 60)))
+        segs = [cap(E + (W - E) * (i / 3), E + (W - E) * ((i + 1) / 3), re_ + (rw - re_) * (i + 0.5) / 3) for i in range(3)]
+        parts.append(lib.metaball_mesh('hand_arm_' + side, segs, resolution=0.012))
     ob = lib.join(parts, 'hand_' + side)
     lib.set_smooth(ob)
     lib.set_mat(ob, flat_mat('skin_flat', hs.get('color', (239, 195, 158))))

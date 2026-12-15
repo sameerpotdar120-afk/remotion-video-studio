@@ -175,7 +175,30 @@ def inpaint_props(img, mask, polys, colors=None, mirror=None):
             xm = np.round(2 * c - xx).astype(int)
             ok = (xm >= 0) & (xm < mask.shape[1])
             ok[ok] &= mask[yy[ok], xm[ok]] & ~pm[yy[ok], xm[ok]]
+            if mirror.get('skip') is not None:   # one-sided things (a satchel, its strap) must not come back mirrored
+                ok[ok] &= ~mirror['skip'][yy[ok], xm[ok]]
             out[yy[ok], xx[ok]] = img[yy[ok], xm[ok]]
+            # where the mirror lands on something one-sided (Fritz's satchel behind his stock), reflect the row about
+            # the nearer edge of the hole instead: the belt and the tunic run on across it, where TELEA smears
+            sk = mirror.get('skip')
+            good = mask & ~pm & (~sk if sk is not None else True)
+            todo = pm.copy(); todo[yy[ok], xx[ok]] = False
+            for y in np.unique(np.nonzero(todo)[0]):
+                row = np.nonzero(pm[y])[0]
+                for run in np.split(row, np.nonzero(np.diff(row) > 1)[0] + 1):
+                    run = run[todo[y, run]] if len(run) else run
+                    if not len(run):
+                        continue
+                    # the hole's edges in this row around the run
+                    lft = np.nonzero(~pm[y, :run[0]])[0]; rgt = np.nonzero(~pm[y, run[-1]:])[0]
+                    xl = lft[-1] if len(lft) else -1
+                    xr = run[-1] + rgt[0] if len(rgt) else mask.shape[1]
+                    sl, sr = 2 * xl - run, 2 * xr - run
+                    first = np.where(run - xl <= xr - run, sl, sr); second = np.where(run - xl <= xr - run, sr, sl)
+                    for s_ in (second, first):          # the nearer edge's reflection wins (written last)
+                        v = (s_ >= 0) & (s_ < mask.shape[1])
+                        v[v] &= good[y, s_[v]]
+                        out[y, run[v]] = img[y, s_[v]]
         hole |= pm
     return out, hole
 
@@ -186,8 +209,11 @@ for v in ('front', 'side', 'back', '34'):
     polys = list(CH.get('paint_inpaint', {}).get(v, {}).items())
     if polys:
         mi = CH.get('paint_inpaint_mirror', {}).get(v)
+        sk = None
+        for pts in CH.get('paint_inpaint_mirror_skip', {}).get(v, {}).values():
+            sk = poly_mask(pts, MASK[v].shape) if sk is None else sk | poly_mask(pts, MASK[v].shape)
         IMG[v], INP[v] = inpaint_props(IMG[v], MASK[v], polys, CH.get('paint_inpaint_colors'),
-                                       dict(props=mi, axis=C[v]) if mi else None)
+                                       dict(props=mi, axis=C[v], skip=sk) if mi else None)
         cv2.imwrite(os.path.join(MD, 'inpaint_%s.jpg' % v), cv2.resize(IMG[v], None, fx=0.25, fy=0.25))
 def r_of(v):
     """image-right direction of a view (as view_geom)"""

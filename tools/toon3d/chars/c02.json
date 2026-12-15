@@ -205,14 +205,12 @@
    "kind": "view_cutout",
    "colors": "wood_metal",
    "x_at": [[1600, 200], [3765, 720], [4815, 1080], [5200, 1170]],
-   "note": "GPT draws the slung rifle's broad side from every angle, so each drawing gets its own card, shown only around its angle. Side card: x_at from the front drawing's centreline (Y 2250 x 1080, Y 3300 x 720), thick_at from its width (barrel ~90, wood ~190). The back drawing paints its rifle centre-right on the body, so no card there.",
+   "note": "GPT draws the slung rifle's broad side from every angle, so each drawing gets its own card, shown only around its angle. Side card: x_at from the front drawing's centreline (Y 2250 x 1080, Y 3300 x 720), thick_at from its width (barrel ~90, wood ~190). The back drawing paints its rifle centre-right on the body (GPT's drawings disagree): it is erased from that drawing (filled from the mirrored drawing, skipping the one-sided satchel and strap) and the side card shows from behind, so 225 deg has one rifle.",
    "thick_at": [[1600, 180], [4300, 190], [4550, 100], [5200, 90]],
-   "hide_at": [
-    "back"
-   ],
    "cards": {
     "side": {
-     "poly": [[2150, 1900], [2460, 1900], [2260, 2900], [1910, 4300], [1890, 5460], [1530, 5460], [1540, 4500], [1690, 3900], [1950, 2900]]
+     "poly": [[2150, 1900], [2460, 1900], [2260, 2900], [1910, 4300], [1890, 5460], [1530, 5460], [1540, 4500], [1690, 3900], [1950, 2900]],
+     "show": ["side", "sideM", "34m", "back"]
     },
     "front": {
      "poly": [[2560, 2150], [2880, 2150], [2880, 3000], [2420, 3400], [2150, 3700], [2130, 3300], [2390, 2700]],
@@ -236,6 +234,9 @@
   },
   "34": {
    "rifle": [[2500, 2150], [2680, 2200], [2400, 3000], [2250, 3450], [2060, 3450], [2080, 3100], [2350, 2500]]
+  },
+  "back": {
+   "rifle": [[1760, 1940], [1920, 1932], [1908, 2400], [1856, 2700], [1816, 2848], [1760, 3400], [1712, 3960], [1744, 4200], [1768, 4440], [1760, 4600], [1784, 5240], [1752, 5380], [1384, 5380], [1368, 5240], [1448, 4600], [1400, 4400], [1340, 4080], [1344, 3900], [1448, 3860], [1472, 3480], [1552, 3080], [1632, 2800], [1664, 2712], [1732, 2400], [1744, 2040]]
   }
  },
  "mirror_exclude": {
@@ -300,5 +301,15 @@
   "v": [0.18, 0.6],
   "grow": 24,
   "note": "the helmet's greys; the jacket is the same grey (109,107,94), so only rows above the collar (Y 2900)"
+ },
+ "paint_inpaint_mirror": {
+  "back": ["rifle"]
+ },
+ "paint_inpaint_mirror_skip": {
+  "back": {
+   "satchel": [[600, 4180], [1060, 4180], [1060, 5340], [600, 5340]],
+   "strap": [[1500, 2980], [1660, 3060], [780, 4460], [600, 4460], [600, 4200]],
+   "canteen": [[1580, 3960], [2140, 3960], [2140, 5170], [1580, 5170]]
+  }
  }
 }

@@ -13,6 +13,7 @@ Kinds:
   disc       an ear: a flattened ellipsoid turned by "yaw" degrees about z, sized so both views see its box
   box        a rounded box from a front and a side box
   tilted     an ellipsoid in world px ("c", "r"), pitched about x by "pitch" degrees; "half" keeps its top half
+  mirror     "of": another part (listed before it) reflected in x, for a limb a drawing crops off
   brim       a hat brim: an elliptic plate ("rx", "ry") of half-thickness "t" with a rounded rim, pitched like
              "tilted" and drooping "droop": [at the x ends, at the y ends] px below its centre (a bowl upside down)
 The parts are unioned with a smooth minimum (k px), sampled on a grid and meshed with marching cubes.
@@ -364,12 +365,25 @@ def round_part(f, r):
 
 GROUPS = {}    # parts with "group": built as their own mesh (OUT/<group>.ply), not merged into the body
 GPARTS = {}    # group -> {part: field}, for painting the group's vertices by part
+FIELDS = {}   # finished fields of the parts a "mirror" part reflects (only those: each grid is ~170 MB)
+MIRRORED = {CH['parts'][n].get('of') for n in names if CH['parts'][n]['kind'] == 'mirror'}
 for nm in names:
-    f, info = KIND[CH['parts'][nm]['kind']](nm)
-    rr = CH['parts'][nm].get('round_r', 0)
+    if CH['parts'][nm]['kind'] == 'mirror':
+        # the other side's part reflected in x (the grid is symmetric about x = 0): C11's front and back drawings
+        # crop off one arm each, so his left arm is his right one mirrored
+        src = CH['parts'][nm]['of']
+        if src not in FIELDS:
+            raise SystemExit('mirror part %s must come after %s' % (nm, src))
+        f, info = FIELDS[src][::-1].copy(), dict(mirror_of=src)
+        rr = 0
+    else:
+        f, info = KIND[CH['parts'][nm]['kind']](nm)
+        rr = CH['parts'][nm].get('round_r', 0)
     if rr > 0:
         f = round_part(f, rr)
         info['round_r'] = rr
+    if nm in MIRRORED:
+        FIELDS[nm] = f
     log[nm] = info
     print(nm, info)
     grp = CH['parts'][nm].get('group')
