@@ -1,6 +1,8 @@
 """Cut each turnaround view out of its flat background and measure it.
 
-usage: python3 -I views.py OUTDIR front.jpg side.jpg back.jpg 34.jpg
+usage: python3 -I views.py OUTDIR front.jpg side.jpg back.jpg 34.jpg [--flood[=GAP]]
+--flood: background is only the paper reachable from the frame edge without crossing ink (for characters whose
+colours match the paper: C12c's grey beard sits 4 units from it, and the plain colour cut left it out). =GAP seals outline breaks up to GAP px first (default 5: none).
 Writes OUTDIR/<view>_mask.png (character alpha) and OUTDIR/views.json (bbox, ground, centre line per view).
 The GPT views are crops of one sheet: same scale and ground line, but neighbours' hands poke in at the edges and a
 thin ground line runs under the feet, so we keep the component(s) that touch the central column and drop the line.
@@ -18,6 +20,23 @@ def cut(path):
     bg = bg_colour(im)
     d = np.linalg.norm(im - bg, axis=2)
     raw = (d > 22).astype(np.uint8)
+    if FLOOD:
+        ink = cv2.dilate((im.mean(2) < 90).astype(np.uint8), np.ones((5, 5), np.uint8))
+        paper = ((d <= 22) & (ink == 0)).astype(np.uint8)
+        # the outline has small breaks (C12c's back hair: the flood ran in through one and took the whole hair), so
+        # find the outside with the ink thickened to seal breaks up to ~FLOOD_GAP px, then let it grow back over the
+        # paper it lost next to the outline (geodesic: it can creep only that far through a sealed break)
+        g = FLOOD_GAP
+        seal = cv2.dilate(ink, np.ones((g, g), np.uint8)) if g > 5 else ink
+        paper2 = ((d <= 22) & (seal == 0)).astype(np.uint8)
+        n0, lab0, _, _ = cv2.connectedComponentsWithStats(paper2, 4)
+        edge0 = np.unique(np.concatenate([lab0[0], lab0[-1], lab0[:, 0], lab0[:, -1]]))
+        edge0 = edge0[edge0 > 0]
+        out = np.isin(lab0, edge0).astype(np.uint8)
+        for _ in range(g // 2 + 1):
+            out = cv2.dilate(out, np.ones((3, 3), np.uint8)) & paper
+        # the dilated ink sits 2 px into the paper all round the outline: the mask closes over it below
+        raw = (1 - out).astype(np.uint8)
     # a ground line drawn across the whole sheet: rows that are mostly ink (C03's is ~40 px thick, more than the
     # vertical opening below removes)
     full = raw.mean(1) > 0.7
@@ -49,11 +68,15 @@ def cut(path):
     m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
     return im, m, bg
 
+FLOOD = any(a.startswith('--flood') for a in sys.argv)
+FLOOD_GAP = int(next((a.split('=')[1] for a in sys.argv if a.startswith('--flood=')), '5'))
+
+
 def main():
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     names = ['front', 'side', 'back', '34']
     info = {}
-    for nm, p in zip(names, sys.argv[2:]):
+    for nm, p in zip(names, [a for a in sys.argv[2:] if not a.startswith('--flood')]):
         im, m, bg = cut(p)
         ys, xs = np.nonzero(m)
         info[nm] = dict(path=os.path.abspath(p), w=int(m.shape[1]), h=int(m.shape[0]), top=int(ys.min()), bottom=int(ys.max()),
