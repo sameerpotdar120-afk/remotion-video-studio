@@ -66,6 +66,7 @@ SHARP = float(os.environ.get('TOON_SHARP', 8.0))   # 0 = off
 # drawings disagree there, which only back-3/4 drawings can settle) and holes on thin parts (socks at 110, the cap's
 # peak at 300) where the smoothed normal picks a drawing that never saw the texel. Off by default.
 NSM = int(os.environ.get('TOON_NSM', 0))
+PAIRS = int(os.environ.get('TOON_PAIRS', 1))   # use pairs.py's seams when the pair maps exist (0 = the normal choice)
 NSM_SHARP = float(os.environ.get('TOON_NSM_SHARP', 32.0))
 
 
@@ -114,8 +115,31 @@ def _weights(nt, deg, md):
         return raw
     nob = _obj_normal(nt)
     prod = {}; tot = None
+    ks = sorted(raw)
     for i, (w, dd) in raw.items():
         a = math.radians(KEYS[i][1])
+        # pairs.py's seams: halfway to a neighbouring drawing each texel takes the drawing the min cut gave it
+        # (pair_<A>_<B>.png, 255 = A), so the hand-over runs where the two drawings agree instead of by the normal
+        pos_ = ks.index(i)
+        nx, pv = ks[(pos_ + 1) % len(ks)], ks[pos_ - 1]
+        pn = os.path.join(md, 'pair_%s_%s.png' % (KEYS[i][0], KEYS[nx][0]))
+        pp = os.path.join(md, 'pair_%s_%s.png' % (KEYS[pv][0], KEYS[i][0]))
+        if PAIRS and os.path.exists(pn) and os.path.exists(pp):
+            tn = N('ShaderNodeTexImage'); tn.image = bpy.data.images.load(os.path.abspath(pn), check_existing=True)
+            tn.image.colorspace_settings.name = 'Non-Color'; tn.interpolation = 'Linear'
+            tp = N('ShaderNodeTexImage'); tp.image = bpy.data.images.load(os.path.abspath(pp), check_existing=True)
+            tp.image.colorspace_settings.name = 'Non-Color'; tp.interpolation = 'Linear'
+            ip = N('ShaderNodeMath'); ip.operation = 'SUBTRACT'; ip.inputs[0].default_value = 1; L(tp.outputs['Color'], ip.inputs[1])
+            sd = N('ShaderNodeMath'); sd.operation = 'GREATER_THAN'; L(dd, sd.inputs[0]); sd.inputs[1].default_value = 0
+            mxp = N('ShaderNodeMix'); mxp.data_type = 'FLOAT'; L(sd.outputs[0], mxp.inputs['Factor'])
+            L(ip.outputs[0], mxp.inputs['A']); L(tn.outputs['Color'], mxp.inputs['B'])
+            m = N('ShaderNodeMath'); m.operation = 'MULTIPLY'; L(w, m.inputs[0]); L(mxp.outputs['Result'], m.inputs[1])
+            prod[i] = m.outputs[0]
+            if tot is None:
+                tot = m.outputs[0]
+            else:
+                t2 = N('ShaderNodeMath'); t2.operation = 'ADD'; L(tot, t2.inputs[0]); L(m.outputs[0], t2.inputs[1]); tot = t2.outputs[0]
+            continue
         dk = N('ShaderNodeVectorMath'); dk.operation = 'DOT_PRODUCT'; L(nob, dk.inputs[0]); dk.inputs[1].default_value = (math.cos(a), -math.sin(a), 0)
         cl = N('ShaderNodeMath'); cl.operation = 'MAXIMUM'; L(dk.outputs['Value'], cl.inputs[0]); cl.inputs[1].default_value = 0.0
         ad = N('ShaderNodeMath'); ad.operation = 'ADD'; L(cl.outputs[0], ad.inputs[0]); ad.inputs[1].default_value = 0.02
