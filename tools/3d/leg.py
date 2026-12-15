@@ -280,7 +280,17 @@ class Leg:
             top = -depth * (1.0 - np.clip(lev, 0.0, 1.0)) - 0.00002
             fillm = (inz & (x < edge) & (cut < top) & (lev > 0.01)).astype(float)
             cut = np.where(fillm > 0, top, cut)
-        h = cut + lips + dimple + folds + swell
+        # (Dec 16) the tissue network over the closed seam (rig LEG_VEIN = 'map.npz,amp_m[,soft]', after the camera solve):
+        # a coverage map over (d, z) traced from the reference (match/veinmap.py) raised by amp, its edge softened by
+        # a smoothstep over 'soft' (0..0.5 of the coverage). Reference 20-22 s: raised glossy orange strands; 23-24 s
+        # the same network, dark red-brown
+        veinm = np.zeros_like(d)
+        vn = getattr(self, 'vein', None)
+        if vn is not None:
+            vD, vZ, vM, v_amp, v_soft = vn
+            cov = _bilinear(vD, vZ, vM, d, z)
+            veinm = smoothstep(0.5 - v_soft, 0.5 + v_soft, cov)
+        h = cut + lips + dimple + folds + swell + (v_amp * veinm if vn is not None else 0.0)
         masks = {
             'wdepth': np.clip(-cut / np.maximum(depth, 1e-6), 0, 1) * inz,
             # (Dec 13) LEG_WCUT0: where across the wall the skin colour starts (fraction of the wall's width). At 0 the
@@ -307,6 +317,8 @@ class Leg:
             'swell': swell / max(sw[0], 1e-9) if sw is not None else np.zeros_like(d),
             # the healing fill's top face (scene_v2 FILL_COL colours it)
             'fill': fillm,
+            # the tissue network (scene VEIN_*)
+            'vein': veinm,
         }
         return h, masks
 

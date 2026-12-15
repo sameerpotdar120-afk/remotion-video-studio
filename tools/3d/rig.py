@@ -452,6 +452,13 @@ def setup(Leg, plan, **leg_kw):
     _sw = __import__('os').environ.get('LEG_SWELL', '')
     if _sw:
         leg.swell = tuple(float(v) for v in _sw.split(',')); leg.build()
+    _vn = __import__('os').environ.get('LEG_VEIN', '')   # tissue network map (leg.height, match/veinmap.py)
+    if _vn:
+        _vp = _vn.split(',')
+        _vz = np.load(_vp[0])
+        leg.vein = (_vz['d'], _vz['z'], _vz['m'], float(_vp[1]) if len(_vp) > 1 else 0.0006,
+                    float(_vp[2]) if len(_vp) > 2 else 0.25)
+        leg.build()
     _fl = __import__('os').environ.get('LEG_FILL', '')   # healing fill level 0..1 in the gap (leg.height)
     if _fl:
         leg.fill = float(_fl); leg.build()

@@ -384,9 +384,22 @@ def skin_material():
         fcol = nb.mix(_fc + (1,), nb.ramp(nb.noise(float(os.environ.get('FILL_NS', 400)), 4, 0.6, 0.5).outputs['Fac'],
                       [(0.3, (0.85, 0.85, 0.8)), (0.7, (1.1, 1.08, 1.1))]), 1.0, 'MULTIPLY')
         col = nb.mix(col, fcol, _fill)
+    # (Dec 16) VEIN_COL: the tissue network traced from the reference (leg 'vein' mask, LEG_VEIN): 20-22 s bright
+    # orange strands (~(255,70,20)), 23-24 s dark red-brown (~(120,40,35)). VEIN_EMIT adds a little emission of the
+    # same colour (the reference's orange holds its saturation even in the lobes' shadow); VEIN_ROUGH (below) gloss
+    _vein = None
+    if os.environ.get('LEG_VEIN', ''):
+        _vein = nb.attr('vein')
+        _vc = tuple(float(v) for v in os.environ.get('VEIN_COL', '0.95,0.08,0.012').split(','))
+        col = nb.mix(col, _vc + (1,), _vein)
     L.new(col, b.inputs['Base Color'])
+    if _vein is not None and float(os.environ.get('VEIN_EMIT', 0.0)) > 0:
+        L.new(nb.mix((0, 0, 0, 1), _vc + (1,), _vein), b.inputs['Emission Color'])
+        b.inputs['Emission Strength'].default_value = float(os.environ.get('VEIN_EMIT'))
     # surface response
     sk_r = nb.math('MULTIPLY', rgh_t.outputs['Color'], float(os.environ.get('SKIN_ROUGH', 1.0)))
+    if _vein is not None:   # the strands are wet: VEIN_ROUGH
+        sk_r = nb.mix(sk_r, (float(os.environ.get('VEIN_ROUGH', 0.25)),) * 3 + (1,), _vein)
     if _fill is not None:   # the fill is moist: satin (FILL_ROUGH)
         sk_r = nb.mix(sk_r, (float(os.environ.get('FILL_ROUGH', 0.35)),) * 3 + (1,), _fill)
     if _infc is not None:   # swollen skin is taut and glossy (INFLAM_GLOSS: roughness cut on the core)
