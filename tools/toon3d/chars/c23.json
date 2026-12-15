@@ -4,6 +4,7 @@
  "cx_front": 1670,
  "cx_side": 1335,
  "ground": 7146,
+ "per_edge_extents": true,
  "exclude": {
   "front": {
    "hand_R": [[180, 4480], [880, 4480], [880, 5280], [180, 5280]],
