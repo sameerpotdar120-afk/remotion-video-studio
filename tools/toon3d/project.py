@@ -253,7 +253,7 @@ for v, srcv in FLIP.items():
         INP[v] = INP[srcv][:, ::-1].copy()
 C['sideM'] = float(W - 1 - CH['cx_side'])
 acc = np.zeros((len(P), 3)); wsum = np.zeros(len(P))
-COL, WV, ALPHA, DIST, EXT = {}, {}, {}, {}, {}
+COL, WV, ALPHA, DIST, EXT, WB = {}, {}, {}, {}, {}, {}
 EXT_PX = float(opt('--ext', 40))
 for v in VIEWS:
     src = v
@@ -327,7 +327,7 @@ for v in VIEWS:
         col[s0:s0 + len(sl)] = smp.reshape(-1, 3)[:n]
     wb = w[idx] * (cosv[idx] >= 0.08) * w_core[idx]   # 0 for the frontmost-only texels
     acc[idx] += col * wb[:, None]; wsum[idx] += wb
-    COL[v] = (idx, col)
+    COL[v] = (idx, col); WB[v] = wb
     # alpha: where the body reaches past this drawing's outline (the 3D parts are a little fat), the view's own
     # texture is see-through, so at its angle the silhouette is the drawing's. Every texel on the ray is cut (not just
     # the visible one), else the inside of the far side would show. Off the image frame: unknown, keep.
@@ -382,4 +382,58 @@ for v in VIEWS:
     vals = out.copy(); vals[idx] = col
     write_tex(vals, os.path.join(MD, 'tex_%s.png' % v), ALPHA[v])
     log.setdefault('trimmed', {})[v] = float(1 - ALPHA[v].mean())
+# Defaced side textures (tex_sideB / tex_sideMB). Past the side angle toward the back (225 deg) the side drawing's
+# eye, brow and mouth sat on the hull's flat side wall, which faces the camera there, and read as a ghost face through
+# the back drawing's hair. A real back-3/4 view shows a plain cheek. CH['deface']['side'] lists polygons (side drawing
+# pixels) over those features; inside them the drawing is inpainted from the skin around, and vdmat swaps to this
+# texture as the camera turns from the side toward the back.
+DEF = CH.get('deface', {}).get('side')
+if DEF:
+    def sample(img, uu_, vv_):
+        res = np.zeros((len(uu_), 3), np.float32)
+        for s0 in range(0, len(uu_), 4096 * 64):
+            n = len(uu_[s0:s0 + 4096 * 64]); cols = 4096; rows = (n + cols - 1) // cols; pad = rows * cols - n
+            mx = np.pad(uu_[s0:s0 + n].astype(np.float32), (0, pad)).reshape(rows, cols)
+            my = np.pad(vv_[s0:s0 + n].astype(np.float32), (0, pad)).reshape(rows, cols)
+            res[s0:s0 + n] = cv2.remap(img, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE).reshape(-1, 3)[:n]
+        return res
+    acc_d = acc.copy()
+    dm = np.zeros((H, W), np.uint8)
+    for p_ in DEF:
+        cv2.fillPoly(dm, [np.array(p_, np.int32)], 255)
+    for v in ('side', 'sideM'):
+        if v not in COL:
+            continue
+        m_ = dm if v == 'side' else dm[:, ::-1].copy()
+        # flat skin, not an inpaint: the polygons touch the brow's and cap's ink, which an inpaint smears inward.
+        # Skin = the polygon's warm, light pixels (R - B > 40, mean > 100: not ink, not the eye's white); feathered edge.
+        src_ = EXT[v][0]; px_ = src_[m_ > 0].astype(np.float32)
+        sk = px_[(px_[:, 2] - px_[:, 0] > 40) & (px_.mean(1) > 100)]
+        fill = np.median(sk, 0) if len(sk) else np.median(px_, 0)
+        fa = cv2.GaussianBlur((m_ > 0).astype(np.float32), (0, 0), 4)[:, :, None]
+        dimg = (src_ * (1 - fa) + fill[None, None, :] * fa).astype(np.uint8)
+        if v == 'side':
+            cv2.imwrite(os.path.join(MD, 'deface_side.jpg'), cv2.resize(dimg, (W // 4, H // 4)))
+        idx, _ = COL[v]
+        _, u, _ = view_geom(v, C[v])
+        colB = sample(dimg, u[idx], vrow[idx])
+        COL[v + 'B'] = (idx, colB)
+        acc_d[idx] += (colB - COL[v][1]) * WB[v][:, None]
+    # the blend under the back drawing's texture (texels the back drawing never saw: the cheek at 300 deg) is also
+    # rebuilt from the defaced side drawings, else the moustache and the mouth's ink ghosted there
+    out_d = out.copy()
+    out_d[have] = acc_d[have] / wsum[have, None]
+    if miss.any():
+        out_d[miss] = out_d[have][j].mean(1)
+    for v in ('side', 'sideM'):
+        if v + 'B' in COL:
+            idx, colB = COL[v + 'B']
+            vals = out_d.copy(); vals[idx] = colB
+            write_tex(vals, os.path.join(MD, 'tex_%sB.png' % v), ALPHA[v])
+            print(v, 'defaced texture written')
+    if 'back' in COL:
+        idx, col = COL['back']
+        vals = out_d.copy(); vals[idx] = col
+        write_tex(vals, os.path.join(MD, 'tex_back.png'), ALPHA['back'])
+        print('back texture refilled from the defaced blend')
 json.dump(dict(offsets=C, log=log), open(os.path.join(MD, 'project.json'), 'w'), indent=1)

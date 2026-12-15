@@ -14,6 +14,10 @@ GRAZE_COS = (0.03, 0.15)
 # drawing's profile ink was stretched across the front of the face)
 NGRAZE = float(os.environ.get('TOON_NGRAZE', 12.0))   # degrees off a drawn angle to full hand-over (0 = off); 12 on C03
 NGRAZE_COS = tuple(float(x) for x in os.environ.get('TOON_NGRAZE_COS', '0.05,0.2').split(','))   # n.d at the drawn angle: below the first fully faded, above the second kept
+# which way (sign of dd) the back drawing lies from each side drawing, and the degrees past the side over which the
+# defaced texture (tex_sideB, project.py) takes over
+BACK_SIGN = {'side': -1.0, 'sideM': 1.0}
+DEFACE_DEG = tuple(float(x) for x in os.environ.get('TOON_DEFACE_DEG', '8,30').split(','))
 KEYS = [('side', 0.0), ('34', 45.0), ('front', 90.0), ('34m', 135.0), ('sideM', 180.0), ('back', 270.0)]
 
 
@@ -194,6 +198,15 @@ def view_material(md, name='toon_vd'):
         w, dd = W[i]
         tx = N('ShaderNodeTexImage'); tx.image = _img(md, k); tx.interpolation = 'Linear'
         col = tx.outputs['Color']
+        if k in BACK_SIGN and _img(md, k + 'B') is not None:
+            # project.py's defaced side drawing (no eye, brow or mouth) as the camera turns from the side toward the
+            # back: at 225 deg the side drawing's face sat on the hull's side wall and ghosted through the hair
+            sg = N('ShaderNodeMath'); sg.operation = 'MULTIPLY'; L(dd, sg.inputs[0]); sg.inputs[1].default_value = BACK_SIGN[k]
+            fb = N('ShaderNodeMapRange'); fb.clamp = True; L(sg.outputs[0], fb.inputs['Value'])
+            fb.inputs['From Min'].default_value = DEFACE_DEG[0]; fb.inputs['From Max'].default_value = DEFACE_DEG[1]
+            tb = N('ShaderNodeTexImage'); tb.image = _img(md, k + 'B'); tb.interpolation = 'Linear'
+            mb = N('ShaderNodeMix'); mb.data_type = 'RGBA'; L(fb.outputs['Result'], mb.inputs['Factor'])
+            L(col, mb.inputs['A']); L(tb.outputs['Color'], mb.inputs['B']); col = mb.outputs['Result']
         if GRAZE > 0 and alb is not None:
             # a drawing seen off its angle shows the texels it saw edge-on stretched into streaks (the front of the
             # face at 160 deg, painted by the side drawing). Away from its angle those texels take the albedo (the
@@ -213,8 +226,11 @@ def view_material(md, name='toon_vd'):
         if NGRAZE > 0:
             nbrs = []
             for j in (i - 1, (i + 1) % len(KEYS)):
-                pj = os.path.join(md, 'tex_%s.png' % KEYS[j][0])
-                tj = N('ShaderNodeTexImage'); tj.image = _img(md, KEYS[j][0]); tj.interpolation = 'Linear'
+                kj = KEYS[j][0]
+                if k == 'back' and kj in BACK_SIGN and _img(md, kj + 'B') is not None:
+                    kj += 'B'           # the back drawing hands over to the defaced side drawing
+                pj = os.path.join(md, 'tex_%s.png' % kj)
+                tj = N('ShaderNodeTexImage'); tj.image = _img(md, kj); tj.interpolation = 'Linear'
                 nbrs.append(tj.outputs['Color'] if os.path.exists(pj) else col)
             side = N('ShaderNodeMath'); side.operation = 'GREATER_THAN'; L(dd, side.inputs[0]); side.inputs[1].default_value = 0
             nb = N('ShaderNodeMix'); nb.data_type = 'RGBA'; L(side.outputs[0], nb.inputs['Factor'])
