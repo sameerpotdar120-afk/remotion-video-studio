@@ -434,6 +434,24 @@ if DEF:
     if 'back' in COL:
         idx, col = COL['back']
         vals = out_d.copy(); vals[idx] = col
+        # ears belong to the side drawings: at 300 deg the back drawing's ear (drawn where its outline is) and the side
+        # drawing's ear (where the ear part is) showed as two ears. Texels inside the ear parts' boxes (40 px margin)
+        # take the defaced side texture of their side (x > 0 his left: side; x < 0: sideM).
+        own = CH.get('side_owns', [k for k, pt in CH['parts'].items() if k.startswith('ear') and pt.get('kind') == 'ellipsoid'])
+        inb = np.zeros(len(P), bool)
+        for k in own:
+            fr, sd = CH['parts'][k]['front'], CH['parts'][k]['side']
+            bx = (fr[0] - CH['cx_front'] - 40, fr[2] - CH['cx_front'] + 40)
+            by = (sd[0] - CH['cx_side'] - 40, sd[2] - CH['cx_side'] + 40)
+            bz = (G - fr[3] - 40, G - fr[1] + 40)
+            inb |= (P[:, 0] > bx[0]) & (P[:, 0] < bx[1]) & (P[:, 1] > by[0]) & (P[:, 1] < by[1]) & (P[:, 2] > bz[0]) & (P[:, 2] < bz[1])
+        for v, sgn in (('side', 1), ('sideM', -1)):
+            if v + 'B' in COL:
+                ix, cb = COL[v + 'B']
+                sel = inb[ix] & (P[ix, 0] * sgn > 0)
+                vals[ix[sel]] = cb[sel]
+        if own:
+            print('ears from the side drawings:', own, int(inb.sum()), 'texels')
         write_tex(vals, os.path.join(MD, 'tex_back.png'), ALPHA['back'])
         print('back texture refilled from the defaced blend')
 json.dump(dict(offsets=C, log=log), open(os.path.join(MD, 'project.json'), 'w'), indent=1)
