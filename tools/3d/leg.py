@@ -256,6 +256,9 @@ class Leg:
             # the cut. At 11 s the reference's red runs from cutz ~0.15 to ~0.8, widest (70-98 px a side) near 0.25
             _zw = os.environ.get('LEG_SWELL_ZW', '')
             s_wz = s_w * (np.interp(t, *zip(*sorted((float(a), float(b)) for a, b in (q.split(':') for q in _zw.split(','))))) if _zw else 1.0)
+            # LEG_SWELL_R: the right side's width x this (the reference's right lobe ends at the needle holes, so the
+            # loops cross it; at the left side's width ours ran ~40 px past them and the loops seemed to stop mid-lobe)
+            s_wz = s_wz * np.where(d > 0, float(os.environ.get('LEG_SWELL_R', 1.0)), 1.0)
             band = np.exp(-((ad - w_rim - edge - s_off * (s_wz / s_w)) / s_wz) ** 2) * (1.0 - wall)
             pinch = np.zeros_like(z)
             if self.zs is not None:
