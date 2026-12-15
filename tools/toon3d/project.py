@@ -151,9 +151,12 @@ def inpaint_props(img, mask, polys, colors=None):
     """Remove a prop built in 3D (the rifle) from a drawing: fill it from the body around it, not the background
     (background pixels near it are filled too, then only the prop's own pixels are kept)."""
     out = img.copy(); hole = np.zeros(mask.shape, bool)
-    for pts in polys:
-        # only the prop's own pixels (and their anti-aliased rim), not the jacket the polygon also takes in
-        pm = cv2.dilate(cut_mask(img, mask, pts, colors).astype(np.uint8), np.ones((7, 7), np.uint8)) > 0
+    for name, pts in polys:
+        # only the prop's own pixels (and their anti-aliased rim), not the jacket the polygon also takes in;
+        # "paint_inpaint_colors" is one mode for all, or {prop: mode}. A hand's skin cut grows over its ink outline.
+        col = colors.get(name) if isinstance(colors, dict) else colors
+        g = 31 if col == 'skin' else 7
+        pm = cv2.dilate(cut_mask(img, mask, pts, col).astype(np.uint8), np.ones((g, g), np.uint8)) > 0
         pm &= poly_mask(pts, mask.shape)
         ys, xs = np.nonzero(pm)
         y0, y1 = max(ys.min() - 120, 0), min(ys.max() + 120, mask.shape[0])
@@ -171,7 +174,7 @@ def inpaint_props(img, mask, polys, colors=None):
 INP = {}
 INP_W = 0.05       # an inpainted patch only fills what no real drawing sees
 for v in ('front', 'side', 'back', '34'):
-    polys = list(CH.get('paint_inpaint', {}).get(v, {}).values())
+    polys = list(CH.get('paint_inpaint', {}).get(v, {}).items())
     if polys:
         IMG[v], INP[v] = inpaint_props(IMG[v], MASK[v], polys, CH.get('paint_inpaint_colors'))
         cv2.imwrite(os.path.join(MD, 'inpaint_%s.jpg' % v), cv2.resize(IMG[v], None, fx=0.25, fy=0.25))

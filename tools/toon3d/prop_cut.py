@@ -19,6 +19,21 @@ def cut_mask(im, m, poly, colors=None, close=21):
         lum = f.mean(2)
         brown = (f[:, :, 0] - f[:, :, 2] > 35) & (lum < 150)
         cut &= brown | (lum < 70)
+    elif colors == 'wood_metal_khaki':
+        # a rifle on a khaki uniform (C03): the sleeve passes the brown test too (143,103,54), but wood is redder
+        # (G/R 0.60 against the khaki's 0.72); the metal is grey (133,120,111); a pale belt crossing the stock
+        # (214,182,133) stays on the card, as drawn; skin (R 245+) does not
+        f = im[:, :, ::-1].astype(float)
+        R, G_, B = f[:, :, 0], f[:, :, 1], f[:, :, 2]
+        lum = f.mean(2); gr = G_ / (R + 1)
+        wood = (gr < 0.66) & (R - B > 35) & (lum < 150)
+        grey = (f.max(2) - f.min(2) < 35) & (lum < 170)
+        belt = (lum > 150) & (gr > 0.75) & (R - B > 50) & (R < 235)
+        cut &= wood | grey | belt | (lum < 70)
+    elif colors == 'skin':
+        # a drawn hand (built in 3D): its skin only; the ink round it is taken by the caller's dilation
+        f = im[:, :, ::-1].astype(int)
+        cut &= (f[:, :, 0] > 200) & (f[:, :, 1] > 150) & (f[:, :, 0] - f[:, :, 2] > 40)
     cut = cv2.morphologyEx(cut.astype(np.uint8), cv2.MORPH_OPEN, np.ones((15, 15), np.uint8))
     n_, lab, st, _ = cv2.connectedComponentsWithStats(cut, 8)
     cut = (lab == 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))).astype(np.uint8)

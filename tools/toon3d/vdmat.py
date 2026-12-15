@@ -12,8 +12,8 @@ GRAZE_COS = (0.03, 0.15)
 # texels a drawing saw edge-on, as the camera leaves that drawing's angle, take the NEXT drawing's colour (the one
 # the camera is turning toward), not the all-view albedo: one drawing, so no doubled eyes (C03 at 20 deg: the side
 # drawing's profile ink was stretched across the front of the face)
-NGRAZE = float(os.environ.get('TOON_NGRAZE', 0.0))   # degrees off a drawn angle to full hand-over (0 = off)
-NGRAZE_COS = tuple(float(x) for x in os.environ.get('TOON_NGRAZE_COS', '0.10,0.35').split(','))   # n.d at the drawn angle: below the first fully faded, above the second kept
+NGRAZE = float(os.environ.get('TOON_NGRAZE', 12.0))   # degrees off a drawn angle to full hand-over (0 = off); 12 on C03
+NGRAZE_COS = tuple(float(x) for x in os.environ.get('TOON_NGRAZE_COS', '0.05,0.2').split(','))   # n.d at the drawn angle: below the first fully faded, above the second kept
 KEYS = [('side', 0.0), ('34', 45.0), ('front', 90.0), ('34m', 135.0), ('sideM', 180.0), ('back', 270.0)]
 
 

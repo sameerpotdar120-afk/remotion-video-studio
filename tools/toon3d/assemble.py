@@ -178,16 +178,18 @@ def build_hand(side, spec, hs):
         spread = math.radians((i - (nf - 1) / 2) * hs.get('spread', 7))
         d = (D * math.cos(spread) + F * math.sin(spread)).normalized()
         a = W + D * (palm_l * 0.92) + F * f
-        ln = (L - palm_l * 0.92) * (1.0 - 0.1 * abs(i - (nf - 1) / 2))
+        # the capsule's round end reaches a radius past its axis: end the axis that far short of the drawn tip
+        ln = (L - palm_l * 0.92 - fr * hs.get('tip_in', 0.0)) * (1.0 - 0.1 * abs(i - (nf - 1) / 2))
         b = a + d * ln
         parts.append(lib.metaball_mesh('hand_f%d_%s' % (i, side), [cap(a, b, fr)], resolution=0.010))
     a = W + D * (palm_l * 0.45) + F * (palm_w * 0.42)
     td = (D * 0.55 + F * 0.8 - N * 0.15).normalized()
-    parts.append(lib.metaball_mesh('hand_th_' + side, [cap(a, a + td * (0.42 * L), fr * 1.1)], resolution=0.010))
+    parts.append(lib.metaball_mesh('hand_th_' + side, [cap(a, a + td * (hs.get('thumb_len', 0.42) * L),
+                                                           hs.get('thumb_r', fr / L * 1.1) * L)], resolution=0.010))
     ob = lib.join(parts, 'hand_' + side)
     lib.set_smooth(ob)
     lib.set_mat(ob, flat_mat('skin_flat', hs.get('color', (239, 195, 158))))
-    lib.add_outline(ob, OUTLINE * 0.8)
+    lib.add_outline(ob, OUTLINE * hs.get('outline', 0.8))
     ob['wrist'] = list(W); ob['tip'] = list(T)
     return ob
 
