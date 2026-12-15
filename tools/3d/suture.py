@@ -159,6 +159,18 @@ def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, caps
         tail_sd = leg.sdf(x[-K:])
         k = int(np.argmin(tail_sd))
         trimmed.append(x[:len(x) - K + k + 1] if tail_sd[k] < tail_sd[-1] else x)
+    # (Dec 15) SUT_CUT_ENTRY = 'depth' (m, e.g. 0.0003): with the healing swell, the loop's far half runs under the
+    # swollen right lobe and comes back out at hole B beyond it, a white blob past the lobe. The reference's loops end
+    # where they meet the lobe, a short beige stub sinking in (17 s), and nothing re-emerges. Cut each loop where, past
+    # its middle, it first sinks this far under the skin (the dash then starts there, buried)
+    _ce = float(os.environ.get('SUT_CUT_ENTRY', 0.0))
+    if _ce > 0:
+        cut_l = []
+        for x in trimmed:
+            sd = leg.sdf(x)
+            k = next((j for j in range(len(x) // 2, len(x)) if sd[j] < -_ce), None)
+            cut_l.append(x[:k + 1] if k is not None and k >= 3 else x)
+        trimmed = cut_l
     loops.x = trimmed
     B = np.array([x[-1] for x in trimmed])
 
