@@ -18,6 +18,11 @@ def cut(path):
     bg = bg_colour(im)
     d = np.linalg.norm(im - bg, axis=2)
     raw = (d > 22).astype(np.uint8)
+    # a ground line drawn across the whole sheet: rows that are mostly ink (C03's is ~40 px thick, more than the
+    # vertical opening below removes)
+    full = raw.mean(1) > 0.7
+    full[: int(h * 0.8)] = False      # only near the bottom: wide arms reach 70% too
+    raw[full] = 0
     m = cv2.morphologyEx(raw, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
     # the ground line is a thin horizontal run under the feet: a vertical opening removes it (and other thin ink,
     # which is put back below from the raw mask next to the body)

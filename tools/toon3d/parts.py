@@ -12,6 +12,7 @@ Kinds:
   ellipsoid  from a front box (x0, y0, x1, y1) and a side box, or "depth": [y0, y1] in world px
   disc       an ear: a flattened ellipsoid turned by "yaw" degrees about z, sized so both views see its box
   box        a rounded box from a front and a side box
+  tilted     an ellipsoid in world px ("c", "r"), pitched about x by "pitch" degrees; "half" keeps its top half
 The parts are unioned with a smooth minimum (k px), sampled on a grid and meshed with marching cubes.
 Writes OUTDIR/body.ply, OUTDIR/parts.npz (signed field) and OUTDIR/parts_sil.png (silhouettes against the masks).
 """
@@ -105,6 +106,17 @@ def reliable_extents(name, view):
     side view, which cut the torso off at the belt). Those rows are interpolated from their neighbours."""
     lo, hi = rows_extents(part_sil(name, view))
     lo0, hi0 = rows_extents(part_sil(name, view, excl=False))
+    if CH.get('per_edge_extents'):
+        # judge each edge on its own: C03's rifle lies along his whole back in the side view, so every torso row
+        # lost both edges and the chest front came from rows far away (240 px short). An edge with no reliable row
+        # at all falls back to the outline clipped by the part's polygon.
+        for e, e0 in ((lo, lo0), (hi, hi0)):
+            bad = (np.abs(e - e0) > 20) | (np.isnan(e) & ~np.isnan(e0))
+            if (~bad & ~np.isnan(e0)).sum() < 3:
+                e[:] = e0
+            else:
+                e[bad] = np.nan
+        return lo, hi, ~np.isnan(lo0)
     bad = (np.abs(lo - lo0) > 20) | (np.abs(hi - hi0) > 20) | (np.isnan(lo) & ~np.isnan(lo0))
     lo[bad] = np.nan; hi[bad] = np.nan
     return lo, hi, ~np.isnan(lo0)
@@ -172,6 +184,24 @@ def grid():
     return np.meshgrid(xs.astype(np.float32), ys.astype(np.float32), zs.astype(np.float32), indexing='ij')
 
 
+def field_tilted(name):
+    """An ellipsoid given in world px ("c", "r"), pitched by "pitch" degrees about x (positive: its back end lower;
+    a Brodie helmet's dome and flat brim, which no per-row loft can build). "half": keep only above its own
+    equator plane (the dome sits on the brim)."""
+    p = CH['parts'][name]
+    c = np.array(p['c'], float); r = np.array(p['r'], float)
+    a = math.radians(p.get('pitch', 0.0))
+    X, Y, Z = grid()
+    dx, dy, dz = X - c[0], Y - c[1], Z - c[2]
+    yl = dy * math.cos(a) - dz * math.sin(a)
+    zl = dy * math.sin(a) + dz * math.cos(a)
+    q = np.sqrt((dx / r[0]) ** 2 + (yl / r[1]) ** 2 + (zl / r[2]) ** 2)
+    f = (q - 1) * r.min()
+    if p.get('half'):
+        f = np.maximum(f, -zl)
+    return f.astype(np.float32), dict(c=c.tolist(), r=r.tolist(), pitch=p.get('pitch', 0.0))
+
+
 def field_ellipsoid(name):
     p = CH['parts'][name]
     x0, x1, y0, y1, z0, z1 = box_world(p['front'], p.get('side'))
@@ -222,7 +252,7 @@ def smin(a, b, k):
     return b * (1 - h) + a * h - k * h * (1 - h)
 
 
-KIND = dict(loft=field_loft, ellipsoid=field_ellipsoid, disc=field_disc, box=field_box)
+KIND = dict(loft=field_loft, ellipsoid=field_ellipsoid, tilted=field_tilted, disc=field_disc, box=field_box)
 names = [n for n in CH['parts'] if not ONLY or n in ONLY.split(',')]
 F = None
 log = {}
@@ -249,6 +279,7 @@ def round_part(f, r):
     return out
 
 
+GROUPS = {}    # parts with "group": built as their own mesh (OUT/<group>.ply), not merged into the body
 for nm in names:
     f, info = KIND[CH['parts'][nm]['kind']](nm)
     rr = CH['parts'][nm].get('round_r', 0)
@@ -257,21 +288,36 @@ for nm in names:
         info['round_r'] = rr
     log[nm] = info
     print(nm, info)
+    grp = CH['parts'][nm].get('group')
+    if grp:
+        GROUPS[grp] = f if grp not in GROUPS else smin(GROUPS[grp], f, CH['parts'][nm].get('k', K))
+        continue
     F = f if F is None else smin(F, f, CH['parts'][nm].get('k', K))
 F = gaussian_filter(F, 1.0)
 np.savez_compressed(os.path.join(OUT, 'parts.npz'), F=F.astype(np.float16), vox=VOX, x0=xs[0], y0=ys[0], z0=zs[0])
 
-v, faces, _, _ = marching_cubes(F, INFLATE)
-P = np.stack([xs[0] + v[:, 0] * VOX, ys[0] + v[:, 1] * VOX, zs[0] + v[:, 2] * VOX], 1)
-with open(os.path.join(OUT, 'body.ply'), 'w') as fh:
-    fh.write('ply\nformat ascii 1.0\nelement vertex %d\nproperty float x\nproperty float y\nproperty float z\n'
-             'element face %d\nproperty list uchar int vertex_indices\nend_header\n' % (len(P), len(faces)))
-    np.savetxt(fh, P, fmt='%.2f')
-    np.savetxt(fh, np.hstack([np.full((len(faces), 1), 3), faces]), fmt="%d")   # skimage winding: normals point to +F (outside)
+def write_ply(field, path, level):
+    v, faces, _, _ = marching_cubes(field, level)
+    P = np.stack([xs[0] + v[:, 0] * VOX, ys[0] + v[:, 1] * VOX, zs[0] + v[:, 2] * VOX], 1)
+    with open(path, 'w') as fh:
+        fh.write('ply\nformat ascii 1.0\nelement vertex %d\nproperty float x\nproperty float y\nproperty float z\n'
+                 'element face %d\nproperty list uchar int vertex_indices\nend_header\n' % (len(P), len(faces)))
+        np.savetxt(fh, P, fmt='%.2f')
+        np.savetxt(fh, np.hstack([np.full((len(faces), 1), 3), faces]), fmt="%d")   # skimage winding: normals point to +F (outside)
+    return P
+
+
+P = write_ply(F, os.path.join(OUT, 'body.ply'), INFLATE)
+for grp, fg in GROUPS.items():
+    # a group is not trimmed by the drawings' outlines (it has no projected art), so no inflation
+    write_ply(gaussian_filter(fg, 1.0), os.path.join(OUT, grp + '.ply'), 0.0)
+    print('group', grp)
 print('mesh', len(P), 'verts')
 
 # silhouettes against the masks (front: x, side: y; rows = z)
 occ = F < 0
+for fg in GROUPS.values():
+    occ |= fg < 0
 sil_f = occ.any(1).T[::-1]   # z down, x right
 sil_s = occ.any(0).T[::-1]
 

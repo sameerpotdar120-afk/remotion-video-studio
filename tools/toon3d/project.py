@@ -157,6 +157,34 @@ for v in ('front', 'side', 'back', '34'):
     if polys:
         IMG[v], INP[v] = inpaint_props(IMG[v], MASK[v], polys, CH.get('paint_inpaint_colors'))
         cv2.imwrite(os.path.join(MD, 'inpaint_%s.jpg' % v), cv2.resize(IMG[v], None, fx=0.25, fy=0.25))
+def r_of(v):
+    """image-right direction of a view (as view_geom)"""
+    a0 = np.array
+    if v == 'front': return a0([1.0, 0, 0])
+    if v == 'side': return a0([0, 1.0, 0])
+    if v == 'sideM': return a0([0, -1.0, 0])
+    if v == 'back': return a0([-1.0, 0, 0])
+    t = math.radians(45.0 if v == '34' else 135.0)
+    return a0([math.sin(t), math.cos(t), 0])
+
+
+def read_ply_verts(path):
+    with open(path) as fh:
+        n = 0
+        for line in fh:
+            if line.startswith('element vertex'):
+                n = int(line.split()[2])
+            if line.startswith('end_header'):
+                break
+        return np.loadtxt(fh, max_rows=n)
+
+
+OCC = None
+for grp in CH.get('groups', []):
+    gp = os.path.join(MD, grp + '.ply')
+    if os.path.exists(gp):
+        g = read_ply_verts(gp)
+        OCC = g if OCC is None else np.vstack([OCC, g])
 PRIO = dict(front=1.0, side=1.0, sideM=0.8, back=0.9, **{'34': 0.7, '34m': 0.5})
 PRIO.update(CH.get('paint_prio', {}))
 
@@ -176,6 +204,15 @@ for v in VIEWS:
     ok = (ui >= 0) & (ui < W // SC) & (vi >= 0) & (vi < H // SC)
     zb = np.full((H // SC, W // SC), np.inf)
     np.minimum.at(zb, (vi[ok], ui[ok]), depth[ok])
+    if OCC is not None:
+        # separately built groups (a helmet with its own flat colour) hide the body behind them: the hair under
+        # the brim must not take the brim's pixels. Their vertices are ~12 px apart: splat, then a min filter.
+        od = -(OCC @ d); ou = np.floor((C[v] + OCC @ r_of(v)) / SC).astype(int); ov = np.floor((G - OCC[:, 2]) / SC).astype(int)
+        oo = (ou >= 0) & (ou < W // SC) & (ov >= 0) & (ov < H // SC)
+        ozb = np.full_like(zb, np.inf)
+        np.minimum.at(ozb, (ov[oo], ou[oo]), od[oo])
+        ozb = cv2.erode(np.where(np.isinf(ozb), 1e9, ozb).astype(np.float32), np.ones((5, 5), np.uint8))
+        zb = np.minimum(zb, np.where(ozb >= 1e9, np.inf, ozb))
     vis = np.zeros(len(P), bool)
     vis[ok] = depth[ok] <= zb[vi[ok], ui[ok]] + 30.0
     cosv = N @ d

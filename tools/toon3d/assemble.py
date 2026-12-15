@@ -53,6 +53,36 @@ def flat_mat(name, rgb):
     return m
 
 
+# ------------------------------------------------------------------ groups (parts.py "group": their own mesh)
+def two_tone(name, top, under):
+    """Flat toon colour by which way the surface faces: a helmet's khaki top and its dark underside, the same from
+    every angle (a thin brim painted from the drawings came out doubled and hair-coloured between drawn angles)."""
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree; nt.nodes.clear(); N = nt.nodes.new; L = nt.links.new
+    geo = N('ShaderNodeNewGeometry'); sep = N('ShaderNodeSeparateXYZ'); L(geo.outputs['Normal'], sep.inputs[0])
+    mr = N('ShaderNodeMapRange'); mr.clamp = True; L(sep.outputs[2], mr.inputs['Value'])
+    mr.inputs['From Min'].default_value = -0.12; mr.inputs['From Max'].default_value = 0.0
+    mx = N('ShaderNodeMix'); mx.data_type = 'RGBA'; L(mr.outputs['Result'], mx.inputs['Factor'])
+    mx.inputs['A'].default_value = lib.srgb(tuple(under)); mx.inputs['B'].default_value = lib.srgb(tuple(top))
+    em = N('ShaderNodeEmission'); L(mx.outputs['Result'], em.inputs[0])
+    o = N('ShaderNodeOutputMaterial'); L(em.outputs[0], o.inputs[0])
+    return m
+
+
+for grp, gs in CH.get('groups', {}).items():
+    gp = os.path.abspath(os.path.join(MD, grp + '.ply'))
+    if not os.path.exists(gp):
+        continue
+    bpy.ops.wm.ply_import(filepath=gp)
+    gob = bpy.context.selected_objects[0]; gob.name = grp
+    gob.scale = (K, K, K)
+    bpy.ops.object.select_all(action='DESELECT'); gob.select_set(True); bpy.context.view_layer.objects.active = gob
+    bpy.ops.object.transform_apply(scale=True)
+    bpy.ops.object.shade_smooth()
+    gob.data.materials.clear(); gob.data.materials.append(two_tone(grp + '_mat', gs['top'], gs.get('under', gs['top'])))
+    lib.add_outline(gob, OUTLINE * gs.get('outline', 1.0))
+
+
 # ------------------------------------------------------------------ hands
 def cap(a, b, r, stiff=2.2):
     ax = b - a
