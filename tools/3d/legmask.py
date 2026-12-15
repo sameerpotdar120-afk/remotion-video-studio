@@ -16,9 +16,12 @@ t0 = time.time()
 ys, xs = np.mgrid[step // 2:1920:step, step // 2:1080:step]
 px, py = xs.ravel().astype(float), ys.ravel().astype(float)
 hit = np.zeros(px.shape, bool)
-d = np.full(px.shape, 0.40)
-for _ in range(400):                                   # march 0.40 -> 0.60 m in 0.5 mm steps
-    m = ~hit & (d < 0.60)
+# march from 6 cm in front of the solved camera distance to 14 cm past it, 0.5 mm steps. (Dec 15: a fixed 0.40 -> 0.60 m
+# started INSIDE the leg once the shot pushed in to 0.377 m at 13.0 s: every ray read 0.40, post blurred the whole frame)
+d0, d1 = cam.dist - 0.06, cam.dist + 0.14
+d = np.full(px.shape, d0)
+for _ in range(int((d1 - d0) / 0.0005) + 1):
+    m = ~hit & (d < d1)
     if not m.any():
         break
     inside = leg.sdf(cam.ray_point(px[m], py[m], d[m])) < 0

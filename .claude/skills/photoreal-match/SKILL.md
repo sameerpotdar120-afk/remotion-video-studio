@@ -61,6 +61,11 @@ scissors snip at 5.6, 10-18 push in + inflammation, 19-24 healing tissue, 25-30 
   bottom knots).
 - Healing extent is measured, not guessed: `match/redprof.py` gives the red band's rows and width per row. At 11-14 s
   it is two lobes with a waist at the cut's middle, both growing each second (LEG_SWELL_Z / LEG_SWELL_ZW knots).
+- Every fixed range in a helper breaks when the camera keeps moving: legmask marched rays from a fixed 0.40 m, the
+  13.0 s camera sat at 0.377 m inside that, every ray read 0.40 and the whole frame came out blurred (now relative to
+  the camera distance). When a frame suddenly scores much worse, check the helper outputs (depth range, masks) first.
+- Compare the modelled area, not only its colour: `redprof.py` on ours and on the reference (13.0 s first pass: ours
+  136k red px against 75k).
 - The subject can change, not only the camera: at 10 s the stitched cut starts healing (gap closing, lips puffing),
   from 11 s red swollen lobes with a yellow halo. Model each stage as a dial on the world (`LEG_GAP_K`, `LEG_SWELL`,
   `INFLAM`), not as a tone map: the tone round would bake it into the skin and carry it into every later frame.
