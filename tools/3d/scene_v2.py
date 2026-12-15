@@ -396,6 +396,11 @@ def skin_material():
     if _vein is not None and float(os.environ.get('VEIN_EMIT', 0.0)) > 0:
         L.new(nb.mix((0, 0, 0, 1), _vc + (1,), _vein), b.inputs['Emission Color'])
         b.inputs['Emission Strength'].default_value = float(os.environ.get('VEIN_EMIT'))
+    # (Dec 16) FILL_EMIT: a little emission of FILL_COL on the fill. The reference's yellow stays bright deep in the
+    # gap, where the lobes shade it (19 s: ref median (227,147,73), ours (186,115,49) with base colour alone)
+    elif _fill is not None and float(os.environ.get('FILL_EMIT', 0.0)) > 0:
+        L.new(nb.mix((0, 0, 0, 1), _fc + (1,), _fill), b.inputs['Emission Color'])
+        b.inputs['Emission Strength'].default_value = float(os.environ.get('FILL_EMIT'))
     # surface response
     sk_r = nb.math('MULTIPLY', rgh_t.outputs['Color'], float(os.environ.get('SKIN_ROUGH', 1.0)))
     if _vein is not None:   # the strands are wet: VEIN_ROUGH
@@ -1218,8 +1223,11 @@ if FLAG:
         flag.data.materials.append(fmat)
         flag.visible_camera = False; flag.visible_glossy = False; flag.visible_transmission = False
     print('FLAG', fpx0.tolist(), 'layers', _fn, 'per-layer density %.3f' % _dl, 'depths', np.round(fd, 3).tolist())
-FILL_COL = tuple(float(v) for v in os.environ.get('FILL_COL', '0.78,0.90,1.20').split(','))
-add_sun('Fill', rig.sun_travel(cam_h, rig.FILL_AZ, rig.FILL_EL), FILL_E, 35.0, FILL_COL)
+# (Dec 16) the fill LIGHT's colour is FILL_LIGHT_COL. It used to read FILL_COL, the same name as the healing fill's
+# material colour, so every frame from 15 s that set FILL_COL also tinted this light orange. To reproduce those
+# renders exactly, pass FILL_LIGHT_COL=<their FILL_COL>
+FILL_LIGHT_COL = tuple(float(v) for v in os.environ.get('FILL_LIGHT_COL', '0.78,0.90,1.20').split(','))
+add_sun('Fill', rig.sun_travel(cam_h, rig.FILL_AZ, rig.FILL_EL), FILL_E, 35.0, FILL_LIGHT_COL)
 
 # strip softbox seen only in reflections: the reference's bright band down the lit side (x ~230) is a mirror image of a
 # tall light (its skin there reflects the view ray toward rig.STRIP_DIR), not diffuse key light; diffuse key + ambient

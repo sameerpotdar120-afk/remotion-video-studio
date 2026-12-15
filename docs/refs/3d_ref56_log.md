@@ -280,3 +280,11 @@ reference's -0.136 px/px; rotating the similarity 1.45 deg about the strip at ro
 network (~(255,70,20)) grows over the seam, 23-24 s it turns dark red-brown. The network is traced from each frame
 onto the skin (match/veinmap.py: a coverage map over d, z) and raised and coloured (LEG_VEIN, VEIN_*). Camera 18.5-24 s
 chained from the 18 s roll fit (360-1270 inliers a step; the zoom levels off at ~4.5 from 21 s).
+
+### 19.0 s, f191 (Dec 16)
+- f191a 5.927 (f190a 5.711). The healing fill reads too dark and too narrow: ref median (227,147,73) over 46k px,
+  ours (186,115,49) over 25k px; the yellow centre line still sits ~21 px right of the reference's.
+- Bug found: the scene's front fill light read its colour from FILL_COL, the same name as the healing fill's material
+  colour, so every render from 15 s that set FILL_COL also had an orange front light. The light now reads
+  FILL_LIGHT_COL (default 0.78,0.90,1.20); pass FILL_LIGHT_COL=<old FILL_COL> to reproduce an older render.
+- New dial FILL_EMIT: emission of FILL_COL on the fill, so it holds its brightness in the lobes' shade.
