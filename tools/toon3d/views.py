@@ -1,6 +1,6 @@
 """Cut each turnaround view out of its flat background and measure it.
 
-usage: python3 -I views.py OUTDIR front.jpg side.jpg back.jpg 34.jpg [--flood[=GAP]] [--bg=view:x,y;...]
+usage: python3 -I views.py OUTDIR front.jpg side.jpg back.jpg 34.jpg [--flood[=GAP]] [--bg=view:x,y;...] [--keepfull]
 --flood: background is only the paper reachable from the frame edge without crossing ink (for characters whose
 colours match the paper: C12c's grey beard sits 4 units from it, and the plain colour cut left it out). =GAP seals outline breaks up to GAP px first (default 5: none).
 Writes OUTDIR/<view>_mask.png (character alpha) and OUTDIR/views.json (bbox, ground, centre line per view).
@@ -17,6 +17,7 @@ def bg_colour(im):
 def cut(path, name=''):
     im = cv2.imread(path)[:, :, ::-1].astype(np.float32)
     h, w = im.shape[:2]
+    SEEDED = np.zeros((h, w), np.uint8)   # named pockets stay background (the small-hole fill below refilled them)
     bg = bg_colour(im)
     d = np.linalg.norm(im - bg, axis=2)
     raw = (d > 22).astype(np.uint8)
@@ -44,17 +45,28 @@ def cut(path, name=''):
         # (labelled with the sealed outline, then grown back like the outside: with the thin outline a pocket can
         # reach the hair through the same break)
         for x, y in seeds:
+            if not lab0[y, x]:
+                # a narrow pocket (C17's gap between chair leg and trouser) may be sealed at the seed: take the nearest
+                # sealed-paper pixel within 60 px
+                win = lab0[max(0, y - 60):y + 61, max(0, x - 60):x + 61]
+                yy, xx = np.nonzero(win)
+                if len(yy):
+                    j = np.argmin((yy - min(60, y)) ** 2 + (xx - min(60, x)) ** 2)
+                    x, y = int(xx[j] + max(0, x - 60)), int(yy[j] + max(0, y - 60))
             if lab0[y, x]:
                 pk = (lab0 == lab0[y, x]).astype(np.uint8)
                 for _ in range(g // 2 + 1):
                     pk = cv2.dilate(pk, np.ones((3, 3), np.uint8)) & paper
                 raw[pk > 0] = 0
+                SEEDED[pk > 0] = 1
             else:
                 print(name, 'bg seed', (x, y), 'is not on paper')
     # a ground line drawn across the whole sheet: rows that are mostly ink (C03's is ~40 px thick, more than the
     # vertical opening below removes)
     full = raw.mean(1) > 0.7
     full[: int(h * 0.8)] = False      # only near the bottom: wide arms reach 70% too
+    if KEEPFULL:                      # --keepfull: a seated character's chair rail spans 77% of the row (C17)
+        full[:] = False
     raw[full] = 0
     m = cv2.morphologyEx(raw, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
     # the ground line is a thin horizontal run under the feet: a vertical opening removes it (and other thin ink,
@@ -80,9 +92,11 @@ def cut(path, name=''):
         if i not in edge and st3[i, cv2.CC_STAT_AREA] < 0.004 * h * w:
             m[lab3 == i] = 1
     m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    m[SEEDED > 0] = 0
     return im, m, bg
 
 FLOOD = any(a.startswith('--flood') for a in sys.argv)
+KEEPFULL = '--keepfull' in sys.argv
 BG_SEEDS = [p for a in sys.argv if a.startswith('--bg=') for p in a[5:].split(';') if p]
 FLOOD_GAP = int(next((a.split('=')[1] for a in sys.argv if a.startswith('--flood=')), '5'))
 
