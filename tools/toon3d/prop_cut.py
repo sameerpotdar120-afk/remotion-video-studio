@@ -1,0 +1,44 @@
+"""Cut a prop's outline out of a drawing (Blender's Python has no OpenCV, so assemble.py calls this).
+
+usage: python3 -I prop_cut.py IMAGE MASK SPEC.json OUT.json
+SPEC: {"poly": [[X,Y],...], "colors": "wood_metal" | null}. OUT: {"contour": [[X,Y],...]} in image px.
+"""
+import sys, json
+import numpy as np, cv2
+
+
+
+def cut_mask(im, m, poly, colors=None, close=21):
+    """The prop's pixels: inside the character mask and the polygon (and, for wood_metal, brown or dark)."""
+    pm = np.zeros(m.shape, np.uint8)
+    cv2.fillPoly(pm, [np.array(poly, np.int32)], 1)
+    cut = m & (pm > 0)
+    if colors == 'wood_metal':
+        # the polygon also takes in bits of the hand and jacket: keep brown wood and dark metal/ink only
+        f = im[:, :, ::-1].astype(int)
+        lum = f.mean(2)
+        brown = (f[:, :, 0] - f[:, :, 2] > 35) & (lum < 150)
+        cut &= brown | (lum < 70)
+    cut = cv2.morphologyEx(cut.astype(np.uint8), cv2.MORPH_OPEN, np.ones((15, 15), np.uint8))
+    n_, lab, st, _ = cv2.connectedComponentsWithStats(cut, 8)
+    cut = (lab == 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))).astype(np.uint8)
+    # close: a pale highlight on a metal band fails the colour test and left a notch in the outline
+    cut = cv2.morphologyEx(cut, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (close, close)))
+    cut &= (pm > 0).astype(np.uint8)
+    ff = cut.copy()
+    cv2.floodFill(ff, np.zeros((cut.shape[0] + 2, cut.shape[1] + 2), np.uint8), (0, 0), 1)
+    cut[ff == 0] = 1
+    return cut > 0
+
+
+if __name__ == '__main__':
+    img, mask, spec_p, out = sys.argv[1:5]
+    spec = json.load(open(spec_p))
+    im = cv2.imread(img)
+    m = cv2.imread(mask, 0) > 127
+    cut = cut_mask(im, m, spec['poly'], spec.get('colors')).astype(np.uint8)
+    cs, _ = cv2.findContours(cut, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    c = max(cs, key=cv2.contourArea)
+    c = cv2.approxPolyDP(c, 3.0, True)[:, 0, :]
+    json.dump(dict(contour=c.tolist(), area=int(cut.sum())), open(out, 'w'))
+    print('contour', len(c), 'area', int(cut.sum()))

@@ -1,0 +1,182 @@
+"""View-dependent drawing material: cross-fades the per-view textures (project.py's tex_<view>.png) by the camera's
+azimuth in object space, so each drawn angle shows its own drawing."""
+import math
+import os
+import bpy
+
+BAND = 0.08     # fraction of the gap between drawn angles that cross-fades (0 = hard switch)
+HULL_NEAR_FADE = True
+FADE = 8.0      # degrees from a drawn angle over which its outline trim (texture alpha) fades out
+GRAZE = float(os.environ.get('TOON_GRAZE', 0.0))   # off: tried 10 deg on C02, the albedo brought ghost eyes in (worse than the streaks); degrees off a drawn angle over which the texels it saw edge-on fade to the blended albedo (0 = off)
+GRAZE_COS = (0.03, 0.15)   # n.d at the drawn angle: below the first fully faded, above the second kept
+KEYS = [('side', 0.0), ('34', 45.0), ('front', 90.0), ('34m', 135.0), ('sideM', 180.0), ('back', 270.0)]
+
+
+def _azimuth(nt):
+    """Camera azimuth in object space, degrees: t = atan2(-Iy, Ix) (90 front, 0 his left, 180 his right, 270 back)."""
+    N = nt.nodes.new; L = nt.links.new
+    geo = N('ShaderNodeNewGeometry')
+    vt = N('ShaderNodeVectorTransform'); vt.vector_type = 'VECTOR'; vt.convert_from = 'WORLD'; vt.convert_to = 'OBJECT'
+    L(geo.outputs['Incoming'], vt.inputs[0])
+    sep = N('ShaderNodeSeparateXYZ'); L(vt.outputs[0], sep.inputs[0])
+    neg = N('ShaderNodeMath'); neg.operation = 'MULTIPLY'; neg.inputs[1].default_value = -1; L(sep.outputs[1], neg.inputs[0])
+    at = N('ShaderNodeMath'); at.operation = 'ARCTAN2'; L(neg.outputs[0], at.inputs[0]); L(sep.outputs[0], at.inputs[1])
+    deg = N('ShaderNodeMath'); deg.operation = 'DEGREES'; L(at.outputs[0], deg.inputs[0])
+    return deg.outputs[0]
+
+
+def _key_weight(nt, deg, i):
+    """Weight socket of KEYS[i]: a tent between its neighbours, snapped to cross-fade only over the middle BAND."""
+    N = nt.nodes.new; L = nt.links.new
+    tk = KEYS[i][1]
+    left = (tk - KEYS[i - 1][1]) % 360 or 360
+    right = (KEYS[(i + 1) % len(KEYS)][1] - tk) % 360 or 360
+    # diff = wrap(t - tk) into [-180, 180)
+    sub = N('ShaderNodeMath'); sub.operation = 'SUBTRACT'; L(deg, sub.inputs[0]); sub.inputs[1].default_value = tk - 180
+    wr = N('ShaderNodeMath'); wr.operation = 'FLOORED_MODULO'; L(sub.outputs[0], wr.inputs[0]); wr.inputs[1].default_value = 360
+    dd = N('ShaderNodeMath'); dd.operation = 'SUBTRACT'; L(wr.outputs[0], dd.inputs[0]); dd.inputs[1].default_value = 180
+    wl = N('ShaderNodeMapRange'); wl.clamp = True; L(dd.outputs[0], wl.inputs['Value'])
+    wl.inputs['From Min'].default_value = -left; wl.inputs['From Max'].default_value = 0
+    wrr = N('ShaderNodeMapRange'); wrr.clamp = True; L(dd.outputs[0], wrr.inputs['Value'])
+    wrr.inputs['From Min'].default_value = right; wrr.inputs['From Max'].default_value = 0
+    w0 = N('ShaderNodeMath'); w0.operation = 'MINIMUM'; L(wl.outputs['Result'], w0.inputs[0]); L(wrr.outputs['Result'], w0.inputs[1])
+    # snap: cross-fade only over the middle BAND of the gap between two drawn angles (a long blend ghosts:
+    # every drawing puts the eyes somewhere else); 1 = linear blend, 0 = hard switch at the midpoint
+    w = N('ShaderNodeMapRange'); w.clamp = True; L(w0.outputs[0], w.inputs['Value'])
+    w.inputs['From Min'].default_value = 0.5 - BAND / 2; w.inputs['From Max'].default_value = 0.5 + BAND / 2
+    return w.outputs['Result'], dd.outputs[0]
+
+
+def _img(md, k):
+    p = os.path.abspath(os.path.join(md, 'tex_%s.png' % k))
+    if not os.path.exists(p):
+        return None
+    im = bpy.data.images.load(p, check_existing=True)
+    # colour and alpha are separate data: with straight alpha Blender premultiplies, and a trimmed texel (alpha 0)
+    # came back black wherever the trim had faded out
+    im.alpha_mode = 'CHANNEL_PACKED'
+    return im
+
+
+def view_alpha(nt, md, deg=None, with_near=False):
+    """Opacity socket: each drawn view's texture alpha (0 where the body reaches past that drawing's outline),
+    weighted like the colours, and faded out within FADE degrees of its angle so the trim only acts at the angle."""
+    N = nt.nodes.new; L = nt.links.new
+    deg = deg or _azimuth(nt)
+    acc = None
+    for i, (k, _) in enumerate(KEYS):
+        im = _img(md, k)
+        if im is None:
+            continue
+        w, dd = _key_weight(nt, deg, i)
+        tx = N('ShaderNodeTexImage'); tx.image = im; tx.interpolation = 'Linear'
+        ab = N('ShaderNodeMath'); ab.operation = 'ABSOLUTE'; L(dd, ab.inputs[0])
+        # closeness: 1 at the angle, 0 from FADE degrees on (a reversed To range is not clamped, so 1 - ramp)
+        cl = N('ShaderNodeMapRange'); cl.clamp = True; L(ab.outputs[0], cl.inputs['Value'])
+        cl.inputs['From Min'].default_value = 0; cl.inputs['From Max'].default_value = FADE
+        near = N('ShaderNodeMath'); near.operation = 'SUBTRACT'; near.inputs[0].default_value = 1; L(cl.outputs['Result'], near.inputs[1])
+        inv = N('ShaderNodeMath'); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1; L(tx.outputs['Alpha'], inv.inputs[1])
+        cut = N('ShaderNodeMath'); cut.operation = 'MULTIPLY'; L(near.outputs[0], cut.inputs[0]); L(inv.outputs[0], cut.inputs[1])
+        a = N('ShaderNodeMath'); a.operation = 'SUBTRACT'; a.inputs[0].default_value = 1; L(cut.outputs[0], a.inputs[1])
+        wa = N('ShaderNodeMath'); wa.operation = 'MULTIPLY'; L(w, wa.inputs[0]); L(a.outputs[0], wa.inputs[1])
+        wn = N('ShaderNodeMath'); wn.operation = 'MULTIPLY'; L(w, wn.inputs[0]); L(near.outputs[0], wn.inputs[1])
+        if acc is None:
+            acc, nacc = wa.outputs[0], wn.outputs[0]
+        else:
+            ad = N('ShaderNodeMath'); ad.operation = 'ADD'; L(acc, ad.inputs[0]); L(wa.outputs[0], ad.inputs[1]); acc = ad.outputs[0]
+            an = N('ShaderNodeMath'); an.operation = 'ADD'; L(nacc, an.inputs[0]); L(wn.outputs[0], an.inputs[1]); nacc = an.outputs[0]
+    return (acc, nacc) if with_near else acc
+
+
+def view_material(md, name='toon_vd'):
+    """Emission material that cross-fades the per-view textures by the camera's azimuth in object space,
+    piecewise linear between drawn angles."""
+    mat = bpy.data.materials.new(name); mat.use_nodes = True
+    nt = mat.node_tree; nt.nodes.clear()
+    N = nt.nodes.new; L = nt.links.new
+    deg = _azimuth(nt)
+    alb = None
+    pa = os.path.abspath(os.path.join(md, 'albedo.png'))
+    if os.path.exists(pa):
+        alb = N('ShaderNodeTexImage'); alb.image = bpy.data.images.load(pa, check_existing=True); alb.interpolation = 'Linear'
+    geo = N('ShaderNodeNewGeometry')
+    nob = N('ShaderNodeVectorTransform'); nob.vector_type = 'NORMAL'; nob.convert_from = 'WORLD'; nob.convert_to = 'OBJECT'
+    L(geo.outputs['Normal'], nob.inputs[0]); nob = nob.outputs[0]
+    acc = None
+    for i, (k, tk) in enumerate(KEYS):
+        p = os.path.join(md, 'tex_%s.png' % k)
+        if not os.path.exists(p):
+            continue
+        w, dd = _key_weight(nt, deg, i)
+        tx = N('ShaderNodeTexImage'); tx.image = _img(md, k); tx.interpolation = 'Linear'
+        col = tx.outputs['Color']
+        if GRAZE > 0 and alb is not None:
+            # a drawing seen off its angle shows the texels it saw edge-on stretched into streaks (the front of the
+            # face at 160 deg, painted by the side drawing). Away from its angle those texels take the albedo (the
+            # cos-weighted blend of every drawing) instead; at the angle they keep the drawing's own ink.
+            ab = N('ShaderNodeMath'); ab.operation = 'ABSOLUTE'; L(dd, ab.inputs[0])
+            off = N('ShaderNodeMapRange'); off.clamp = True; L(ab.outputs[0], off.inputs['Value'])
+            off.inputs['From Min'].default_value = 0; off.inputs['From Max'].default_value = GRAZE
+            a = math.radians(tk)
+            dk = N('ShaderNodeVectorMath'); dk.operation = 'DOT_PRODUCT'; L(nob, dk.inputs[0])
+            dk.inputs[1].default_value = (math.cos(a), -math.sin(a), 0)
+            gz = N('ShaderNodeMapRange'); gz.clamp = True; L(dk.outputs['Value'], gz.inputs['Value'])
+            gz.inputs['From Min'].default_value = GRAZE_COS[0]; gz.inputs['From Max'].default_value = GRAZE_COS[1]
+            ng = N('ShaderNodeMath'); ng.operation = 'SUBTRACT'; ng.inputs[0].default_value = 1; L(gz.outputs['Result'], ng.inputs[1])
+            g = N('ShaderNodeMath'); g.operation = 'MULTIPLY'; L(off.outputs['Result'], g.inputs[0]); L(ng.outputs[0], g.inputs[1])
+            mxc = N('ShaderNodeMix'); mxc.data_type = 'RGBA'; L(g.outputs[0], mxc.inputs['Factor'])
+            L(col, mxc.inputs['A']); L(alb.outputs['Color'], mxc.inputs['B']); col = mxc.outputs['Result']
+        sc_ = N('ShaderNodeVectorMath'); sc_.operation = 'SCALE'; L(col, sc_.inputs[0]); L(w, sc_.inputs['Scale'])
+        if acc is None:
+            acc = sc_
+        else:
+            ad = N('ShaderNodeVectorMath'); ad.operation = 'ADD'; L(acc.outputs[0], ad.inputs[0]); L(sc_.outputs[0], ad.inputs[1]); acc = ad
+    em = N('ShaderNodeEmission'); o = N('ShaderNodeOutputMaterial')
+    L(acc.outputs[0], em.inputs[0])
+    tr = N('ShaderNodeBsdfTransparent'); mx = N('ShaderNodeMixShader')
+    L(view_alpha(nt, md, deg), mx.inputs['Fac']); L(tr.outputs[0], mx.inputs[1]); L(em.outputs[0], mx.inputs[2])
+    L(mx.outputs[0], o.inputs[0])
+    return mat
+
+
+def outline_material(md, name='toon_vd_outline', color=(18, 12, 10)):
+    """Inverted-hull ink for the body, trimmed with the same alpha as the body (the hull shares its UVs)."""
+    import lib
+    mat = bpy.data.materials.new(name); mat.use_nodes = True
+    nt = mat.node_tree; nt.nodes.clear()
+    N = nt.nodes.new; L = nt.links.new
+    em = N('ShaderNodeEmission'); em.inputs['Color'].default_value = lib.srgb(color)
+    tr = N('ShaderNodeBsdfTransparent'); geo = N('ShaderNodeNewGeometry')
+    # the hull shares the body's UVs, so it takes the same trim: where the body reaches past the drawing the hull is
+    # cut with it (the drawing's own ink is the outline there); where the body falls short of the drawing it draws
+    # the outline the drawing's ink can't (that ink lies outside the body). HULL_NEAR_FADE also fades it at the
+    # drawn angles (off by default: it lost the outline wherever the body fell short, e.g. under the jaw)
+    a, near = view_alpha(nt, md, with_near=True)
+    if HULL_NEAR_FADE:
+        nf = N('ShaderNodeMath'); nf.operation = 'SUBTRACT'; nf.inputs[0].default_value = 1; L(near, nf.inputs[1])
+        an = N('ShaderNodeMath'); an.operation = 'MULTIPLY'; L(a, an.inputs[0]); L(nf.outputs[0], an.inputs[1]); a = an.outputs[0]
+    f = N('ShaderNodeMath'); f.operation = 'MULTIPLY'; L(geo.outputs['Backfacing'], f.inputs[0]); L(a, f.inputs[1])
+    mx = N('ShaderNodeMixShader'); L(f.outputs[0], mx.inputs['Fac']); L(tr.outputs[0], mx.inputs[1]); L(em.outputs[0], mx.inputs[2])
+    o = N('ShaderNodeOutputMaterial'); L(mx.outputs[0], o.inputs[0])
+    return mat
+
+
+def hide_at(mat, keys):
+    """Make a material transparent where the camera is at one of the given drawn angles (e.g. a prop that the
+    back drawing paints onto the body instead): opacity = 1 - sum of those keys' weights."""
+    nt = mat.node_tree; N = nt.nodes.new; L = nt.links.new
+    out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
+    surf = out.inputs['Surface'].links[0].from_socket
+    deg = _azimuth(nt)
+    acc = None
+    for i, (k, _) in enumerate(KEYS):
+        if k in keys:
+            w, _ = _key_weight(nt, deg, i)
+            if acc is None:
+                acc = w
+            else:
+                ad = N('ShaderNodeMath'); ad.operation = 'ADD'; L(acc, ad.inputs[0]); L(w, ad.inputs[1]); acc = ad.outputs[0]
+    tr = N('ShaderNodeBsdfTransparent'); mx = N('ShaderNodeMixShader')
+    L(acc, mx.inputs['Fac']); L(surf, mx.inputs[1]); L(tr.outputs[0], mx.inputs[2])
+    L(mx.outputs[0], out.inputs['Surface'])
+    return mat

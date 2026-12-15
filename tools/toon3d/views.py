@@ -1,0 +1,61 @@
+"""Cut each turnaround view out of its flat background and measure it.
+
+usage: python3 -I views.py OUTDIR front.jpg side.jpg back.jpg 34.jpg
+Writes OUTDIR/<view>_mask.png (character alpha) and OUTDIR/views.json (bbox, ground, centre line per view).
+The GPT views are crops of one sheet: same scale and ground line, but neighbours' hands poke in at the edges and a
+thin ground line runs under the feet, so we keep the component(s) that touch the central column and drop the line.
+"""
+import sys, json, os
+import numpy as np, cv2
+
+def bg_colour(im):
+    b = np.concatenate([im[:40].reshape(-1, 3), im[-40:].reshape(-1, 3), im[:, :40].reshape(-1, 3), im[:, -40:].reshape(-1, 3)])
+    return np.median(b, 0)
+
+def cut(path):
+    im = cv2.imread(path)[:, :, ::-1].astype(np.float32)
+    h, w = im.shape[:2]
+    bg = bg_colour(im)
+    d = np.linalg.norm(im - bg, axis=2)
+    raw = (d > 22).astype(np.uint8)
+    m = cv2.morphologyEx(raw, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
+    # the ground line is a thin horizontal run under the feet: a vertical opening removes it (and other thin ink,
+    # which is put back below from the raw mask next to the body)
+    op = cv2.morphologyEx(m, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (1, 31)))
+    # the character is the largest component; neighbours' hands poking in at the crop edges are separate ones
+    n, lab, st, _ = cv2.connectedComponentsWithStats(op, 8)
+    big = 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))
+    body = (lab == big).astype(np.uint8)
+    # put back thin ink (outlines, rifle sling) touching the body, but not the ground line (rows below the feet)
+    feet = np.nonzero(body.any(1))[0].max()
+    back = cv2.dilate(body, np.ones((31, 31), np.uint8)) & m
+    back[feet + 1:] = 0
+    n2, lab2, st2, _ = cv2.connectedComponentsWithStats(np.maximum(body, back), 8)
+    big2 = lab2[np.nonzero(body)[0][0], np.nonzero(body)[1][0]]
+    m = (lab2 == big2).astype(np.uint8)
+    # fill enclosed background smaller than 0.4% of the frame (gaps inside the outline); bigger enclosed gaps
+    # (between arm and torso) and anything open to the frame edge stay background
+    inv = (1 - m).astype(np.uint8)
+    n3, lab3, st3, _ = cv2.connectedComponentsWithStats(inv, 4)
+    edge = set(np.unique(np.concatenate([lab3[0], lab3[-1], lab3[:, 0], lab3[:, -1]])))
+    for i in range(1, n3):
+        if i not in edge and st3[i, cv2.CC_STAT_AREA] < 0.004 * h * w:
+            m[lab3 == i] = 1
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    return im, m, bg
+
+def main():
+    out = sys.argv[1]; os.makedirs(out, exist_ok=True)
+    names = ['front', 'side', 'back', '34']
+    info = {}
+    for nm, p in zip(names, sys.argv[2:]):
+        im, m, bg = cut(p)
+        ys, xs = np.nonzero(m)
+        info[nm] = dict(path=os.path.abspath(p), w=int(m.shape[1]), h=int(m.shape[0]), top=int(ys.min()), bottom=int(ys.max()),
+                        left=int(xs.min()), right=int(xs.max()), bg=[float(v) for v in bg],
+                        clip_l=bool(m[:, 0].any()), clip_r=bool(m[:, -1].any()))
+        cv2.imwrite(os.path.join(out, nm + '_mask.png'), m * 255)
+        print(nm, info[nm]['top'], info[nm]['bottom'], info[nm]['left'], info[nm]['right'], 'h', info[nm]['bottom'] - info[nm]['top'], 'clip', info[nm]['clip_l'], info[nm]['clip_r'])
+    json.dump(info, open(os.path.join(out, 'views.json'), 'w'), indent=1)
+
+main()

@@ -1,0 +1,304 @@
+"""Build a toon character's body from parts fitted to the turnaround views, as one smooth mesh.
+
+usage: python3 -I parts.py CHAR.json VIEWDIR OUTDIR [--vox 12] [--k 40] [--only a,b]
+
+CHAR.json (tools/toon3d/chars/*.json) holds, per part, an outline polygon in the front and side views (image px).
+A part's silhouette in a view is the view mask (views.py) inside its polygon, minus the shared "exclude" polygons
+(hands, rifle, bags: built separately) and any "minus_front"/"minus_side" polygons or parts.
+Kinds:
+  loft       per row of the views: an origin-centred superellipse |dx/a|^n + |dy/b|^n = 1 whose x extent is the
+             part's front silhouette in that row and y extent its side silhouette ("round": the depth is capped at
+             the width across the limb, for arms whose side outline overlaps the torso)
+  ellipsoid  from a front box (x0, y0, x1, y1) and a side box, or "depth": [y0, y1] in world px
+  disc       an ear: a flattened ellipsoid turned by "yaw" degrees about z, sized so both views see its box
+  box        a rounded box from a front and a side box
+The parts are unioned with a smooth minimum (k px), sampled on a grid and meshed with marching cubes.
+Writes OUTDIR/body.ply, OUTDIR/parts.npz (signed field) and OUTDIR/parts_sil.png (silhouettes against the masks).
+"""
+import sys, os, json, math
+import numpy as np, cv2
+from scipy.ndimage import gaussian_filter1d, median_filter, gaussian_filter, distance_transform_edt
+from skimage.measure import marching_cubes
+
+argv = sys.argv[1:]
+CH = json.load(open(argv[0]))
+VD, OUT = argv[1], argv[2]
+os.makedirs(OUT, exist_ok=True)
+
+
+def opt(n, d):
+    return argv[argv.index(n) + 1] if n in argv else d
+
+
+VOX = float(opt('--vox', 12))
+K = float(opt('--k', 40))
+ONLY = opt('--only', '')
+# build the surface this many px outside the parts: the view textures then trim it back to each drawing's outline
+# (alpha), so a drawn angle never shows a gap where the parts fall short of the drawing
+INFLATE = float(opt('--inflate', 0))
+CXF, CXS, G = CH['cx_front'], CH['cx_side'], CH['ground']
+MASK = {v: cv2.imread(os.path.join(VD, v + '_mask.png'), 0) > 127 for v in ('front', 'side', 'back', '34')}
+H, Wimg = MASK['front'].shape
+
+
+def poly_mask(pts):
+    m = np.zeros((H, Wimg), np.uint8)
+    cv2.fillPoly(m, [np.array(pts, np.int32)], 1)
+    return m > 0
+
+
+EXCL = {v: np.zeros((H, Wimg), bool) for v in ('front', 'side')}
+for v in ('front', 'side'):
+    for pts in CH.get('exclude', {}).get(v, {}).values():
+        EXCL[v] |= poly_mask(pts)
+
+
+def part_sil(name, view, excl=True):
+    p = CH['parts'][name]
+    m = MASK[view] & poly_mask(p[view])
+    if excl:
+        m &= ~EXCL[view]
+    for sub in p.get('minus_' + view, []):
+        m &= ~poly_mask(CH['parts'][sub][view] if isinstance(sub, str) else sub)
+    return m
+
+
+# world grid
+xs = np.arange(-1600, 1600, VOX) + VOX / 2
+ys = np.arange(-1600, 1600, VOX) + VOX / 2
+zs = np.arange(0, G + VOX, VOX) + VOX / 2
+
+
+def rows_extents(m):
+    """For each z sample: (lo, hi) of the silhouette in image columns, NaN where empty."""
+    lo = np.full(len(zs), np.nan); hi = np.full(len(zs), np.nan)
+    for k, z in enumerate(zs):
+        r0 = int(G - z - VOX / 2); r1 = int(G - z + VOX / 2)
+        r0, r1 = max(r0, 0), min(r1, H)
+        if r1 <= r0:
+            continue
+        cols = np.nonzero(m[r0:r1].any(0))[0]
+        if len(cols):
+            lo[k], hi[k] = cols[0], cols[-1] + 1
+    return lo, hi
+
+
+def smooth_track(v, valid, sigma=1.5):
+    """Median then Gaussian along z, over the valid run only (keeps the part's ends where they are)."""
+    out = v.copy()
+    idx = np.nonzero(valid)[0]
+    if len(idx) < 3:
+        return out
+    seg = v[idx[0]:idx[-1] + 1].copy()
+    # fill internal gaps by interpolation
+    ok = ~np.isnan(seg)
+    seg[~ok] = np.interp(np.nonzero(~ok)[0], np.nonzero(ok)[0], seg[ok])
+    seg = median_filter(seg, 5, mode='nearest')
+    seg = gaussian_filter1d(seg, sigma, mode='nearest')
+    out[idx[0]:idx[-1] + 1] = seg
+    return out
+
+
+def reliable_extents(name, view):
+    """Row extents of the part, NaN where a separately-built thing (hand, bag, rifle) covers the part's edge in
+    that row: there the drawing doesn't show where the part ends (the satchel and hand hide the whole hip in the
+    side view, which cut the torso off at the belt). Those rows are interpolated from their neighbours."""
+    lo, hi = rows_extents(part_sil(name, view))
+    lo0, hi0 = rows_extents(part_sil(name, view, excl=False))
+    bad = (np.abs(lo - lo0) > 20) | (np.abs(hi - hi0) > 20) | (np.isnan(lo) & ~np.isnan(lo0))
+    lo[bad] = np.nan; hi[bad] = np.nan
+    return lo, hi, ~np.isnan(lo0)
+
+
+def fill_run(v, run):
+    """Interpolate NaNs over the run (constant beyond the known ends)."""
+    out = v.copy()
+    ok = ~np.isnan(v) & run
+    if ok.sum() == 0:
+        return out
+    k = np.nonzero(run)[0]
+    out[k] = np.interp(k, np.nonzero(ok)[0], v[ok])
+    return out
+
+
+def field_loft(name):
+    p = CH['parts'][name]
+    fl, fh, fr = reliable_extents(name, 'front')
+    sl, sh, sr = reliable_extents(name, 'side')
+    valid = fr & sr
+    fl, fh, sl, sh = (fill_run(t, valid) for t in (fl, fh, sl, sh))
+    # "smooth": Gaussian sigma along z in px (the face's side outline jumps at the open mouth; ridges otherwise)
+    sg = p.get('smooth', 24) / VOX
+    cx = smooth_track((fl + fh) / 2 - CXF, valid, sg); a = smooth_track((fh - fl) / 2, valid, sg)
+    cy = smooth_track((sl + sh) / 2 - CXS, valid, sg); b = smooth_track((sh - sl) / 2, valid, sg)
+    if p.get('round'):
+        # a slanted limb's horizontal slice is r/cos(slant) wide and r deep
+        slope = np.gradient(cx) / VOX
+        b = np.minimum(b, a / np.sqrt(1 + slope ** 2))
+    n = p.get('n', 2.0)
+    f = np.full((len(xs), len(ys), len(zs)), 1e4, np.float32)
+    X, Y = np.meshgrid(xs, ys, indexing='ij')
+    for k in np.nonzero(valid)[0]:
+        if not (a[k] > 1 and b[k] > 1):
+            continue
+        dx = np.abs(X - cx[k]) / a[k]; dy = np.abs(Y - cy[k]) / b[k]
+        r = (dx ** n + dy ** n) ** (1 / n)
+        f[:, :, k] = (r - 1) * min(a[k], b[k])
+    # cap the ends: beyond the first/last valid row the distance grows with the z gap
+    ks = np.nonzero(valid)[0]
+    if len(ks):
+        for kk, ke in ((range(ks[0] - 1, -1, -1), ks[0]), (range(ks[-1] + 1, len(zs)), ks[-1])):
+            for k in kk:
+                gap = abs(k - ke) * VOX
+                if gap > 400:
+                    break
+                f[:, :, k] = np.maximum(f[:, :, ke], 0) + gap
+    info = dict(rows=int(valid.sum()))
+    return f, info
+
+
+def box_world(bf, bs):
+    x0, x1 = bf[0] - CXF, bf[2] - CXF
+    z0, z1 = G - bf[3], G - bf[1]
+    if bs is not None:
+        y0, y1 = bs[0] - CXS, bs[2] - CXS
+        z0 = (z0 + G - bs[3]) / 2; z1 = (z1 + G - bs[1]) / 2
+    else:
+        y0 = y1 = None
+    return x0, x1, y0, y1, z0, z1
+
+
+def grid():
+    return np.meshgrid(xs.astype(np.float32), ys.astype(np.float32), zs.astype(np.float32), indexing='ij')
+
+
+def field_ellipsoid(name):
+    p = CH['parts'][name]
+    x0, x1, y0, y1, z0, z1 = box_world(p['front'], p.get('side'))
+    if 'depth' in p:
+        y0, y1 = p['depth']
+    c = np.array([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2]); r = np.array([(x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2])
+    X, Y, Z = grid()
+    # n_front > 2: the front half's horizontal section is a superellipse (fuller front corners: a cartoon face's
+    # cheeks, which the 3/4 drawing shows past the nose where a round head ends short)
+    n = p.get('n_front', 2.0)
+    ax, ay = np.abs(X - c[0]) / r[0], np.abs(Y - c[1]) / r[1]
+    hz = np.where(Y < c[1], (ax ** n + ay ** n) ** (2.0 / n), ax ** 2 + ay ** 2)
+    q = np.sqrt(hz + ((Z - c[2]) / r[2]) ** 2)
+    return ((q - 1) * r.min()).astype(np.float32), dict(c=c.tolist(), r=r.tolist(), n_front=n)
+
+
+def field_disc(name):
+    p = CH['parts'][name]
+    x0, x1, y0, y1, z0, z1 = box_world(p['front'], p['side'])
+    c = np.array([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2])
+    yaw = math.radians(p['yaw'])
+    # in-plane horizontal axis u = (cos yaw, sin yaw); its projections: front |cos|, side |sin|
+    wf, ws = (x1 - x0) / 2, (y1 - y0) / 2
+    ru = (wf / max(abs(math.cos(yaw)), 0.2) + ws / max(abs(math.sin(yaw)), 0.2)) / 2
+    rz = (z1 - z0) / 2; rt = p.get('thick', 60) / 2
+    X, Y, Z = grid()
+    u = (X - c[0]) * math.cos(yaw) + (Y - c[1]) * math.sin(yaw)
+    t = -(X - c[0]) * math.sin(yaw) + (Y - c[1]) * math.cos(yaw)
+    q = np.sqrt((u / ru) ** 2 + (t / rt) ** 2 + ((Z - c[2]) / rz) ** 2)
+    return ((q - 1) * rt).astype(np.float32), dict(c=c.tolist(), ru=ru, rz=rz)
+
+
+def field_box(name):
+    p = CH['parts'][name]
+    x0, x1, y0, y1, z0, z1 = box_world(p['front'], p['side'])
+    rr = p.get('round', 40)
+    c = np.array([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2]); h = np.array([(x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2]) - rr
+    X, Y, Z = grid()
+    q = np.stack([np.abs(X - c[0]) - h[0], np.abs(Y - c[1]) - h[1], np.abs(Z - c[2]) - h[2]])
+    out = np.linalg.norm(np.maximum(q, 0), axis=0) + np.minimum(q.max(0), 0) - rr
+    return out.astype(np.float32), dict(c=c.tolist(), h=h.tolist())
+
+
+def smin(a, b, k):
+    if k <= 0:
+        return np.minimum(a, b)
+    h = np.clip(0.5 + 0.5 * (b - a) / k, 0, 1)
+    return b * (1 - h) + a * h - k * h * (1 - h)
+
+
+KIND = dict(loft=field_loft, ellipsoid=field_ellipsoid, disc=field_disc, box=field_box)
+names = [n for n in CH['parts'] if not ONLY or n in ONLY.split(',')]
+F = None
+log = {}
+def round_part(f, r):
+    """Morphological opening by a ball of radius r px (erode then dilate, via distance transforms) on the part's
+    occupancy, returned as a signed distance (px). Loft ends are flat caps (shoulder tops, the jacket hem, the chin
+    read as shelves at 3/4 angles); this rounds every convex edge to radius r and keeps everything thicker than 2r."""
+    occ = f < 0
+    if not occ.any():
+        return f
+    idx = np.argwhere(occ)
+    pad = int(math.ceil(r / VOX)) + 3
+    lo = np.maximum(idx.min(0) - pad, 0); hi = np.minimum(idx.max(0) + pad + 1, occ.shape)
+    sl = tuple(slice(a, b) for a, b in zip(lo, hi))
+    o = occ[sl]
+    din = distance_transform_edt(o) * VOX
+    er = din > r
+    dout = distance_transform_edt(~er) * VOX
+    op = dout <= r
+    sd = (distance_transform_edt(~op) - distance_transform_edt(op)) * VOX
+    sd = gaussian_filter(sd, 1.5)          # voxel EDTs are terraced: rings on the surface otherwise
+    out = np.full(f.shape, 1e4, np.float32)
+    out[sl] = sd
+    return out
+
+
+for nm in names:
+    f, info = KIND[CH['parts'][nm]['kind']](nm)
+    rr = CH['parts'][nm].get('round_r', 0)
+    if rr > 0:
+        f = round_part(f, rr)
+        info['round_r'] = rr
+    log[nm] = info
+    print(nm, info)
+    F = f if F is None else smin(F, f, CH['parts'][nm].get('k', K))
+F = gaussian_filter(F, 1.0)
+np.savez_compressed(os.path.join(OUT, 'parts.npz'), F=F.astype(np.float16), vox=VOX, x0=xs[0], y0=ys[0], z0=zs[0])
+
+v, faces, _, _ = marching_cubes(F, INFLATE)
+P = np.stack([xs[0] + v[:, 0] * VOX, ys[0] + v[:, 1] * VOX, zs[0] + v[:, 2] * VOX], 1)
+with open(os.path.join(OUT, 'body.ply'), 'w') as fh:
+    fh.write('ply\nformat ascii 1.0\nelement vertex %d\nproperty float x\nproperty float y\nproperty float z\n'
+             'element face %d\nproperty list uchar int vertex_indices\nend_header\n' % (len(P), len(faces)))
+    np.savetxt(fh, P, fmt='%.2f')
+    np.savetxt(fh, np.hstack([np.full((len(faces), 1), 3), faces]), fmt="%d")   # skimage winding: normals point to +F (outside)
+print('mesh', len(P), 'verts')
+
+# silhouettes against the masks (front: x, side: y; rows = z)
+occ = F < 0
+sil_f = occ.any(1).T[::-1]   # z down, x right
+sil_s = occ.any(0).T[::-1]
+
+
+def to_img(sil, cx):
+    img = np.zeros((H, Wimg), np.uint8)
+    for k in range(sil.shape[0]):
+        z = zs[len(zs) - 1 - k]
+        r0, r1 = int(G - z - VOX / 2), int(G - z + VOX / 2)
+        if r1 <= 0 or r0 >= H:
+            continue
+        cols = np.nonzero(sil[k])[0]
+        for c in cols:
+            u0 = int(cx + xs[0] + c * VOX - VOX / 2); img[max(r0, 0):r1, max(u0, 0):max(u0 + int(VOX), 0)] = 1
+    return img
+
+
+res = []
+for view, sil, cx in (('front', sil_f, CXF), ('side', sil_s, CXS)):
+    img = to_img(sil, cx) > 0
+    m = MASK[view] & ~EXCL[view]
+    iou = (img & m).sum() / max((img | m).sum(), 1)
+    log[view + '_iou'] = float(iou)
+    print(view, 'iou (excluded props/hands left out) %.4f' % iou)
+    vis = np.zeros((H, Wimg, 3), np.uint8)
+    vis[m & img] = (200, 200, 200); vis[m & ~img] = (0, 0, 255); vis[img & ~m] = (255, 120, 0)
+    vis[EXCL[view]] = vis[EXCL[view]] // 3 + 40
+    res.append(cv2.resize(vis, (Wimg // 6, H // 6), interpolation=cv2.INTER_AREA))
+cv2.imwrite(os.path.join(OUT, 'parts_sil.png'), np.hstack(res))
+json.dump(log, open(os.path.join(OUT, 'parts_log.json'), 'w'), indent=1, default=float)
