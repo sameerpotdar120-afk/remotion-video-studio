@@ -116,8 +116,21 @@ def simulate(leg, tail_target, tail_via=None, slack=1.42, thread_r=0.00052, caps
             side = np.cross(ch, up)
             d0 = _unit(np.cos(ea) * up + np.sin(ea) * (np.cos(pa) * ch + np.sin(pa) * side))
             d1 = _unit(-np.cos(eb) * up + np.sin(eb) * (np.cos(pb) * ch + np.sin(pb) * side))
-            loops_x.append(elastica(A[i], d0, B[i], d1, chord[i] * sl, N=30, radius=thread_r, leg=leg,
-                                    weight=3e-4))
+            _x = elastica(A[i], d0, B[i], d1, chord[i] * sl, N=30, radius=thread_r, leg=leg, weight=3e-4)
+            # (Dec 15) SUT_DRAPE: the healing swell rises around the holes after the loops were shaped for the flat
+            # lips, and a loop's middle ran through the swollen right lip (11.0 s: every loop stopped at the gap).
+            # Push any interior point that is under the skin out to rest on it, then smooth (ends stay in their holes)
+            if os.environ.get('SUT_DRAPE', '1') != '0' and getattr(leg, 'swell', None) is not None:
+                _x = np.array(_x, float)
+                k0, k1 = 3, len(_x) - 3
+                for _ in range(6):
+                    sd = leg.sdf(_x[k0:k1]); m = sd < thread_r * 1.05
+                    if not m.any():
+                        break
+                    g = leg.sdf_grad(_x[k0:k1][m])
+                    _x[k0:k1][m] = _x[k0:k1][m] + g * (thread_r * 1.05 - sd[m])[:, None]
+                    _x[k0:k1] = 0.25 * _x[k0 - 1:k1 - 1] + 0.5 * _x[k0:k1] + 0.25 * _x[k0 + 1:k1 + 1]
+            loops_x.append(_x)
         class _L:                                # same interface as Ropes for the rest of this function
             pass
         loops = _L(); loops.x = np.array(loops_x)
