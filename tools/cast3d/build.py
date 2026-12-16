@@ -718,6 +718,12 @@ def project_drawing(path, strength=1.0, lo=0.25, hi=0.65):
             inside = mask[iy, ix] & (px >= 0) & (px < mask.shape[1]) & (py >= 0) & (py < mask.shape[0])
             f = np.clip((-nm[:, 1] - lo) / (hi - lo), 0, 1)
             w = (f * f * (3 - 2 * f)) * inside * strength
+            pb = e['cfg'].get('proj_back', 0.0)
+            if pb:
+                # a pattern that runs all the way round (striped trousers, a striped hat): the back takes the front's
+                # picture through the body (never for faces or fronts with buttons and lapels)
+                g = np.clip((nm[:, 1] - lo) / (hi - lo), 0, 1)
+                w = np.maximum(w, (g * g * (3 - 2 * g)) * inside * strength * pb)
             for nm_ in ('projuv', 'projw'):
                 if nm_ in me.attributes:
                     me.attributes.remove(me.attributes[nm_])

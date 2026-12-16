@@ -103,9 +103,13 @@ def biggest(m):
     return (lb == 1 + np.argmax(st[1:, 4])).astype(np.uint8)
 
 
-def head_proxy(head_mask, bg, depth=1.0):
+def head_proxy(head_mask, bg, depth=1.0, given=None):
     """Ellipse fitted to the head's outline where it meets the background (jaw, cheeks, the open skull): the
-    skull a hat hides, as (cx, cy, ax, ay, angle_deg, rz)."""
+    skull a hat hides, as (cx, cy, ax, ay, angle_deg, rz). given: (cx, cy, ax, ay, angle) from the config, for a
+    head walled in by hair, beard and hat, whose outline barely meets the background."""
+    if given:
+        cx, cy, ax, ay, ang = given
+        return [float(cx), float(cy), float(ax), float(ay), float(ang), float(min(ax, ay) * depth)]
     cs, _ = cv2.findContours(head_mask.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
     c = max(cs, key=cv2.contourArea)[:, 0, :]
     near_bg = cv2.dilate(bg.astype(np.uint8), ELL(14)).astype(bool)
@@ -370,6 +374,31 @@ def main():
         d = (((px[:, None, :] - cols[None]) ** 2) * wgt).sum(-1)
         own = np.zeros((H, W), np.int32) - 1
         own[rm] = np.array(ks)[d.argmin(1)]
+        # parts of the same colour (white side hair and a white goatee on one face) can't be told apart by colour:
+        # their pixels go to whichever of them has the nearest seed
+        dc = np.sqrt((((cols[:, None] - cols[None]) ** 2) * wgt).sum(-1))
+        grp = list(range(len(ks)))
+        for a in range(len(ks)):
+            for b in range(a + 1, len(ks)):
+                if dc[a, b] < 18:
+                    ga, gb = grp[a], grp[b]
+                    grp = [ga if g == gb else g for g in grp]
+        for g in set(grp):
+            mem = [ks[a] for a in range(len(ks)) if grp[a] == g]
+            if len(mem) < 2:
+                continue
+            ys_, xs_ = np.nonzero(np.isin(own, mem))
+            best = np.full(len(xs_), np.inf)
+            who = np.zeros(len(xs_), np.int32)
+            for k in mem:
+                for x, y in parts[k].get('seeds', []):
+                    if region_at(x, y) != r:
+                        continue
+                    dd = (xs_ - x) ** 2 + (ys_ - y) ** 2
+                    who = np.where(dd < best, k, who)
+                    best = np.minimum(best, dd)
+            own[ys_, xs_] = who
+            print('  region %d: %s share a colour, split by nearest seed' % (r, [parts[k]['name'] for k in mem]))
         for k in ks:
             mk = cv2.morphologyEx((own == k).astype(np.uint8), cv2.MORPH_OPEN, ELL(7))
             mk = cv2.morphologyEx(mk, cv2.MORPH_CLOSE, ELL(7))
@@ -480,6 +509,14 @@ def main():
     dbg = (im * 0.3).astype(np.uint8)
     rng = np.random.default_rng(3)
     claimed = np.zeros((H, W), bool)
+
+    def with_parts(mk, q):
+        # the skull's outline: the head plus the parts drawn round it ('proxy_with': hair, beard, ears), so a face
+        # walled in by hair still meets the background along most of its outline
+        out_ = mk.astype(bool).copy()
+        for nm in q.get('proxy_with', []):
+            out_ |= masks[[j for j, t in enumerate(parts) if t['name'] == nm][0]].astype(bool)
+        return fill_holes(cv2.morphologyEx(out_.astype(np.uint8), cv2.MORPH_CLOSE, ELL(9))).astype(bool) if q.get('proxy_with') else mk
     for i, p in enumerate(parts):
         m = masks[i].astype(bool)
         # what the other parts in front of it hide (config 'under': parts drawn over this one)
@@ -493,7 +530,7 @@ def main():
         e['rows'] = rows_of(inner)
         if p['kind'] == 'head' and p.get('under'):
             # the skull under a hat: the ellipse through the visible jaw and cheeks, inside the hat's outline
-            prox = head_proxy(m, bg)
+            prox = head_proxy(with_parts(m, p), bg, given=p.get('proxy'))
             ell = np.zeros_like(m, np.uint8)
             cv2.ellipse(ell, ((prox[0], prox[1]), (prox[2] * 2, prox[3] * 2), prox[4]), 1, -1)
             hid = np.zeros_like(m, bool)
@@ -654,7 +691,7 @@ def main():
                 wgt[masks[k].astype(bool)] = p.get('face_w', 1.0)
             if p.get('on'):
                 k = [j for j, q in enumerate(parts) if q['name'] == p['on']][0]
-                occ = head_proxy(masks[k], bg, p.get('head_depth', 1.0))
+                occ = head_proxy(with_parts(masks[k], parts[k]), bg, p.get('head_depth', 1.0), given=parts[k].get('proxy'))
                 print('  head proxy', [round(v) for v in occ])
             style = p.get('style', 'helmet')
             init = hats.init_from(inner, style)
