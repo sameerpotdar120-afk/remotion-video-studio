@@ -396,3 +396,8 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
   the wrong place), unused. Per-band offset in the full frame: upper strands now 20-50 px LEFT, lower ones on: dx -25
   overcorrected; re-traced at -10.
 - t201 = t200c + vein dx -10, VEIN_EMIT 8, VEIN_SSS 0, VEIN_ROUGH 0.45.
+- t201a 5.574 (t200a 5.525); a container restart then killed its round b. VEIN_EMIT 8 spread the orange (85k px vs
+  55k, IoU 0.22). Correction: I had misread t200's raw orange; the render's strands ARE (255,75-86,13-21). The post
+  GRADE (linear power ~0.68 on G and 0.74 on B, fitted on skin) lifts their low G/B: raw (255,75,13) -> (254,104,74).
+  To land at the reference's (255,57,0) the raw G must be ~30: VEIN_COL 1.0,0.01,0.0.
+- t202 = t200c + vein dx -10 + VEIN_COL 1.0,0.01,0.0 (EMIT 3).
