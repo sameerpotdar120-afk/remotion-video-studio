@@ -129,6 +129,9 @@ def palette(im, lab, m, allow_ink=False):
         sel = m & (L >= R.INK_L)
     if sel.sum() < 5:
         sel = m
+    if sel.sum() == 0:
+        print('  WARNING: empty part, grey palette')
+        return dict(base=[128, 128, 128], shade=[100, 100, 100], dark=[60, 60, 60], hi=[200, 200, 200])
     px = im[sel][:, ::-1].astype(float)          # RGB
     l = L[sel]
     q = np.percentile(l, [8, 30, 62, 96])
@@ -296,11 +299,30 @@ def main():
     owner = np.zeros_like(lbl)            # region id -> part index + 1
     parts = cfg['parts']
     taken = {}
+    part_regs = [set() for _ in parts]     # one region may be split between parts by their clip boxes
+
+    def clipmask(p):
+        """A part's 'clip' box [x0, y0, x1, y1] (keep inside) and 'cut' boxes (remove): splits one painted area
+        that no ink line divides (a face running into its ear and neck)."""
+        c = np.ones((H, W), bool)
+        if p.get('clip'):
+            x0, y0, x1, y1 = p['clip']
+            c[:] = False
+            c[max(y0, 0):y1, max(x0, 0):x1] = True
+        for x0, y0, x1, y1 in p.get('cut', []):
+            c[max(y0, 0):y1, max(x0, 0):x1] = False
+        return c
     for i, p in enumerate(parts):
         ids = {region_at(x, y) for x, y in p.get('seeds', []) + p.get('paint_seeds', [])}
         ids.discard(0)
         for r in ids:
-            taken[r] = i
+            if r in taken and taken[r] != i and not (p.get('clip') or parts[taken[r]].get('clip')):
+                print('  WARNING: region %d (%s) already taken by %s' % (r, p['name'], parts[taken[r]]['name']))
+            part_regs[i].add(r)
+            if r not in taken:
+                taken[r] = i
+        if not ids:
+            print('  WARNING: %s has no regions (seeds on background?)' % p['name'])
         p['_paint_ids'] = sorted({region_at(x, y) for x, y in p.get('paint_seeds', [])} - {0})
     # unclaimed regions walled in by ink (a pocket flap against the outline, the rim-lit strip beside it) belong
     # to the part they touch most: absorbed into its mask, still painted in their own colour
@@ -308,7 +330,7 @@ def main():
     p_absorb_bg = cfg.get('absorb_bg', 0.2)
     nreg = lbl.max() + 1
     sizes = np.bincount(lbl[lbl > 0].ravel(), minlength=nreg)
-    seed_m = [np.isin(lbl, [r for r, k in taken.items() if k == i]) for i in range(len(parts))]
+    seed_m = [np.isin(lbl, list(part_regs[i])) & clipmask(parts[i]) for i in range(len(parts))]
     for _ in range(3):
         grown = [cv2.dilate((sm | np.isin(lbl, [r for r, k in absorbed.items() if k == i])).astype(np.uint8),
                             ELL(2 * INK_W + 4)).astype(bool) for i, sm in enumerate(seed_m)]
@@ -338,7 +360,8 @@ def main():
     # masks: regions + the ink between them (closing across lines), holes filled
     masks = []
     for i, p in enumerate(parts):
-        m = np.isin(lbl, [r for r, k in list(taken.items()) + list(absorbed.items()) if k == i]).astype(np.uint8)
+        m = ((np.isin(lbl, list(part_regs[i])) & clipmask(p)) |
+             np.isin(lbl, [r for r, k in absorbed.items() if k == i])).astype(np.uint8)
         if p.get('take_ink') and m.any():
             # a part painted mostly in ink black (a belt): its ink within the rows its seeds span joins it
             ys = np.nonzero(m.any(1))[0]
@@ -359,6 +382,30 @@ def main():
             hole = cv2.dilate(hole.astype(np.uint8), ELL(INK_W)).astype(bool) & (hole | ink_near)
             m = (m.astype(bool) | hole).astype(np.uint8)
         masks.append(m)
+    # a hat whose underside is drawn dark (a Brodie's brim) loses those pixels to ink and its outline comes out bitten;
+    # 'hull' takes the part's convex hull minus background and the other parts (the brim's outline is convex)
+    for i, p in enumerate(parts):
+        if not p.get('hull') or not masks[i].any():
+            continue
+        cs, _ = cv2.findContours(masks[i], cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        hm = np.zeros_like(masks[i])
+        cv2.fillPoly(hm, [cv2.convexHull(np.vstack(cs))], 1)
+        others = np.zeros(hm.shape, bool)
+        for j, m_ in enumerate(masks):
+            if j != i:
+                others |= cv2.erode(m_, ELL(3)).astype(bool)
+        hm = hm.astype(bool) & ~bg.astype(bool) & ~others
+        n_, lb_ = cv2.connectedComponents(hm.astype(np.uint8), connectivity=4)
+        keep = np.unique(lb_[masks[i] > 0])
+        masks[i] = cv2.morphologyEx(np.isin(lb_, keep[keep > 0]).astype(np.uint8), cv2.MORPH_OPEN, ELL(5))
+        print('  %s hull mask %+d px' % (p['name'], int(masks[i].sum()) - int(hm.sum())))
+    # 'poly': outlines traced by hand from the drawing, added to the part (a brim's underside that hair hangs over
+    # and that no region or colour separates from it)
+    for i, p in enumerate(parts):
+        for poly in p.get('poly', []):
+            pm = np.zeros_like(masks[i])
+            cv2.fillPoly(pm, [np.array(poly, np.int32)], 1)
+            masks[i] = masks[i] | pm
     # a band (belt, sash) is part of the body it wraps: the body's outline runs through it
     hosts = {}
     for i, p in enumerate(parts):
@@ -381,8 +428,8 @@ def main():
     for i, p in enumerate(parts):
         m = masks[i].astype(bool)
         # what the other parts in front of it hide (config 'under': parts drawn over this one)
-        own_regions = [r for r, k in taken.items() if k == i and r not in p['_paint_ids']]
-        regpix = np.isin(lbl, own_regions)
+        own_regions = [r for r in part_regs[i] if r not in p['_paint_ids']]
+        regpix = np.isin(lbl, own_regions) & clipmask(p)
         inner = cv2.erode(m.astype(np.uint8), ELL(int(p.get('inner_px', INK_W)))).astype(bool)
         e = dict(name=p['name'], kind=p['kind'], cfg={k: v for k, v in p.items() if not k.startswith('_')})
         e['pal'] = palette(im, lab, inner if p.get('take_ink') else regpix, allow_ink=bool(p.get('take_ink')))
@@ -441,6 +488,29 @@ def main():
                 sh['col'] = [int(v) for v in col]
                 sh['pal'] = pal
                 paint.append(sh)
+        if p.get('recolour', p['kind'] == 'head'):
+            # areas of another colour inside the part's own regions, where the drawing has no ink line between them
+            # (hair running into the face): split off by colour and painted with their own palette
+            L, A, B = lab[..., 0], lab[..., 1], lab[..., 2]
+            bl, ba, bb = (np.median(c[regpix]) for c in (L, A, B))
+            ab = np.hypot(A - ba, B - bb)
+            rim = ((B > 168) & (A > 146) & (L > 60)) | ((B < 118) & (L > 90))
+            dif = (((ab > p.get('recolour_ab', 14)) & (A < ba + 5)) | (L < bl - 70) | ((L > bl + 35) & (ab > 8)))
+            cand = regpix & inner & ~ink.astype(bool) & ~rim & dif
+            cand = cv2.morphologyEx(cand.astype(np.uint8), cv2.MORPH_OPEN, ELL(5))
+            cand = cv2.morphologyEx(cand, cv2.MORPH_CLOSE, ELL(7))
+            n_, lb_, st_, _ = cv2.connectedComponentsWithStats(cand)
+            for j in range(1, n_):
+                if st_[j, 4] < p.get('recolour_min', 150):
+                    continue
+                bm = lb_ == j
+                pal = palette(im, lab, bm)
+                c_ = [int(v) for v in np.median(im[bm][:, ::-1], axis=0)]
+                print('  %s recolour %d px %s' % (p['name'], st_[j, 4], c_))
+                for sh in shapes(bm, 0.8, 30):
+                    sh['col'] = c_
+                    sh['pal'] = pal
+                    paint.append(sh)
         if p['kind'] == 'head' and p.get('blush', True):
             # cheek blush: a faint red glow with red hatch strokes on it, no ink round either, so no regions of
             # their own. The glow is painted as a patch halfway between skin and glow colour; the strokes as
@@ -520,18 +590,25 @@ def main():
             init.update(p.get('init', {}))
             free = p.get('free') or [k for k in hats.KEYS if style != 'helmet' or k not in ('rb', 'span', 'bc', 'droop', 'bw')]
             free = [k for k in free if not (style in ('helmet', 'beret') and k in ('rb', 'span', 'bc', 'droop', 'bw'))]
+            if p.get('brim_tilt'):
+                free = list(free) + ['bx', 'by', 'b2c', 'b2s']
+                for k in ('bx', 'by', 'b2c', 'b2s'):
+                    init.setdefault(k, 0.0)
             if occ is not None:
                 free = [k for k in free if k != 'ox']
-            if style in ('helmet', 'beret'):
+            if style in ('helmet', 'beret') or p.get('dome'):
                 free = [k for k in free if k != 'r0']      # a dome closes at the axis (r0 = 0)
+                init['r0'] = 0.0
             if style in ('brim', 'tophat'):
                 free = [k for k in free if k not in ('span', 'bc', 'bw')]
-            starts = [dict(tc=tc, ts=ts) for tc in (-12, 0, 12) for ts in (-15, 0, 15)]
+            starts = [dict(tc=tc, ts=ts) for tc in p.get('start_tc', (-12, 0, 12))
+                      for ts in p.get('start_ts', (-15, 0, 15))]
             contain = None
             if occ is not None:
                 contain = hats.skull_points(occ, cv2.dilate(m.astype(np.uint8), ELL(6)), nape=p.get('nape', 0.15))
             hp, fit, iou = hats.fit(inner, wgt, yaw, init, free, starts=starts, log=print, occ=occ,
-                                    contain=contain, lam=p.get('contain_w', 3.0), tilt_w=p.get('tilt_w', 4.0))
+                                    contain=contain, lam=p.get('contain_w', 3.0), tilt_w=p.get('tilt_w', 4.0),
+                                    global_search=bool(p.get('global', False)))
             e['hat'] = dict(params=hp, yaw=yaw, iou=iou, occ=occ, warp_step=4)
             print('  %s hat iou %.3f' % (p['name'], iou))
             # the parametric hat has the right 3D form; bend it in the picture plane so its front view is the

@@ -156,6 +156,17 @@ def smooth_rows(rows, sigma=2.5):
     return rows
 
 
+def smooth1d(a, sigma):
+    """Gaussian smoothing of a 1D profile, ends held."""
+    a = np.asarray(a, float)
+    r = int(3 * sigma) + 1
+    if len(a) < 3 or sigma <= 0:
+        return a
+    k = np.exp(-0.5 * (np.arange(-r, r + 1) / sigma) ** 2)
+    k /= k.sum()
+    return np.convolve(np.r_[np.full(r, a[0]), a, np.full(r, a[-1])], k, mode='valid')
+
+
 def loft_rows(name, rows, depth=(0.62, 0.66), expo=2.2, grow=0.0, round_ends=True, y0=0.0):
     rows = smooth_rows(rows)
     ys, xl, xr = rows[:, 0], rows[:, 1], rows[:, 2]
@@ -166,7 +177,8 @@ def loft_rows(name, rows, depth=(0.62, 0.66), expo=2.2, grow=0.0, round_ends=Tru
         hw = np.r_[hw[0] * 0.45, hw[0] * 0.85, hw, hw[-1] * 0.85, hw[-1] * 0.45]
         cx = np.r_[cx[0], cx[0], cx, cx[-1], cx[-1]]
     w = hw * S + grow
-    ob = lib.loft(name, [Z(y) for y in ys], w, w * depth[0] + grow, w * depth[1] + grow, seg=72, expo=expo,
+    wd = smooth1d(hw * S, 4.0)          # depth from a smoother width: pocket flaps and folds don't ridge the back
+    ob = lib.loft(name, [Z(y) for y in ys], w, wd * depth[0] + grow, wd * depth[1] + grow, seg=72, expo=expo,
                   cx=[X(c) for c in cx])
     if y0:
         ob.location.y = y0
@@ -310,7 +322,10 @@ def build_head(e):
     hw = np.r_[(xr[0] - xl[0]) * 0.18, (xr[0] - xl[0]) * 0.38, (xr - xl) / 2, (xr[-1] - xl[-1]) * 0.25]
     cx = np.r_[(xl[0] + xr[0]) / 2, (xl[0] + xr[0]) / 2, (xl + xr) / 2, (xl[-1] + xr[-1]) / 2]
     W = hw * S
-    head = lib.loft(e['name'] + '_base', [Z(y) for y in ys], W, W * c.get('df', 0.93), W * c.get('db', 1.0),
+    # depth follows a much smoother width than the outline: hair tufts and the ear notch in the drawn outline
+    # would otherwise stack into ridges across the back of the skull and a ragged side view
+    Wd = smooth1d(W, c.get('depth_sigma', 6.0))
+    head = lib.loft(e['name'] + '_base', [Z(y) for y in ys], W, Wd * c.get('df', 0.93), Wd * c.get('db', 1.0),
                     seg=96, expo=2.05, cx=[X(v) for v in cx])
     ob = lib.join([head], e['name'])
     if face.get('nose'):
