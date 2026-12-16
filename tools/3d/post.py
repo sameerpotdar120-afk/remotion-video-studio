@@ -273,7 +273,19 @@ def finish(src, dst, vig=0.22, grade=GRADE, sharpen=SHARPEN):
         else:
             lin, a = row_blur(lin, a, DOF_KNOTS, DOF_KNOTS_R)
     rgb = np.clip(lin, 0, None) ** (1 / 2.2)
-    if sharpen:                                      # unsharp mask on the graded image (amount, radius px)
+    # (Dec 16) POST_REDLIFT = 'rg0,rg1,r0,r1,kg,kb' (sRGB 0-255 thresholds): the reference's lit inflamed lobes roll off
+    # toward pink, (226,144,149) at 19.5 s where ours held a saturated (221,130,102), while their shade matches
+    # ((158,68,62) / (165,81,61)): a highlight desaturation of strong reds, not an albedo. Pixels with R-G past rg0..rg1
+    # and R past r0..r1 move kg / kb of the way from G / B toward R. Plain skin (R-G ~55) is left alone. '' = off
+    _rl = os.environ.get('POST_REDLIFT', '')
+    if _rl:
+        rg0, rg1, r0, r1, kg, kb = (float(v) for v in _rl.split(','))
+        R8, G8 = rgb[..., 0] * 255, rgb[..., 1] * 255
+        wgt = (np.clip((R8 - G8 - rg0) / max(rg1 - rg0, 1e-3), 0, 1) * np.clip((R8 - r0) / max(r1 - r0, 1e-3), 0, 1))
+        rgb = rgb.copy()
+        rgb[..., 1] += kg * wgt * (rgb[..., 0] - rgb[..., 1])
+        rgb[..., 2] += kb * wgt * (rgb[..., 0] - rgb[..., 2])
+    if sharpen:                                     # unsharp mask on the graded image (amount, radius px)
         from scipy.ndimage import gaussian_filter
         amt, rad = sharpen
         wa = np.maximum(gaussian_filter(a[..., 0], rad), 1e-4)       # alpha-normalised: no halo at the leg's edge
