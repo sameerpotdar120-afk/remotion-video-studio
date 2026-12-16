@@ -284,12 +284,18 @@ class Leg:
         # a coverage map over (d, z) traced from the reference (match/veinmap.py) raised by amp, its edge softened by
         # a smoothstep over 'soft' (0..0.5 of the coverage). Reference 20-22 s: raised glossy orange strands; 23-24 s
         # the same network, dark red-brown
-        veinm = np.zeros_like(d)
+        veinm = np.zeros_like(d); veinc = None
         vn = getattr(self, 'vein', None)
         if vn is not None:
             vD, vZ, vM, v_amp, v_soft = vn
             cov = _bilinear(vD, vZ, vM, d, z)
             veinm = smoothstep(0.5 - v_soft, 0.5 + v_soft, cov)
+            # (Dec 16) LEG_VEIN_CLO = 'lo,hi': the colour mask's own coverage ramp (default the height's): the 19 s clots
+            # raised on a 0.35..0.65 ramp kept their beige flanks (only the peak took VEIN_COL)
+            _clo = os.environ.get('LEG_VEIN_CLO', '')
+            if _clo:
+                c_lo, c_hi = (float(v) for v in _clo.split(','))
+                veinc = smoothstep(c_lo, c_hi, cov)
         # (Dec 16) LEG_FILL_FLAT = 1: the fill's top face keeps none of the skin's lips/dimple/folds relief; with them it
         # met the lobes in a saw-tooth edge (19 s, f194-f195: 15-20 px teeth) where the reference's edge is smooth
         relief = lips + dimple + folds
@@ -323,7 +329,11 @@ class Leg:
             # the healing fill's top face (scene_v2 FILL_COL colours it)
             'fill': fillm,
             # the tissue network (scene VEIN_*)
-            'vein': veinm,
+            'vein': veinm if veinc is None else veinc,
+            # (Dec 16) every face inside the gap (floor and both walls up to the rim's foot): scene LEG_FILL_WALLS colours
+            # it all with FILL_COL. Above the fill's level the walls kept the skin's beige and the fill's contour across
+            # their relief drew a 15-20 px saw-tooth (19 s)
+            'gapin': np.where(inz, (x < edge + 0.00002), 0.0).astype(float),
         }
         return h, masks
 

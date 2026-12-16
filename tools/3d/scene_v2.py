@@ -380,6 +380,8 @@ def skin_material():
     _fill = None
     if os.environ.get('LEG_FILL', ''):
         _fill = nb.attr('fill')
+        if os.environ.get('LEG_FILL_WALLS', ''):   # the whole gap's faces take the fill's colour (leg 'gapin')
+            _fill = nb.math('MAXIMUM', _fill, nb.attr('gapin'))
         _fc = tuple(float(v) for v in os.environ.get('FILL_COL', '0.72,0.40,0.045').split(','))
         fcol = nb.mix(_fc + (1,), nb.ramp(nb.noise(float(os.environ.get('FILL_NS', 400)), 4, 0.6, 0.5).outputs['Fac'],
                       [(0.3, (0.85, 0.85, 0.8)), (0.7, (1.1, 1.08, 1.1))]), 1.0, 'MULTIPLY')

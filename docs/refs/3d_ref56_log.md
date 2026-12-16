@@ -301,3 +301,9 @@ chained from the 18 s roll fit (360-1270 inliers a step; the zoom levels off at 
   and read shiny tan, not dark red. The fill also meets the lobes in a 15-20 px saw-tooth edge (the skin's
   lips/dimple/folds relief rides on the fill's top face): new LEG_FILL_FLAT. f196: LEG_FILL_FLAT=1,
   VEIN_COL 0.22,0.02,0.015, VEIN_ROUGH 0.45.
+- f196a 5.484: LEG_FILL_FLAT and a matte darker VEIN_COL changed nothing visible (teeth and tan clots stayed).
+  f197a (tone maps' chroma clamped to +-20 %) 6.203 with the same teeth: the tone maps are not the cause.
+  The leg's masks (fill, vein) are clean (checked by projecting every vertex's mask onto the frame). Cause: above the
+  fill's level the gap's walls keep the skin's beige, and the fill's contour across their relief draws the teeth; the
+  clots raised on the 0.35..0.65 coverage ramp keep beige flanks. New: leg mask 'gapin' + scene LEG_FILL_WALLS=1
+  (the whole gap takes FILL_COL); LEG_VEIN_CLO='lo,hi' (the vein colour mask's own ramp). f198 tries both.
