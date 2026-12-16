@@ -377,3 +377,9 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
 
 | h1954 | 5.227 / **5.223** / 5.231 | FILL_COL_Z four knots (0.50,0.56,0.68,0.71: orange again above row ~400) + refit POST_DOF/POST_DOF_R (top sharper). Sharp fine 0.306 -> 0.262, mid 0.294 -> 0.277. Gain all in rows 0-240. Next: the stitch bars hook down into the left lobe where the reference's lie straight; testing SUT_TIGHT 1.0 and SUT_TIGHT_EXIT/ENTRY 0 in crops |
 | h1955 | 5.599 / 5.602 / 5.581 | INVALID: meant SUT_TIGHT 1.0, but mkgo dropped the key when it was both in --drop and set, so the loops ran loose (default 0): long hooked loops, +13 dE on the stitch cells. mkgo fixed (explicit KEY=VAL beats --drop). Re-run as h1956 |
+| h1956 | **5.204** / 5.209 / 5.212 | SUT_TIGHT 1.0 (properly passed this time): straight stitch bars, no hook. Sharp fine 0.267, mid 0.275. BEST195 = h1956a |
+
+### 20.0 s (Dec 16-17)
+- veinmap orange from ref_20.0 with simst_20.0 and CAM_DAZ 47: 70k mask px, cover 0.018, z 252-359 mm (private:
+  veins/vein_20.0.npz). Reference orange median (255,55,0): saturated, reads emissive. SCABS dropped (the orange takes
+  their place). Crop tests VEIN_EMIT 1 vs 3 first.
