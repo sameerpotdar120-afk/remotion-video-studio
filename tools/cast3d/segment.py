@@ -302,10 +302,43 @@ def main():
         for r in ids:
             taken[r] = i
         p['_paint_ids'] = sorted({region_at(x, y) for x, y in p.get('paint_seeds', [])} - {0})
+    # unclaimed regions walled in by ink (a pocket flap against the outline, the rim-lit strip beside it) belong
+    # to the part they touch most: absorbed into its mask, still painted in their own colour
+    absorbed = {}
+    p_absorb_bg = cfg.get('absorb_bg', 0.2)
+    nreg = lbl.max() + 1
+    sizes = np.bincount(lbl[lbl > 0].ravel(), minlength=nreg)
+    seed_m = [np.isin(lbl, [r for r, k in taken.items() if k == i]) for i in range(len(parts))]
+    for _ in range(3):
+        grown = [cv2.dilate((sm | np.isin(lbl, [r for r, k in absorbed.items() if k == i])).astype(np.uint8),
+                            ELL(2 * INK_W + 4)).astype(bool) for i, sm in enumerate(seed_m)]
+        anyg = np.any(grown, axis=0)
+        cand = np.unique(lbl[anyg & (lbl > 0)])
+        added = 0
+        for r in cand:
+            if r in taken or r in absorbed or sizes[r] < 30:
+                continue
+            rm = lbl == r
+            ys, xs = np.nonzero(rm)
+            if ys.min() == 0 or xs.min() == 0 or ys.max() == H - 1 or xs.max() == W - 1:
+                continue                                    # touches the frame: backdrop, not the figure
+            y0, y1, x0, x1 = max(ys.min() - 16, 0), ys.max() + 17, max(xs.min() - 16, 0), xs.max() + 17
+            sub = rm[y0:y1, x0:x1]
+            ring = cv2.dilate(sub.astype(np.uint8), ELL(12)).astype(bool) & ~sub
+            if bg[y0:y1, x0:x1][ring].mean() > p_absorb_bg:
+                continue
+            tot = [(g[y0:y1, x0:x1] & sub).sum() for g in grown]
+            k = int(np.argmax(tot))
+            if tot[k] == 0 or parts[k]['kind'] == 'ref':
+                continue
+            absorbed[r] = k
+            added += 1
+        if not added:
+            break
     # masks: regions + the ink between them (closing across lines), holes filled
     masks = []
     for i, p in enumerate(parts):
-        m = np.isin(lbl, [r for r, k in taken.items() if k == i]).astype(np.uint8)
+        m = np.isin(lbl, [r for r, k in list(taken.items()) + list(absorbed.items()) if k == i]).astype(np.uint8)
         if p.get('take_ink') and m.any():
             # a part painted mostly in ink black (a belt): its ink within the rows its seeds span joins it
             ys = np.nonzero(m.any(1))[0]
@@ -339,7 +372,7 @@ def main():
             hosts[i] = h
             masks[h] = fill_holes(cv2.morphologyEx(masks[h] | masks[i], cv2.MORPH_CLOSE, ELL(INK_W)))
     # each pixel of ink belongs to the part it lies inside; ink on the silhouette's outer band to nobody
-    out_band = (sil & ~cv2.erode(sil, ELL(INK_W + 3))).astype(bool)
+    out_band = (sil & ~cv2.erode(sil, ELL(2 * INK_W + 4))).astype(bool)
     P = {'id': cfg['id'], 'ink_w': INK_W, 'parts': [], 'size': [W, H]}
     maps = {}
     dbg = (im * 0.3).astype(np.uint8)
@@ -350,7 +383,7 @@ def main():
         # what the other parts in front of it hide (config 'under': parts drawn over this one)
         own_regions = [r for r, k in taken.items() if k == i and r not in p['_paint_ids']]
         regpix = np.isin(lbl, own_regions)
-        inner = cv2.erode(m.astype(np.uint8), ELL(INK_W)).astype(bool)
+        inner = cv2.erode(m.astype(np.uint8), ELL(int(p.get('inner_px', INK_W)))).astype(bool)
         e = dict(name=p['name'], kind=p['kind'], cfg={k: v for k, v in p.items() if not k.startswith('_')})
         e['pal'] = palette(im, lab, inner if p.get('take_ink') else regpix, allow_ink=bool(p.get('take_ink')))
         e['shape'] = shapes(inner, 1.0, 50)
@@ -368,6 +401,18 @@ def main():
             full = fill_holes(cv2.morphologyEx(full.astype(np.uint8), cv2.MORPH_CLOSE, ELL(5))).astype(bool)
             e['rows'] = rows_of(full)
             e['proxy'] = prox
+        if p['kind'] == 'loft' and e['rows'] and p.get('extend_up', True):
+            # a limb that starts under another part (legs under a tunic) carries on up behind it, so no gap or
+            # outline shows where it meets that part, even when the figure turns
+            y_top, xl, xr = e['rows'][0]
+            above = np.zeros((H, W), bool)
+            for j, q in enumerate(parts):
+                if j != i and q['kind'] in ('loft', 'band', 'inflate'):
+                    above |= masks[j].astype(bool)
+            win = above[max(0, y_top - 2 * INK_W - 8):y_top, xl:xr + 1]
+            if win.size and win.any(0).mean() > 0.5:
+                up = int(p.get('extend_px', 0.6 * (xr - xl)))
+                e['rows'] = [[y, xl, xr] for y in range(y_top - up, y_top, 4)] + e['rows']
         if p['kind'] == 'band' and i in hosts:
             # a band wraps the part it sits on: that part's width and depth over the band's rows
             h = hosts[i]
@@ -388,11 +433,65 @@ def main():
             if rm.sum() < p.get('min_paint', 25):
                 continue
             col = np.median(im[rm][:, ::-1], axis=0)
+            la = np.median(lab[rm], axis=0)
+            if (la[2] > 168 and la[1] > 146 and la[0] > 60) or (la[2] < 118 and la[0] > 90):
+                continue                                    # a rim-light strip, drawn by the rim lines
             pal = palette(im, lab, rm)
             for sh in shapes(rm, 0.8, 20):
                 sh['col'] = [int(v) for v in col]
                 sh['pal'] = pal
                 paint.append(sh)
+        if p['kind'] == 'head' and p.get('blush', True):
+            # cheek blush: a faint red glow with red hatch strokes on it, no ink round either, so no regions of
+            # their own. The glow is painted as a patch halfway between skin and glow colour; the strokes as
+            # coloured lines (e['lines']) on top.
+            A = lab[..., 1]
+            skin_a = np.median(A[regpix])
+            nink = ~ink.astype(bool)
+            red = (A > skin_a + p.get('blush_da', 7)) & inner & nink
+            red = cv2.morphologyEx(red.astype(np.uint8), cv2.MORPH_CLOSE, ELL(9))
+            red = cv2.morphologyEx(red, cv2.MORPH_OPEN, ELL(5))
+            n_, lb_, st_, _ = cv2.connectedComponentsWithStats(red)
+            skin_rgb = np.median(im[regpix][:, ::-1], axis=0)
+            e['lines'] = []
+            for j in range(1, n_):
+                if st_[j, 4] < p.get('blush_min', 250):
+                    continue
+                bm = lb_ == j
+                strokes = bm & (A > skin_a + p.get('stroke_da', 16))
+                soft = bm & ~cv2.dilate(strokes.astype(np.uint8), ELL(2)).astype(bool)
+                col = (np.median(im[soft][:, ::-1], axis=0) + skin_rgb) / 2 if soft.sum() > 20 else skin_rgb
+                c_ = [int(v) for v in col]
+                pal = dict(base=c_, shade=[int(v * 0.9) for v in c_], dark=[int(v * 0.8) for v in c_], hi=c_)
+                for sh in shapes(bm, 0.8, 50):
+                    sh['col'] = c_
+                    sh['pal'] = pal
+                    paint.append(sh)
+                if strokes.sum() > 20:
+                    sc = [int(v) for v in np.median(im[strokes][:, ::-1], axis=0)]
+                    for sh in shapes(strokes, 0.6, 6):
+                        sh['col'] = sc
+                        e['lines'].append(sh)
+        if p.get('gloss', p['kind'] in ('hat', 'inflate', 'loft', 'band')):
+            # gloss: a soft bright highlight (a helmet's shine, a boot's toe cap), no ink round it either
+            L = lab[..., 0]
+            base_l = np.median(L[regpix]) if regpix.any() else np.median(L[inner])
+            Aa, Bb = lab[..., 1], lab[..., 2]
+            rimlit = ((Bb > 168) & (Aa > 146)) | (Bb < 118)        # orange or cold rim light, not a shine
+            hi = (L > base_l + p.get('gloss_dl', 45)) & inner & ~ink.astype(bool) & ~rimlit
+            hi = cv2.morphologyEx(hi.astype(np.uint8), cv2.MORPH_OPEN, ELL(3))
+            n_, lb_, st_, _ = cv2.connectedComponentsWithStats(hi)
+            for j in range(1, n_):
+                if st_[j, 4] < p.get('gloss_min', 60):
+                    continue
+                bm = lb_ == j
+                c_ = [int(v) for v in np.median(im[bm][:, ::-1], axis=0)]
+                pal = dict(base=c_, shade=c_, dark=c_, hi=c_)
+                for sh in shapes(bm, 0.8, 30):
+                    sh['col'] = c_
+                    sh['pal'] = pal
+                    sh['flat'] = True
+                    paint.append(sh)
         e['paint'] = paint
         # ink inside the part, away from its outer band
         band = (m & ~cv2.erode(m.astype(np.uint8), ELL(p.get('ink_band', INK_W + 2))).astype(bool))
@@ -423,20 +522,22 @@ def main():
             free = [k for k in free if not (style in ('helmet', 'beret') and k in ('rb', 'span', 'bc', 'droop', 'bw'))]
             if occ is not None:
                 free = [k for k in free if k != 'ox']
+            if style in ('helmet', 'beret'):
+                free = [k for k in free if k != 'r0']      # a dome closes at the axis (r0 = 0)
             if style in ('brim', 'tophat'):
                 free = [k for k in free if k not in ('span', 'bc', 'bw')]
-            starts = [dict(tc=tc, ts=ts) for tc in (-25, 0, 20) for ts in (-15, 0, 15)]
+            starts = [dict(tc=tc, ts=ts) for tc in (-12, 0, 12) for ts in (-15, 0, 15)]
             contain = None
             if occ is not None:
                 contain = hats.skull_points(occ, cv2.dilate(m.astype(np.uint8), ELL(6)), nape=p.get('nape', 0.15))
             hp, fit, iou = hats.fit(inner, wgt, yaw, init, free, starts=starts, log=print, occ=occ,
-                                    contain=contain, lam=p.get('contain_w', 3.0))
+                                    contain=contain, lam=p.get('contain_w', 3.0), tilt_w=p.get('tilt_w', 4.0))
             e['hat'] = dict(params=hp, yaw=yaw, iou=iou, occ=occ, warp_step=4)
             print('  %s hat iou %.3f' % (p['name'], iou))
             # the parametric hat has the right 3D form; bend it in the picture plane so its front view is the
             # drawing's outline (the same bend carries the hidden back, so turns stay a hat)
             full = hats.render(hp, yaw, (H, W), 1.0, occ=occ)
-            maps['warp_' + p['name']] = warp_field(full, inner, 4)
+            maps['warp_' + p['name']] = warp_field(full, inner, 4, smooth=p.get('warp_smooth', 300.0))
             wq = maps['warp_' + p['name']]
             print('  %s warp max %.1f px' % (p['name'], np.abs(wq).max()))
             v = np.zeros((H, W, 3), np.uint8)
@@ -489,7 +590,12 @@ def main():
     P['seam'] = shapes(seam, 0.7, 20)
     dbg[seam.astype(bool)] = (0, 255, 255)
     P['hands'] = cfg.get('hands', [])
-    P['face'] = cfg.get('face', {})
+    P['face'] = dict(cfg.get('face', {}))
+    if P['face'].get('nose'):
+        nm = np.zeros((H, W), np.uint8)
+        cv2.fillPoly(nm, [np.array(P['face']['nose'], np.int32)], 1)
+        nm = cv2.erode(nm, ELL(3)).astype(bool) & ~ink.astype(bool)
+        P['face']['nose_pal'] = palette(im, lab, nm)
     if 'key' in cfg:
         P['key'] = cfg['key']
     P['sil_rows'] = rows_of(sil)

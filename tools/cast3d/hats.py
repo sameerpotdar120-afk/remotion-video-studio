@@ -31,9 +31,10 @@ def frame(tc, ts, yaw):
 
 
 def profile(p, t):
-    """Crown radius at axis distance t (0..h): Catmull-Rom through the 5 knots."""
+    """Crown radius at axis distance t (0..h): Catmull-Rom through the 5 knots, spaced on sqrt(t/h) so the
+    radius rises like a dome's near the top (knots even in t make a cone with a point on top)."""
     k = np.array([p['r0'], p['r1'], p['r2'], p['r3'], p['r4']], float)
-    x = np.clip(t / max(p['h'], 1e-6), 0, 1) * 4
+    x = np.sqrt(np.clip(t / max(p['h'], 1e-6), 0, 1)) * 4
     i = np.clip(np.floor(x).astype(int), 0, 3)
     s = x - i
     P0 = k[np.clip(i - 1, 0, 4)]
@@ -166,7 +167,7 @@ def skull_points(occ, mask=None, n=24, nape=0.15):
 
 
 def fit(target, weight, yaw, init, free, starts=None, scale=0.5, log=None, maxfev=1500, occ=None, contain=None,
-        lam=3.0):
+        lam=3.0, tilt_w=0.0):
     """Powell on the weighted L1 between the hat's anti-aliased silhouette and target, at `scale` resolution,
     from each start in `starts` (dicts of overrides, e.g. tilts). weight: per-pixel cost (0 = don't care)."""
     import cv2
@@ -195,6 +196,9 @@ def fit(target, weight, yaw, init, free, starts=None, scale=0.5, log=None, maxfe
             if contain is not None and len(contain):
                 # the skull under the hat stays inside it (else the back of the head pokes out in a turn)
                 loss += lam * float(outside(q, yaw, contain).sum())
+            # the front view can't tell a hat tipped toward the camera from one sitting level, so prefer level
+            # (a hat tipped forward slides over the face in a side view)
+            loss += tilt_w * q['tc'] ** 2
             return loss
         r = minimize(f, np.zeros(len(free)), method='Powell', options=dict(maxfev=maxfev, xtol=0.05, ftol=1e-4))
         q = unpack(r.x, base)
@@ -217,10 +221,10 @@ def init_from(target, kind):
     ys, xs = np.nonzero(target)
     x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
     w, h = x1 - x0, y1 - y0
-    p = dict(ox=(x0 + x1) / 2, oz=float(y0), tc=0.0, ts=0.0, h=h * 0.8, r0=w * 0.15, r1=w * 0.36, r2=w * 0.43,
+    p = dict(ox=(x0 + x1) / 2, oz=float(y0), tc=0.0, ts=0.0, h=h * 0.8, r0=0.0, r1=w * 0.36, r2=w * 0.43,
              r3=w * 0.46, r4=w * 0.47, drop=0.0, dp=1.0, rb=0.0, span=360.0, bc=0.0, droop=0.0, bw=25.0)
     if kind == 'helmet':            # dome with a skirt
-        p.update(h=h * 0.9, r0=w * 0.2, drop=0.25)
+        p.update(h=h * 0.9, drop=0.25)
     elif kind == 'brim':            # crown + full brim
         p.update(h=h * 0.55, r0=w * 0.25, r1=w * 0.3, r2=w * 0.32, r3=w * 0.33, r4=w * 0.33, rb=w * 0.5)
     elif kind == 'visor':           # crown + partial brim at the front

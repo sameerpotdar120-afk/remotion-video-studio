@@ -120,10 +120,10 @@ RIM_COL = tuple(PARTS.get('rim_col', (247, 155, 76)))
 RIM_COLD = tuple(PARTS.get('rim_cold', (125, 140, 190)))
 
 
-def outline(ob, mm):
+def outline(ob, mm, rim=True):
     """Black inverted-hull outline plus the warm rim line outside it."""
     lib.add_outline(ob, mm)
-    if PARTS.get('rim_mm', 4.0) <= 0:
+    if PARTS.get('rim_mm', 4.0) <= 0 or not rim:
         return
     rl = bpy.data.objects.new(ob.name + '_rl', ob.data)
     lib.link(rl, 'CHAR')
@@ -312,18 +312,23 @@ def build_head(e):
     W = hw * S
     head = lib.loft(e['name'] + '_base', [Z(y) for y in ys], W, W * c.get('df', 0.93), W * c.get('db', 1.0),
                     seg=96, expo=2.05, cx=[X(v) for v in cx])
-    parts = [head]
+    ob = lib.join([head], e['name'])
     if face.get('nose'):
-        s0 = lib.Surface([head])
+        # the nose is its own piece in its own colour, so the head's outline and rim lines don't ring it; the
+        # drawing's lines round it come from the ink decals
+        s0 = lib.Surface([ob])
         nz = np.array(face['nose'], float)
         top = nz[:, 1].min()
         ht = np.ptp(nz[:, 1])
 
         def nose_h(px, py):
             return 0.45 + 0.55 * min(1.0, max(0.0, (py - top) / (ht * 0.5)))
-        parts.append(hlib.decal(s0, 'nose', face['nose'], height_mm=face.get('nose_mm', 30.0),
-                                round_px=min(ht, np.ptp(nz[:, 0])) * 0.45, base_mm=0.0, step=3.0, hscale=nose_h))
-    ob = lib.join(parts, e['name'])
+        nose = hlib.decal(s0, 'nose', face['nose'], height_mm=face.get('nose_mm', 30.0),
+                          round_px=min(ht, np.ptp(nz[:, 0])) * 0.45, base_mm=-4.0, step=3.0, hscale=nose_h)
+        lib.remesh_smooth(nose, voxel=0.0025, smooth_iter=6, smooth_factor=0.5)
+        pal = face.get('nose_pal') or e['pal']
+        lib.set_mat(nose, toon_for('nose', pal, 0.0, split=0.47, rim_l=0.0, rim_r=0.0))
+        OBJ['nose'] = nose
     lib.remesh_smooth(ob, voxel=0.004, smooth_iter=10, smooth_factor=0.5)
     return ob
 
@@ -371,8 +376,8 @@ def build_part(e):
         if hs and e.get('proxy'):
             pr = e['proxy']
             fit_under(ob, hs, (X(pr[0]), 0.0, Z(pr[1])))
-        lib.set_mat(ob, toon_for(name, e['pal'], 0.0, split=0.40, ao=0.2))
-        outline(ob, c.get('outline_mm', 16.0))
+        lib.set_mat(ob, toon_for(name, e['pal'], hatch, split=0.40, ao=0.2))
+        outline(ob, c.get('outline_mm', 16.0), c.get('rim', True))
     elif k in ('loft', 'band'):
         if not e['rows']:
             return None
@@ -384,7 +389,7 @@ def build_part(e):
         lib.apply_mods(ob)
         lib.set_smooth(ob)
         lib.set_mat(ob, toon_for(name, e['pal'], hatch))
-        outline(ob, c.get('outline_mm', 14.0 if k == 'loft' else 6.0))
+        outline(ob, c.get('outline_mm', 14.0 if k == 'loft' else 6.0), c.get('rim', True))
     elif k == 'inflate':
         objs = []
         for i, sh in enumerate(e['shape']):
@@ -394,7 +399,7 @@ def build_part(e):
         ob.name = name
         lib.remesh_smooth(ob, voxel=c.get('voxel', 0.004), smooth_iter=6)
         lib.set_mat(ob, toon_for(name, e['pal'], hatch))
-        outline(ob, c.get('outline_mm', 14.0))
+        outline(ob, c.get('outline_mm', 14.0), c.get('rim', True))
     elif k == 'hat':
         h = e['hat']
         ob = hat_obj(name, h['params'], h['yaw'], c.get('thick_px', 7.0),
@@ -405,7 +410,7 @@ def build_part(e):
         dk = [int(v * 0.45) for v in pin['dark']]
         ob.data.materials.append(hlib.toon(name + '_in', tuple(dk), tuple(int(v * 0.8) for v in dk), flat=False,
                                            rim_l=0.3, rim_r=0.2, key=KEY))
-        outline(ob, c.get('outline_mm', 14.0))
+        outline(ob, c.get('outline_mm', 14.0), c.get('rim', True))
     if ob is not None:
         OBJ[name] = ob
     return ob
@@ -424,10 +429,22 @@ def details(e):
         pd = hlib.decal(surf, '%s_paint_%d' % (e['name'], i), sh, height_mm=3.5 if small else 1.0,
                         round_px=5.0 if small else 2.0, base_mm=0.5, step=1.5)
         pal = sh['pal']
-        lib.set_mat(pd, toon_for('%s_paint_%d' % (e['name'], i), pal, 0.0, split=0.38, rim_l=0.5, rim_r=0.4))
+        if sh.get('flat'):
+            lib.set_mat(pd, hlib.toon('%s_paint_%d' % (e['name'], i), tuple(pal['base']), tuple(pal['base']),
+                                      flat=True))
+        else:
+            lib.set_mat(pd, toon_for('%s_paint_%d' % (e['name'], i), pal, 0.0, split=0.38, rim_l=0.5, rim_r=0.4))
         OBJ[pd.name] = pd
     ps = [OBJ[k] for k in OBJ if k.startswith(e['name'] + '_paint_')]
+    if e['kind'] == 'head' and 'nose' in OBJ:
+        ps.append(OBJ['nose'])
     proj = lib.chain(lib.Surface(ps), surf) if ps else None
+    for i, sh in enumerate(e.get('lines', [])):
+        # coloured strokes (blush hatching): flat colour, laid on the paint like ink
+        d = hlib.decal(surf, '%s_line_%d' % (e['name'], i), sh, height_mm=0.5, round_px=0.6, base_mm=1.4, step=1.0,
+                       proj=proj)
+        col = tuple(sh['col'])
+        lib.set_mat(d, hlib.toon('%s_line' % e['name'], col, col, flat=True))
     for i, sh in enumerate(e['ink']):
         d = hlib.decal(surf, '%s_ink_%d' % (e['name'], i), sh, height_mm=c.get('ink_mm', 0.6), round_px=0.8,
                        base_mm=0.7, step=1.2, proj=proj)
@@ -512,9 +529,10 @@ def main():
             details(e)
     seams()
     build_sticks()
-    skin = next((e['pal'] for e in PARTS['parts'] if e['kind'] == 'ref' and e['name'].startswith('handref')),
+    skin = next((e['pal'] for e in PARTS['parts'] if e['name'].startswith('hand')),
                 next(e['pal'] for e in PARTS['parts'] if e['kind'] == 'head'))
-    build_hands(skin)
+    if PARTS.get('hands'):
+        build_hands(skin)
     build_ground()
     blend = arg('--blend')
     if blend:
