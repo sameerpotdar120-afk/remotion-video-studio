@@ -294,3 +294,6 @@ chained from the 18 s roll fit (360-1270 inliers a step; the zoom levels off at 
   a 5.915, b 5.724, **c 5.610**, the best 19 s so far (BEST19 = f193c).
 - veinmap.py clot mode: 15 dark-red blobs traced from the 19 s reference (local darkness 22 L, a* > 150, 250-3000 px);
   f194 raises them through LEG_VEIN (amp 0.5 mm) with VEIN_COL 0.2,0.015,0.012.
+- f194 (clots, amp 0.5 mm, soft 0.3): a 5.608, b 5.548, **c 5.519** (BEST19 = f194c). The clots land where the
+  reference's are (checked by projecting the map's cells) but read as faint smudges: too low and too dark against the
+  lobe's shaded inner slope. f195: amp 1.5 mm, soft 0.15, VEIN_COL 0.3,0.026,0.02.
