@@ -288,3 +288,9 @@ chained from the 18 s roll fit (360-1270 inliers a step; the zoom levels off at 
   colour, so every render from 15 s that set FILL_COL also had an orange front light. The light now reads
   FILL_LIGHT_COL (default 0.78,0.90,1.20); pass FILL_LIGHT_COL=<old FILL_COL> to reproduce an older render.
 - New dial FILL_EMIT: emission of FILL_COL on the fill, so it holds its brightness in the lobes' shade.
+- f192 (light fix + FILL_EMIT 0.35): a 6.216, b 5.932, c 5.919. Scene too light (L 135 vs 130.6) without the orange
+  front light; right lobe darker/bluer than the reference (95,51,53 vs 134,50,44).
+- f193 (FILL_LIGHT_COL back to the warm 0.85,0.42,0.06 on purpose, INFLAM_COL 0.85,0.10,0.07, FILL_EMIT 0.7):
+  a 5.915, b 5.724, **c 5.610**, the best 19 s so far (BEST19 = f193c).
+- veinmap.py clot mode: 15 dark-red blobs traced from the 19 s reference (local darkness 22 L, a* > 150, 250-3000 px);
+  f194 raises them through LEG_VEIN (amp 0.5 mm) with VEIN_COL 0.2,0.015,0.012.
