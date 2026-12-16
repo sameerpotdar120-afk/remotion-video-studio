@@ -3,7 +3,7 @@ the bright orange tissue network that grows over the closed seam at 20-22 s, the
 The leg's height field (LEG_VEIN) raises it and the scene colours it (VEIN_*), so its shape is the reference's own.
 The map is fitted from the reference: it stays in the cache, never in the repo.
 usage (from tools/3d, the frame's env set, CAM_SIM etc.):
-    python3 match/veinmap.py ref.png out.npz [orange|dark|clot] [dilate_px]
+    python3 match/veinmap.py ref.png out.npz [orange|dark|clot|mask:<png>] [dilate_px]
 clot: the 19 s dark-red blobs on the lobes (see below); raise them with LEG_VEIN and colour them with VEIN_COL.
 orange: R > 200, G < 130, B < 80, R - G > 110 (the network reads ~(255,70,20)); dark: Lab a* > 150 and L < 105 inside
 the seam (the scab ~(120,40,35)), limited to 4 mm of the cut's line."""
@@ -21,6 +21,10 @@ a = cv2.imread(ref)
 b, g, r = (a[..., i].astype(int) for i in range(3))
 if mode == 'orange':
     m = (r > 200) & (g < 130) & (b < 80) & (r - g > 110)
+elif mode.startswith('mask:'):
+    # a hand-drawn mask (white = feature) at the reference's size: the 19.5 s scabs are red like the lobes they sit on,
+    # so no colour rule separates them; draw them from a gridded zoom (kept with the maps, never in the repo)
+    m = cv2.imread(mode[5:], cv2.IMREAD_GRAYSCALE) > 127
 elif mode == 'clot':
     # the 19 s clots: small dark-red blobs on the lobes. Dark against their surroundings (22 L under a 41 px median),
     # red (a* > 150), dark in absolute terms (blob mean L < 95), 250-3000 px: smaller marks are cracks and thread shade
@@ -64,11 +68,12 @@ iv = np.clip(((z - Z[0]) / STEP).round().astype(int), 0, len(Z) - 1)
 acc = np.zeros((len(Z), len(D))); cnt = np.zeros_like(acc)
 np.add.at(acc, (iv, iu), val); np.add.at(cnt, (iv, iu), 1.0)
 # clots: wider smoothing and no closing across d (with them each blob became a comb of ridges along d, f195-f198)
-sg = 2.5 if mode == 'clot' else 1.0
+blob = mode == 'clot' or mode.startswith('mask:')
+sg = 2.5 if blob else 1.0
 sm = ndi.gaussian_filter(acc, sg); cw = ndi.gaussian_filter(cnt, sg)
 M = np.where(cw > 0.05, sm / np.maximum(cw, 1e-6), 0.0)
 # the seam's own line gets few rays (the camera looks past the closed gap's walls): close the map across d
-if mode != 'clot':
+if not blob:
     M = np.maximum(M, ndi.grey_closing(M, size=(1, 9)))
 np.savez_compressed(out, d=D, z=Z, m=M.astype(np.float32), seen=(cw > 0.05))
 print('mask px', int(m.sum()), '| samples', len(d), '| map', M.shape, 'cover %.4f' % (M > 0.5).mean(),

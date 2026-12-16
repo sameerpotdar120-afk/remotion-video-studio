@@ -336,3 +336,15 @@ chained from the 18 s roll fit (360-1270 inliers a step; the zoom levels off at 
 - Lump crops (from f201c): 4-octave noise lumps read as hairy streaks; the reference's are broad soft lumps plus fine
   roughness. New LOBE_LUMP_DETAIL (octaves) and LOBE_LUMP2='amp,scale,detail' (a second, finer layer). Best crop:
   lumps 1.2 mm at 600/m, 2 octaves, plus 0.3 mm at 2500/m. f202 = f201c + that + POST_DOF_K=30.
+- f202 (broad lumps LOBE_LUMP_DETAIL 2 + LOBE_LUMP2, POST_DOF_K=30 in the rounds): a 5.323, b **5.296**, c 5.300;
+  sharpness c fine 0.290 mid 0.252 (best). The lobes read as the reference's bark. 19 s final = f202c.
+  Left at 19 s: the right of the wound matches in median Lab (the tone maps painted the reference's lobe shadow in),
+  but the fill strip's centre wanders +-20-38 px from the reference's row by row and is 2-4x too wide below row 1400;
+  the stitches' left ends curl more.
+
+### 19.5 s (Dec 16)
+The gap is still open: the fill turns salmon (ref median (221,121,107) against 19 s (231,150,94)) and the clots grow
+into ~7 pointed red scabs, red like the lobes, so no colour rule finds them. New veinmap mode mask:<png> (a hand-drawn
+mask, ellipses placed from a gridded zoom; kept in b3d/veins). FILL_COL scaled by the measured linear change
+(0.85,0.42,0.06 -> 0.77,0.26,0.08). CAM_DAZ 46.5 (trend +1 deg/s).
+h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.3 + that fill.
