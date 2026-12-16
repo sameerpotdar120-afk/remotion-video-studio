@@ -317,3 +317,11 @@ chained from the 18 s roll fit (360-1270 inliers a step; the zoom levels off at 
   diagnostic showed subsurface scattering (skin radius) carrying the lit lobe's light through the 1.5 mm blobs.
   New VEIN_SSS (subsurface weight on the traced feature): VEIN_SSS=0 gives dark red, glossy clots like the reference.
 - f199: a 5.469, b 5.435, **c 5.416** (BEST19 = f199c). f200 = f199c + VEIN_SSS=0.
+- f200: a 5.432, b 5.409, **c 5.397** (BEST19 = f200c). Clots now dark red and glossy like the reference.
+- 19 s lobe texture: the reference's right lobe has 2-5x our 1.5 px detail (patch high-pass std, x 500-740). Our raw
+  render was already smooth there (the post blur then halves it); INFLAM_SMOOTH 0.95 -> 0.2 changed nothing in a BORDER
+  crop, so the skin maps carry no relief on the lobe. New LOBE_CRACK (scene_v2.py): noise-iso-line fissures squashed
+  along the leg and broken into dashes (a voronoi net read as crocodile tiles), plus noise lumps, on the inflamed core.
+  Crops: lumps at 1800/m need ~0.5-1 mm amplitude before they read as the reference's bark; 0.04-0.2 mm was invisible.
+  INFLAM_GLOSS=0 (matte core) matches the reference's dry lobe better than the glossy default.
+  f201 = f200c + INFLAM_GLOSS=0 LOBE_CRACK=0.00012,900,0.02,0.0006,1800,0.85 LOBE_CRACK_Z=5 LOBE_CRACK_KEEP=0.52.

@@ -523,6 +523,33 @@ def skin_material():
     grain = nb.noise(4200, 2, 0.5).outputs['Fac']
     nrm = nb.bump(grain, 0.02, 0.00002, nrm)
     nrm = nb.bump(nb.math('MULTIPLY', tissue_n, wc), 0.5, 0.00015, nrm)
+    # LOBE_CRACK = 'depth,scale,width,lump,lscale[,dark]' (Dec 16): by 19 s the reference's swollen lobes are matte and
+    # cracked like dry bark (short dark fissures across the leg, lumpy between); ours were smooth glossy pink with 2-5x
+    # less 1.5 px detail, and the skin maps carry no such relief there. Voronoi edge fissures (depth m, cells per m,
+    # width in cell units, cells squashed along the leg) plus noise lumps (lump m at lscale), on the inflamed core only;
+    # dark = albedo multiplier at the fissure floor. '' = off
+    _lc = os.environ.get('LOBE_CRACK', '')
+    if _lc and _infc is not None:
+        _p = [float(v) for v in _lc.split(',')]
+        cdep, csc, cwid, lmp, lsc = _p[:5]
+        _zs = float(os.environ.get('LOBE_CRACK_Z', 3.0))
+        if os.environ.get('LOBE_CRACK_MODE', 'dash') == 'cell':     # closed voronoi net (read as crocodile tiles)
+            vo = nb.voronoi(csc, 'DISTANCE_TO_EDGE', 1.0, stretch=(1.0, 1.0, _zs))
+            fis = nb.maprange(vo.outputs['Distance'], 0.0, cwid, 1.0, 0.0)          # 1 on the fissure, 0 off it
+        else:   # dash: iso-lines of a noise squashed along the leg (so they run across it), broken into short dashes
+            n1 = nb.noise(csc, 2, 0.5, 0.0, stretch=(1.0, 1.0, _zs)).outputs['Fac']
+            fis = nb.maprange(nb.math('ABSOLUTE', nb.math('SUBTRACT', n1, 0.5)), 0.0, cwid, 1.0, 0.0)
+            keep = float(os.environ.get('LOBE_CRACK_KEEP', 0.5))      # noise threshold: higher = fewer, shorter dashes
+            brk = nb.maprange(nb.noise(csc * 0.8, 2, 0.5, 0.0, stretch=(1.0, 1.0, 1.5)).outputs['Fac'], keep, keep + 0.06, 0.0, 1.0)
+            fis = nb.math('MULTIPLY', fis, brk)
+        fis = nb.math('MULTIPLY', fis, _infc)
+        nrm = nb.bump(fis, 1.0, -cdep, nrm)
+        lump = nb.math('MULTIPLY', nb.noise(lsc, 4, 0.6, 0.3).outputs['Fac'], _infc)
+        nrm = nb.bump(lump, 1.0, lmp, nrm)
+        if len(_p) > 5:
+            col = nb.mix(col, (_p[5],) * 3 + (1,), fis, 'MULTIPLY')
+            L.new(col, b.inputs['Base Color'])
+        print('LOBE_CRACK on', _p)
     L.new(nrm, b.inputs['Normal']); L.new(nrm, b.inputs['Coat Normal'])
     # epidermal pigment (follicle dots, brown spots): a non-scattering brown layer mixed over the skin by skin_pig, so
     # the dermis' subsurface light can't wash it out (melanin sits above it in real skin)
