@@ -119,7 +119,7 @@ def rows_of(mask, step=4):
 
 
 # ------------------------------------------------------------------ colours
-def palette(im, lab, m, allow_ink=False):
+def palette(im, lab, m, allow_ink=False, q=None):
     """Toon colours for a part from its own pixels: base (lit), shade, dark, hi (sRGB 0-255). The orange and cold
     rim lights are left out (the shader draws them), and so is the ink."""
     A, B, L = lab[..., 1], lab[..., 2], lab[..., 0]
@@ -134,7 +134,9 @@ def palette(im, lab, m, allow_ink=False):
         return dict(base=[128, 128, 128], shade=[100, 100, 100], dark=[60, 60, 60], hi=[200, 200, 200])
     px = im[sel][:, ::-1].astype(float)          # RGB
     l = L[sel]
-    q = np.percentile(l, [8, 30, 62, 96])
+    # lightness percentiles of dark, shade, base (lit) and highlight; a part drawn mostly in shade (a face with
+    # its stubble) passes higher ones ('pal_q') so its lit colour is the drawing's lit colour
+    q = np.percentile(l, q or [8, 30, 62, 96])
 
     def around(v, w=6):
         k = np.abs(l - v) <= w
@@ -432,7 +434,8 @@ def main():
         regpix = np.isin(lbl, own_regions) & clipmask(p)
         inner = cv2.erode(m.astype(np.uint8), ELL(int(p.get('inner_px', INK_W)))).astype(bool)
         e = dict(name=p['name'], kind=p['kind'], cfg={k: v for k, v in p.items() if not k.startswith('_')})
-        e['pal'] = palette(im, lab, inner if p.get('take_ink') else regpix, allow_ink=bool(p.get('take_ink')))
+        e['pal'] = palette(im, lab, inner if p.get('take_ink') else regpix, allow_ink=bool(p.get('take_ink')),
+                           q=p.get('pal_q'))
         e['shape'] = shapes(inner, 1.0, 50)
         e['rows'] = rows_of(inner)
         if p['kind'] == 'head' and p.get('under'):
@@ -491,12 +494,21 @@ def main():
         if p.get('recolour', p['kind'] == 'head'):
             # areas of another colour inside the part's own regions, where the drawing has no ink line between them
             # (hair running into the face): split off by colour and painted with their own palette
-            L, A, B = lab[..., 0], lab[..., 1], lab[..., 2]
+            # tested on a median-filtered picture so hair drawn as dense hatching reads as one patch of hair colour
+            # (its strokes are drawn again on top as ink decals)
+            mlab = cv2.medianBlur(lab.astype(np.uint8), p.get('recolour_k', 9)).astype(float)
+            L, A, B = mlab[..., 0], mlab[..., 1], mlab[..., 2]
             bl, ba, bb = (np.median(c[regpix]) for c in (L, A, B))
             ab = np.hypot(A - ba, B - bb)
             rim = ((B > 168) & (A > 146) & (L > 60)) | ((B < 118) & (L > 90))
             dif = (((ab > p.get('recolour_ab', 14)) & (A < ba + 5)) | (L < bl - 70) | ((L > bl + 35) & (ab > 8)))
-            cand = regpix & inner & ~ink.astype(bool) & ~rim & dif
+            dom = (regpix | (ink.astype(bool) & cv2.dilate(regpix.astype(np.uint8), ELL(9)).astype(bool))) & inner
+            cand = dom & ~rim & dif
+            nz = cfg.get('face', {}).get('nose')
+            if nz and p['kind'] == 'head':
+                nm_ = np.zeros((H, W), np.uint8)
+                cv2.fillPoly(nm_, [np.array(nz, np.int32)], 1)
+                cand &= ~cv2.dilate(nm_, ELL(9)).astype(bool)     # the nose is its own piece with its own colours
             cand = cv2.morphologyEx(cand.astype(np.uint8), cv2.MORPH_OPEN, ELL(5))
             cand = cv2.morphologyEx(cand, cv2.MORPH_CLOSE, ELL(7))
             n_, lb_, st_, _ = cv2.connectedComponentsWithStats(cand)
@@ -505,11 +517,13 @@ def main():
                     continue
                 bm = lb_ == j
                 pal = palette(im, lab, bm)
-                c_ = [int(v) for v in np.median(im[bm][:, ::-1], axis=0)]
+                cp = bm & ~ink.astype(bool)
+                c_ = [int(v) for v in np.median(im[cp if cp.sum() > 20 else bm][:, ::-1], axis=0)]
                 print('  %s recolour %d px %s' % (p['name'], st_[j, 4], c_))
                 for sh in shapes(bm, 0.8, 30):
                     sh['col'] = c_
                     sh['pal'] = pal
+                    sh['recolour'] = int(st_[j, 4])
                     paint.append(sh)
         if p['kind'] == 'head' and p.get('blush', True):
             # cheek blush: a faint red glow with red hatch strokes on it, no ink round either, so no regions of
@@ -635,7 +649,8 @@ def main():
         cv2.putText(dbg, p['name'], (x + 4, y + 16), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (255, 255, 255), 1)
     # stick limbs: centre lines from the config, radius from the ink's width there
     P['sticks'] = []
-    dist_ink = cv2.distanceTransform(ink.astype(np.uint8), cv2.DIST_L2, 5)
+    # all dark pixels, not just 'ink': a thick black forearm is wide enough to count as dark cloth there
+    dist_ink = cv2.distanceTransform((lab[..., 0] < R.INK_L).astype(np.uint8), cv2.DIST_L2, 5)
     for s in cfg.get('sticks', []):
         pts = np.array([q[:2] for q in s['pts']], float)
         ws = []

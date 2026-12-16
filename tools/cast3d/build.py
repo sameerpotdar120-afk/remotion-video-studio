@@ -348,6 +348,44 @@ def build_head(e):
     return ob
 
 
+def back_hair(ob, e):
+    """Hair round the back of the skull the drawing can't show: faces behind the head's mid-plane and above the
+    hairline ('back_hair': the nape's picture y, or true for the bottom of the ear) take the colour of the darkest
+    big patch painted on the head (its hair)."""
+    c = e['cfg']
+    def area(o):
+        o = np.asarray(o, float)
+        return 0.5 * abs(np.dot(o[:, 0], np.roll(o[:, 1], 1)) - np.dot(o[:, 1], np.roll(o[:, 0], 1)))
+    # the hair: the biggest patch the colour split found that is darker than the skin (an ink-black patch
+    # such as a hat's shadow is not hair)
+    base = sum(e['pal']['base'])
+    big = [p for p in e['paint'] if p.get('recolour', 0) > 1500 and 60 < sum(p['col']) < base * 0.7]
+    if not big:
+        big = [p for p in e['paint'] if area(p['outer']) > 1500 and 60 < sum(p['col']) < base * 0.7]
+    if not big:
+        print('  back_hair: no hair patch on', e['name'])
+        return
+    hair = max(big, key=lambda p: p.get('recolour', 0) or area(p['outer']))
+    nape = c['back_hair']
+    ear = next((q for q in PARTS['parts'] if q['name'].startswith('ear')), None)
+    if nape is True:
+        nape = (ear['bbox'][1] + ear['bbox'][3]) if ear else e['bbox'][1] + e['bbox'][3] * 0.6
+    side = ear['bbox'][1] + ear['bbox'][3] * 0.3 if ear else nape - 0.1 * e['bbox'][3]
+    zc, zs = Z(nape), Z(side)
+    # the hairline is lowest at the back of the neck and rises over the ears; it wraps further forward on the
+    # side the face is turned away from (the drawing shows that side's hair)
+    t0, tk = c.get('back_hair_t', 0.05), c.get('back_hair_tk', 0.3) * (1 if PARTS.get('face', {}).get('yaw', 0) >= 0 else -1)
+    ob.data.materials.append(toon_for(e['name'] + '_hair', hair['pal'], c.get('hair_hatch', 0.6), split=0.40))
+    slot = len(ob.data.materials) - 1
+    n = 0
+    for f in ob.data.polygons:
+        nx = f.normal.x / max(math.hypot(f.normal.x, f.normal.y), 1e-6)
+        if f.normal.y > t0 + tk * nx and f.center.z > zc + (zs - zc) * abs(nx) ** 1.5:
+            f.material_index = slot
+            n += 1
+    print('  back_hair: %d faces, nape y %d' % (n, nape))
+
+
 def fit_under(ob, hats_, centre, margin_px=8.0):
     """Pull the skull in under its hat: each vertex whose ray from the head's centre meets the hat's inner wall
     before (or just after) it is moved inside that wall. Rays through the face pass under the brim and leave
@@ -367,6 +405,7 @@ def fit_under(ob, hats_, centre, margin_px=8.0):
     c = Vector(centre)
     m = margin_px * S
     moved = 0
+    idx = []
     for v in ob.data.vertices:
         w = ob.matrix_world @ v.co
         d = w - c
@@ -377,8 +416,24 @@ def fit_under(ob, hats_, centre, margin_px=8.0):
         if loc is not None and dist - m < L:
             v.co = ob.matrix_world.inverted() @ (c + d / L * max(dist - m, 0.2 * L))
             moved += 1
+            idx.append(v.index)
     ob.data.update()
     print('fit_under %s: %d vertices pulled in' % (ob.name, moved))
+    if idx:
+        # the pulled-in band meets the untouched skull in a crease: smooth it and a few rings round it
+        sel = set(idx)
+        nbr = {}
+        for ed in ob.data.edges:
+            a, b = ed.vertices
+            nbr.setdefault(a, []).append(b)
+            nbr.setdefault(b, []).append(a)
+        for _ in range(4):
+            sel |= {n for i in list(sel) for n in nbr.get(i, [])}
+        vg = ob.vertex_groups.new(name='under_fit')
+        vg.add(list(sel), 1.0, 'REPLACE')
+        sm = ob.modifiers.new('under_smooth', 'SMOOTH')
+        sm.factor, sm.iterations, sm.vertex_group = 0.6, 10, 'under_fit'
+        lib.apply_mods(ob)
 
 
 def build_part(e):
@@ -392,6 +447,8 @@ def build_part(e):
             pr = e['proxy']
             fit_under(ob, hs, (X(pr[0]), 0.0, Z(pr[1])))
         lib.set_mat(ob, toon_for(name, e['pal'], hatch, split=0.40, ao=0.2))
+        if c.get('back_hair'):
+            back_hair(ob, e)
         outline(ob, c.get('outline_mm', 16.0), c.get('rim', True))
     elif k in ('loft', 'band'):
         if not e['rows']:
@@ -412,6 +469,19 @@ def build_part(e):
                                 front=c.get('front', 1.0), back=c.get('back', 1.0), y0=c.get('y0', 0.0)))
         ob = lib.join(objs, name) if len(objs) > 1 else objs[0]
         ob.name = name
+        if c.get('ear'):
+            # an ear is a flap on the side of the head, not a plate facing the camera: shear it back from the edge
+            # it joins the head by (distance from that edge) x tan(angle). The front view is unchanged; a turn
+            # shows the ear lying along the side of the skull instead of as a disc
+            hd = next((q for q in PARTS['parts'] if q['kind'] == 'head'), None)
+            hx = (hd['bbox'][0] + hd['bbox'][2] / 2) if hd else 512
+            x, y, w, h = e['bbox']
+            left = x + w / 2 < hx
+            piv = X(x + w) if left else X(x)
+            t = math.tan(math.radians(c.get('ear_deg', 50.0)))
+            for v in ob.data.vertices:
+                d = (piv - v.co.x) if left else (v.co.x - piv)
+                v.co.y += max(d, 0.0) * t
         lib.remesh_smooth(ob, voxel=c.get('voxel', 0.004), smooth_iter=6)
         lib.set_mat(ob, toon_for(name, e['pal'], hatch))
         outline(ob, c.get('outline_mm', 14.0), c.get('rim', True))

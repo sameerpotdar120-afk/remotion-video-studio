@@ -1,0 +1,23 @@
+{"id": "C03_ivan", "key": [0.85, -0.22, 0.5],
+ "face": {"yaw": 25, "nose": [[530, 290], [560, 262], [610, 248], [660, 258], [692, 285], [695, 315], [668, 342], [615, 350], [560, 345], [528, 330]]},
+ "parts": [
+  {"name": "cap", "kind": "hat", "style": "beret", "hull": true, "seeds": [[400, 90], [300, 130], [560, 130]], "on": "head", "hatch": 0.4, "nape": 0.0, "contain_w": 3.0},
+  {"name": "head", "kind": "head", "seeds": [[450, 520], [700, 420]], "under": ["cap"], "hatch": 0.3, "cut": [[150, 340, 292, 505]], "pal_q": [12, 45, 85, 98], "blush": false, "back_hair": true},
+  {"name": "ear", "kind": "inflate", "seeds": [[215, 430]], "depth": 0.6, "clip": [150, 340, 300, 505], "ear": true, "pal_q": [12, 45, 85, 98]},
+  {"name": "torso", "kind": "loft", "seeds": [[330, 720], [400, 660], [520, 980], [600, 960], [480, 630]], "depth": [0.6, 0.64], "hatch": 0.5},
+  {"name": "belt", "kind": "band", "seeds": [[420, 875], [600, 875]], "grow_mm": 6},
+  {"name": "roll", "kind": "inflate", "seeds": [[650, 700], [450, 820], [430, 960], [350, 1020]], "depth": 1.0, "y0": -0.12, "hatch": 0.5},
+  {"name": "sleeve_R", "kind": "inflate", "seeds": [[270, 800], [270, 880]], "depth": 0.9},
+  {"name": "sleeve_L", "kind": "inflate", "seeds": [[690, 850], [720, 900]], "depth": 0.9},
+  {"name": "leg_R", "kind": "loft", "seeds": [[400, 1150]], "depth": [0.85, 0.85], "hatch": 0.5},
+  {"name": "leg_L", "kind": "loft", "seeds": [[590, 1150]], "depth": [0.85, 0.85], "hatch": 0.5},
+  {"name": "boot_R", "kind": "inflate", "seeds": [[360, 1400], [330, 1470]], "depth": 0.9},
+  {"name": "boot_L", "kind": "inflate", "seeds": [[600, 1400], [640, 1470]], "depth": 0.9},
+  {"name": "hand_R", "kind": "inflate", "seeds": [[230, 1040]], "depth": 0.55, "outline_mm": 9.0, "inner_px": 4, "rim": false},
+  {"name": "hand_L", "kind": "inflate", "seeds": [[760, 1040]], "depth": 0.55, "outline_mm": 9.0, "inner_px": 4, "rim": false}],
+ "sticks": [
+  {"name": "arm_R", "pts": [[262, 910, 0.0], [252, 950, 0.0], [242, 990, 0.0]]},
+  {"name": "arm_L", "pts": [[725, 915, 0.0], [733, 950, 0.0], [740, 990, 0.0]]},
+  {"name": "shin_R", "pts": [[380, 1235, 0.0], [380, 1300, 0.0]]},
+  {"name": "shin_L", "pts": [[565, 1235, 0.0], [565, 1300, 0.0]]}],
+ "hands": []}
