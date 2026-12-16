@@ -374,3 +374,5 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
   0:1.2,300:1.2,600:0.9,..., POST_DOF_R 0:1.3,300:1.2,600:1.0,900:0.9,... with K 30: colour 5.287 → 5.277, sharp fine
   0.306 → 0.263, mid 0.294 → 0.279 (K 20 overshoots: ours sharper than the reference).
 - h1954 = h1953c + FILL_COL_Z 0.50,0.56,0.68,0.71 + those DOF knots.
+
+| h1954 | 5.227 / **5.223** / 5.231 | FILL_COL_Z four knots (0.50,0.56,0.68,0.71: orange again above row ~400) + refit POST_DOF/POST_DOF_R (top sharper). Sharp fine 0.306 -> 0.262, mid 0.294 -> 0.277. Gain all in rows 0-240. Next: the stitch bars hook down into the left lobe where the reference's lie straight; testing SUT_TIGHT 1.0 and SUT_TIGHT_EXIT/ENTRY 0 in crops |
