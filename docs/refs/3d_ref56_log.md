@@ -357,3 +357,10 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
   spine from base to tip buried itself in the swollen lobe it crossed). SCAB_COL (0.45,0.05,0.025), SCAB_ROUGH 0.3,
   SCAB_FAT 0.5 (thickness/width), SSS 0.4 with a short red radius. Crop tests sc1-sc3 (thin sheet → body → draped).
 - h1951 = h1950c with LEG_VEIN off and five SCABS placed from gridded zooms of the reference.
+- h1951: a 5.759, b 5.695, c 5.586 (h1950c 5.641). Scabs now stand off the skin; two of five sit behind our steeper stitch.
+- Lobe colour: lit lobes read (226,144,149) in the reference, ours (221,130,102); shade matched. A cool fill light
+  (crop lt1) and INFLAM_GLOSS 0.5 (lt2) changed nothing, so it is a roll-off of strong reds, added as post
+  `POST_REDLIFT='rg0,rg1,r0,r1,kg,kb'`. Fitted as post-only re-runs: 65,85,100,160,0,0.2 gives f202c 5.300 → 5.141,
+  h1950c 5.641 → 5.333, h1951c 5.586 → 5.312.
+- h1952 = h1951c + POST_REDLIFT, FILL_COL 0.95,0.36,0.17 / FILL_EMIT 0.8 (the fill is pinker and brighter in the
+  reference, rows 700-1000 (235,148,152) vs ours (206,123,110)), SCAB_COL 0.62,0.06,0.03, SCAB_FAT 0.7, wider scabs.
