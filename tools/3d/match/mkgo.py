@@ -6,7 +6,7 @@ The script checks itself: it prints every KEY=VAL it passes, so a truncated valu
 import sys, shlex
 
 out, prefix, args = sys.argv[1], sys.argv[2], sys.argv[3:]
-env, drop, i = {}, {'SKIN_MAPS'}, 0
+env, drop, added, i = {}, {'SKIN_MAPS'}, set(), 0
 while i < len(args):
     a = args[i]
     if a == '--env-file':
@@ -19,7 +19,8 @@ while i < len(args):
             drop.add(args[i]); i += 1
         continue
     k, v = a.split('=', 1); env[k] = v; i += 1
-kv = ['%s=%s' % (k, v) for k, v in env.items() if k not in drop]
+    added.add(k)   # an explicit KEY=VAL beats --drop of the same key (h1955 lost SUT_TIGHT=1.0 that way)
+kv = ['%s=%s' % (k, v) for k, v in env.items() if k not in drop or k in added]
 with open(out, 'w') as f:
     f.write('#!/bin/bash\ncd /home/user/remotion-video-studio\n')
     f.write('echo LAUNCH %s\n' % shlex.quote(' '.join(kv)))
