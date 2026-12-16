@@ -401,3 +401,9 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
   GRADE (linear power ~0.68 on G and 0.74 on B, fitted on skin) lifts their low G/B: raw (255,75,13) -> (254,104,74).
   To land at the reference's (255,57,0) the raw G must be ~30: VEIN_COL 1.0,0.01,0.0.
 - t202 = t200c + vein dx -10 + VEIN_COL 1.0,0.01,0.0 (EMIT 3).
+
+### t202 (20 s): vein map dx10 + VEIN_COL 1.0,0.01,0.0
+- Scores a 5.456, b 5.408, c 5.385. Worse than t200c (5.320).
+- At the reference's orange pixels, ours is now (240,89,85), against t200c's (253,115,82). Less green, but the place is wrong: orange IoU fell from 0.26 to 0.17.
+- So the dx10 re-trace placed the strands worse than dx25. The per-band offsets were misleading.
+- Next, t203: t200c env (dx25 map) with only VEIN_COL 1.0,0.01,0.0 changed, to test the colour on its own.
