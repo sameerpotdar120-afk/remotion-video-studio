@@ -108,7 +108,7 @@ def behind(occ, pts):
     return (e < 1) & (pts[..., 1] > front)
 
 
-def render(p, yaw, shape, scale=1.0, aa=False, occ=None):
+def render(p, yaw, shape, scale=1.0, aa=False, occ=None, off=0.0):
     """Silhouette of the hat: bool (or float coverage with aa) image of `shape` drawn at `scale` of px. With a
     head proxy occ, the pieces of hat behind the head are left out (they can't be seen)."""
     import cv2
@@ -124,7 +124,7 @@ def render(p, yaw, shape, scale=1.0, aa=False, occ=None):
             continue
         cen = (g[:-1, :] + np.roll(g[:-1, :], -1, axis=1) + g[1:, :] + np.roll(g[1:, :], -1, axis=1)) / 4
         hid = behind(occ if use_occ else None, cen)
-        q = np.round(g[..., [0, 2]] * scale * (1 << sh)).astype(np.int32)
+        q = np.round((g[..., [0, 2]] + off) * scale * (1 << sh)).astype(np.int32)
         nr, ns = q.shape[:2]
         for k in range(nr - 1):
             for j in range(ns):
@@ -185,6 +185,13 @@ def fit(target, weight, yaw, init, free, starts=None, scale=0.5, log=None, maxfe
     hs, ws = int(H * scale), int(W * scale)
     tgt = cv2.resize(target.astype(np.float32), (ws, hs), interpolation=cv2.INTER_AREA)
     wt = cv2.resize(weight.astype(np.float32), (ws, hs), interpolation=cv2.INTER_AREA)
+    # a margin round the picture: hat drawn past the frame's edge is empty there in the target, so it costs
+    # (without it a brim could grow off the top of the picture for free)
+    PAD = 200
+    ps = int(PAD * scale)
+    tgt = np.pad(tgt, ps)
+    wt = np.pad(wt, ps, constant_values=1.0)
+    hs, ws = hs + 2 * ps, ws + 2 * ps
 
     def unpack(x, base):
         q = dict(base)
@@ -198,7 +205,7 @@ def fit(target, weight, yaw, init, free, starts=None, scale=0.5, log=None, maxfe
         return q
 
     def loss_of(q):
-        loss = float((wt * np.abs(render(q, yaw, (hs, ws), scale, aa=True, occ=occ) - tgt)).sum())
+        loss = float((wt * np.abs(render(q, yaw, (hs, ws), scale, aa=True, occ=occ, off=PAD) - tgt)).sum())
         if contain is not None and len(contain):
             loss += lam * float(outside(q, yaw, contain).sum())
         return loss + tilt_w * q['tc'] ** 2
@@ -247,7 +254,7 @@ def fit(target, weight, yaw, init, free, starts=None, scale=0.5, log=None, maxfe
 
         def f(x):
             q = unpack(x, base)
-            loss = float((wt * np.abs(render(q, yaw, (hs, ws), scale, aa=True, occ=occ) - tgt)).sum())
+            loss = float((wt * np.abs(render(q, yaw, (hs, ws), scale, aa=True, occ=occ, off=PAD) - tgt)).sum())
             if contain is not None and len(contain):
                 # the skull under the hat stays inside it (else the back of the head pokes out in a turn)
                 loss += lam * float(outside(q, yaw, contain).sum())

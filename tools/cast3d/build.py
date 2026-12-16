@@ -348,6 +348,69 @@ def build_head(e):
     return ob
 
 
+def drape(ob, e, host):
+    """Lay an inflated part (a beard) on its host's front surface: each vertex moves back by the host's front
+    depth at its picture position, so the slab's mid-plane follows the face and its front bulges out of it.
+    Where the host doesn't reach (a beard hanging below the jaw) the nearest depth carries on, smoothed."""
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    import bmesh
+    dg = bpy.context.evaluated_depsgraph_get()
+    bm = bmesh.new()
+    me = bpy.data.meshes.new_from_object(host.evaluated_get(dg))
+    me.transform(host.matrix_world)
+    bm.from_mesh(me)
+    bpy.data.meshes.remove(me)
+    bvh = BVHTree.FromBMesh(bm)
+    bm.free()
+    x, y, w, h = e['bbox']
+    st = 6
+    gxs = np.arange(x - 3 * st, x + w + 3 * st, st)
+    gys = np.arange(y - 3 * st, y + h + 3 * st, st)
+    dep = np.full((len(gys), len(gxs)), np.nan)
+    for j, py in enumerate(gys):
+        for i, px in enumerate(gxs):
+            loc, _, _, _ = bvh.ray_cast(Vector((X(px), -10.0, Z(py))), Vector((0, 1, 0)), 20.0)
+            if loc is not None:
+                dep[j, i] = loc.y
+    if np.isnan(dep).all():
+        print('  drape: host not under', e['name'])
+        return
+    # fill the misses outward from the hits (mean of known neighbours, ring by ring), then soften
+    filled = dep.copy()
+    for _ in range(max(filled.shape)):
+        miss = np.isnan(filled)
+        if not miss.any():
+            break
+        pad = np.pad(filled, 1, constant_values=np.nan)
+        nb = np.stack([pad[1 + dy:pad.shape[0] - 1 + dy, 1 + dx:pad.shape[1] - 1 + dx]
+                       for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dy or dx])
+        cnt = (~np.isnan(nb)).sum(0)
+        mean = np.nansum(nb, 0) / np.maximum(cnt, 1)
+        grow = miss & (cnt > 0)
+        filled[grow] = mean[grow]
+    for _ in range(3):
+        pad = np.pad(filled, 1, mode='edge')
+        filled = sum(pad[1 + dy:pad.shape[0] - 1 + dy, 1 + dx:pad.shape[1] - 1 + dx]
+                     for dy in (-1, 0, 1) for dx in (-1, 0, 1)) / 9.0
+    inv = ob.matrix_world.inverted()
+    lift = e['cfg'].get('lift_mm', 0.0) * 1e-3
+    for v in ob.data.vertices:
+        wv = ob.matrix_world @ v.co
+        px = (wv.x - X(0)) / (X(1) - X(0))
+        py = (wv.z - Z(0)) / (Z(1) - Z(0))
+        fi = np.clip((px - gxs[0]) / st, 0, len(gxs) - 1.001)
+        fj = np.clip((py - gys[0]) / st, 0, len(gys) - 1.001)
+        i0, j0 = int(fi), int(fj)
+        a, b = fi - i0, fj - j0
+        d = (filled[j0, i0] * (1 - a) * (1 - b) + filled[j0, i0 + 1] * a * (1 - b) + filled[j0 + 1, i0] * (1 - a) * b
+             + filled[j0 + 1, i0 + 1] * a * b)
+        wv.y += float(d) - lift
+        v.co = inv @ wv
+    ob.data.update()
+    print('  drape: %s on %s' % (e['name'], host.name))
+
+
 def back_hair(ob, e):
     """Hair round the back of the skull the drawing can't show: faces behind the head's mid-plane and above the
     hairline ('back_hair': the nape's picture y, or true for the bottom of the ear) take the colour of the darkest
@@ -358,14 +421,37 @@ def back_hair(ob, e):
         return 0.5 * abs(np.dot(o[:, 0], np.roll(o[:, 1], 1)) - np.dot(o[:, 1], np.roll(o[:, 0], 1)))
     # the hair: the biggest patch the colour split found that is darker than the skin (an ink-black patch
     # such as a hat's shadow is not hair)
+    if c.get('hair_from'):
+        # hair drawn as part of another part (a white beard that runs up round the ears): use its colours
+        src = next(q for q in PARTS['parts'] if q['name'] == c['hair_from'])
+        hair = dict(pal=src['pal'])
+    else:
+        hair = None
     base = sum(e['pal']['base'])
     big = [p for p in e['paint'] if p.get('recolour', 0) > 1500 and 60 < sum(p['col']) < base * 0.7]
     if not big:
         big = [p for p in e['paint'] if area(p['outer']) > 1500 and 60 < sum(p['col']) < base * 0.7]
     if not big:
+        big = [p for p in e['paint'] if area(p['outer']) > 1500] if c.get('hair_at') else []
+    if hair is None and not big:
         print('  back_hair: no hair patch on', e['name'])
         return
-    hair = max(big, key=lambda p: p.get('recolour', 0) or area(p['outer']))
+    if hair is None:
+        hair = max(big, key=lambda p: p.get('recolour', 0) or area(p['outer']))
+    if c.get('hair_at') and not c.get('hair_from'):
+        # a picture point on the hair (white or grey hair is lighter than skin, so the darkness rule can't find it)
+        hx, hy = c['hair_at']
+
+        def contains(o):
+            o = np.asarray(o, float)
+            x0, y0, x1, y1 = o[:, 0], o[:, 1], np.roll(o[:, 0], -1), np.roll(o[:, 1], -1)
+            cr = ((y0 > hy) != (y1 > hy)) & (hx < x0 + (hy - y0) * (x1 - x0) / np.where(y1 == y0, 1e-9, y1 - y0))
+            return bool(cr.sum() % 2)
+        inside = [p for p in e['paint'] if contains(p['outer'])]
+        if inside:
+            hair = min(inside, key=lambda p: area(p['outer']))
+        else:
+            print('  back_hair: no paint at', c['hair_at'])
     nape = c['back_hair']
     ear = next((q for q in PARTS['parts'] if q['name'].startswith('ear')), None)
     if nape is True:
@@ -482,6 +568,8 @@ def build_part(e):
             for v in ob.data.vertices:
                 d = (piv - v.co.x) if left else (v.co.x - piv)
                 v.co.y += max(d, 0.0) * t
+        if c.get('on') and c['on'] in OBJ:
+            drape(ob, e, OBJ[c['on']])
         lib.remesh_smooth(ob, voxel=c.get('voxel', 0.004), smooth_iter=6)
         lib.set_mat(ob, toon_for(name, e['pal'], hatch))
         outline(ob, c.get('outline_mm', 14.0), c.get('rim', True))
@@ -602,11 +690,74 @@ def build_ground():
     lib.set_mat(g, m)
 
 
+def project_drawing(path, strength=1.0, lo=0.25, hi=0.65):
+    """Paint the drawing itself onto the surfaces that face the camera, inside each part's own mask: the
+    drawing's hatching, soft shading and fine strokes, which palettes and ink decals can't carry. The weight
+    fades with the rest pose's facing (lo..hi of -normal.y), so a turned figure shows the drawing on its front and
+    the toon palette round its sides and back. --drawing is read from the scratch folder; nothing is copied."""
+    img = bpy.data.images.load(os.path.abspath(path), check_existing=True)
+    W, H = img.size
+    done = set()
+    for e in PARTS['parts']:
+        key = 'mask_' + e['name']
+        if e['kind'] == 'ref' or key not in MAPS.files:
+            continue
+        mask = MAPS[key].astype(bool)
+        obs = [o for k, o in OBJ.items() if (k == e['name'] or k.startswith(e['name'] + '_paint_'))
+               and o.type == 'MESH']
+        for ob in obs:
+            me = ob.data
+            mw = ob.matrix_world
+            n3 = mw.to_3x3()
+            co = np.array([tuple(mw @ v.co) for v in me.vertices])
+            nm = np.array([tuple((n3 @ v.normal).normalized()) for v in me.vertices])
+            px = co[:, 0] / lib.S + lib.CX
+            py = lib.GROUND - co[:, 2] / lib.S
+            ix = np.clip(np.round(px).astype(int), 0, mask.shape[1] - 1)
+            iy = np.clip(np.round(py).astype(int), 0, mask.shape[0] - 1)
+            inside = mask[iy, ix] & (px >= 0) & (px < mask.shape[1]) & (py >= 0) & (py < mask.shape[0])
+            f = np.clip((-nm[:, 1] - lo) / (hi - lo), 0, 1)
+            w = (f * f * (3 - 2 * f)) * inside * strength
+            for nm_ in ('projuv', 'projw'):
+                if nm_ in me.attributes:
+                    me.attributes.remove(me.attributes[nm_])
+            a = me.attributes.new('projuv', 'FLOAT_VECTOR', 'POINT')
+            a.data.foreach_set('vector', np.stack([px / W, 1 - py / H, np.zeros_like(px)], 1).ravel())
+            b = me.attributes.new('projw', 'FLOAT', 'POINT')
+            b.data.foreach_set('value', w.astype(float))
+            for slot in ob.material_slots:
+                mat = slot.material
+                if mat is None or mat.name in done or not mat.use_nodes:
+                    continue
+                done.add(mat.name)
+                nt = mat.node_tree
+                em = next((n for n in nt.nodes if n.type == 'EMISSION'), None)
+                if em is None or not em.inputs['Color'].is_linked:
+                    continue
+                src = em.inputs['Color'].links[0].from_socket
+                au = nt.nodes.new('ShaderNodeAttribute')
+                au.attribute_name = 'projuv'
+                aw = nt.nodes.new('ShaderNodeAttribute')
+                aw.attribute_name = 'projw'
+                tx = nt.nodes.new('ShaderNodeTexImage')
+                tx.image = img
+                tx.extension = 'EXTEND'
+                nt.links.new(au.outputs['Vector'], tx.inputs['Vector'])
+                mx = nt.nodes.new('ShaderNodeMix')
+                mx.data_type = 'RGBA'
+                nt.links.new(aw.outputs['Fac'], mx.inputs['Factor'])
+                nt.links.new(src, mx.inputs[6])
+                nt.links.new(tx.outputs['Color'], mx.inputs[7])
+                nt.links.new(mx.outputs[2], em.inputs['Color'])
+    print('projected the drawing on %d materials' % len(done))
+
+
 def main():
     lib.clear_scene()
     hlib.scene_setup(int(arg('--samples', 12)))
     hlib.front_camera()
-    for e in PARTS['parts']:
+    later = [e for e in PARTS['parts'] if e['kind'] == 'inflate' and e['cfg'].get('on')]
+    for e in [e for e in PARTS['parts'] if e not in later] + later:      # draped parts after their hosts
         if e['kind'] != 'ref':
             build_part(e)
     for e in PARTS['parts']:
@@ -619,6 +770,8 @@ def main():
     if PARTS.get('hands'):
         build_hands(skin)
     build_ground()
+    if arg('--drawing'):
+        project_drawing(arg('--drawing'), float(PARTS.get('proj', 1.0)))
     blend = arg('--blend')
     if blend:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(blend))

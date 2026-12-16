@@ -79,6 +79,13 @@ def warp_field(src, dst, step=4, smooth=40.0, n=220):
     gy, gx = np.mgrid[0:H + step:step, 0:W + step:step]
     g = np.c_[gx.ravel(), gy.ravel()].astype(float)
     d = rbf(g)
+    # away from both outlines the spline only extrapolates (it can run to hundreds of px): fade it out there so
+    # hat geometry far off the silhouette isn't flung about
+    un = (src.astype(bool) | dst.astype(bool)).astype(np.uint8)
+    dist = cv2.distanceTransform(1 - un, cv2.DIST_L2, 5)
+    dg = dist[np.clip(gy, 0, H - 1), np.clip(gx, 0, W - 1)].ravel()
+    fade = np.exp(-(np.maximum(dg - 40.0, 0) / 80.0) ** 2)
+    d = d * fade[:, None]
     return np.stack([d[:, 0].reshape(gx.shape), d[:, 1].reshape(gx.shape)]).astype(np.float32)
 
 
@@ -119,11 +126,20 @@ def rows_of(mask, step=4):
 
 
 # ------------------------------------------------------------------ colours
+def orange_rim(L, A, B):
+    """The drawings' warm rim light: orange (hue under ~64 deg in Lab, strongly coloured, bright). Gold trim and
+    buttons are yellower (hue ~70) and must stay paint, so hue, not 'a > x and b > y', tells them apart."""
+    A = np.asarray(A, float) - 128
+    B = np.asarray(B, float) - 128
+    hue = np.degrees(np.arctan2(B, A))
+    return (hue > 20) & (hue < 64) & (np.hypot(A, B) > 52) & (np.asarray(L) > 60)   # skin is ~35-45 chroma
+
+
 def palette(im, lab, m, allow_ink=False, q=None):
     """Toon colours for a part from its own pixels: base (lit), shade, dark, hi (sRGB 0-255). The orange and cold
     rim lights are left out (the shader draws them), and so is the ink."""
     A, B, L = lab[..., 1], lab[..., 2], lab[..., 0]
-    orange = (B > 168) & (A > 146) & (L > 60)
+    orange = orange_rim(L, A, B)
     sel = m & ~orange & ((L >= R.INK_L + 6) | allow_ink)
     if sel.sum() < 30:
         sel = m & (L >= R.INK_L)
@@ -313,6 +329,8 @@ def main():
             c[max(y0, 0):y1, max(x0, 0):x1] = True
         for x0, y0, x1, y1 in p.get('cut', []):
             c[max(y0, 0):y1, max(x0, 0):x1] = False
+        if p.get('_colmask') is not None:
+            c &= p['_colmask']
         return c
     for i, p in enumerate(parts):
         ids = {region_at(x, y) for x, y in p.get('seeds', []) + p.get('paint_seeds', [])}
@@ -326,6 +344,41 @@ def main():
         if not ids:
             print('  WARNING: %s has no regions (seeds on background?)' % p['name'])
         p['_paint_ids'] = sorted({region_at(x, y) for x, y in p.get('paint_seeds', [])} - {0})
+    # a region two parts' seeds both land in, with no clip box between them (a face running into a white beard
+    # with no line drawn): split its pixels by colour, each to the part whose seed colours they are nearest
+    mlab_s = cv2.medianBlur(lab.astype(np.uint8), 9).astype(float)
+    for p in parts:
+        p['_colmask'] = None
+    shared = {}
+    for i, p in enumerate(parts):
+        if p.get('no_colour_split') or p.get('clip'):      # a clip box already splits it
+            continue
+        for x, y in p.get('seeds', []):
+            r = region_at(x, y)
+            if r:
+                shared.setdefault(r, {}).setdefault(i, []).append(mlab_s[y, x])
+    for r, owners in shared.items():
+        if len(owners) < 2:
+            continue
+        rm = lbl == r
+        ks = sorted(owners)
+        cols = np.array([np.mean(owners[k], axis=0) for k in ks])
+        px = mlab_s[rm]
+        # hue and chroma decide, lightness only a little: a white beard's shaded locks are darker but still
+        # greyer than skin
+        wgt = np.array([0.3, 1.0, 1.0]) ** 2
+        d = (((px[:, None, :] - cols[None]) ** 2) * wgt).sum(-1)
+        own = np.zeros((H, W), np.int32) - 1
+        own[rm] = np.array(ks)[d.argmin(1)]
+        for k in ks:
+            mk = cv2.morphologyEx((own == k).astype(np.uint8), cv2.MORPH_OPEN, ELL(7))
+            mk = cv2.morphologyEx(mk, cv2.MORPH_CLOSE, ELL(7))
+            n_, lb_ = cv2.connectedComponents(mk, connectivity=8)          # only the pieces holding a seed
+            keep = {lb_[y, x] for x, y in parts[k].get('seeds', [])} - {0}
+            mk = np.isin(lb_, list(keep)) if keep else mk.astype(bool)
+            cm = ~rm | mk
+            parts[k]['_colmask'] = cm if parts[k]['_colmask'] is None else (parts[k]['_colmask'] & cm)
+            print('  region %d split by colour: %s gets %d px' % (r, parts[k]['name'], int(mk.sum())))
     # unclaimed regions walled in by ink (a pocket flap against the outline, the rim-lit strip beside it) belong
     # to the part they touch most: absorbed into its mask, still painted in their own colour
     absorbed = {}
@@ -407,7 +460,7 @@ def main():
         for poly in p.get('poly', []):
             pm = np.zeros_like(masks[i])
             cv2.fillPoly(pm, [np.array(poly, np.int32)], 1)
-            masks[i] = masks[i] | pm
+            masks[i] = masks[i] | (pm & ~bg.astype(bool)).astype(np.uint8)     # a traced edge never takes background
     # a band (belt, sash) is part of the body it wraps: the body's outline runs through it
     hosts = {}
     for i, p in enumerate(parts):
@@ -460,7 +513,7 @@ def main():
                 if j != i and q['kind'] in ('loft', 'band', 'inflate'):
                     above |= masks[j].astype(bool)
             win = above[max(0, y_top - 2 * INK_W - 8):y_top, xl:xr + 1]
-            if win.size and win.any(0).mean() > 0.5:
+            if p.get('extend_force') or (win.size and win.any(0).mean() > 0.5):
                 up = int(p.get('extend_px', 0.6 * (xr - xl)))
                 e['rows'] = [[y, xl, xr] for y in range(y_top - up, y_top, 4)] + e['rows']
         if p['kind'] == 'band' and i in hosts:
@@ -479,12 +532,15 @@ def main():
         for r in pids:
             if r in taken and r not in p['_paint_ids']:
                 continue
-            rm = (lbl == r)
-            if rm.sum() < p.get('min_paint', 25):
+            rm = (lbl == r) & ~bg.astype(bool)
+            # a region that only touches the part (the background along a traced edge, a brow under a visor)
+            # is not painted on it
+            if rm.sum() < p.get('min_paint', 25) or (rm & m).sum() < p.get('paint_inside', 0.6) * rm.sum():
                 continue
+            rm &= m
             col = np.median(im[rm][:, ::-1], axis=0)
             la = np.median(lab[rm], axis=0)
-            if (la[2] > 168 and la[1] > 146 and la[0] > 60) or (la[2] < 118 and la[0] > 90):
+            if bool(orange_rim(la[0], la[1], la[2])) or (la[2] < 118 and la[0] > 90):
                 continue                                    # a rim-light strip, drawn by the rim lines
             pal = palette(im, lab, rm)
             for sh in shapes(rm, 0.8, 20):
@@ -500,7 +556,7 @@ def main():
             L, A, B = mlab[..., 0], mlab[..., 1], mlab[..., 2]
             bl, ba, bb = (np.median(c[regpix]) for c in (L, A, B))
             ab = np.hypot(A - ba, B - bb)
-            rim = ((B > 168) & (A > 146) & (L > 60)) | ((B < 118) & (L > 90))
+            rim = orange_rim(L, A, B) | ((B < 118) & (L > 90))
             dif = (((ab > p.get('recolour_ab', 14)) & (A < ba + 5)) | (L < bl - 70) | ((L > bl + 35) & (ab > 8)))
             dom = (regpix | (ink.astype(bool) & cv2.dilate(regpix.astype(np.uint8), ELL(9)).astype(bool))) & inner
             cand = dom & ~rim & dif
@@ -561,7 +617,7 @@ def main():
             L = lab[..., 0]
             base_l = np.median(L[regpix]) if regpix.any() else np.median(L[inner])
             Aa, Bb = lab[..., 1], lab[..., 2]
-            rimlit = ((Bb > 168) & (Aa > 146)) | (Bb < 118)        # orange or cold rim light, not a shine
+            rimlit = orange_rim(L, Aa, Bb) | (Bb < 118)        # orange or cold rim light, not a shine
             hi = (L > base_l + p.get('gloss_dl', 45)) & inner & ~ink.astype(bool) & ~rimlit
             hi = cv2.morphologyEx(hi.astype(np.uint8), cv2.MORPH_OPEN, ELL(3))
             n_, lb_, st_, _ = cv2.connectedComponentsWithStats(hi)
@@ -579,12 +635,15 @@ def main():
         e['paint'] = paint
         # ink inside the part, away from its outer band
         band = (m & ~cv2.erode(m.astype(np.uint8), ELL(p.get('ink_band', INK_W + 2))).astype(bool))
-        pin = ink & m & ~band & ~out_band
+        pin = ink & m & ~band & ~out_band & ~claimed     # ink another part already took (a beard over the jaw)
         pin = cv2.morphologyEx(pin.astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
         e['ink'] = shapes(pin, 0.7, p.get('min_ink', 12))
         claimed |= pin.astype(bool)
         if p['kind'] in ('inflate', 'head'):
             maps[p['name']] = inflate_heights(inner)
+        # where the drawing shows this part (build.py's projection paints the drawing there and nowhere else)
+        others = set().union(*[set(part_regs[j]) for j in range(len(parts)) if j != i]) - set(own_regions)
+        maps['mask_' + p['name']] = (m & ~np.isin(lbl, list(others)) & clipmask(p)).astype(np.uint8)
         if p['kind'] == 'hat':
             import hats
             yaw = cfg.get('face', {}).get('yaw', 30)
