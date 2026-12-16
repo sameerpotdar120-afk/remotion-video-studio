@@ -316,3 +316,4 @@ chained from the 18 s roll fit (360-1270 inliers a step; the zoom levels off at 
 - f199a 5.469: the clean clot map removed the saw-tooth; the fill's edges are smooth. The clots read tan: a crop
   diagnostic showed subsurface scattering (skin radius) carrying the lit lobe's light through the 1.5 mm blobs.
   New VEIN_SSS (subsurface weight on the traced feature): VEIN_SSS=0 gives dark red, glossy clots like the reference.
+- f199: a 5.469, b 5.435, **c 5.416** (BEST19 = f199c). f200 = f199c + VEIN_SSS=0.
