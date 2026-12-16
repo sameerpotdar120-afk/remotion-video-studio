@@ -541,6 +541,11 @@ def skin_material():
     # width in cell units, cells squashed along the leg) plus noise lumps (lump m at lscale), on the inflamed core only;
     # dark = albedo multiplier at the fissure floor. '' = off
     _lc = os.environ.get('LOBE_CRACK', '')
+    # VEIN_SMOOTH=1 (Dec 17): the 20-22 s orange strands are smooth and glossy; the lobe cracks, lumps and skin
+    # relief ran through them as speckle. Mask those by (1 - vein)
+    _vsm = _vein is not None and os.environ.get('VEIN_SMOOTH', '') == '1'
+    if _vsm and _infc is not None:
+        _infc = nb.math('MULTIPLY', _infc, nb.math('SUBTRACT', 1.0, _vein))
     if _lc and _infc is not None:
         _p = [float(v) for v in _lc.split(',')]
         cdep, csc, cwid, lmp, lsc = _p[:5]
@@ -598,6 +603,8 @@ def skin_material():
         pig_in = nb.math('MULTIPLY', pig_in, nb.maprange(nb.attr('cutd'), -0.5, 0.5, _pl, 1.0))   # cutd = d / 2 cm: +-1 cm
     if _infc is not None:   # the red swell hides the follicle dots and brown spots
         pig_in = nb.math('MULTIPLY', pig_in, nb.math('SUBTRACT', 1.0, _infc))
+    if _vsm:
+        pig_in = nb.math('MULTIPLY', pig_in, nb.math('SUBTRACT', 1.0, _vein))
     L.new(nb.math('MULTIPLY', nb.math('MULTIPLY', pig_in, float(os.environ.get('SKIN_PIG', 2.2))),
                   nb.math('SUBTRACT', 1.0, wc)), mx.inputs['Fac'])
     L.new(b.outputs['BSDF'], mx.inputs[1]); L.new(sp.outputs['BSDF'], mx.inputs[2])

@@ -43,6 +43,11 @@ else:
     lab = cv2.cvtColor(a, cv2.COLOR_BGR2LAB).astype(int)
     m = (lab[..., 1] > 150) & (lab[..., 0] < 105)
 m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3)))
+# VEINMAP_DX (px, Dec 17): shift the mask before projecting it. At 20 s the raised strands rendered ~25 px right of the
+# reference's (the map is traced on the leg's height field, the render adds bump relief and the strands' own lift)
+_dx = int(os.environ.get('VEINMAP_DX', 0))
+if _dx:
+    m = np.roll(m, _dx, axis=1)
 if dil > 0:
     m = cv2.dilate(m, np.ones((2 * dil + 1, 2 * dil + 1), np.uint8))
 leg, cam = rig.setup(Leg, suture.plan)
