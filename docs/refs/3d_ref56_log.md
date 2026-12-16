@@ -348,3 +348,12 @@ into ~7 pointed red scabs, red like the lobes, so no colour rule finds them. New
 mask, ellipses placed from a gridded zoom; kept in b3d/veins). FILL_COL scaled by the measured linear change
 (0.85,0.42,0.06 -> 0.77,0.26,0.08). CAM_DAZ 46.5 (trend +1 deg/s).
 h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.3 + that fill.
+
+### 19.5 s, h1950 → h1951 (Dec 16)
+- h1950 (traced scab mask through LEG_VEIN): a 6.332, b 5.820, c 5.641; sharp c fine 0.302, mid 0.277. The scabs came out
+  as flat olive patches: the reference's are plump red shards standing off the skin, lit on top and casting shadows.
+- New `SCABS` in scene_v2: 'bx,by,tx,ty,wid,lift[,curl];...' in reference pixels. Each scab is a tapered rounded body whose
+  spine is placed station by station on the real displaced skin mesh along the render camera's pixel rays (a straight
+  spine from base to tip buried itself in the swollen lobe it crossed). SCAB_COL (0.45,0.05,0.025), SCAB_ROUGH 0.3,
+  SCAB_FAT 0.5 (thickness/width), SSS 0.4 with a short red radius. Crop tests sc1-sc3 (thin sheet → body → draped).
+- h1951 = h1950c with LEG_VEIN off and five SCABS placed from gridded zooms of the reference.

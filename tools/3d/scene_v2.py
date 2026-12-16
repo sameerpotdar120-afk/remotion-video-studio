@@ -1267,6 +1267,77 @@ if FLAG:
 FILL_LIGHT_COL = tuple(float(v) for v in os.environ.get('FILL_LIGHT_COL', '0.78,0.90,1.20').split(','))
 add_sun('Fill', rig.sun_travel(cam_h, rig.FILL_AZ, rig.FILL_EL), FILL_E, 35.0, FILL_LIGHT_COL)
 
+# (Dec 16) SCABS: raised scab shards (19.5 s on: red crusts that stand off the lobes and the fill and cast shadows; a
+# colour/height map read as flat patches). 'bx,by,tx,ty,wid,lift[,curl];...' in reference pixels: base and tip are
+# placed on the skin along their pixel rays (render camera, real displaced mesh), wid is the widest width (px), lift
+# the tip's rise off the skin (px at the skin's scale), curl bends the blade sideways (fraction of its width).
+# SCAB_COL linear base colour, SCAB_ROUGH, SCAB_FAT, SCAB_SEED
+_scabs = os.environ.get('SCABS', '')
+if _scabs:
+    _dg = bpy.context.evaluated_depsgraph_get(); bpy.context.view_layer.update()
+    _mw = leg_ob.matrix_world; _mwi = _mw.inverted(); _nm = _mw.to_3x3().inverted().transposed()
+    def _hit(px, py):
+        o = Vector(np.asarray(cam.C, float).tolist())
+        d = Vector((cam.ray_point(px, py, 1.0) - cam.C).tolist()).normalized()
+        ok, loc, nrm, _ = leg_ob.ray_cast(_mwi @ o, (_mwi.to_3x3() @ d).normalized())
+        if not ok:
+            return None, None
+        n = (_nm @ nrm).normalized()
+        if n.dot(d) > 0:
+            n = -n
+        return np.array(_mw @ loc), np.array(n)
+    smat, sN, sL = new_mat('Scab'); snb = NB(sN, sL); sb = sN['Principled BSDF']
+    _scol = tuple(float(v) for v in os.environ.get('SCAB_COL', '0.45,0.05,0.025').split(','))
+    sL.new(snb.mix(_scol + (1,), snb.ramp(snb.noise(900, 4, 0.6, 0.4).outputs['Fac'],
+                   [(0.3, (0.6, 0.55, 0.55)), (0.75, (1.25, 1.2, 1.2))]), 1.0, 'MULTIPLY'), sb.inputs['Base Color'])
+    sb.inputs['Roughness'].default_value = float(os.environ.get('SCAB_ROUGH', 0.3))
+    sb.inputs['Subsurface Weight'].default_value = 0.4
+    sb.inputs['Subsurface Radius'].default_value = (1.0, 0.2, 0.1); sb.inputs['Subsurface Scale'].default_value = 0.0004
+    L_ = snb.bump(snb.noise(1500, 4, 0.6, 0.3).outputs['Fac'], 1.0, 0.00012)
+    sL.new(L_, sb.inputs['Normal'])
+    rng = np.random.default_rng(int(os.environ.get('SCAB_SEED', 7)))
+    NS, NU = 24, 14
+    for si, spec in enumerate(_scabs.split(';')):
+        v = [float(x) for x in spec.split(',')]
+        bx, by, tx, ty, wid, lift = v[:6]; curl = v[6] if len(v) > 6 else 0.0
+        # the spine drapes over the skin: each station is placed on the skin along its own pixel ray (a straight spine
+        # from base to tip buried itself in a swollen lobe it crossed)
+        hits = [_hit(bx + (tx - bx) * i / (NS - 1), by + (ty - by) * i / (NS - 1)) for i in range(NS)]
+        if any(h[0] is None for h in hits):
+            print('SCAB miss', spec); continue
+        P_ = np.array([h[0] for h in hits]); N_ = np.array([h[1] for h in hits])
+        N_ = np.array([np.mean(N_[max(0, i - 2):i + 3], 0) for i in range(NS)]); N_ /= np.linalg.norm(N_, axis=1)[:, None]
+        pb = P_[0]; seg = np.linalg.norm(np.diff(P_, axis=0), axis=1); Lm = seg.sum()
+        mpp = Lm / max(np.hypot(tx - bx, ty - by), 1.0)
+        Wm = wid * mpp; Hm = lift * mpp
+        _fat = float(os.environ.get('SCAB_FAT', 0.5))     # thickness / width (the reference's are plump)
+        vs, fs = [], []
+        for i in range(NS):
+            s = i / (NS - 1)
+            n = N_[i]; t = P_[min(i + 1, NS - 1)] - P_[max(i - 1, 0)]; t -= n * (t @ n); t /= np.linalg.norm(t)
+            bvec = np.cross(n, t)
+            hw = 0.5 * Wm * ((s + 0.05) ** 0.5) * ((1.0 - s) ** 0.8) / 0.6 + 1e-6
+            ht = _fat * hw
+            sp = P_[i] + bvec * (curl * Wm * s * s) + n * (Hm * s ** 1.5 + ht * 0.6 - 0.3 * Hm * (1 - s))
+            for j in range(NU):
+                th = 2 * math.pi * j / NU
+                jit = 1.0 + rng.normal(0, 0.08)
+                vs.append(tuple(sp + bvec * (math.cos(th) * hw * jit) + n * (math.sin(th) * ht * jit)))
+        for i in range(NS - 1):
+            for j in range(NU):
+                a = i * NU + j; b2 = i * NU + (j + 1) % NU
+                fs.append((a, b2, b2 + NU, a + NU))
+        vs.append(tuple(pb + N_[0] * (-0.3 * Hm))); fs += [(len(vs) - 1, (j + 1) % NU, j) for j in range(NU)]
+        vs.append(tuple(P_[-1] + t * (0.03 * Lm) + bvec * (curl * Wm) + N_[-1] * Hm))
+        fs += [(len(vs) - 1, (NS - 1) * NU + j, (NS - 1) * NU + (j + 1) % NU) for j in range(NU)]
+        sme = bpy.data.meshes.new('Scab%d' % si); sme.from_pydata(vs, [], fs)
+        sob = bpy.data.objects.new('Scab%d' % si, sme); scn.collection.objects.link(sob)
+        for pg in sme.polygons:
+            pg.use_smooth = True
+        sob.modifiers.new('sub', 'SUBSURF').levels = 1
+        sme.materials.append(smat)
+        print('SCAB', si, 'len %.2f mm wid %.2f mm lift %.2f mm' % (Lm * 1e3, Wm * 1e3, Hm * 1e3))
+
 # strip softbox seen only in reflections: the reference's bright band down the lit side (x ~230) is a mirror image of a
 # tall light (its skin there reflects the view ray toward rig.STRIP_DIR), not diffuse key light; diffuse key + ambient
 # alone explains the rest of the profile
