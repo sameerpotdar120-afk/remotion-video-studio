@@ -465,6 +465,16 @@ def main():
             hole = fill_holes(m2).astype(bool) & ~m2.astype(bool)
             hole = cv2.dilate(hole.astype(np.uint8), ELL(INK_W)).astype(bool) & (hole | ink_near)
             m = (m.astype(bool) | hole).astype(np.uint8)
+        if p.get('clip') or p.get('cut'):
+            # hole filling can reach past a clip box (a shoe ringed by the floor shadow's ink): the box bounds it
+            box = np.ones((H, W), bool)
+            if p.get('clip'):
+                x0, y0, x1, y1 = p['clip']
+                box[:] = False
+                box[y0:y1, x0:x1] = True
+            for x0, y0, x1, y1 in p.get('cut', []):
+                box[y0:y1, x0:x1] = False
+            m = (m.astype(bool) & box).astype(np.uint8)
         masks.append(m)
     # a hat whose underside is drawn dark (a Brodie's brim) loses those pixels to ink and its outline comes out bitten;
     # 'hull' takes the part's convex hull minus background and the other parts (the brim's outline is convex)
@@ -541,6 +551,16 @@ def main():
             full = fill_holes(cv2.morphologyEx(full.astype(np.uint8), cv2.MORPH_CLOSE, ELL(5))).astype(bool)
             e['rows'] = rows_of(full)
             e['proxy'] = prox
+        if p['kind'] == 'loft' and e['rows'] and p.get('row_sigma'):
+            # an outline that jumps sideways (the body widening where an arm cut off above it ends) makes a shelf in
+            # the loft: ease the edges over a few rows
+            rr = np.array(e['rows'], float)
+            k = np.exp(-0.5 * (np.arange(-30, 31) / (p['row_sigma'] / 4.0)) ** 2)
+            k /= k.sum()
+            for c_ in (1, 2):
+                pad = np.pad(rr[:, c_], 30, mode='edge')
+                rr[:, c_] = np.convolve(pad, k, mode='same')[30:-30]
+            e['rows'] = [[int(a), int(round(b)), int(round(c))] for a, b, c in rr]
         if p['kind'] == 'loft' and e['rows'] and p.get('extend_up', True):
             # a limb that starts under another part (legs under a tunic) carries on up behind it, so no gap or
             # outline shows where it meets that part, even when the figure turns
