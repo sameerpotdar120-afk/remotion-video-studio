@@ -124,3 +124,9 @@ Every stop: the score table, a side-by-side at 2x of the worst region, and in pl
 - Close-up healing stages, in order: inflamed lobes (LEG_SWELL + INFLAM, sized by featprof's red area), the gap's right
   wall as yellow fat (WALL_FAT, 15 s), then a yellow layer filling the gap (LEG_FILL ~1, FILL_COL, 17 s on).
   Debug thread oddities with DEBUG_THREAD (a dry run that dumps the path, its skin distance and pixels, no render).
+- When something looks wrong and you are not sure which layer draws it, do not guess with full renders. Render one
+  crop (BORDER=x0,y0,x1,y1, full resolution) with the suspect layers' colours set loud (e.g. VEIN_COL=0,1,0,
+  FILL_COL=0,0,1, FILL_EMIT=0): a minute or two, and it names the culprit. At 19 s three full renders chased a
+  saw-tooth on the fill's edge (tone maps, fill relief) that one green crop showed was the traced clot map.
+- Traced feature maps (match/veinmap.py) pick up shadows and cracks too: keep compact blobs only and look at the kept
+  boxes over the reference before raising them.
