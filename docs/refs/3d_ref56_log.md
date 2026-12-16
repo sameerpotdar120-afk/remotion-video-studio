@@ -329,3 +329,5 @@ chained from the 18 s roll fit (360-1270 inliers a step; the zoom levels off at 
   20 / 10 -> fine 0.464 / 0.405 / 0.345 / **0.323** / 0.346 / 0.370, mid 0.558 / 0.428 / 0.327 / **0.281** / 0.286 /
   0.297; colour 5.397 -> 5.388. The depth floor put sigma 2-3 on the right lobe, which the reference keeps sharp.
   More left blur (POST_DOF knots up) did not help. Use POST_DOF_K=30 from 19 s on.
+- f201a 5.326 (LOBE_CRACK + matte core; was 5.397). Re-posted at POST_DOF_K=30: colour 5.323, sharpness fine 0.300,
+  mid 0.263 (f200c at K=30: 0.323 / 0.281). Rounds b, c running at K=95; the final gets the K=30 post.
