@@ -313,3 +313,6 @@ chained from the 18 s roll fit (360-1270 inliers a step; the zoom levels off at 
   ridges. Clot mode now keeps compact blobs only (bbox aspect < 2.2, > 45 % filled), smooths at sigma 2.5 and skips
   the closing: 7 blobs (the clots and a shadow or two). f199 uses it. Lesson: a one-crop diagnostic render with
   loud mask colours finds the source in one go; three full renders guessing did not.
+- f199a 5.469: the clean clot map removed the saw-tooth; the fill's edges are smooth. The clots read tan: a crop
+  diagnostic showed subsurface scattering (skin radius) carrying the lit lobe's light through the 1.5 mm blobs.
+  New VEIN_SSS (subsurface weight on the traced feature): VEIN_SSS=0 gives dark red, glossy clots like the reference.

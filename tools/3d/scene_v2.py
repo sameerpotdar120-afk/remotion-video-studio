@@ -428,7 +428,12 @@ def skin_material():
         coat_r = nb.math('ADD', coat_r, nb.math('MULTIPLY', rim, nb.math('SUBTRACT', rrg, coat_r)))
     L.new(coat_w, b.inputs['Coat Weight'])
     L.new(coat_r, b.inputs['Coat Roughness'])
-    L.new(nb.maprange(wc, 0, 1, float(os.environ.get('SSS_W', 1.0)), 0.15), b.inputs['Subsurface Weight'])
+    _sssw = nb.maprange(wc, 0, 1, float(os.environ.get('SSS_W', 1.0)), 0.15)
+    # (Dec 16) VEIN_SSS: subsurface weight on the traced feature (0..1 of the skin's). The 19 s clots, ~1.5 mm blobs,
+    # took the lit lobe's light through their skin-sized scattering radius and read tan, not dark red
+    if _vein is not None and os.environ.get('VEIN_SSS', ''):
+        _sssw = nb.math('MULTIPLY', _sssw, nb.math('SUBTRACT', 1.0, nb.math('MULTIPLY', _vein, 1.0 - float(os.environ['VEIN_SSS']))))
+    L.new(_sssw, b.inputs['Subsurface Weight'])
     b.inputs['Subsurface Radius'].default_value = (3.67, 1.37, 0.68)
     # real skin's mean free path (mm) blurs sub-mm shadows and relief at this macro scale; the reference keeps them crisp
     b.inputs['Subsurface Scale'].default_value = float(os.environ.get('SSS_SCALE', 0.0002))
