@@ -383,7 +383,15 @@ def skin_material():
         if os.environ.get('LEG_FILL_WALLS', ''):   # the whole gap's faces take the fill's colour (leg 'gapin')
             _fill = nb.math('MAXIMUM', _fill, nb.attr('gapin'))
         _fc = tuple(float(v) for v in os.environ.get('FILL_COL', '0.72,0.40,0.045').split(','))
-        fcol = nb.mix(_fc + (1,), nb.ramp(nb.noise(float(os.environ.get('FILL_NS', 400)), 4, 0.6, 0.5).outputs['Fac'],
+        _fcv = _fc + (1,)
+        # (Dec 16) FILL_COL2 + FILL_COL_Z='z0,z1': the fill's colour along the cut (leg 'cutz', 0 bottom, 1 top): FILL_COL2
+        # at cutz <= z0, FILL_COL at >= z1. At 19.5 s the reference's fill is pink above row ~950 (240,155,150) and
+        # stays orange below row ~1100 (215,120,105)
+        if os.environ.get('FILL_COL2'):
+            _z0, _z1 = (float(v) for v in os.environ.get('FILL_COL_Z', '0.50,0.56').split(','))
+            _fcv = nb.mix(tuple(float(v) for v in os.environ['FILL_COL2'].split(',')) + (1,), _fcv,
+                          nb.maprange(nb.attr('cutz'), _z0, _z1, 0.0, 1.0))
+        fcol = nb.mix(_fcv, nb.ramp(nb.noise(float(os.environ.get('FILL_NS', 400)), 4, 0.6, 0.5).outputs['Fac'],
                       [(0.3, (0.85, 0.85, 0.8)), (0.7, (1.1, 1.08, 1.1))]), 1.0, 'MULTIPLY')
         col = nb.mix(col, fcol, _fill)
     # (Dec 16) VEIN_COL: the tissue network traced from the reference (leg 'vein' mask, LEG_VEIN): 20-22 s bright
@@ -401,7 +409,7 @@ def skin_material():
     # (Dec 16) FILL_EMIT: a little emission of FILL_COL on the fill. The reference's yellow stays bright deep in the
     # gap, where the lobes shade it (19 s: ref median (227,147,73), ours (186,115,49) with base colour alone)
     elif _fill is not None and float(os.environ.get('FILL_EMIT', 0.0)) > 0:
-        L.new(nb.mix((0, 0, 0, 1), _fc + (1,), _fill), b.inputs['Emission Color'])
+        L.new(nb.mix((0, 0, 0, 1), _fcv, _fill), b.inputs['Emission Color'])
         b.inputs['Emission Strength'].default_value = float(os.environ.get('FILL_EMIT'))
     # surface response
     sk_r = nb.math('MULTIPLY', rgh_t.outputs['Color'], float(os.environ.get('SKIN_ROUGH', 1.0)))
@@ -1337,6 +1345,22 @@ if _scabs:
         sob.modifiers.new('sub', 'SUBSURF').levels = 1
         sme.materials.append(smat)
         print('SCAB', si, 'len %.2f mm wid %.2f mm lift %.2f mm' % (Lm * 1e3, Wm * 1e3, Hm * 1e3))
+
+# PROBE_ATTR='name;x,y;x,y...' (diagnostic): print a leg mesh attribute where the render camera's pixel rays meet the
+# skin (nearest vertex), e.g. which 'cutz' a reference row sits at. Use with NORENDER=1
+if os.environ.get('PROBE_ATTR'):
+    _pa = os.environ['PROBE_ATTR'].split(';'); _an = _pa[0]
+    _vals = np.zeros(len(leg_ob.data.vertices)); leg_ob.data.attributes[_an].data.foreach_get('value', _vals)
+    _mwi2 = leg_ob.matrix_world.inverted()
+    for q in _pa[1:]:
+        px, py = (float(v) for v in q.split(','))
+        o = Vector(np.asarray(cam.C, float).tolist()); d = Vector((cam.ray_point(px, py, 1.0) - cam.C).tolist()).normalized()
+        ok, loc, _, fi = leg_ob.ray_cast(_mwi2 @ o, (_mwi2.to_3x3() @ d).normalized())
+        if ok:
+            vi = min(leg_ob.data.polygons[fi].vertices, key=lambda k: (leg_ob.data.vertices[k].co - loc).length)
+            print('PROBE', _an, px, py, round(float(_vals[vi]), 4))
+        else:
+            print('PROBE', _an, px, py, 'miss')
 
 # strip softbox seen only in reflections: the reference's bright band down the lit side (x ~230) is a mirror image of a
 # tall light (its skin there reflects the view ray toward rig.STRIP_DIR), not diffuse key light; diffuse key + ambient

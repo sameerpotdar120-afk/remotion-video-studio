@@ -364,3 +364,7 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
   h1950c 5.641 → 5.333, h1951c 5.586 → 5.312.
 - h1952 = h1951c + POST_REDLIFT, FILL_COL 0.95,0.36,0.17 / FILL_EMIT 0.8 (the fill is pinker and brighter in the
   reference, rows 700-1000 (235,148,152) vs ours (206,123,110)), SCAB_COL 0.62,0.06,0.03, SCAB_FAT 0.7, wider scabs.
+- h1952: a 5.482, b 5.469, c 5.448 (worse than h1951c + REDLIFT 5.312). Per cell: the pink fill helped rows 600-1000
+  but hurt below ~1000, where the reference's fill stays orange. New FILL_COL2 + FILL_COL_Z (blend along the leg's
+  'cutz'), and PROBE_ATTR (diagnostic) to read cutz per row: at 19.5 s row 100 → 0.77, 700 → 0.61, 1000 → 0.54,
+  1300 → 0.47, 1900 → 0.33. h1953 = h1952c + FILL_COL2 0.77,0.26,0.08 below cutz 0.50, FILL_COL above 0.56.
