@@ -331,3 +331,5 @@ chained from the 18 s roll fit (360-1270 inliers a step; the zoom levels off at 
   More left blur (POST_DOF knots up) did not help. Use POST_DOF_K=30 from 19 s on.
 - f201a 5.326 (LOBE_CRACK + matte core; was 5.397). Re-posted at POST_DOF_K=30: colour 5.323, sharpness fine 0.300,
   mid 0.263 (f200c at K=30: 0.323 / 0.281). Rounds b, c running at K=95; the final gets the K=30 post.
+- f201: a 5.326, b 5.312, c 5.302; f201c re-posted at POST_DOF_K=30 (f201ck30.jpg) **5.299** = BEST19, sharpness
+  fine 0.300 mid 0.263. Lobes now rough and matte; ours a fine fuzzy grain where the reference's lumps are larger.
