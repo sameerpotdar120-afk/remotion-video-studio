@@ -31,6 +31,7 @@ def arg(name, default=None):
 PARTS = json.load(open(arg('--parts')))
 S = lib.S
 OBJ = {}
+HAND_SCALE = 1.3              # cartoon hands: a fist about a fifth of the head
 NOSE = [(530, 246), (518, 258), (510, 272), (511, 290), (520, 306), (538, 318), (560, 321), (590, 317),
         (620, 315), (645, 309), (660, 296), (666, 276), (663, 260), (655, 252), (640, 248), (610, 242),
         (580, 240), (552, 241)]
@@ -298,6 +299,8 @@ def face_features():
         a = np.array(poly)
         if a[:, 0].min() < 330 or a[:, 1].max() > 590 or (a[:, 0].max() - a[:, 0].min()) > 300:
             continue
+        if a[:, 1].max() < 200 and np.ptp(a[:, 0]) < 50:     # a dab by the brow's end: reads as a stain off-angle
+            continue
         ob = hlib.decal(hs, 'shade_%d' % i, poly, height_mm=0.15, round_px=0.5, base_mm=0.3, step=2.0)
         lib.set_mat(ob, mat('shade'))
     hair_back()
@@ -485,7 +488,7 @@ def build_hands():
 
     hand.Frame = Frame
     hand.S = S
-    hand.U = S * 1.0
+    hand.U = S * HAND_SCALE
     rest = copy.deepcopy(hand.FINGERS)
     poses = (('L', (588, 916, 0.262), (584, 990, 0.262), (0, -1, 0.0), (42, 58, 38)),
              ('R', (506, 920, 0.272), (596, 944, 0.282), (0, -1, 0.0), (30, 44, 34)))
