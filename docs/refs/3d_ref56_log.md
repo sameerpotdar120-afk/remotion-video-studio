@@ -297,3 +297,7 @@ chained from the 18 s roll fit (360-1270 inliers a step; the zoom levels off at 
 - f194 (clots, amp 0.5 mm, soft 0.3): a 5.608, b 5.548, **c 5.519** (BEST19 = f194c). The clots land where the
   reference's are (checked by projecting the map's cells) but read as faint smudges: too low and too dark against the
   lobe's shaded inner slope. f195: amp 1.5 mm, soft 0.15, VEIN_COL 0.3,0.026,0.02.
+- f195 (clots amp 1.5 mm, soft 0.15): a 5.557, b 5.529, **c 5.480** (BEST19 = f195c). The taller clots catch the key
+  and read shiny tan, not dark red. The fill also meets the lobes in a 15-20 px saw-tooth edge (the skin's
+  lips/dimple/folds relief rides on the fill's top face): new LEG_FILL_FLAT. f196: LEG_FILL_FLAT=1,
+  VEIN_COL 0.22,0.02,0.015, VEIN_ROUGH 0.45.
