@@ -388,9 +388,13 @@ def skin_material():
         # at cutz <= z0, FILL_COL at >= z1. At 19.5 s the reference's fill is pink above row ~950 (240,155,150) and
         # stays orange below row ~1100 (215,120,105)
         if os.environ.get('FILL_COL2'):
-            _z0, _z1 = (float(v) for v in os.environ.get('FILL_COL_Z', '0.50,0.56').split(','))
-            _fcv = nb.mix(tuple(float(v) for v in os.environ['FILL_COL2'].split(',')) + (1,), _fcv,
-                          nb.maprange(nb.attr('cutz'), _z0, _z1, 0.0, 1.0))
+            # 'z0,z1[,z2,z3]': with four values FILL_COL holds only between z1 and z2, FILL_COL2 again above z3 (19.5 s:
+            # the reference's fill is orange again above row ~400)
+            _zz = [float(v) for v in os.environ.get('FILL_COL_Z', '0.50,0.56').split(',')]
+            _w = nb.maprange(nb.attr('cutz'), _zz[0], _zz[1], 0.0, 1.0)
+            if len(_zz) >= 4:
+                _w = nb.math('MINIMUM', _w, nb.maprange(nb.attr('cutz'), _zz[2], _zz[3], 1.0, 0.0))
+            _fcv = nb.mix(tuple(float(v) for v in os.environ['FILL_COL2'].split(',')) + (1,), _fcv, _w)
         fcol = nb.mix(_fcv, nb.ramp(nb.noise(float(os.environ.get('FILL_NS', 400)), 4, 0.6, 0.5).outputs['Fac'],
                       [(0.3, (0.85, 0.85, 0.8)), (0.7, (1.1, 1.08, 1.1))]), 1.0, 'MULTIPLY')
         col = nb.mix(col, fcol, _fill)

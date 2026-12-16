@@ -368,3 +368,9 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
   but hurt below ~1000, where the reference's fill stays orange. New FILL_COL2 + FILL_COL_Z (blend along the leg's
   'cutz'), and PROBE_ATTR (diagnostic) to read cutz per row: at 19.5 s row 100 → 0.77, 700 → 0.61, 1000 → 0.54,
   1300 → 0.47, 1900 → 0.33. h1953 = h1952c + FILL_COL2 0.77,0.26,0.08 below cutz 0.50, FILL_COL above 0.56.
+- h1953: a 5.298, b 5.291, c 5.287 (best 19.5 s yet). Rows 0-3 got worse: the reference's fill is orange again above
+  row ~400. FILL_COL_Z takes four values now (z0,z1,z2,z3: FILL_COL between z1 and z2 only).
+- Post-only DOF refit on h1953c: top knots lower (the reference's top is sharper than the 15 s fit). POST_DOF
+  0:1.2,300:1.2,600:0.9,..., POST_DOF_R 0:1.3,300:1.2,600:1.0,900:0.9,... with K 30: colour 5.287 → 5.277, sharp fine
+  0.306 → 0.263, mid 0.294 → 0.279 (K 20 overshoots: ours sharper than the reference).
+- h1954 = h1953c + FILL_COL_Z 0.50,0.56,0.68,0.71 + those DOF knots.
