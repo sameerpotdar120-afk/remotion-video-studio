@@ -29,7 +29,10 @@ elif mode == 'clot':
     m0 = cv2.morphologyEx((((bg - lab[..., 0]) > 22) & (lab[..., 1] > 150)).astype(np.uint8), cv2.MORPH_OPEN,
                           np.ones((3, 3)))
     n, lb, st, _ = cv2.connectedComponentsWithStats(m0)
-    keep = [i for i in range(1, n) if 250 < st[i, 4] < 3000 and lab[..., 0][lb == i].mean() < 95]
+    # compact blobs only (bounding box aspect < 2.2, filling > 45 % of it): the long thin dark marks are thread shadows
+    # and cracks along the left lobe, which raised as clots drew a saw-tooth along the fill's left edge (f195-f198)
+    keep = [i for i in range(1, n) if 250 < st[i, 4] < 3000 and lab[..., 0][lb == i].mean() < 95
+            and max(st[i, 2], st[i, 3]) < 2.2 * min(st[i, 2], st[i, 3]) and st[i, 4] > 0.45 * st[i, 2] * st[i, 3]]
     m = np.isin(lb, keep)
     print('clots', len(keep))
 else:
@@ -60,10 +63,13 @@ iu = np.clip(((d - D[0]) / STEP).round().astype(int), 0, len(D) - 1)
 iv = np.clip(((z - Z[0]) / STEP).round().astype(int), 0, len(Z) - 1)
 acc = np.zeros((len(Z), len(D))); cnt = np.zeros_like(acc)
 np.add.at(acc, (iv, iu), val); np.add.at(cnt, (iv, iu), 1.0)
-sm = ndi.gaussian_filter(acc, 1.0); cw = ndi.gaussian_filter(cnt, 1.0)
+# clots: wider smoothing and no closing across d (with them each blob became a comb of ridges along d, f195-f198)
+sg = 2.5 if mode == 'clot' else 1.0
+sm = ndi.gaussian_filter(acc, sg); cw = ndi.gaussian_filter(cnt, sg)
 M = np.where(cw > 0.05, sm / np.maximum(cw, 1e-6), 0.0)
 # the seam's own line gets few rays (the camera looks past the closed gap's walls): close the map across d
-M = np.maximum(M, ndi.grey_closing(M, size=(1, 9)))
+if mode != 'clot':
+    M = np.maximum(M, ndi.grey_closing(M, size=(1, 9)))
 np.savez_compressed(out, d=D, z=Z, m=M.astype(np.float32), seen=(cw > 0.05))
 print('mask px', int(m.sum()), '| samples', len(d), '| map', M.shape, 'cover %.4f' % (M > 0.5).mean(),
       '| d %.1f..%.1f mm z %.1f..%.1f mm' % (D[0] * 1e3, D[-1] * 1e3, Z[0] * 1e3, Z[-1] * 1e3))

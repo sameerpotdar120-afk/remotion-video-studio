@@ -307,3 +307,9 @@ chained from the 18 s roll fit (360-1270 inliers a step; the zoom levels off at 
   fill's level the gap's walls keep the skin's beige, and the fill's contour across their relief draws the teeth; the
   clots raised on the 0.35..0.65 coverage ramp keep beige flanks. New: leg mask 'gapin' + scene LEG_FILL_WALLS=1
   (the whole gap takes FILL_COL); LEG_VEIN_CLO='lo,hi' (the vein colour mask's own ramp). f198 tries both.
+- f198a 5.472 (LEG_FILL_WALLS, LEG_VEIN_CLO): teeth turned yellow, clots still tan. Diagnostic crop render
+  (BORDER, VEIN_COL green, FILL_COL blue) showed the teeth are the CLOT map: veinmap's clot mode had taken thread
+  shadows and cracks along the left lobe as clots, and its grey_closing across d turned every blob into a comb of
+  ridges. Clot mode now keeps compact blobs only (bbox aspect < 2.2, > 45 % filled), smooths at sigma 2.5 and skips
+  the closing: 7 blobs (the clots and a shadow or two). f199 uses it. Lesson: a one-crop diagnostic render with
+  loud mask colours finds the source in one go; three full renders guessing did not.
