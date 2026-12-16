@@ -3,7 +3,8 @@ turns a third of the way round and back, he turns his head to the lens, his brow
 the moustache twitches, his right arm comes out from behind his back and wags a finger (index up, the other
 fingers in a fist), then goes back behind his back and he rocks on his heels.
 
-blender -b rigged.blend -P tools/hitler3d/anim_test.py -- <out_dir> [--scale 0.5] [--frames 1-150] [--stills 1,60]
+blender -b rigged.blend -P tools/hitler3d/anim_test.py -- <out_dir> [--shot test|salute] [--scale 0.5] [--frames 1-150]
+        [--stills 1,60]
 Renders RGBA PNGs (transparent film) with the drawing's orthographic camera.
 """
 import math
@@ -19,15 +20,13 @@ import hlib  # noqa: E402
 argv = sys.argv[sys.argv.index('--') + 1:]
 OUT = os.path.abspath(argv[0])
 SCALE = float(argv[argv.index('--scale') + 1]) if '--scale' in argv else 0.5
-FR = argv[argv.index('--frames') + 1] if '--frames' in argv else '1-150'
+FR = argv[argv.index('--frames') + 1] if '--frames' in argv else None
 STILLS = [int(v) for v in argv[argv.index('--stills') + 1].split(',')] if '--stills' in argv else None
-F0, F1 = (int(v) for v in FR.split('-'))
 XYAW = float(argv[argv.index('--yaw') + 1]) if '--yaw' in argv else 0.0     # debug: extra body turn
 arm = bpy.data.objects['RIG']
 PB = arm.pose.bones
 sc = bpy.context.scene
 sc.render.fps = 30
-sc.frame_start, sc.frame_end = 1, 150
 
 
 def rest_frame(pb):
@@ -83,8 +82,9 @@ def reset():
 
 
 FIST = {'a': 62, 'b': 78, 'c': 55}
-# finger curls the hand was built with (hand.FINGERS rest + build_hands' R grip), to straighten the index
-BUILT = {'R': {'a': 12 + 30, 'b': 16 + 44, 'c': 10 + 34}}
+# finger curls the right hand was built with (hand.FINGERS rest + build_hands' R grip), to straighten a finger
+REST_CURL = ((12, 16, 10), (14, 18, 10), (16, 20, 12), (18, 22, 12))
+BUILT = [{seg: r + g for seg, r, g in zip('abc', rc, (30, 44, 34))} for rc in REST_CURL]
 
 
 def pose(f):
@@ -123,13 +123,17 @@ def pose(f):
         upd()
         PB['hand.R'].rotation_quaternion = PB['hand.R'].rotation_quaternion @ Quaternion((0, 0, 1), math.radians(wag))
         point = P.get('point', 0.0)
+        flat = P.get('flat', 0.0)
         # fingers hinge about the hand's own X axis (local X flips on a finger segment curled past 90 degrees)
         upd()
         hx = PB['hand.R'].matrix.to_3x3().col[0]
         for i in range(4):
             for seg in 'abc':
                 b = PB['f%d%s.R' % (i, seg)]
-                ang = -BUILT['R'][seg] * point if i == 0 else FIST[seg] * point
+                if flat:
+                    ang = -BUILT[i][seg] * flat          # all four straight and together
+                else:
+                    ang = -BUILT[0][seg] * point if i == 0 else FIST[seg] * point
                 world_rot(b, hx, ang)
                 upd()
     upd()
@@ -175,6 +179,48 @@ POSES = {
     150: dict(yaw=0, head=(0, 0, 0), brow=(0, 0), breath=0),
 }
 
+# The salute (130 frames): chest out and chin up, the arm snaps up straight, forward and to his right, palm
+# down and fingers flat; it overshoots, settles, holds stiff (moustache twitch), then tucks back behind him.
+UP = (-0.80, -0.20, 0.56)
+HAND_UP = (-0.92, -0.08, 0.40)        # the hand a touch flatter than the arm: a straight blade
+OUT_BACK = ((-0.8, 0.6, -0.6), (0.4, 0.8, -0.2), (0.3, 0.5, -1))
+SALUTE = {
+    1: dict(yaw=0, head=(0, 0, 0), brow=(0, 0)),
+    14: dict(yaw=-2, head=(-4, -3, 0), brow=(0.004, 4), breath=-2.0),
+    24: dict(yaw=2, head=(-2, -8, -2), brow=(-0.004, 12), breath=-3.5,
+             arm=((-0.75, -0.3, -0.6), (0.2, -0.6, -0.7), (0.2, -0.6, -0.7), 0), flat=0.5, palm=(0, 0, -1)),
+    29: dict(yaw=4, head=(-2, -10, -2), brow=(-0.006, 14), breath=-4.0,
+             arm=((-0.70, -0.40, 0.64), (-0.70, -0.40, 0.64), (-0.70, -0.40, 0.64), 0), flat=1.0, palm=(0.15, -0.2, -1.0)),
+    33: dict(yaw=4, head=(-2, -9, -2), brow=(-0.006, 14), breath=-3.6,
+             arm=(UP, UP, HAND_UP, 0), flat=1.0, palm=(0.15, -0.2, -1.0)),
+    50: dict(yaw=4, head=(-2, -9, -2), brow=(-0.006, 14), breath=-3.6, must=0,
+             arm=(UP, UP, HAND_UP, 0), flat=1.0, palm=(0.15, -0.2, -1.0)),
+    53: dict(yaw=4, head=(-2, -9, -2), brow=(-0.006, 14), breath=-3.6, must=14,
+             arm=(UP, UP, HAND_UP, 0), flat=1.0, palm=(0.15, -0.2, -1.0)),
+    56: dict(yaw=4, head=(-2, -9, -2), brow=(-0.006, 14), breath=-3.6, must=-6,
+             arm=(UP, UP, HAND_UP, 0), flat=1.0, palm=(0.15, -0.2, -1.0)),
+    59: dict(yaw=4, head=(-2, -9, -2), brow=(-0.006, 14), breath=-3.6, must=14,
+             arm=(UP, UP, HAND_UP, 0), flat=1.0, palm=(0.15, -0.2, -1.0)),
+    62: dict(yaw=4, head=(-2, -9, -2), brow=(-0.006, 14), breath=-3.6, must=0,
+             arm=(UP, UP, HAND_UP, 0), flat=1.0, palm=(0.15, -0.2, -1.0)),
+    86: dict(yaw=4, head=(-3, -10, -1), brow=(-0.006, 14), breath=-3.8,
+             arm=(UP, UP, HAND_UP, 0), flat=1.0, palm=(0.15, -0.2, -1.0)),
+    96: dict(yaw=2, head=(-2, -5, 0), brow=(0.0, 8), breath=-2.0,
+             arm=((-0.9, -0.2, -0.4), (-0.3, 0.3, -1.0), (-0.2, 0.3, -1.0), 0), flat=0.4, palm=(1, 0, 0)),
+    106: dict(yaw=1, head=(-1, -2, 0), brow=(0, 4), breath=-0.5, arm=OUT_BACK + (0,), point=0.0),
+    116: dict(yaw=0, head=(0, 0, 0), brow=(0, 0), breath=0.6),
+    130: dict(yaw=0, head=(0, 0, 0), brow=(0, 0), breath=0),
+}
+SHOTS = {'test': (POSES, 150), 'salute': (SALUTE, 130)}
+SHOT = argv[argv.index('--shot') + 1] if '--shot' in argv else 'test'
+POSES, N_FRAMES = SHOTS[SHOT]
+sc.frame_start, sc.frame_end = 1, N_FRAMES
+if SHOT == 'salute':        # pull back and slide left so the raised hand stays in frame
+    cam = bpy.data.objects['CAM_FRONT']
+    cam.data.ortho_scale *= 1.25
+    cam.location.x -= 150 * hlib.lib.S
+    cam.location.z += 60 * hlib.lib.S
+
 
 def main():
     for f in sorted(POSES):
@@ -182,7 +228,8 @@ def main():
         key_all(f)
     reset()
     os.makedirs(OUT, exist_ok=True)
-    frames = STILLS or range(F0, F1 + 1)
+    f0, f1 = (int(v) for v in FR.split('-')) if FR else (1, N_FRAMES)
+    frames = STILLS or range(f0, f1 + 1)
     for f in frames:
         sc.frame_set(f)
         hlib.render(os.path.join(OUT, 'f%04d.png' % f), scale=SCALE)
