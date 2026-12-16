@@ -390,3 +390,9 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
   the old run's lines in the appended log. Stopped; old legmask regenerated (identical to f200b's), old env rebuilt from
   f200b's; my files kept as *.mine_20s; only the old f200a render log is lost. frame.sh now refuses a tag in use.
   Re-run as t200.
+- t200 (h1956a world + vein_20.0 dx -25, VEIN_COL 1,0.05,0, EMIT 3, SMOOTH, SCABS off): a 5.525, b 5.414, **c 5.320**.
+  Orange IoU 0.32. Our orange reads (242,100,75) raw where the reference's is (255,86,21): too pale before post.
+  New POST_REDLIFT 'gb0,gb1' guard (spare orange from the lift) cost 0.01-0.15 on t200c (our orange is still partly in
+  the wrong place), unused. Per-band offset in the full frame: upper strands now 20-50 px LEFT, lower ones on: dx -25
+  overcorrected; re-traced at -10.
+- t201 = t200c + vein dx -10, VEIN_EMIT 8, VEIN_SSS 0, VEIN_ROUGH 0.45.

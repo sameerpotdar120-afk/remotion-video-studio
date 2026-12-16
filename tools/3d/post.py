@@ -279,9 +279,13 @@ def finish(src, dst, vig=0.22, grade=GRADE, sharpen=SHARPEN):
     # and R past r0..r1 move kg / kb of the way from G / B toward R. Plain skin (R-G ~55) is left alone. '' = off
     _rl = os.environ.get('POST_REDLIFT', '')
     if _rl:
-        rg0, rg1, r0, r1, kg, kb = (float(v) for v in _rl.split(','))
+        _p = [float(v) for v in _rl.split(',')]
+        rg0, rg1, r0, r1, kg, kb = _p[:6]
         R8, G8 = rgb[..., 0] * 255, rgb[..., 1] * 255
         wgt = (np.clip((R8 - G8 - rg0) / max(rg1 - rg0, 1e-3), 0, 1) * np.clip((R8 - r0) / max(r1 - r0, 1e-3), 0, 1))
+        if len(_p) >= 8:   # (Dec 17) 'gb0,gb1': leave orange alone (G well above B; the lobes' reds have G ~ B). 20 s
+            gb0, gb1 = _p[6:8]   # strands (255,57,0) were lifted to (252,112,80)
+            wgt = wgt * np.clip(1.0 - (G8 - rgb[..., 2] * 255 - gb0) / max(gb1 - gb0, 1e-3), 0, 1)
         rgb = rgb.copy()
         rgb[..., 1] += kg * wgt * (rgb[..., 0] - rgb[..., 1])
         rgb[..., 2] += kb * wgt * (rgb[..., 0] - rgb[..., 2])
