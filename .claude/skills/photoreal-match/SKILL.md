@@ -108,6 +108,18 @@ scissors snip at 5.6, 10-18 push in + inflammation, 19-24 healing tissue, 25-30 
   added detail mean-neutral or follow it with a tone round.
 - **Cleaning the fine tone map always hurt** (it holds real shadow detail). Don't.
 - **Shadow edge width** is set by key-lamp size x occluder height; check it with an edge-width trace, not by eye.
+- **Raised features need geometry, not maps.** Scabs traced into a colour mask rendered as flat olive patches;
+  `SCABS` (bodies draped on the real mesh by ray-casting camera pixels) fixed it in one round.
+- **Hue that no lamp fixes is a post job.** A lobe too saturated-red under every light test: `POST_REDLIFT`
+  (lift G and B only where R-G is large) took 0.15-0.3 off at once. Re-post earlier frames with it (19 s 5.300 -> 5.141).
+- **Colour that changes along a surface: probe the attribute first.** `PROBE_ATTR` + `NORENDER=1` maps a mesh
+  attribute (e.g. `cutz`) to frame rows, then `FILL_COL2`/`FILL_COL_Z` blends by it. Use the per-row sampled
+  reference colour to set the knots.
+- **Find the rows that got worse.** Per-cell dE difference maps (new vs previous best) show where a change helps and
+  where it costs; fix the cost with a local knob, not by undoing the change.
+- **Refit post DOF on the saved raw render** (`post.py` with the run's env and its steel/thread masks: seconds, exact
+  score). Do it before every new render; it is free and carried 0.01-0.05 each time.
+- **Watchers**: always `run_in_background` with a 2 h timeout; a foreground wait gets killed at 30 min.
 
 ## 5. Report
 
