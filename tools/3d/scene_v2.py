@@ -544,8 +544,12 @@ def skin_material():
             fis = nb.math('MULTIPLY', fis, brk)
         fis = nb.math('MULTIPLY', fis, _infc)
         nrm = nb.bump(fis, 1.0, -cdep, nrm)
-        lump = nb.math('MULTIPLY', nb.noise(lsc, 4, 0.6, 0.3).outputs['Fac'], _infc)
+        lump = nb.math('MULTIPLY', nb.noise(lsc, float(os.environ.get('LOBE_LUMP_DETAIL', 4)), 0.6, 0.3).outputs['Fac'], _infc)
         nrm = nb.bump(lump, 1.0, lmp, nrm)
+        _l2 = os.environ.get('LOBE_LUMP2', '')     # 'amp,scale,detail': a second, finer lump layer
+        if _l2:
+            a2, s2, d2 = (float(v) for v in _l2.split(','))
+            nrm = nb.bump(nb.math('MULTIPLY', nb.noise(s2, d2, 0.5, 0.3).outputs['Fac'], _infc), 1.0, a2, nrm)
         if len(_p) > 5:
             col = nb.mix(col, (_p[5],) * 3 + (1,), fis, 'MULTIPLY')
             L.new(col, b.inputs['Base Color'])

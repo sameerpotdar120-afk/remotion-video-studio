@@ -333,3 +333,6 @@ chained from the 18 s roll fit (360-1270 inliers a step; the zoom levels off at 
   mid 0.263 (f200c at K=30: 0.323 / 0.281). Rounds b, c running at K=95; the final gets the K=30 post.
 - f201: a 5.326, b 5.312, c 5.302; f201c re-posted at POST_DOF_K=30 (f201ck30.jpg) **5.299** = BEST19, sharpness
   fine 0.300 mid 0.263. Lobes now rough and matte; ours a fine fuzzy grain where the reference's lumps are larger.
+- Lump crops (from f201c): 4-octave noise lumps read as hairy streaks; the reference's are broad soft lumps plus fine
+  roughness. New LOBE_LUMP_DETAIL (octaves) and LOBE_LUMP2='amp,scale,detail' (a second, finer layer). Best crop:
+  lumps 1.2 mm at 600/m, 2 octaves, plus 0.3 mm at 2500/m. f202 = f201c + that + POST_DOF_K=30.
