@@ -383,3 +383,10 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
 - veinmap orange from ref_20.0 with simst_20.0 and CAM_DAZ 47: 70k mask px, cover 0.018, z 252-359 mm (private:
   veins/vein_20.0.npz). Reference orange median (255,55,0): saturated, reads emissive. SCABS dropped (the orange takes
   their place). Crop tests VEIN_EMIT 1 vs 3 first.
+- Crop tests (raw, 300-800 x 300-1300): orange IoU with the reference 0.15 at first; VEINMAP_DX=-25 (the strands landed
+  ~25 px right) + VEIN_SMOOTH=1 (no cracks, lumps or pigment specks on the strands) 0.40.
+- MISTAKE: the first full 20 s run was tagged f200, a tag the 19 s work had already used. It overwrote the old f200a env,
+  log and legmask (cp -r into the existing cache nested a copy of h1956a inside it) before I caught it; its "scores" were
+  the old run's lines in the appended log. Stopped; old legmask regenerated (identical to f200b's), old env rebuilt from
+  f200b's; my files kept as *.mine_20s; only the old f200a render log is lost. frame.sh now refuses a tag in use.
+  Re-run as t200.

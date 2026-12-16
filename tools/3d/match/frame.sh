@@ -6,6 +6,8 @@ R=${REFDIR:-out/refvid}/ref_$t.png; S=$(cat ${REFDIR:-out/refvid}/${REFSIM:-sim}
 # the sky per frame: its height profile measured from the reference frame (deep blue grows as the camera tilts)
 BGP=$(python3 tools/3d/match/skyprof.py $R)
 E="SKIN_PIG=3.2 SCISSORS=0 CAM_SIM=$S CAM_DAZ=$daz BG_PROFILE=$BGP $*"
+# never reuse a tag (Dec 17: a reused tag overwrote an older frame's env, log and legmask)
+if ls $V/${tag}a.* >/dev/null 2>&1 || [ -e out/3d_cache_${tag}a ]; then echo "TAG $tag IN USE: refusing"; exit 1; fi
 cp -r out/$src out/3d_cache_${tag}a
 env $E python3 tools/3d/legmask.py out/3d_cache_${tag}a/legmask.png > /dev/null 2>&1
 bash tools/3d/match/full.sh ${tag}a SKIN_MAPS=out/3d_cache_${tag}a $E
