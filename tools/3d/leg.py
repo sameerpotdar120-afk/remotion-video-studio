@@ -290,7 +290,12 @@ class Leg:
             vD, vZ, vM, v_amp, v_soft = vn
             cov = _bilinear(vD, vZ, vM, d, z)
             veinm = smoothstep(0.5 - v_soft, 0.5 + v_soft, cov)
-        h = cut + lips + dimple + folds + swell + (v_amp * veinm if vn is not None else 0.0)
+        # (Dec 16) LEG_FILL_FLAT = 1: the fill's top face keeps none of the skin's lips/dimple/folds relief; with them it
+        # met the lobes in a saw-tooth edge (19 s, f194-f195: 15-20 px teeth) where the reference's edge is smooth
+        relief = lips + dimple + folds
+        if fl is not None and os.environ.get('LEG_FILL_FLAT', ''):
+            relief = relief * (1.0 - fillm)
+        h = cut + relief + swell + (v_amp * veinm if vn is not None else 0.0)
         masks = {
             'wdepth': np.clip(-cut / np.maximum(depth, 1e-6), 0, 1) * inz,
             # (Dec 13) LEG_WCUT0: where across the wall the skin colour starts (fraction of the wall's width). At 0 the
