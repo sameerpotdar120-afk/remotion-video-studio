@@ -325,3 +325,7 @@ chained from the 18 s roll fit (360-1270 inliers a step; the zoom levels off at 
   Crops: lumps at 1800/m need ~0.5-1 mm amplitude before they read as the reference's bark; 0.04-0.2 mm was invisible.
   INFLAM_GLOSS=0 (matte core) matches the reference's dry lobe better than the glossy default.
   f201 = f200c + INFLAM_GLOSS=0 LOBE_CRACK=0.00012,900,0.02,0.0006,1800,0.85 LOBE_CRACK_Z=5 LOBE_CRACK_KEEP=0.52.
+- Post DOF at 19 s (post-only re-runs of f200c.png, new tools/3d/match/sharpgrid.py): POST_DOF_K 95 / 70 / 50 / 30 /
+  20 / 10 -> fine 0.464 / 0.405 / 0.345 / **0.323** / 0.346 / 0.370, mid 0.558 / 0.428 / 0.327 / **0.281** / 0.286 /
+  0.297; colour 5.397 -> 5.388. The depth floor put sigma 2-3 on the right lobe, which the reference keeps sharp.
+  More left blur (POST_DOF knots up) did not help. Use POST_DOF_K=30 from 19 s on.

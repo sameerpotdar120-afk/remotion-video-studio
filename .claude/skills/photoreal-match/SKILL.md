@@ -35,6 +35,10 @@ scissors snip at 5.6, 10-18 push in + inflammation, 19-24 healing tissue, 25-30 
 ## 2. The loop (one frame)
 
 1. Score: `python3 tools/3d/match/gridf.py ref.png ours.jpg` (mean CIEDE2000 over 60 px cells; sky/rest split).
+   The colour grid is blind to blur. Also run `python3 tools/3d/match/sharpgrid.py ref.png ours.jpg --map`
+   (per-cell fine/mid detail, |log ours/ref|, signed). Post blur is a post-only re-run (`post.py` on the raw
+   `.png`, seconds): fit POST_DOF_K and the row knots there, never with a render. At 19 s POST_DOF_K 95 -> 30 took
+   fine 0.46 -> 0.32, mid 0.56 -> 0.28, and the colour score fell too.
 2. List the worst cells, zoom the region ref vs ours side by side at 2-3x. Name the difference in words.
 3. Find its cause before fixing: switch layers off one at a time in crops (`run_crop2.sh` box renders, 4 min) until
    the difference goes away. Then change that layer only.
