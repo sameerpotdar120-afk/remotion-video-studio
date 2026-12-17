@@ -449,3 +449,6 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
 - The pale gap line: PROBE_ATTR says fill=1 / gapin=1 there, so it is the gap fill.
 - The fill is brown in ours, (135-159, 64-82, 37-52), where the reference's middle band is pink, (185-201, 86-106, 71-107).
 - Testing a pink fill over the whole column (x 250-800): F FILL_COL=FILL_COL2=0.85,0.30,0.28; G 0.95,0.42,0.40.
+- Pink fill, whole column (raw mean dE): base 15.72 (top 16.77 / low 14.67); F 14.79; **G 14.65** (top 15.04 / low 14.26).
+- t206 = t205c env with smooth lobes (LOBE_CRACK*, LOBE_LUMP* dropped) and FILL_COL=FILL_COL2=0.95,0.42,0.40, FILL_LIGHT_COL=0.85,0.35,0.30. Cache from 3d_cache_t205c.
+- A thin cream line remains on the gap's left wall.
