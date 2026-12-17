@@ -515,3 +515,10 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
 ## 21.5 s
 - Orange map vein_21.5_dx25.npz (166k mask px, cover 0.042), traced with the u212c env and CAM_DAZ 48.5.
 - u215 = u212c env + this map, cache from 3d_cache_u212c.
+- u215: a 5.682, b 5.518, c 5.476 (BEST21 5.201). Orange IoU 0.50. Stitches close except #7 (left end 50 px low).
+- Worst cells: the right lobe, dark smooth red-brown in the reference (104-124, 26-56, 9-39), bright pink bark in ours
+  (columns x 540-660 L +9..+12); and the right orange strand still pink after post, (253,160,155).
+- Why pink: raw (560,740) was (255,162,150) glossy, (255,88,76) with VEIN_ROUGH 0.8; the reference is (250,58,2).
+  The blue left over is skin specular + coat on the strand; the post's red lift (G-B < 20, so the gate is open) then
+  turns it pink. New scene_v2 knob VEIN_SPEC=k (the strands keep k of the specular and coat). Crops: VEIN_SPEC 0;
+  VEIN_SPEC 0 + 7:zA=0.2907.

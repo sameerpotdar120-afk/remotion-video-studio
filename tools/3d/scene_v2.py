@@ -438,6 +438,13 @@ def skin_material():
         rim = nb.math('MULTIPLY', nb.attr('rim'), nb.maprange(nb.attr('cutz'), r0, r1, 0.0, 1.0))
         coat_w = nb.math('ADD', coat_w, nb.math('MULTIPLY', rim, rwt))
         coat_r = nb.math('ADD', coat_r, nb.math('MULTIPLY', rim, nb.math('SUBTRACT', rrg, coat_r)))
+    # (Dec 17) VEIN_SPEC=k: the traced strands keep k of the skin's specular and coat. At 21-21.5 s the matte strands
+    # still rendered (255,88,76) where the reference is (250,58,2): the white specular + coat on top, which the post's
+    # red lift then turned pink
+    _vsp = os.environ.get('VEIN_SPEC', '') if _vein is not None else ''
+    _vkeep = nb.math('SUBTRACT', 1.0, nb.math('MULTIPLY', _vein, 1.0 - float(_vsp))) if _vsp else None
+    if _vkeep is not None:
+        coat_w = nb.math('MULTIPLY', coat_w, _vkeep)
     L.new(coat_w, b.inputs['Coat Weight'])
     L.new(coat_r, b.inputs['Coat Roughness'])
     _sssw = nb.maprange(wc, 0, 1, float(os.environ.get('SSS_W', 1.0)), 0.15)
@@ -453,9 +460,11 @@ def skin_material():
     b.inputs['Subsurface IOR'].default_value = 1.4
     # deep in the cut the reference is pure maroon (g, b ~2): no white sheen down the floor
     # (WOUND_TOP_SPEC=1: the specular follows the top's rescaled depth, so a darkened top wall loses its grey sheen too)
-    L.new(nb.maprange(wd_c if os.environ.get('WOUND_TOP_SPEC', '1') == '1' else wd, 0.4, 0.8,
-                      float(os.environ.get('SKIN_SPEC', 0.2)), float(os.environ.get('WOUND_SPEC', 0.05))),
-          b.inputs['Specular IOR Level'])
+    _spl = nb.maprange(wd_c if os.environ.get('WOUND_TOP_SPEC', '1') == '1' else wd, 0.4, 0.8,
+                       float(os.environ.get('SKIN_SPEC', 0.2)), float(os.environ.get('WOUND_SPEC', 0.05)))
+    if _vkeep is not None:
+        _spl = nb.math('MULTIPLY', _spl, _vkeep)
+    L.new(_spl, b.inputs['Specular IOR Level'])
     b.inputs['Sheen Weight'].default_value = float(os.environ.get('SKIN_SHEEN', 0.0))
     # relief: skin lines (cell edges), pores, fine grain, soft lumps, the odd raised bump, wet tissue inside the cut
     # relief at physical scale from skin_maps (skin lines, follicle pits and papules, orange peel, undulation), in
