@@ -509,3 +509,9 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
 - u212: a 5.268, b 5.225, c **5.201 = BEST21** (u211c 5.305).
 - u207 = 20.5 s re-render with the 21 s lessons (u205c env + the u212 REF_ST, VEIN_ROUGH 0.8, VEIN_EMIT 5.0): do the
   stitch holes and the orange finish carry back a frame?
+- u207: a 5.272, b 5.247, c 5.227, worse than u205c (5.103). The 21 s stitch holes and orange finish do NOT carry back
+  to 20.5 s: the reference's stitches and strands change between frames, so fit them per frame. BEST205 stays u205c.
+
+## 21.5 s
+- Orange map vein_21.5_dx25.npz (166k mask px, cover 0.042), traced with the u212c env and CAM_DAZ 48.5.
+- u215 = u212c env + this map, cache from 3d_cache_u212c.
