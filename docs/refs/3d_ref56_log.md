@@ -407,3 +407,13 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
 - At the reference's orange pixels, ours is now (240,89,85), against t200c's (253,115,82). Less green, but the place is wrong: orange IoU fell from 0.26 to 0.17.
 - So the dx10 re-trace placed the strands worse than dx25. The per-band offsets were misleading.
 - Next, t203: t200c env (dx25 map) with only VEIN_COL 1.0,0.01,0.0 changed, to test the colour on its own.
+
+### t203 (20 s): t200c + VEIN_COL 1.0,0.01,0.0 (dx25 map). NEW BEST 20 s
+- Scores a 5.342, b 5.295, c **5.274**. Beats t200c's 5.320. Orange IoU 0.30; ours at the reference's orange is (253,82,83).
+- Raw render where both images are orange: (255,44,15), close to the reference's (255,54,0). Post moved it to (253,65,69).
+- Most of that blue came from POST_REDLIFT's kb=0.2: it pushes B 20% toward R on every strong red, orange included.
+- The orange gate fixes it: POST_REDLIFT 65,85,100,160,0,0.2,20,50 (leave pixels with G-B > 20..50 alone).
+- Scores of the re-post (t203r, no new render): none 5.274; 5,20 5.231; 10,25 5.217; 15,35 5.187; **20,50 5.164**; 25,50 5.166; 30,70 5.205; 50,100 5.258. kb 0 everywhere: 5.243.
+- t203r: IoU 0.39, both-orange colour (254,69,38). Sharp fine/mid 0.280 / 0.300.
+- At 19.5 s, the gate was tested on reds with G ~ B, where it did nothing. Here the orange is what it is for.
+- Seen next: one stitch is missing at rows ~1200-1500 (the reference shows 5 in frame, we show 4). The thread mask there shows only 123 px. Crop renders are testing whether SUT_HIDE_BLIPS buries it.
