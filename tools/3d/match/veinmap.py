@@ -45,9 +45,15 @@ else:
 m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3)))
 # VEINMAP_DX (px, Dec 17): shift the mask before projecting it. At 20 s the raised strands rendered ~25 px right of the
 # reference's (the map is traced on the leg's height field, the render adds bump relief and the strands' own lift)
-_dx = int(os.environ.get('VEINMAP_DX', 0))
-if _dx:
-    m = np.roll(m, _dx, axis=1)
+# 'y:dx,y:dx,...' (Dec 17): a shift per row, linear between knots. At 20.5 s the -25 px that fitted 20 s held for rows
+# 0-640 while the lower strands still landed 7-19 px right
+_dxs = os.environ.get('VEINMAP_DX', '0')
+if ':' in _dxs:
+    _kn = np.array([[float(v) for v in k.split(':')] for k in _dxs.split(',')])
+    _sh = np.rint(np.interp(np.arange(m.shape[0]), _kn[:, 0], _kn[:, 1])).astype(int)
+    m = np.stack([np.roll(m[y], _sh[y]) for y in range(m.shape[0])])
+elif int(_dxs):
+    m = np.roll(m, int(_dxs), axis=1)
 if dil > 0:
     m = cv2.dilate(m, np.ones((2 * dil + 1, 2 * dil + 1), np.uint8))
 leg, cam = rig.setup(Leg, suture.plan)

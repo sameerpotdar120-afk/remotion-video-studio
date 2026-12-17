@@ -469,3 +469,8 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
 - Camera orbit trend: CAM_DAZ 46 (19 s), 46.5 (19.5 s), 47 (20 s), so 47.5 here.
 - Orange map vein_20.5_dx25.npz is traced from ref_20.5 with VEINMAP_DX=-25, carried over from 20 s.
 - First frame u205 = t205c env + this map, cache from 3d_cache_t205c.
+- u205: a 5.225, b 5.131, c **5.103**. First try at 20.5 s.
+  - Orange IoU 0.45; colour where both images are orange (253,67,32).
+  - Mean x of the orange by row band, ref / ours: rows 0-640 match within 6 px, rows 960-1600 ours 7-19 px right.
+- veinmap.py: VEINMAP_DX now takes 'y:dx,...' knots, a shift per row. vein_20.5_dxrow.npz uses 0:-25,640:-25,960:-44,1280:-38,1600:-32,1920:-32.
+- u206 = u205c env + the dxrow map, cache from 3d_cache_u205c.
