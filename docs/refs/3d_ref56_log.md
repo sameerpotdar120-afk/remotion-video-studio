@@ -459,3 +459,13 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
 - So the crop test's per-pixel gain did not carry to the cell means: the lower cells at x 420-600 lost 3-9 dE.
 - Lesson: crop tests should be judged on cell means (gridf on the crop), not only per-pixel mean.
 - t207 = t205c + smooth lobes only (old fill), to separate the two changes.
+
+### t207 (20 s): t205c + smooth lobes only
+- gridf a 5.167, b 5.150, c 5.141. Per-pixel 8.277 (t205c 8.326).
+- Like t206, it is better per pixel and worse on cell means. The cracks' darker texture keeps the lobes' cell-mean colour closer.
+- **BEST20 stays t205c (5.109).** Known differences left at 20 s: the gap fill is brown where the reference is pink, a cream line on the gap's left wall, the stitches' slant (~55 deg against ~35), and the right band is lighter.
+
+## 20.5 s
+- Camera orbit trend: CAM_DAZ 46 (19 s), 46.5 (19.5 s), 47 (20 s), so 47.5 here.
+- Orange map vein_20.5_dx25.npz is traced from ref_20.5 with VEINMAP_DX=-25, carried over from 20 s.
+- First frame u205 = t205c env + this map, cache from 3d_cache_t205c.
