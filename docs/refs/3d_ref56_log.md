@@ -498,3 +498,6 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
   (VEIN_ROUGH 0.3). The reference's strands at 21 s are flat matte orange. Between the strands the reference is a dark
   red cavity (108-128, 44-55, 36-54); ours is the pale glowing fill (190-200, ~100, ~100).
 - Crop tests (300-720 x 540-1920): VEIN_ROUGH 0.8 (matte); FILL_EMIT 0 with FILL_COL/FILL_COL2 0.45,0.12,0.08.
+- Crop scores (raw, cell dE over 300-720 x 540-1920): u211c 10.769; VEIN_ROUGH 0.8 **10.706**; dark fill (no emit) 11.069 (rejected).
+- Next crops: matte + VEIN_EMIT 1.0 (a hot-pink band right of the orange looks like the strands' glow lighting the
+  lip); matte + REF_ST 7:dA=-0.0047 (stitch #7's left end 65 px too far right).
