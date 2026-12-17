@@ -538,3 +538,4 @@ u215c env + VEIN_SPEC=0 (strands lose skin specular/coat): 5.354 / 5.341 / **5.3
 
 ## 22 s
 Vein map traced from u216c env (CAM_DAZ 49, VEINMAP_DX=-25).
+u220 = u216c env + vein_22.0_dx25.npz (147k px), CAM_DAZ 49: 5.906 / 5.913 / **5.847**. Worst cells: right lobe, ref dark smooth maroon (144,68,64)-(109,33,26) vs ours pink (204,155,156)-(203,106,104); orange in ref is a thin lacy net with dark gaps, ours a broad strip with a pale floor line. Crops x 420-840: INFLAM_COL darker, INFLAM_CORE wider.
