@@ -529,3 +529,6 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
 - Raw vs posted at the worst cells, e.g. (540,1620): ref (114,35,27), raw (175,78,60), post (201,105,102). The post
   brightens, but the raw is already too light: the pale fill line right of the orange, where the reference is shadow.
   Crops: LEG_FILL off; LEG_FILL 0.5.
+- Crops: LEG_FILL off 11.413, 0.5 11.062 (rejected: without the fill the orange map lands on the walls and floor and
+  covers far too much; the fill is the surface the strands need).
+- u216 = u215c + VEIN_SPEC 0.
