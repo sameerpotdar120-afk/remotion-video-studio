@@ -501,3 +501,6 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
 - Crop scores (raw, cell dE over 300-720 x 540-1920): u211c 10.769; VEIN_ROUGH 0.8 **10.706**; dark fill (no emit) 11.069 (rejected).
 - Next crops: matte + VEIN_EMIT 1.0 (a hot-pink band right of the orange looks like the strands' glow lighting the
   lip); matte + REF_ST 7:dA=-0.0047 (stitch #7's left end 65 px too far right).
+- Crops: matte + VEIN_EMIT 1.0 12.259 (the glow keeps the orange; rejected); matte + 7:dA=-0.0047 **10.344**.
+  #7's left end now overshoots (too low and left); #5's left end is ~80 px below the reference's (z 304.0 vs 305.6).
+- Next: 7:dA=-0.0040, 7:zA=0.2897, 5:zA=0.3055; and VEIN_EMIT 5.0 with the 10.344 settings.
