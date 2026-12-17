@@ -492,3 +492,9 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
   Reference vs ours (z mm, left end -> right end): #4 316.9->317.8 vs 315.3->318.3; #6 298.2->303.3 vs 297.4->303.5;
   #7 290.7->294.5 vs 290.9->295.3.
 - u211 = u210c + REF_ST='4:zA=0.3168;6:zA=0.2976;7:zB=0.2948' (per-frame stitch holes; the table was fitted at 5.6 s).
+- u211: a 5.367, b 5.335, c **5.305** (u210c 5.325). Stitch #4 now sits at the reference's height (y 464-488 vs 453).
+  #7 is still steep (-50 vs -32 deg) and its left end is 65 px right of the reference's.
+- Worst cells now: our right orange strand reads pink, (233,153,147) vs (219,73,35): a sheen on the glossy strand
+  (VEIN_ROUGH 0.3). The reference's strands at 21 s are flat matte orange. Between the strands the reference is a dark
+  red cavity (108-128, 44-55, 36-54); ours is the pale glowing fill (190-200, ~100, ~100).
+- Crop tests (300-720 x 540-1920): VEIN_ROUGH 0.8 (matte); FILL_EMIT 0 with FILL_COL/FILL_COL2 0.45,0.12,0.08.
