@@ -484,3 +484,11 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
 - PROBE_ATTR now takes several names: 'fill,rim,gapin,vein;x,y;...'. At the pink pixels vein=1 and rim=0.3-0.7,
   wdepth 0: the orange sits on the lifted lip, which keeps full skin subsurface (wc=0). Its red-heavy scatter washes
   the orange out to pink. Where the orange is deep in the wound (wdepth 0.19) it stays orange. Test: VEIN_SSS=0.
+- Crop test VEIN_SSS=0 (420-720 x 300-1000): cell dE 13.92 vs 13.53, so no help. The raw render was already orange.
+  The "pink" cells are the white thread averaged with orange: our stitches sit in other places than the reference's.
+- Stitch measure (white blobs > 800 px, PCA angle), 20.5 s and 21 s alike: reference angles -12, -12, (hidden), -41, -33 deg;
+  ours -20, -32, -53, -46, -53. The reference's 3rd stitch is mostly under the tissue (only a 60 px end shows).
+- PROBE_ATTR now prints the hit point (loc_mm). Probing the stitch ends maps our visible stitches to REF_STITCHES 3-7.
+  Reference vs ours (z mm, left end -> right end): #4 316.9->317.8 vs 315.3->318.3; #6 298.2->303.3 vs 297.4->303.5;
+  #7 290.7->294.5 vs 290.9->295.3.
+- u211 = u210c + REF_ST='4:zA=0.3168;6:zA=0.2976;7:zB=0.2948' (per-frame stitch holes; the table was fitted at 5.6 s).

@@ -1373,7 +1373,7 @@ if os.environ.get('PROBE_ATTR'):
         ok, loc, _, fi = leg_ob.ray_cast(_mwi2 @ o, (_mwi2.to_3x3() @ d).normalized())
         if ok:
             vi = min(leg_ob.data.polygons[fi].vertices, key=lambda k: (leg_ob.data.vertices[k].co - loc).length)
-            print('PROBE', px, py, ' '.join('%s=%s' % (a, round(float(_valsd[a][vi]), 4) if a in _valsd else 'none') for a in _ans))
+            print('PROBE', px, py, 'loc_mm=%.2f,%.2f,%.2f' % tuple(v * 1e3 for v in loc), ' '.join('%s=%s' % (a, round(float(_valsd[a][vi]), 4) if a in _valsd else 'none') for a in _ans))
         else:
             print('PROBE', px, py, 'miss')
 
