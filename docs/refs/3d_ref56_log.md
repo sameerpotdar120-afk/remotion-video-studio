@@ -417,3 +417,5 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
 - t203r: IoU 0.39, both-orange colour (254,69,38). Sharp fine/mid 0.280 / 0.300.
 - At 19.5 s, the gate was tested on reds with G ~ B, where it did nothing. Here the orange is what it is for.
 - Seen next: one stitch is missing at rows ~1200-1500 (the reference shows 5 in frame, we show 4). The thread mask there shows only 123 px. Crop renders are testing whether SUT_HIDE_BLIPS buries it.
+- Crop test (rows 1100-1600): SUT_HIDE_BLIPS=5,1.0 buried a whole stitch at 20 s. At this frame its loop rises less than 1 mm over a short run, so the blip rule took it for a blip. With the option off, the stitch is back where the reference has it, and no new white blobs show in the crop.
+- t204 = t203r env without SUT_HIDE_BLIPS, cache from 3d_cache_t203c.
