@@ -426,3 +426,14 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
 - SUT_BLIP_DEBUG=1 prints every run above the skin. The missing stitch is one 8.6 mm loop that touches the skin at one point. That split it into runs of 4.6 and 4.0 mm, both under the 5 mm blip length, so both halves were buried.
 - New in suture.py: SUT_HIDE_BLIPS takes a 3rd value, join_mm, so runs split by a dip shorter than join_mm count as one. With 5,1.0,0.5 the loop is one 8.73 mm run and stays; 3 real blips are still buried (0.35, 2.22, 0.76 mm).
 - t205 = t203r env with SUT_HIDE_BLIPS=5,1.0,0.5.
+
+### t205 (20 s): t203r + SUT_HIDE_BLIPS=5,1.0,0.5. NEW BEST 20 s
+- Scores a 5.133, b 5.114, c **5.109** (t203r 5.164). 5 stitches in frame, as in the reference. The top-right blob stays hidden; 3 runs buried.
+- Cells that got worse: (1260-1320, 420-540), +7-8 dE. Our restored stitch sits a little higher than the reference's.
+- Still different:
+  - The reference's stitches lie flatter, ~35 deg from horizontal on the lower ones against our ~55.
+  - The pale gap line.
+  - The right lobe is busier.
+  - The right-hand band is lighter than the reference's dark blur.
+  - Droplet dots.
+- Crop tests running on the stitch slant (rows 1150-1920): CAM_DAZ 40 / 55, CAM_BETA 0 / 14.
