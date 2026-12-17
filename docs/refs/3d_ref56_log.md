@@ -452,3 +452,10 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
 - Pink fill, whole column (raw mean dE): base 15.72 (top 16.77 / low 14.67); F 14.79; **G 14.65** (top 15.04 / low 14.26).
 - t206 = t205c env with smooth lobes (LOBE_CRACK*, LOBE_LUMP* dropped) and FILL_COL=FILL_COL2=0.95,0.42,0.40, FILL_LIGHT_COL=0.85,0.35,0.30. Cache from 3d_cache_t205c.
 - A thin cream line remains on the gap's left wall.
+
+### t206 (20 s): t205c + smooth lobes + pink fill G
+- gridf (cell-mean dE) a 5.325, b 5.278, c 5.253. Worse than t205c's 5.109.
+- Per-pixel mean dE is better, 8.244 against 8.326, and sharp fine/mid 0.303 / 0.315.
+- So the crop test's per-pixel gain did not carry to the cell means: the lower cells at x 420-600 lost 3-9 dE.
+- Lesson: crop tests should be judged on cell means (gridf on the crop), not only per-pixel mean.
+- t207 = t205c + smooth lobes only (old fill), to separate the two changes.
