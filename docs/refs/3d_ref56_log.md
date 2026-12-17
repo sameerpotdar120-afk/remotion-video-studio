@@ -474,3 +474,8 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
   - Mean x of the orange by row band, ref / ours: rows 0-640 match within 6 px, rows 960-1600 ours 7-19 px right.
 - veinmap.py: VEINMAP_DX now takes 'y:dx,...' knots, a shift per row. vein_20.5_dxrow.npz uses 0:-25,640:-25,960:-44,1280:-38,1600:-32,1920:-32.
 - u206 = u205c env + the dxrow map, cache from 3d_cache_u205c.
+- u206: a 5.161, b 5.139, c 5.123. Orange IoU 0.472 (up from 0.454), lower bands now 4-9 px off, per-pixel |diff| 20.81 vs 20.86.
+  The main metric (cell means) is still worse than u205c, so **BEST205 stays u205c (5.103)**. Better overlap alone does not lower gridf.
+
+## 21 s
+- CAM_DAZ 48 (+0.5 per 0.5 s). Orange map vein_21.0_dx25.npz traced from ref_21.0 with the u205c env and VEINMAP_DX=-25.
