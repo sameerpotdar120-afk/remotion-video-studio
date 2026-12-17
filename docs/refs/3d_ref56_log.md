@@ -504,3 +504,5 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
 - Crops: matte + VEIN_EMIT 1.0 12.259 (the glow keeps the orange; rejected); matte + 7:dA=-0.0047 **10.344**.
   #7's left end now overshoots (too low and left); #5's left end is ~80 px below the reference's (z 304.0 vs 305.6).
 - Next: 7:dA=-0.0040, 7:zA=0.2897, 5:zA=0.3055; and VEIN_EMIT 5.0 with the 10.344 settings.
+- Crops: 7:dA=-0.0040,zA=0.2897 + 5:zA=0.3055 10.283; VEIN_EMIT 5.0 10.229 (st7 base 10.344). Both kept.
+- u212 = u211c + REF_ST 4:zA=0.3168;6:zA=0.2976;7:zB=0.2948;7:dA=-0.0040;7:zA=0.2897;5:zA=0.3055 + VEIN_ROUGH 0.8 + VEIN_EMIT 5.0.
