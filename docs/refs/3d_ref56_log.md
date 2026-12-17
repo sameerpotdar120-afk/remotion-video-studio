@@ -437,3 +437,15 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
   - The right-hand band is lighter than the reference's dark blur.
   - Droplet dots.
 - Crop tests running on the stitch slant (rows 1150-1920): CAM_DAZ 40 / 55, CAM_BETA 0 / 14.
+
+### 20 s surface crop tests (rows 1150-1920, t205c env)
+- Mean dE of the raw crop against the reference: base 15.14.
+  - A, LOBE_CRACK* + LOBE_LUMP2 off: **14.89**. The lobes turn smooth, as the reference's are.
+  - B, dark fill + FILL_EMIT 0.2: 15.45.
+  - C, A + B: 15.10.
+  - D, A + WALL_FAT off: identical to A (0.03 mean px diff).
+  - E, cracks off but LUMP2 kept: identical to A, because LUMP2 only works inside LOBE_CRACK.
+- Camera crops (CAM_DAZ 40 / 55, CAM_BETA 0 / 14) hardly change the stitch slant. The flatter stitches in the reference are geometry, not the camera.
+- The pale gap line: PROBE_ATTR says fill=1 / gapin=1 there, so it is the gap fill.
+- The fill is brown in ours, (135-159, 64-82, 37-52), where the reference's middle band is pink, (185-201, 86-106, 71-107).
+- Testing a pink fill over the whole column (x 250-800): F FILL_COL=FILL_COL2=0.85,0.30,0.28; G 0.95,0.42,0.40.
