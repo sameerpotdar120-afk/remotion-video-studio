@@ -522,3 +522,6 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
   The blue left over is skin specular + coat on the strand; the post's red lift (G-B < 20, so the gate is open) then
   turns it pink. New scene_v2 knob VEIN_SPEC=k (the strands keep k of the specular and coat). Crops: VEIN_SPEC 0;
   VEIN_SPEC 0 + 7:zA=0.2907.
+- Crops (300-720 x 240-1920, raw cell dE): u215c 10.351; VEIN_SPEC 0 **10.297**; + 7:zA 0.2907 10.629 (rejected).
+- The reference's right side at 21.5 s shows a dark smooth wall between the orange and the lobe, as if the cut has
+  opened. Crops: LEG_GAP_K 1.4 and 1.8 (with VEIN_SPEC 0).
