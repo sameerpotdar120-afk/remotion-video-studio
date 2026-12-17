@@ -479,3 +479,8 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
 
 ## 21 s
 - CAM_DAZ 48 (+0.5 per 0.5 s). Orange map vein_21.0_dx25.npz traced from ref_21.0 with the u205c env and VEINMAP_DX=-25.
+- u210 (u205c env + vein_21.0_dx25, CAM_DAZ 48): a 5.418, b 5.364, c 5.325. Orange IoU 0.495, row bands within 7-13 px.
+  Worst cells are orange in the reference but pink in ours, e.g. (540,720): ref (249,59,2), ours (217,152,155).
+- PROBE_ATTR now takes several names: 'fill,rim,gapin,vein;x,y;...'. At the pink pixels vein=1 and rim=0.3-0.7,
+  wdepth 0: the orange sits on the lifted lip, which keeps full skin subsurface (wc=0). Its red-heavy scatter washes
+  the orange out to pink. Where the orange is deep in the wound (wdepth 0.19) it stays orange. Test: VEIN_SSS=0.

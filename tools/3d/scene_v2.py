@@ -1360,8 +1360,12 @@ if _scabs:
 # PROBE_ATTR='name;x,y;x,y...' (diagnostic): print a leg mesh attribute where the render camera's pixel rays meet the
 # skin (nearest vertex), e.g. which 'cutz' a reference row sits at. Use with NORENDER=1
 if os.environ.get('PROBE_ATTR'):
-    _pa = os.environ['PROBE_ATTR'].split(';'); _an = _pa[0]
-    _vals = np.zeros(len(leg_ob.data.vertices)); leg_ob.data.attributes[_an].data.foreach_get('value', _vals)
+    # several attributes in one run: 'fill,gapin,vein;x,y;...' (a missing attribute prints 'none')
+    _pa = os.environ['PROBE_ATTR'].split(';'); _ans = _pa[0].split(',')
+    _valsd = {}
+    for _an in _ans:
+        if _an in leg_ob.data.attributes:
+            _v = np.zeros(len(leg_ob.data.vertices)); leg_ob.data.attributes[_an].data.foreach_get('value', _v); _valsd[_an] = _v
     _mwi2 = leg_ob.matrix_world.inverted()
     for q in _pa[1:]:
         px, py = (float(v) for v in q.split(','))
@@ -1369,9 +1373,9 @@ if os.environ.get('PROBE_ATTR'):
         ok, loc, _, fi = leg_ob.ray_cast(_mwi2 @ o, (_mwi2.to_3x3() @ d).normalized())
         if ok:
             vi = min(leg_ob.data.polygons[fi].vertices, key=lambda k: (leg_ob.data.vertices[k].co - loc).length)
-            print('PROBE', _an, px, py, round(float(_vals[vi]), 4))
+            print('PROBE', px, py, ' '.join('%s=%s' % (a, round(float(_valsd[a][vi]), 4) if a in _valsd else 'none') for a in _ans))
         else:
-            print('PROBE', _an, px, py, 'miss')
+            print('PROBE', px, py, 'miss')
 
 # strip softbox seen only in reflections: the reference's bright band down the lit side (x ~230) is a mirror image of a
 # tall light (its skin there reflects the view ray toward rig.STRIP_DIR), not diffuse key light; diffuse key + ambient
