@@ -506,3 +506,6 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
 - Next: 7:dA=-0.0040, 7:zA=0.2897, 5:zA=0.3055; and VEIN_EMIT 5.0 with the 10.344 settings.
 - Crops: 7:dA=-0.0040,zA=0.2897 + 5:zA=0.3055 10.283; VEIN_EMIT 5.0 10.229 (st7 base 10.344). Both kept.
 - u212 = u211c + REF_ST 4:zA=0.3168;6:zA=0.2976;7:zB=0.2948;7:dA=-0.0040;7:zA=0.2897;5:zA=0.3055 + VEIN_ROUGH 0.8 + VEIN_EMIT 5.0.
+- u212: a 5.268, b 5.225, c **5.201 = BEST21** (u211c 5.305).
+- u207 = 20.5 s re-render with the 21 s lessons (u205c env + the u212 REF_ST, VEIN_ROUGH 0.8, VEIN_EMIT 5.0): do the
+  stitch holes and the orange finish carry back a frame?
