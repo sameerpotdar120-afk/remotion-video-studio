@@ -532,3 +532,9 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
 - Crops: LEG_FILL off 11.413, 0.5 11.062 (rejected: without the fill the orange map lands on the walls and floor and
   covers far too much; the fill is the surface the strands need).
 - u216 = u215c + VEIN_SPEC 0.
+
+### u216 (21.5 s) result
+u215c env + VEIN_SPEC=0 (strands lose skin specular/coat): 5.354 / 5.341 / **5.333** vs u215c 5.476. New best at 21.5 s: u216c. Matte orange carries forward.
+
+## 22 s
+Vein map traced from u216c env (CAM_DAZ 49, VEINMAP_DX=-25).
