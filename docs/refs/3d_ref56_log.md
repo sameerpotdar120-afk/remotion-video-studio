@@ -419,3 +419,10 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
 - Seen next: one stitch is missing at rows ~1200-1500 (the reference shows 5 in frame, we show 4). The thread mask there shows only 123 px. Crop renders are testing whether SUT_HIDE_BLIPS buries it.
 - Crop test (rows 1100-1600): SUT_HIDE_BLIPS=5,1.0 buried a whole stitch at 20 s. At this frame its loop rises less than 1 mm over a short run, so the blip rule took it for a blip. With the option off, the stitch is back where the reference has it, and no new white blobs show in the crop.
 - t204 = t203r env without SUT_HIDE_BLIPS, cache from 3d_cache_t203c.
+
+### t204 (20 s): t203r without SUT_HIDE_BLIPS
+- Scores a 5.259, b 5.252, c 5.243. Worse than t203r's 5.164.
+- The missing stitch came back, but a real blip did too: a big white thread blob top-right, cells (y180, x840-900) +25-30 dE.
+- SUT_BLIP_DEBUG=1 prints every run above the skin. The missing stitch is one 8.6 mm loop that touches the skin at one point. That split it into runs of 4.6 and 4.0 mm, both under the 5 mm blip length, so both halves were buried.
+- New in suture.py: SUT_HIDE_BLIPS takes a 3rd value, join_mm, so runs split by a dip shorter than join_mm count as one. With 5,1.0,0.5 the loop is one 8.73 mm run and stays; 3 real blips are still buried (0.35, 2.22, 0.76 mm).
+- t205 = t203r env with SUT_HIDE_BLIPS=5,1.0,0.5.

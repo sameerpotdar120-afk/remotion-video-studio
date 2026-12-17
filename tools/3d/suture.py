@@ -342,7 +342,12 @@ def path(sim, leg=None, clear=None, keep_r=0.0005):
     # stand 1.8-3.4 mm proud, so they are untouched)
     _hb = os.environ.get('SUT_HIDE_BLIPS', '')
     if leg is not None and _hb:
-        Lmax, Hmax = (float(v) * 1e-3 for v in _hb.split(','))
+        _hbv = [float(v) * 1e-3 for v in _hb.split(',')]
+        Lmax, Hmax = _hbv[:2]
+        # (Dec 17) optional 3rd value 'join_mm': runs split by a dip to the skin shorter than this count as one. At 20 s
+        # one 8.6 mm loop touched the skin at a single point, and its halves (4.6 / 4.0 mm) were buried as blips: a
+        # whole stitch went missing where the reference shows one
+        Gj = _hbv[2] if len(_hbv) > 2 else 0.0
         sd = leg.sdf(rest); s_arc = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(rest, axis=0), axis=1))]
         k, nb = 0, 0
         while k < len(sd):
@@ -350,6 +355,15 @@ def path(sim, leg=None, clear=None, keep_r=0.0005):
                 a = k
                 while k < len(sd) and sd[k] > 0:
                     k += 1
+                    if Gj > 0 and k < len(sd) and sd[k] <= 0:
+                        j = k
+                        while j < len(sd) and sd[j] <= 0 and s_arc[j] - s_arc[k - 1] < Gj:
+                            j += 1
+                        if j < len(sd) and sd[j] > 0 and s_arc[j] - s_arc[k - 1] < Gj:
+                            k = j
+                if os.environ.get('SUT_BLIP_DEBUG'):
+                    print('SUT run', a, k, 'len_mm %.2f' % ((s_arc[k - 1] - s_arc[a]) * 1e3),
+                          'h_mm %.2f' % (sd[a:k].max() * 1e3), 'z %.4f' % rest[a:k, 2].mean())
                 if 0 < a and k < len(sd) and s_arc[k - 1] - s_arc[a] < Lmax and sd[a:k].max() < Hmax:
                     a0, b0 = max(a - 3, 1), min(k + 3, len(sd))
                     for _ in range(4):
