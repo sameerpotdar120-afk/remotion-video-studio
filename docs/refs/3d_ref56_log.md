@@ -525,3 +525,7 @@ h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.
 - Crops (300-720 x 240-1920, raw cell dE): u215c 10.351; VEIN_SPEC 0 **10.297**; + 7:zA 0.2907 10.629 (rejected).
 - The reference's right side at 21.5 s shows a dark smooth wall between the orange and the lobe, as if the cut has
   opened. Crops: LEG_GAP_K 1.4 and 1.8 (with VEIN_SPEC 0).
+- Crops: LEG_GAP_K 1.4 11.186, 1.8 12.769 (rejected: a wider gap shows more pale fill floor).
+- Raw vs posted at the worst cells, e.g. (540,1620): ref (114,35,27), raw (175,78,60), post (201,105,102). The post
+  brightens, but the raw is already too light: the pale fill line right of the orange, where the reference is shadow.
+  Crops: LEG_FILL off; LEG_FILL 0.5.
