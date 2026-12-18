@@ -573,3 +573,4 @@ Tone rounds: u228d 5.313, **u228e 5.287** (left 3.43, lobe 8.59, right 2.76), be
 
 ## 23 s
 Reference 23-24 s: the same strand network, now dark red-brown (median (118,35,26) at 23 s), the camera panning further right. A colour mask (R-G > 70, B < 70, R > 100) also takes lobe patches, so u229 reuses the 22.5 s map (vein_22.5_dx25_o2, in skin coordinates, camera-free) with VEIN_COL 0.35,0.03,0.015, VEIN_EMIT 0, VEIN_ROUGH 0.5: frame3.sh 23.0 50 from u228e.
+u229: 5.890 / 5.840 / **5.834** (left 3.90, lobe 9.54, right 2.74). The strands rendered tan (raw (127,84,45)) where the reference is dark red (117,20,0). Probe: vein 1 there, and VEIN_COL is mixed last, so not the fill. It is the 19 s clot problem again: with no emission the dark strands take the lit lobe's light through the skin's subsurface scattering. Crops k7 on u229c: VEIN_SSS 0, 0.2, 0 + VEIN_COL 0.5,0.05,0.03.
