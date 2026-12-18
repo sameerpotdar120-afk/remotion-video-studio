@@ -586,3 +586,7 @@ u229 tone rounds (VEIN_SSS 0, VEIN_COL 0.5,0.05,0.03): u229d 5.765, **u229e 5.75
 ## 23.5 s
 u230 = frame3.sh 23.5 50.5 from u229e (same strand map and colour).
 u230: a 5.7xx / **b 5.732**; a container restart killed round c mid-render. Relaunched it from u230b as u230f (new tag, round.sh).
+u230a 6.160, u230b 5.732, **u230f 5.656** (left 3.45, lobe 9.14, right 3.43), best at 23.5 s.
+
+## 24 s
+u231 = frame3.sh 24.0 51 from u230f (same strand map and colour).
