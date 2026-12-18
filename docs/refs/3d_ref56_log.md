@@ -554,3 +554,6 @@ u224 (u220c + dark rim): 5.729 / 5.692 / **5.666**, new best at 22 s. Regions: l
 Next crops (x 240-840, post-scored): dark fill (FILL_EMIT 0, FILL_COL/COL2 0.30,0.06,0.04; the pale line between strands), smooth lobe (LOBE_CRACK and LOBE_LUMP2 off), INFLAM_GLOSS 0.7.
 Post-crop (x 240-840): base 8.326, **dark fill 7.912** (rejected at 21.5 s on raw scores, which were misleading), smooth lobe 8.663, INFLAM_GLOSS 0.7 8.287. Next: fill darker 0.18, lighter 0.45, dark fill + gloss.
 Post-crop: fill 0.18 7.969, fill 0.45 7.921, **dark fill 0.30 + INFLAM_GLOSS 0.7 7.869**. u225 = u224c + FILL_EMIT 0, FILL_COL/COL2 0.30,0.06,0.04, INFLAM_GLOSS 0.7 (full frame).
+
+u225 (u224c + dark fill FILL_EMIT 0, FILL_COL/COL2 0.30,0.06,0.04, INFLAM_GLOSS 0.7): 5.404 / 5.386 / **5.368**, new best at 22 s (was 5.666). Regions: left 3.44 -> 3.32, lobe 9.30 -> 8.66, right 3.19 -> 3.19. The post-scored crop (7.87 vs 8.33) predicted the gain.
+Remaining at 22 s (medians ref vs ours): right lobe mid (104,53,24) vs (142,74,61), bottom (110,40,24) vs (171,84,84): ours too bright and too blue, with specular sparkle the reference lacks; left lobe orange (221,60,10) vs (254,81,31). Crops k2a-k2d on u225c: INFLAM_COL 0.55,0.06,0.02 / 0.45,0.05,0.015, SKIN_SPEC 0.1, INFLAM_COL 0.55 + INFLAM_GLOSS 0.4 (k2z = base).
