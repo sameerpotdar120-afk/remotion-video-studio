@@ -590,3 +590,14 @@ u230a 6.160, u230b 5.732, **u230f 5.656** (left 3.45, lobe 9.14, right 3.43), be
 
 ## 24 s
 u231 = frame3.sh 24.0 51 from u230f (same strand map and colour).
+u231 (24 s, from u230f): a 6.124, b 5.991, **c 5.917** (left 3.82, lobe 9.59, right 3.15). Tone rounds u231d/u231e running.
+
+## 26 s (healed scar, pull back)
+Reference 26-30 s: the stitches are out; a thin raised pink ridge along the seam with a rough pink halo, hairy skin,
+the camera pulling back to the whole calf against the blue sky (28-30 s: the lower leg from behind, walking, grey
+shorts, blue socks, white sneakers). 0-5 s is the stitching itself (fewer stitches, a thread to the needle) in a wide
+shot with the shorts, the other leg and a sneaker.
+26 s camera: CAM_SIM from the scar's ends (ref56 cut ends -> (638,540), (587,1315)): 0.78187,-0.06336,227.39928,
+0.06336,0.78187,168.31413 (scale 0.78). camorbit on the leg's left outline (the right edge is off frame): daz -40
+beta 0 rms 4.7 px; daz -30 beta -14 6.7 px (one edge leaves daz/beta in a valley).
+New: NO_THREAD=1 hides the thread objects.

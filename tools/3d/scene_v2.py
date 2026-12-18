@@ -1058,6 +1058,11 @@ thr_ob = add_curve_segs('Thread', thread_path, segs_main, THREAD_R, mats['thread
 # than the gap; ours 7-8 px with rounded ends (1.0 = the thread's own radius, as before; 0.7 read ~5 px, crop cgp1)
 thr_gap_ob = add_curve_segs('ThreadGap', thread_path, segs_gap, THREAD_R, mats['thread'],
                             fr_all * float(os.environ.get('THREAD_GAP_R', 0.7))) if segs_gap else None
+# (Dec 19) NO_THREAD=1: the stitches are out (26 s on: the healed scar, then the walking legs)
+if os.environ.get('NO_THREAD', '') == '1':
+    for _o in (thr_ob, thr_gap_ob):
+        if _o is not None:
+            _o.hide_render = True; _o.hide_viewport = True
 # braid: the reference's thread shows fine diagonal ridges where it is sharp (bottom loops); a helical bump from the
 # curve's own UV (U along the length, V round the bevel)
 BRAID = float(os.environ.get('THREAD_BRAID', 0.0))
