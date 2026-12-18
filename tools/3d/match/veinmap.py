@@ -20,7 +20,10 @@ dil = int(sys.argv[4]) if len(sys.argv) > 4 else 1
 a = cv2.imread(ref)
 b, g, r = (a[..., i].astype(int) for i in range(3))
 if mode == 'orange':
-    m = (r > 200) & (g < 130) & (b < 80) & (r - g > 110)
+    # VEINMAP_ORANGE = 'rmin,gmax,bmax,rgmin' (Dec 18): at 22.5 s the strands darken to ~(162,27,0) and the default
+    # rule kept 51k of their ~123k px; '150,110,90,100' traces them without taking the lobes (~(105,45,25))
+    _ro = [float(v) for v in os.environ.get('VEINMAP_ORANGE', '200,130,80,110').split(',')]
+    m = (r > _ro[0]) & (g < _ro[1]) & (b < _ro[2]) & (r - g > _ro[3])
 elif mode.startswith('mask:'):
     # a hand-drawn mask (white = feature) at the reference's size: the 19.5 s scabs are red like the lobes they sit on,
     # so no colour rule separates them; draw them from a gridded zoom (kept with the maps, never in the repo)

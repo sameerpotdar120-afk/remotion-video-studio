@@ -564,3 +564,5 @@ u226: 5.385 / 5.375 / **5.350**, new best at 22 s (u225c 5.368). Regions: left 3
 
 ## 22.5 s
 Reference 22.5 s: the camera pans right (the wound ~200 px further right), the orange network thinner and a darker red. vein_22.5_dx25.npz: mask 61,798 px, cover 0.0168 (22 s: 146,893, 0.0359). u227 = frame3.sh 22.5 49.5 from u226c, LEG_VEIN vein_22.5_dx25,0.0007,0.25.
+u227 (22.5 s, from u226c): 5.719 / 5.713 / **5.629**. The traced orange came out thin: at 22.5 s the strands darken to ~(162,27,0) and the default orange rule kept 51k of their ~123k px. New VEINMAP_ORANGE='rmin,gmax,bmax,rgmin' in veinmap.py; '150,110,90,100' traces the strands cleanly (vein_22.5_dx25_o2: mask 135,457 px, cover 0.0338). Crops on u227c x 300-720: base, o2 map, o2 + VEIN_EMIT 2.5, o2 + VEIN_EMIT 1.0.
+Also seen at 22.5 s: a pink glowing column in the blurred background at x ~920 (reference grey-brown shadow); the left skin has yellow-green patches (left 3.75).
