@@ -601,3 +601,4 @@ shot with the shorts, the other leg and a sneaker.
 0.06336,0.78187,168.31413 (scale 0.78). camorbit on the leg's left outline (the right edge is off frame): daz -40
 beta 0 rms 4.7 px; daz -30 beta -14 6.7 px (one edge leaves daz/beta in a valley).
 New: NO_THREAD=1 hides the thread objects.
+Container restart killed u231d mid-render; relaunched the two tone rounds as u231g/u231h.
