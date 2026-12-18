@@ -563,3 +563,4 @@ k4 (base 8.812): **mauve rough fill + LEG_VEIN 0.7 mm/0.25 8.679**, amp 1.0/0.3 
 u226: 5.385 / 5.375 / **5.350**, new best at 22 s (u225c 5.368). Regions: left 3.32 -> 3.38, lobe 8.66 -> 8.58, right 3.19 -> 3.14. The crop predicted -0.13 on the lobe; the full frame gave -0.08 there. Gains at 22 s are small now; moving to 22.5 s from u226c (vein_22.5_dx25 traced with CAM_SIM simst_22.5, CAM_DAZ 49.5, VEINMAP_DX -25).
 
 ## 22.5 s
+Reference 22.5 s: the camera pans right (the wound ~200 px further right), the orange network thinner and a darker red. vein_22.5_dx25.npz: mask 61,798 px, cover 0.0168 (22 s: 146,893, 0.0359). u227 = frame3.sh 22.5 49.5 from u226c, LEG_VEIN vein_22.5_dx25,0.0007,0.25.
