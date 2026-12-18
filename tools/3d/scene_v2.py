@@ -1419,7 +1419,13 @@ if _strands:
         mpp = float(np.median(dm[ok_] / dpx[ok_])) if ok_.any() else 0.0
         if not (0 < mpp < 0.0005):
             continue
-        R_ = np.maximum(Q[:, 2], 1.0) * mpp * _rsc
+        # STRAND_RSMOOTH (points, default 1 = off): a running median of the radius along each line; at rscale 1.5
+        # the skeleton's point-to-point radius swings read as a string of beads (22.5 s, k10)
+        _rk = int(os.environ.get('STRAND_RSMOOTH', 1))
+        _rr = np.maximum(Q[:, 2], 1.0)
+        if _rk > 1 and len(_rr) > 2:
+            _rr = np.array([np.median(_rr[max(0, i - _rk // 2):i + _rk // 2 + 1]) for i in range(len(_rr))])
+        R_ = _rr * mpp * _rsc
         C_ = P_ + N_ * (R_ * (1.0 - _sink))[:, None]
         sp = tcu.splines.new('POLY'); sp.points.add(len(C_) - 1)
         sp.points.foreach_set('co', np.hstack([C_, np.ones((len(C_), 1))]).astype(np.float32).ravel())
