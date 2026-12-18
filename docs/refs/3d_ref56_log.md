@@ -569,3 +569,7 @@ Also seen at 22.5 s: a pink glowing column in the blurred background at x ~920 (
 k5 (22.5 s crops, post-scored): base 9.536, o2 map 10.452, o2 + VEIN_EMIT 2.5 9.915, **o2 + VEIN_EMIT 1.0 9.372**. The darker 22.5 s strands want less glow. k6: o2 + EMIT 0 / 0.5 / 1.0 with VEIN_COL 0.75,0.01,0; old map + EMIT 1.0.
 k6: o2 + EMIT 0 10.653, EMIT 0.5 9.552, EMIT 1.0 + VEIN_COL 0.75 9.378, old map + EMIT 1.0 9.756. Best stays o2 + VEIN_EMIT 1.0 (9.372). u228 = u227c + LEG_VEIN vein_22.5_dx25_o2,0.0007,0.25 + VEIN_EMIT 1.0 (full frame).
 u228: 5.441 / 5.391 / **5.350**, best at 22.5 s (u227c 5.629). Regions: left 3.75 -> 3.50, lobe 8.94 -> 8.61, right 3.12 -> 2.87. Probe of the right background (x 940-1000): plain skin, swell ~0, colour already close to the reference. Two extra tone rounds u228d/u228e for the left skin's yellow-green patches.
+Tone rounds: u228d 5.313, **u228e 5.287** (left 3.43, lobe 8.59, right 2.76), best at 22.5 s.
+
+## 23 s
+Reference 23-24 s: the same strand network, now dark red-brown (median (118,35,26) at 23 s), the camera panning further right. A colour mask (R-G > 70, B < 70, R > 100) also takes lobe patches, so u229 reuses the 22.5 s map (vein_22.5_dx25_o2, in skin coordinates, camera-free) with VEIN_COL 0.35,0.03,0.015, VEIN_EMIT 0, VEIN_ROUGH 0.5: frame3.sh 23.0 50 from u228e.
