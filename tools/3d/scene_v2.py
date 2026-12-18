@@ -1366,6 +1366,68 @@ if _scabs:
         sme.materials.append(smat)
         print('SCAB', si, 'len %.2f mm wid %.2f mm lift %.2f mm' % (Lm * 1e3, Wm * 1e3, Hm * 1e3))
 
+# (Dec 18) STRANDS='strands.npz[,sink[,rscale]]': the 20-24 s tissue network as real tubes (match/strandtrace.py:
+# centre lines in reference pixels with a radius each). Each point goes along its own camera ray onto the skin (as the
+# scabs do) and a bevelled curve runs through them, its centre lifted by (1 - sink) of the radius off the surface.
+# Raised as a height map (LEG_VEIN) at 2-3 mm the leg mesh stepped them into blocks (23 s, k8). STRAND_COL (linear),
+# STRAND_ROUGH, STRAND_EMIT, STRAND_SSS (subsurface weight; the skin's made the dark 23 s strands tan, k7)
+_strands = os.environ.get('STRANDS', '')
+if _strands:
+    _sp = _strands.split(',')
+    _sz = np.load(_sp[0]); _SP, _SO = _sz['pts'], _sz['offs']
+    _sink = float(_sp[1]) if len(_sp) > 1 else 0.4
+    _rsc = float(_sp[2]) if len(_sp) > 2 else 1.0
+    bpy.context.view_layer.update()
+    _mw3 = leg_ob.matrix_world; _mwi3 = _mw3.inverted(); _nm3 = _mw3.to_3x3().inverted().transposed()
+    _C3 = Vector(np.asarray(cam.C, float).tolist())
+    def _hit3(px, py):
+        d = Vector((cam.ray_point(px, py, 1.0) - cam.C).tolist()).normalized()
+        ok, loc, nrm, _ = leg_ob.ray_cast(_mwi3 @ _C3, (_mwi3.to_3x3() @ d).normalized())
+        if not ok:
+            return None
+        n = (_nm3 @ nrm).normalized()
+        if n.dot(d) > 0:
+            n = -n
+        return np.array(_mw3 @ loc), np.array(n)
+    tmat, tN, tL = new_mat('Strand'); tnb = NB(tN, tL); tb = tN['Principled BSDF']
+    _tcol = tuple(float(v) for v in os.environ.get('STRAND_COL', '0.95,0.08,0.012').split(','))
+    tL.new(tnb.mix(_tcol + (1,), tnb.ramp(tnb.noise(700, 3, 0.5, 0.3).outputs['Fac'],
+                   [(0.3, (0.85, 0.85, 0.85)), (0.7, (1.1, 1.1, 1.1))]), 1.0, 'MULTIPLY'), tb.inputs['Base Color'])
+    tb.inputs['Roughness'].default_value = float(os.environ.get('STRAND_ROUGH', 0.35))
+    tb.inputs['Subsurface Weight'].default_value = float(os.environ.get('STRAND_SSS', 0.0))
+    tb.inputs['Subsurface Radius'].default_value = (1.0, 0.2, 0.1); tb.inputs['Subsurface Scale'].default_value = 0.0003
+    if float(os.environ.get('STRAND_EMIT', 0.0)) > 0:
+        tb.inputs['Emission Color'].default_value = _tcol + (1,)
+        tb.inputs['Emission Strength'].default_value = float(os.environ['STRAND_EMIT'])
+    tL.new(tnb.bump(tnb.noise(1200, 3, 0.55, 0.2).outputs['Fac'], 0.4, 0.00005), tb.inputs['Normal'])
+    tcu = bpy.data.curves.new('Strands', 'CURVE'); tcu.dimensions = '3D'
+    tcu.bevel_depth = 0.001; tcu.bevel_resolution = 4; tcu.use_fill_caps = True
+    _nl = _nmiss = 0
+    for li in range(len(_SO) - 1):
+        Q = _SP[_SO[li]:_SO[li + 1]]
+        if len(Q) < 3:
+            continue
+        Q = Q[::2] if len(Q) > 8 else Q
+        H_ = [_hit3(float(x), float(y)) for x, y, _ in Q]
+        keep = [i for i, h in enumerate(H_) if h is not None]
+        _nmiss += len(Q) - len(keep)
+        if len(keep) < 2:
+            continue
+        Q = Q[keep]; P_ = np.array([H_[i][0] for i in keep]); N_ = np.array([H_[i][1] for i in keep])
+        dpx = np.hypot(*np.diff(Q[:, :2], axis=0).T); dm = np.linalg.norm(np.diff(P_, axis=0), axis=1)
+        ok_ = dpx > 0.5
+        mpp = float(np.median(dm[ok_] / dpx[ok_])) if ok_.any() else 0.0
+        if not (0 < mpp < 0.0005):
+            continue
+        R_ = np.maximum(Q[:, 2], 1.0) * mpp * _rsc
+        C_ = P_ + N_ * (R_ * (1.0 - _sink))[:, None]
+        sp = tcu.splines.new('POLY'); sp.points.add(len(C_) - 1)
+        sp.points.foreach_set('co', np.hstack([C_, np.ones((len(C_), 1))]).astype(np.float32).ravel())
+        sp.points.foreach_set('radius', (R_ / 0.001).astype(np.float32))
+        _nl += 1
+    tob = bpy.data.objects.new('Strands', tcu); scn.collection.objects.link(tob); tcu.materials.append(tmat)
+    print('STRANDS lines %d (missed points %d)' % (_nl, _nmiss))
+
 # PROBE_ATTR='name;x,y;x,y...' (diagnostic): print a leg mesh attribute where the render camera's pixel rays meet the
 # skin (nearest vertex), e.g. which 'cutz' a reference row sits at. Use with NORENDER=1
 if os.environ.get('PROBE_ATTR'):
