@@ -602,3 +602,5 @@ shot with the shorts, the other leg and a sneaker.
 beta 0 rms 4.7 px; daz -30 beta -14 6.7 px (one edge leaves daz/beta in a valley).
 New: NO_THREAD=1 hides the thread objects.
 Container restart killed u231d mid-render; relaunched the two tone rounds as u231g/u231h.
+u231g 5.898, **u231h 5.883**, best at 24 s.
+u232 (26 s, first try) = frame3.sh 26.0 -40 from u231h: CAM_SIM from the scar ends (refvid simst_26.0.txt, private), CAM_BETA 0, NO_THREAD 1, LEG_VEIN off, LEG_SWELL 0.8/0.9/0.4 mm, INFLAM_COL 0.75,0.25,0.28, FILL_COL/COL2 0.70,0.28,0.30 (pink ridge).
