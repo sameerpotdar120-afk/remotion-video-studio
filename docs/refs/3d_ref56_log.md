@@ -552,3 +552,4 @@ Post-crop: **RIM_PALE dark 9.338**, WALL_FAT 0.5 9.526, both 9.339. Next: darker
 Post-crop: **darker rim 9.243**, dark rim + INFLAM 0.55 9.317, darker rim + INFLAM 0.55 9.245. u224 = u220c + RIM_PALE=0.0,0.05,1.0,0.18,0.035,0.03 (full frame).
 u224 (u220c + dark rim): 5.729 / 5.692 / **5.666**, new best at 22 s. Regions: lobe 9.63 -> 9.30, left 3.53 -> 3.44, right 3.28 -> 3.19. A local albedo change keeps the skin, unlike a light change.
 Next crops (x 240-840, post-scored): dark fill (FILL_EMIT 0, FILL_COL/COL2 0.30,0.06,0.04; the pale line between strands), smooth lobe (LOBE_CRACK and LOBE_LUMP2 off), INFLAM_GLOSS 0.7.
+Post-crop (x 240-840): base 8.326, **dark fill 7.912** (rejected at 21.5 s on raw scores, which were misleading), smooth lobe 8.663, INFLAM_GLOSS 0.7 8.287. Next: fill darker 0.18, lighter 0.45, dark fill + gloss.
