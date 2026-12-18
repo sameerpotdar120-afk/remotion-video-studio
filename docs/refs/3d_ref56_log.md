@@ -581,3 +581,7 @@ k9 (22.5 s, base k9z 9.354): tubes instead of LEG_VEIN, emit 1.0 9.680; emit 0.5
 k10 (base 9.354): rscale 1.5 emit 2.5 11.118, 1.8 11.581, 1.5 emit 4.0 12.056, 1.5 over LEG_VEIN 11.217: thick tubes read as strings of glowing orange beads (the skeleton radius swings point to point). Added STRAND_RSMOOTH (running median of the radius). k11 (STRAND_COL 1.0,0.03,0, rough 0.6, RSMOOTH 7, no LEG_VEIN): rscale 1.0 / 1.25 emit 1.0, 1.25 emit 0.5, sink 0.6 rscale 1.25.
 k11 (base 9.354; STRAND_COL 1.0,0.03,0, rough 0.6, RSMOOTH 7, no LEG_VEIN): rscale 1.0 9.701, 1.25 9.692, 1.25 emit 0.5 9.869, sink 0.6 rscale 1.25 9.666. Tubes set aside: they draw the right network but lose on cell means to the map, which already fills the cells where the reference's strands sit. They stay available (STRANDS) for a later look at the closed-seam geometry.
 23 s: tone rounds u229d/u229e on u229c with VEIN_SSS 0 + VEIN_COL 0.5,0.05,0.03 (k7c 10.789 vs 10.805).
+u229 tone rounds (VEIN_SSS 0, VEIN_COL 0.5,0.05,0.03): u229d 5.765, **u229e 5.754** (left 3.80, lobe 9.43, right 2.74), best at 23 s.
+
+## 23.5 s
+u230 = frame3.sh 23.5 50.5 from u229e (same strand map and colour).
