@@ -1126,6 +1126,40 @@ if not SCISSORS:
     _keep = (_last_in + int(np.searchsorted(_seg, _tmm * 1e-3)) + 1) if _tmm > 0 else max(1, _last_in - 4)
     print('SCISSORS off: thread', len(thread_path), '->', _keep, 'pts')
     thread_path = thread_path[:_keep]
+# SUT_KEEP=N (Dec 19, 0.5-3.5 s): the stitching in progress. Only the top N stitches are in: the path (top first once
+# SCISSORS=0 has turned the tail to the end) is cut a few points after stitch N's B hole, under the skin
+if os.environ.get('SUT_KEEP'):
+    _nk = int(os.environ['SUT_KEEP'])
+    if _nk < leg.n_st:
+        if np.linalg.norm(thread_path[0] - np.asarray(tail_target)) < np.linalg.norm(thread_path[-1] - np.asarray(tail_target)):
+            thread_path = thread_path[::-1].copy()
+        _zB, _dB = leg.holes[2 * _nk - 1]
+        _pB = leg.frame_at(_dB, _zB)[0]
+        _iB = int(np.argmin(np.linalg.norm(thread_path - _pB, axis=1)))
+        _sdk = leg.sdf(thread_path)
+        _in = np.nonzero(_sdk[_iB:] < -THREAD_R)[0]
+        _cut = _iB + (int(_in[0]) if len(_in) else 0) + 2
+        print('SUT_KEEP', _nk, ': thread', len(thread_path), '->', _cut, 'pts')
+        thread_path = thread_path[:_cut]
+# THREAD_LEAD='cx,cy,ex,ey,dz[,n]' (Dec 19, 0.5-2.5 s): the free thread from the first stitch's left hole out of
+# frame (the reference's thread runs off left, rising into the top stitch). A quadratic Bezier from the path's start
+# through the control pixel (cx, cy) to the end pixel (ex, ey) (hero pixels), both at the start's view depth + dz
+if os.environ.get('THREAD_LEAD'):
+    _lv = [float(v) for v in os.environ['THREAD_LEAD'].split(',')]
+    _p0 = thread_path[0]
+    _d0 = float(cam_h.depth(_p0)) + _lv[4]
+    _pc = ray_point(_lv[0], _lv[1], _d0); _pe = ray_point(_lv[2], _lv[3], _d0)
+    _t = np.linspace(1.0, 0.0, int(_lv[5]) if len(_lv) > 5 else 160)[:, None][:-1]
+    _lead = (1 - _t) ** 2 * _p0 + 2 * (1 - _t) * _t * _pc + _t ** 2 * _pe
+    # the leg's skin left of the cut is nearer the camera than the start's depth: walk any point inside it toward
+    # the camera until it clears the skin, so the thread lies over the leg (k80a: the lead vanished into the leg)
+    for _ in range(400):
+        _m = leg.sdf(_lead) < 1.5 * THREAD_R
+        if not _m.any():
+            break
+        _lead[_m] -= cam_h.f * 0.0002
+    print('THREAD_LEAD', len(_lead), 'pts')
+    thread_path = np.vstack([_lead, thread_path])
 
 
 def add_curve(name, P, radius, mat):

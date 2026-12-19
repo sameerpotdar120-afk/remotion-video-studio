@@ -702,3 +702,11 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
   WOUND_W .0019 5.378. Hue reads closer by eye, the score prefers the old dark gap; kept the default.
 - u251c (30 s): 6.491, the 30 s best (u251 a/b 6.494/6.498).
 - u252 launch: 4.5 s full frame, f070s env + SUT_SPAN 2,1.8 + TAIL_MM 40, daz 1.5, REFSIM=sim, maps f071g.
+
+## 0.5-3.5 s (stitching in progress)
+- New knobs (scene_v2.py): SUT_KEEP=N keeps the top N stitches (path cut under the skin after stitch N's B hole);
+  THREAD_LEAD='cx,cy,ex,ey,dz[,n]' adds the free thread off left (Bezier in hero pixels, pushed out of the skin).
+- Camera: camsim gives 2.5 s (cc .870); 1.5 and 0.5 s fail against the hero (cc .64/.68), chain them from 2.5 s.
+- k80a (2.5 s, f070s, SUT_KEEP 8, lead): 9.403. The lead sank into the leg (left skin nearer than the start's depth),
+  fixed by walking lead points toward the camera; the reference stitches span more height and the gap is wider/redder.
+- u252a (4.5 s full frame): 3.343 (k76 3.353).
