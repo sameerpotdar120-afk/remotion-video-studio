@@ -1613,6 +1613,22 @@ if _fl:
         c.matrix_world = (Ms if o.name == 'Shorts' else Mfoot if _isfoot else Mf) @ o.matrix_world
         scn.collection.objects.link(c)
     print('FARLEG', [o.name for o in _src])
+    # FARLEG_FILL='strength,az_deg,el_deg' (Dec 19): a sun that lights only the far leg's skin and hair (Cycles light
+    # linking). The rig's lights are aimed for our own leg; the copied far leg, turned ~50 deg, rendered ~(100,74,60)
+    # where the reference's far calf reads ~(170,120,95). az from +X toward +Y, el above the horizon
+    if os.environ.get('FARLEG_FILL'):
+        _ff = [float(v) for v in os.environ['FARLEG_FILL'].split(',')]
+        rc = bpy.data.collections.new('FarLegRecv')
+        for _o in scn.objects:
+            if _o.name in ('FarLeg', 'FarLegHair'):
+                rc.objects.link(_o)
+        ld = bpy.data.lights.new('FarFill', 'SUN'); ld.energy = _ff[0]; ld.angle = np.radians(20)
+        lo = bpy.data.objects.new('FarFill', ld); scn.collection.objects.link(lo)
+        _az, _el = np.radians(_ff[1]), np.radians(_ff[2])
+        _dir = Vector((np.cos(_el) * np.cos(_az), np.cos(_el) * np.sin(_az), np.sin(_el)))   # toward the light
+        lo.rotation_euler = _dir.to_track_quat('Z', 'Y').to_euler()
+        lo.light_linking.receiver_collection = rc
+        print('FARLEG_FILL', _ff, [o.name for o in rc.objects])
     _ax, _ay = leg.axis(0.0)
     _pts = {'knee': piv, 'ankle': Vector((float(_ax), float(_ay), 0.0))}
     if _shoe:
