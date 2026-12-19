@@ -1602,9 +1602,11 @@ if _fl:
     # also pitches the copied shoe, where the reference's far sneaker lies near level, toe forward
     Mfoot = Mf
     if os.environ.get('FARSHOE'):
-        _fr = [np.radians(float(v)) for v in os.environ['FARSHOE'].split(',')]
+        # optional 4th-6th values: a shift (m) of the far foot in the near leg's frame, after the flex
+        _fv2 = [float(v) for v in os.environ['FARSHOE'].split(',')]
+        _fr = [np.radians(v) for v in _fv2[:3]]; _fd = Vector(_fv2[3:6]) if len(_fv2) >= 6 else Vector((0, 0, 0))
         _a0x, _a0y = leg.axis(0.0); _ank = Vector((float(_a0x), float(_a0y), 0.0))
-        Mfoot = Mf @ Matrix.Translation(_ank) @ Euler(_fr, 'XYZ').to_matrix().to_4x4() @ Matrix.Translation(-_ank)
+        Mfoot = Mf @ Matrix.Translation(_ank + _fd) @ Euler(_fr, 'XYZ').to_matrix().to_4x4() @ Matrix.Translation(-_ank)
     for o in _src:
         _isfoot = o.name in ('Shoe', 'Sole') or o.name.startswith('Lace')
         c = o.copy(); c.name = 'Far' + o.name
