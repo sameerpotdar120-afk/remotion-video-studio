@@ -275,18 +275,25 @@ def skin_material():
         print('SKIN_CRUMB on')
     # broad skin tone fitted to the reference frame (tools/3d/fit_skin_tone.py): blood under the skin, sallow and pale
     # patches at a few mm and up, stored as a multiplier (byte / 128); skipped if not fitted or SKIN_ERY=0
+    # SKIN_ERY_ZMAX='z0,z1' (Dec 19): fade both tone maps out (to x1) from leg z0 to z1. They were fitted at 22-28 s with
+    # the hem at z ~0.416, where the reference shows shorts: a raised hem (30 s) bared a yellow and red band there
+    _ery_fac = 1.0
+    if os.environ.get('SKIN_ERY_ZMAX'):
+        _ez0, _ez1 = (float(v) for v in os.environ['SKIN_ERY_ZMAX'].split(','))
+        _esep = N.new('ShaderNodeSeparateXYZ'); L.new(nb.tc.outputs['Object'], _esep.inputs['Vector'])
+        _ery_fac = nb.maprange(_esep.outputs['Z'], _ez0, _ez1, 1.0, 0.0)
     if os.environ.get('SKIN_ERY', '1') != '0' and os.path.exists(os.path.join(SKIN_DIR, 'skin_ery.png')):
         ery_t = skin_map(N, L, 'skin_ery.png')
         eryv = N.new('ShaderNodeVectorMath'); eryv.operation = 'SCALE'; L.new(ery_t.outputs['Color'], eryv.inputs[0])
         eryv.inputs['Scale'].default_value = 255.0 / 128.0
-        col = nb.mix(col, eryv.outputs['Vector'], 1.0, 'MULTIPLY')
+        col = nb.mix(col, eryv.outputs['Vector'], _ery_fac, 'MULTIPLY')
         print('SKIN_ERY on')
     # finer residual tone (fit_skin_tone.py with TONE_FINE=1): the sharp pale-to-tan edge left of the cut
     if os.environ.get('SKIN_ERY_FINE', '1') != '0' and os.path.exists(os.path.join(SKIN_DIR, 'skin_ery_fine.png')):
         eryf_t = skin_map(N, L, 'skin_ery_fine.png')
         eryf = N.new('ShaderNodeVectorMath'); eryf.operation = 'SCALE'; L.new(eryf_t.outputs['Color'], eryf.inputs[0])
         eryf.inputs['Scale'].default_value = 255.0 / 128.0
-        col = nb.mix(col, eryf.outputs['Vector'], 1.0, 'MULTIPLY')
+        col = nb.mix(col, eryf.outputs['Vector'], _ery_fac, 'MULTIPLY')
         print('SKIN_ERY_FINE on')
     # wound rim inflammation
     red = nb.attr('redness')
