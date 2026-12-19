@@ -975,6 +975,58 @@ if _sock:
     sk_ob.data.materials.append(sk_m)
     print('SOCK top z %.3f' % s_top)
 
+# (Dec 19) SHOE='dir_deg,len,heel_back,sole_z': a white lace-up sneaker round the foot (30 s: the shot pulls back to the
+# ground). dir_deg: the toe's heading in the XY plane from +X (+X is screen right from behind the calf, so ~150 points
+# it left and away); len (m); heel_back: the heel's back this far behind the leg axis, against the toe; sole_z: the
+# sole's underside. A lofted superellipse body (rounded heel and toe), a darker band for the sole, laces across the
+# instep. SHOE_COL / SHOE_SOLE_COL / SHOE_ROUGH
+_shoe = os.environ.get('SHOE', '')
+if _shoe:
+    _sh = [float(v) for v in _shoe.split(',')]
+    s_dir, s_len, s_back, s_z0 = np.radians(_sh[0]), _sh[1], _sh[2], _sh[3]
+    fdir = np.array([np.cos(s_dir), np.sin(s_dir), 0.0]); rdir = np.array([fdir[1], -fdir[0], 0.0])
+    ax0, ay0 = leg.axis(0.0)
+    heel = np.array([float(ax0), float(ay0), s_z0]) - s_back * fdir
+    ss = np.linspace(0.0, 1.0, 120); aa = np.linspace(-np.pi, np.pi, 97)[:-1]
+    # half-width, height of the upper's top above the sole, per station heel -> toe
+    wk = np.interp(ss, [0, 0.1, 0.35, 0.7, 0.9, 1.0], [0.036, 0.042, 0.043, 0.050, 0.040, 0.020])
+    hk = np.interp(ss, [0, 0.12, 0.3, 0.5, 0.75, 0.9, 1.0], [0.100, 0.105, 0.090, 0.075, 0.050, 0.040, 0.030])
+    env = np.sqrt(np.clip(ss / 0.06, 0, 1)) * np.sqrt(np.clip((1 - ss) / 0.07, 0, 1))
+    G = np.zeros((len(ss), len(aa), 3))
+    for i, s in enumerate(ss):
+        w = wk[i] * (0.3 + 0.7 * env[i]); h = hk[i] * (0.25 + 0.75 * env[i])
+        ca, sa = np.cos(aa), np.sin(aa)
+        x = w * np.sign(ca) * np.abs(ca) ** 0.5
+        zt = np.where(sa >= 0, h * np.abs(sa) ** 0.7, 0.012 * env[i] * -np.abs(sa) ** 3)   # domed top, flat sole
+        c = heel + (0.008 + s * s_len) * fdir
+        G[i] = c[None, :] + x[:, None] * rdir[None, :] + zt[:, None] * np.array([0, 0, 1.0])[None, :]
+    shoe_ob = mesh_from_grid('Shoe', G, wrap_k=True)
+    shm, shN2, shL2 = new_mat('Shoe'); snb = NB(shN2, shL2); sbs = shN2['Principled BSDF']
+    _scol = tuple(float(v) for v in os.environ.get('SHOE_COL', '0.80,0.80,0.78').split(','))
+    _ssol = tuple(float(v) for v in os.environ.get('SHOE_SOLE_COL', '0.70,0.70,0.66').split(','))
+    # sole band by object z: below s_z0 + 0.022 the sole colour, a thin grey line at its top
+    sep = shN2.new('ShaderNodeSeparateXYZ'); shL2.new(snb.tc.outputs['Object'], sep.inputs['Vector'])
+    zz = snb.maprange(sep.outputs['Z'], s_z0 + 0.018, s_z0 + 0.026, 0.0, 1.0)
+    col = snb.mix(_ssol + (1,), _scol + (1,), zz)
+    col = snb.mix(col, snb.ramp(snb.noise(400, 3, 0.6, 0.1).outputs['Fac'], [(0.3, (0.93,) * 3), (0.7, (1.0,) * 3)]),
+                  1.0, 'MULTIPLY')
+    shL2.new(col, sbs.inputs['Base Color'])
+    sbs.inputs['Roughness'].default_value = float(os.environ.get('SHOE_ROUGH', 0.45))
+    shL2.new(snb.bump(snb.noise(900, 3, 0.6, 0.2).outputs['Fac'], 0.3, 0.0003), sbs.inputs['Normal'])
+    shoe_ob.data.materials.append(shm)
+    # laces: thin tubes across the instep, on the top surface
+    lm_ = principled('Lace', _scol + (1,), 0.6)
+    for k, s in enumerate(np.linspace(0.36, 0.62, 5)):
+        i = int(s * (len(ss) - 1))
+        top = G[i][np.argmax(G[i][:, 2])]
+        pts = [top + t * wk[i] * 0.55 * rdir + np.array([0, 0, 0.004 - 0.003 * t * t]) for t in np.linspace(-1, 1, 12)]
+        tt = np.linspace(0, 2 * np.pi, 9)[:-1]
+        rings = []
+        for p in pts:
+            rings.append(p[None, :] + 0.0018 * (np.cos(tt)[:, None] * fdir[None, :] + np.sin(tt)[:, None] * np.array([0, 0, 1.0])))
+        ob = mesh_from_grid('Lace%d' % k, np.array(rings), wrap_k=True); ob.data.materials.append(lm_)
+    print('SHOE heel %s toe dir %.0f deg' % (np.round(heel, 3).tolist(), np.degrees(s_dir)))
+
 
 def skin_uv(P):
     """skin_maps' UV: arc length around the leg from TH0 (m, at the local radius) and height, normalised."""
