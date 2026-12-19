@@ -1014,6 +1014,21 @@ if _shoe:
     sbs.inputs['Roughness'].default_value = float(os.environ.get('SHOE_ROUGH', 0.45))
     shL2.new(snb.bump(snb.noise(900, 3, 0.6, 0.2).outputs['Fac'], 0.3, 0.0003), sbs.inputs['Normal'])
     shoe_ob.data.materials.append(shm)
+    # SHOE_SOLE='h,flare' (Dec 19): a separate sole slab under the upper, its footprint flared out by `flare` and h (m)
+    # tall with rounded vertical edges; the reference's cupsole reads as an off-white band standing proud of the upper
+    _ssl = os.environ.get('SHOE_SOLE', '')
+    if _ssl:
+        _sh_h, _sh_fl = (float(v) for v in _ssl.split(','))
+        Gs = np.zeros((len(ss), len(aa), 3))
+        for i, s in enumerate(ss):
+            w = wk[i] * (0.3 + 0.7 * env[i]) * (1 + _sh_fl)
+            ca, sa = np.cos(aa), np.sin(aa)
+            x = w * np.sign(ca) * np.abs(ca) ** 0.25
+            zt = s_z0 - 0.003 + (_sh_h + 0.003) * (0.5 + 0.5 * np.sign(sa) * np.abs(sa) ** 0.25)
+            c = heel + (0.008 + s * s_len) * fdir - 0.004 * fdir * (1 - s)
+            Gs[i] = c[None, :] + x[:, None] * rdir[None, :] + zt[:, None] * np.array([0, 0, 1.0])[None, :]
+        sole_ob = mesh_from_grid('Sole', Gs, wrap_k=True)
+        sole_ob.data.materials.append(principled('SoleMat', _ssol + (1,), 0.7))
     # laces: thin tubes across the instep, on the top surface
     lm_ = principled('Lace', _scol + (1,), 0.6)
     for k, s in enumerate(np.linspace(0.36, 0.62, 5)):
@@ -1560,7 +1575,7 @@ if _fl:
           @ (Matrix.Scale(-1, 4, Vector((1, 0, 0))) if _mir else Matrix.Identity(4)) @ Matrix.Translation(-piv))
     _keep = ('Leg', 'LegHair', 'Sock', 'Shoe') + (('Shorts',) if os.environ.get('FARLEG_SHORTS', '1') == '1' else ())
     _src = [o for o in list(scn.objects) if o.type in ('MESH', 'CURVE', 'CURVES') and
-            (o.name in _keep or o.name.startswith('Lace'))]
+            (o.name in _keep or o.name.startswith('Lace') or o.name == 'Sole')]
     # FARSHORTS='dx,dy,dz,rx,ry,rz' (Dec 19): the far shorts' own placement (same form as FARLEG). The shorts hang
     # from the hip, so they keep the leg's position but not the stride tilt (30 s: tilted with the shin, they hung at
     # the knee where the reference's far shorts drop straight from the frame's top to y ~680)
