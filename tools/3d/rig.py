@@ -388,6 +388,12 @@ REF_STITCHES = [
 ]
 
 
+# SUT_SPAN='kA,kB' (Dec 19): scale every stitch's hole offsets from the cut (dA left, dB right). At 0.5-4.5 s the
+# reference's loops reach ~8 mm left and ~5.5 mm right of the gap where the hero table has ~3.5 / 3 mm
+if __import__('os').environ.get('SUT_SPAN'):
+    _ka, _kb = (float(v) for v in __import__('os').environ['SUT_SPAN'].split(','))
+    for _st in REF_STITCHES:
+        _st['dA'] *= _ka; _st['dB'] *= _kb
 # per-stitch overrides for tests: REF_ST='9:side_b=-5,entry=70;3:slack=1.8' (stitch index from the top)
 for _it in filter(None, __import__('os').environ.get('REF_ST', '').split(';')):
     _i, _kv = _it.split(':')
