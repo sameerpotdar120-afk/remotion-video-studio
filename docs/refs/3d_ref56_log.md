@@ -714,3 +714,11 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
 - k82 (2.5 s): the camsim affine framed ~1.12x too close (leg and wound longer than the reference's). Affine scaled
   about (540, 900): s .89 **7.014**, s .93 7.100. k83: s .85; SUT_SPAN 3,2.6 (the 2.5 s loops are wider than ours).
 - u252b (4.5 s): **2.741**.
+- u252c (4.5 s full frame): **2.309** (a 3.343, b 2.741). Kept as the 4.5 s best.
+- k83 (2.5 s): s .85 7.894; SUT_SPAN 3,2.6 at s .89 **7.006**. u253 (2.5 s full frame, refvid/simz_2.5.txt = the
+  s .89 affine, daz 0, SUT_KEEP 9, SUT_SPAN 3,2.6, lead) launched.
+- 1.5 / 0.5 s cameras: camsim chained (2.5->1.5 cc .926, 1.5->0.5 cc .953) and composed with simz_2.5 into
+  simz_1.5 / simz_0.5 (private, refvid).
+- k84/k85 (1.5 s): SUT_KEEP 4 8.267, 5 8.262; WOUND_W .0024 10.385 (+orange 10.329); SUT_SPAN 4,3.4 8.264.
+  The reference's 5 loops spread over ~1/3 of the cut where ours bunch at the top; far leg and shorts differ
+  (ours: pale hard-edged far leg, black band). u254 (1.5 s full frame, SUT_KEEP 5) queued after u253.
