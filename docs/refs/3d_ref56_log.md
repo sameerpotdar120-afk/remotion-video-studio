@@ -662,3 +662,4 @@ k49 (base k49z 10.360): **a form d + COL .9,1,1 9.811**; b COL 1,1,1 9.865; c he
 k50: a form .85 9.999; b EMIT .3 9.027; **c EMIT .6 8.683**; d .85+EMIT .4+heading 210 9.134; e width 1.1 10.050. u247a all 10.035 (u246a 10.782). k51: EMIT .9/1.2/1.6, .9+rough .6.
 k51 (form d, COL .9,1,1): EMIT .9 8.497; 1.2 8.396; 1.6 8.337; .9+rough .6 8.495. The shoe now reads white; it still stands too low (sock too long in view). k52 (EMIT 1.2): a hscale .8; b 1.0; c lighter sock .21,.47,1; d .8 + sole_z -0.015.
 k53 (k52a + FARSHOE): 25,0,0 8.081; **40,0,0 8.025**; -25 8.438; 0,-25,0 8.070. u247b all 10.035 (tone round b flat). The far shoe still sits ~140 px high and looks too near; FARSHOE takes an optional shift dx,dy,dz. k54: 40 + dz -.06; 55; 40 + dy .06 dz -.04; 40,-20 + dz -.04.
+k54: **40 + dz -.06 7.999**; 55 8.103; 40 + dy .06 dz -.04 8.230; 40,-20 + dz -.04 8.232. k55 (40, drops): dz -.10; -.14; dx .04 dz -.10; dy -.06 dz -.10.
