@@ -1628,9 +1628,27 @@ if _fl:
         _fr = [np.radians(v) for v in _fv2[:3]]; _fd = Vector(_fv2[3:6]) if len(_fv2) >= 6 else Vector((0, 0, 0))
         _a0x, _a0y = leg.axis(0.0); _ank = Vector((float(_a0x), float(_a0y), 0.0))
         Mfoot = Mf @ Matrix.Translation(_ank + _fd) @ Euler(_fr, 'XYZ').to_matrix().to_4x4() @ Matrix.Translation(-_ank)
+    # FARLEG_BEND='z0,kx,ky' (Dec 19): bend the far leg's own copy above z0 (in the near leg's frame, before Mf), like
+    # LEG_BEND: the 30 s reference's far knee is bent (thigh near upright under the shorts, shin swinging out), where
+    # a straight copy fitted to the shin line puts the thigh on the shin's slant
+    _fb = [float(v) for v in os.environ['FARLEG_BEND'].split(',')] if os.environ.get('FARLEG_BEND') else None
+
+    def _fbend(co):
+        u = max(co[2] - _fb[0], 0.0)
+        d = u * u / 0.08 if u < 0.04 else u - 0.02
+        return (co[0] + _fb[1] * d, co[1] + _fb[2] * d, co[2])
     for o in _src:
         _isfoot = o.name in ('Shoe', 'Sole') or o.name.startswith('Lace')
         c = o.copy(); c.name = 'Far' + o.name
+        if _fb and o.name in ('Leg', 'LegHair'):
+            c.data = o.data.copy(); _mw = o.matrix_world; _mwi = _mw.inverted()
+            if o.type == 'MESH':
+                for v in c.data.vertices:
+                    v.co = _mwi @ Vector(_fbend(_mw @ v.co))
+            else:
+                _pa = c.data.attributes['position']
+                for pt in _pa.data:
+                    pt.vector = _mwi @ Vector(_fbend(_mw @ pt.vector))
         c.matrix_world = (Ms if o.name == 'Shorts' else Mfoot if _isfoot else Mf) @ o.matrix_world
         scn.collection.objects.link(c)
     print('FARLEG', [o.name for o in _src])
