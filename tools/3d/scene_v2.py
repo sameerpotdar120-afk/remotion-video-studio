@@ -866,6 +866,11 @@ if os.environ.get('SHORTS', '1') == '1':
         # SH_F_BACK (Dec 13): the flare scaled toward the back right (dth 60 -> 90 deg). The far hem's edge is what
         # bounds the dark V on the right; it sat ~40 px right of the reference's at y 80-120
         fb = 1.0 - (1.0 - SH_F_BACK) * np.clip((np.degrees(dth) - 60.0) / 30.0, 0.0, 1.0)
+        # SH_F_DIR='dth0_deg,k' (Dec 19, 28 s): one-sided flare, x max(0, 1 + k cos(dth - dth0)). A round flare of
+        # 0.07 matched the reference's cloth beside the leg on the right but skirted out over the sky on the left
+        if os.environ.get('SH_F_DIR'):
+            _f0, _fk = (float(v) for v in os.environ['SH_F_DIR'].split(','))
+            fb = fb * np.maximum(0.0, 1.0 + _fk * np.cos(dth - np.radians(_f0)))
         gap = 0.005 + (SH_F - 0.005) * fb * (1 - sv) ** 1.6 + 0.0012 * folds   # 3 mm folds scalloped the hem
         ax, ay = leg.axis(z)
         R = leg.radius(ths, z) + gap
