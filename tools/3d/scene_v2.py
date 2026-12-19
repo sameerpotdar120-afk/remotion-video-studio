@@ -922,6 +922,32 @@ if os.environ.get('SHORTS', '1') == '1':
                                               if -200 < q[0] < 1280 and -200 < q[1] < 400))
 
 
+# (Dec 19) SOCK='z_top,thick_mm,r,g,b': an ankle sock from below the frame up to z_top (m) on the leg, offset
+# thick_mm off the skin, with a ribbed cuff (28-30 s: light blue cotton, its cuff ~6.5 cm above the ankle)
+_sock = os.environ.get('SOCK', '')
+if _sock:
+    _sv = [float(v) for v in _sock.split(',')]
+    s_top, s_th = _sv[0], _sv[1] * 1e-3
+    s_col = tuple(_sv[2:5]) if len(_sv) >= 5 else (0.35, 0.45, 0.85)
+    zz = np.linspace(-0.03, s_top, 90); tt = np.linspace(-np.pi, np.pi, 145)[:-1]
+    G = np.zeros((len(zz), len(tt), 3))
+    for i, z in enumerate(zz):
+        zc = max(z, 0.005)
+        ax, ay = leg.axis(zc)
+        r = np.array([leg.radius(t, zc) for t in tt]) + s_th * (1.0 + 0.3 * np.clip((z - (s_top - 0.012)) / 0.012, 0, 1))
+        G[i, :, 0] = ax + r * np.cos(tt); G[i, :, 1] = ay + r * np.sin(tt); G[i, :, 2] = z
+    sk_ob = mesh_from_grid('Sock', G, wrap_k=True)
+    sk_m, skN, skL = new_mat('Sock'); sknb = NB(skN, skL); skb = skN['Principled BSDF']
+    # knit: fine noise in the colour, ribs (vertical stripes) on the cuff via a wave bump
+    skL.new(sknb.mix(s_col + (1,), sknb.ramp(sknb.noise(2500, 3, 0.6, 0.2).outputs['Fac'],
+                     [(0.3, (0.8, 0.8, 0.85)), (0.7, (1.1, 1.1, 1.08))]), 1.0, 'MULTIPLY'), skb.inputs['Base Color'])
+    skb.inputs['Roughness'].default_value = 0.9
+    skb.inputs['Sheen Weight'].default_value = float(os.environ.get('SOCK_SHEEN', 0.4))
+    skL.new(sknb.bump(sknb.noise(3000, 2, 0.5, 0.3).outputs['Fac'], 0.6, 0.0003), skb.inputs['Normal'])
+    sk_ob.data.materials.append(sk_m)
+    print('SOCK top z %.3f' % s_top)
+
+
 def skin_uv(P):
     """skin_maps' UV: arc length around the leg from TH0 (m, at the local radius) and height, normalised."""
     ax, ay = leg.axis(P[:, 2])
