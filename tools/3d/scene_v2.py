@@ -957,12 +957,17 @@ if _sock:
     _sv = [float(v) for v in _sock.split(',')]
     s_top, s_th = _sv[0], _sv[1] * 1e-3
     s_col = tuple(_sv[2:5]) if len(_sv) >= 5 else (0.35, 0.45, 0.85)
+    _sbn = [float(v) for v in os.environ['SOCK_BUNCH'].split(',')] if os.environ.get('SOCK_BUNCH') else None
     zz = np.linspace(-0.03, s_top, 90); tt = np.linspace(-np.pi, np.pi, 145)[:-1]
     G = np.zeros((len(zz), len(tt), 3))
     for i, z in enumerate(zz):
         zc = max(z, 0.005)
         ax, ay = leg.axis(zc)
         r = np.array([leg.radius(t, zc) for t in tt]) + s_th * (1.0 + 0.3 * np.clip((z - (s_top - 0.012)) / 0.012, 0, 1))
+        if _sbn:   # SOCK_BUNCH='amp_mm,folds,zlo,zhi': a slouched sock, bulging in wavy horizontal rolls between zlo, zhi
+            u = (z - _sbn[2]) / (_sbn[3] - _sbn[2])
+            e = np.clip(u / 0.15, 0, 1) * np.clip((1 - u) / 0.15, 0, 1) if 0 < u < 1 else 0.0
+            r = r + _sbn[0] * 1e-3 * e * (0.55 + 0.45 * np.sin(2 * np.pi * _sbn[1] * u + 1.3 * np.sin(2 * tt) + 0.7 * np.cos(3 * tt + 1)))
         G[i, :, 0] = ax + r * np.cos(tt); G[i, :, 1] = ay + r * np.sin(tt); G[i, :, 2] = z
     sk_ob = mesh_from_grid('Sock', G, wrap_k=True)
     sk_m, skN, skL = new_mat('Sock'); sknb = NB(skN, skL); skb = skN['Principled BSDF']
