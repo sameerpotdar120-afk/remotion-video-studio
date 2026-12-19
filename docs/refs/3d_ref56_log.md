@@ -698,3 +698,7 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
 - u251a (30 s, SH_SHADE .6,-.8,0,.9): 6.494 (u250c 6.649).
 - k78 result (on k77a): WOUND_W .0024 5.476, .0034 5.906 (wider gap reads dark magenta, not the ref's orange-red);
   TAIL_MM 40 **5.325** (the tail line lands where the reference's is); W .0024 + tail 5.390. k79: orange WOUND_DEEP.
+- k79 result (on k78c): orange WOUND_DEEP .25,.06,.02;.12,.02,.006 5.451; .4,.1,.03;.2,.04,.01 5.570; the first at
+  WOUND_W .0019 5.378. Hue reads closer by eye, the score prefers the old dark gap; kept the default.
+- u251c (30 s): 6.491, the 30 s best (u251 a/b 6.494/6.498).
+- u252 launch: 4.5 s full frame, f070s env + SUT_SPAN 2,1.8 + TAIL_MM 40, daz 1.5, REFSIM=sim, maps f071g.
