@@ -902,8 +902,22 @@ if os.environ.get('SHORTS', '1') == '1':
         cm, shN, shL = new_mat('CottonTex'); shb = NB(shN, shL); shp = shN['Principled BSDF']
         _col = tuple(float(v) for v in os.environ.get('SH_COL', '0.03,0.03,0.04').split(','))
         _cr = shb.noise(_cs, 4, 0.55, 0.4, stretch=(1.0, 1.0, 0.3))
-        shL.new(shb.mix(_col + (1,), shb.ramp(_cr.outputs['Fac'], [(0.35, (1 - _cd,) * 3), (0.65, (1.0, 1.0, 1.0))]),
-                        1.0, 'MULTIPLY'), shp.inputs['Base Color'])
+        _shc = shb.mix(_col + (1,), shb.ramp(_cr.outputs['Fac'], [(0.35, (1 - _cd,) * 3), (0.65, (1.0, 1.0, 1.0))]),
+                       1.0, 'MULTIPLY')
+        # SH_SHADE='dx,dy,dz,k' (Dec 19, 30 s): darken the cloth facing world direction d by up to k (albedo x 1-k at
+        # full facing). The reference's shorts fall from near white on the lit side to (68,68,84) on the side facing
+        # screen right; ours stayed within (188..126) under the same lights
+        if os.environ.get('SH_SHADE'):
+            _sd = [float(v) for v in os.environ['SH_SHADE'].split(',')]
+            _geo = shN.new('ShaderNodeNewGeometry')
+            _dp = shN.new('ShaderNodeVectorMath'); _dp.operation = 'DOT_PRODUCT'
+            shL.new(_geo.outputs['Normal'], _dp.inputs[0]); _dp.inputs[1].default_value = _sd[:3]
+            _sf = shb.maprange(_dp.outputs['Value'], 0.0, 1.0, 1.0, 1.0 - _sd[3])
+            _sfc = shN.new('ShaderNodeCombineColor')
+            for _i in range(3):
+                shL.new(_sf, _sfc.inputs[_i])
+            _shc = shb.mix(_shc, _sfc.outputs['Color'], 1.0, 'MULTIPLY')
+        shL.new(_shc, shp.inputs['Base Color'])
         shp.inputs['Roughness'].default_value = 0.9
         shp.inputs['Sheen Weight'].default_value = float(os.environ.get('SH_SHEEN', 0.03))
         _n1 = shb.bump(_cr.outputs['Fac'], 1.0, _cmm * 1e-3)
