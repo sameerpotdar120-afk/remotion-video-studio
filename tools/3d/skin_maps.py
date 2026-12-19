@@ -36,6 +36,12 @@ from scipy.spatial import cKDTree
 TEXEL = 0.00007
 TH0, U_SPAN = -3.55, 0.186          # th from TH0, arc length span (m): covers the visible side with margin
 V0, V_SPAN = 0.19, 0.25             # z range
+# (Dec 19) SM_TEXEL / SM_TH0 / SM_U_SPAN / SM_V0 / SM_V_SPAN: wide shots (26-30 s) see the whole lower leg, ankle to
+# knee and round the back; outside the default span the maps clamp into streaks. There a pixel is ~0.25 mm of skin,
+# so a coarser texel keeps the maps a sane size
+TEXEL = float(os.environ.get('SM_TEXEL', TEXEL))
+TH0 = float(os.environ.get('SM_TH0', TH0)); U_SPAN = float(os.environ.get('SM_U_SPAN', U_SPAN))
+V0 = float(os.environ.get('SM_V0', V0)); V_SPAN = float(os.environ.get('SM_V_SPAN', V_SPAN))
 ALB_SCALE = 1.3                     # albedo multiplier stored as value / ALB_SCALE
 H_RANGE = 0.00060                   # height stored over [-H_RANGE/2, +H_RANGE/2]
 # Lesson from the 5.6 s frame (Dec 11): at this distance the reference's skin is nearly FLAT; its detail is colour
