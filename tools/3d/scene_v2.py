@@ -855,6 +855,11 @@ if os.environ.get('SHORTS', '1') == '1':
         zh = zh + SH_LIFT * tl * tl * (3 - 2 * tl)
         if SH_KNOTS is not None:
             zh = np.interp(np.degrees(dth), SH_KNOTS[:, 0], SH_KNOTS[:, 1])
+        # SH_TILT='dth0_deg,amp' (Dec 19, 28 s wide shot): a tilted hem plane, zh += amp * cos(dth - dth0); the
+        # reference's hem runs straight down to the right (~110 px across the leg) where the hero-frame knots give a V
+        if os.environ.get('SH_TILT'):
+            _t0, _ta = (float(v) for v in os.environ['SH_TILT'].split(','))
+            zh = zh + _ta * np.cos(dth - np.radians(_t0))
         z = zh + sv * (0.60 - zh)
         # loose cotton: flares at the hem, soft vertical folds that fade upward
         folds = (np.sin(ths * 5 + ph[0] + 30 * z) * 0.5 + np.sin(ths * 9 + ph[1] - 18 * z) * 0.3) * (1 - sv) ** 1.2
