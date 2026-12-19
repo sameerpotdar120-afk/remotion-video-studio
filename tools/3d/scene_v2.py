@@ -1565,6 +1565,15 @@ if _fl:
         c = o.copy(); c.name = 'Far' + o.name; c.matrix_world = Mf @ o.matrix_world
         scn.collection.objects.link(c)
     print('FARLEG', [o.name for o in _src])
+    _ax, _ay = leg.axis(0.0)
+    _pts = {'knee': piv, 'ankle': Vector((float(_ax), float(_ay), 0.0))}
+    if _shoe:
+        _pts['heel'] = Vector(heel.tolist()); _pts['toe'] = Vector((heel + s_len * fdir).tolist())
+    _pp = project(np.array([list(Mf @ v) for v in _pts.values()]))
+    print('FARLEG px', ' '.join('%s:%.0f,%.0f' % (k, p[0], p[1]) for k, p in zip(_pts, _pp)))
+    _pp = project(np.array([list(v) for v in _pts.values()]))
+    print('CAMDUMP', ' '.join('%.6f' % v for v in list(cam.C) + list(cam.f) + list(cam.r) + list(cam.u) + [rig.F_PX]))
+    print('NEAR px', ' '.join('%s:%.0f,%.0f' % (k, p[0], p[1]) for k, p in zip(_pts, _pp)))
 
 # PROBE_ATTR='name;x,y;x,y...' (diagnostic): print a leg mesh attribute where the render camera's pixel rays meet the
 # skin (nearest vertex), e.g. which 'cutz' a reference row sits at. Use with NORENDER=1
