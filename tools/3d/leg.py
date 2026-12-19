@@ -104,6 +104,18 @@ class Leg:
              + bump(pi / 2, 0.30, 0.25, 0.25, -0.03))           # shin is flatter at the front
         ell = 1.0 / np.sqrt((np.cos(th) / 1.05) ** 2 + (np.sin(th) / 0.95) ** 2)
         R = self.rscale * b * ell * (1.0 + g)
+        # (Dec 19) LEG_LOW_DIR = 'd0_deg,kd': LEG_LOW_K's widening weighted to one side, x max(0, 1 + kd cos(dth - d0)),
+        # dth from the cut's line. At 28 s the round 1.3 put the left edge 16-24 px out where the right needed it
+        _ld = os.environ.get('LEG_LOW_DIR', '')
+        if _ld and os.environ.get('LEG_LOW_K'):
+            d0, kd = (float(v) for v in _ld.split(','))
+            b1 = self.base_radius(z)
+            os.environ['_LLK_SAVE'] = os.environ.pop('LEG_LOW_K')
+            b0 = self.base_radius(z)
+            os.environ['LEG_LOW_K'] = os.environ.pop('_LLK_SAVE')
+            dth = np.angle(np.exp(1j * (th - self.centre(z))))
+            wdir = np.maximum(0.0, 1.0 + kd * np.cos(dth - np.radians(d0)))
+            R = R * (b0 + (b1 - b0) * wdir) / b1
         if self.shelf is not None:
             # a broad swell on the calf right of the cut (fitted to the reference's shading there): (th0, sigma, amp m,
             # z0, z half-width)
