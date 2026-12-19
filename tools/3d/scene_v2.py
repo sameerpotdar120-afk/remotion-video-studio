@@ -1554,7 +1554,9 @@ if _fl:
     _fv = [float(v) for v in _fl.split(',')]
     _mir = (len(_fv) < 7) or _fv[6] != 0
     kx, ky = leg.axis(0.55); piv = Vector((float(kx), float(ky), 0.55))
-    Mf = (Matrix.Translation(piv + Vector(_fv[0:3])) @ Euler([np.radians(v) for v in _fv[3:6]], 'XYZ').to_matrix().to_4x4()
+    # spin about the leg's own axis first (rz), then the stride tilt (rx, ry) about the knee
+    Mf = (Matrix.Translation(piv + Vector(_fv[0:3])) @ Euler([np.radians(_fv[3]), np.radians(_fv[4]), 0.0], 'XYZ').to_matrix().to_4x4()
+          @ Euler([0.0, 0.0, np.radians(_fv[5])], 'XYZ').to_matrix().to_4x4()
           @ (Matrix.Scale(-1, 4, Vector((1, 0, 0))) if _mir else Matrix.Identity(4)) @ Matrix.Translation(-piv))
     _keep = ('Leg', 'LegHair', 'Sock', 'Shoe') + (('Shorts',) if os.environ.get('FARLEG_SHORTS', '1') == '1' else ())
     _src = [o for o in list(scn.objects) if o.type in ('MESH', 'CURVE', 'CURVES') and
