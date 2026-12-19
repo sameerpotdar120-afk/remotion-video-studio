@@ -610,3 +610,8 @@ u233a: **6.182** (sky 3.01, rest 7.578; u232a 39.589). Leg outline and scar now 
 u233: a 6.182, b 6.214, **c 5.130** (sky 3.02, rest 6.059), first 26 s best. Crops k12 on u233c (x 420-840, y 240-1500) for the scar's halo (reference ~7 mm each side at ~8.4 px/mm; ours LEG_SWELL width 0.9 mm): swell 1.2 mm x 3.5 mm, 1.0 x 5.0, 1.2 x 3.5 + INFLAM_COL 0.80,0.20,0.25 + INFLAM_HALO_K 0.6.
 k12 (base 4.712): **swell 1.2 x 3.5 mm 4.624**, 1.0 x 5.0 4.968, 1.2 x 3.5 + INFLAM_COL 0.80,0.20,0.25 + HALO_K 0.6 4.673. The reference's halo is narrower, a deeper pink-red, smooth. k13: 1.2 x 2.5; + INFLAM_COL 0.85,0.15,0.20; + LOBE_CRACK/LUMP2 off; 1.2 x 3.5 with both.
 k13 (base 4.712): swell 1.2 x 2.5 mm 4.487, **+ INFLAM_COL 0.85,0.15,0.20 4.471**, + LOBE_CRACK/LUMP2 off 4.658 (the texture helps), 1.2 x 3.5 with both 4.946. u234 = u233c + LEG_SWELL 0.0012,0.0025,0.0010,0.4 + INFLAM_COL 0.85,0.15,0.20 (full frame).
+u234: a 5.067, b 5.345, **c 4.814** (sky 3.02, rest 5.602), best at 26 s.
+
+## 28 s
+Reference: the healed scar is a faint thin pink line; the camera is behind the calf, knee (shorts hem) to ankle (blue sock), the other leg mid-stride. The scene has no foot, sock or sneaker yet (leg z 0..0.6). Camera: CAM_SIM from the faint scar's ends gave a leg 10-15 % too narrow; scaled x1.15 about the scar's centre (simst_28.0.txt, private) and legmask-scanned: daz 10 beta 0, edges 384-496 / 703-807 vs reference 384-480 / 754-817 (the ankle end ~40 px narrow: the profile is unfitted there).
+u235 = frame3.sh 28.0 10 from u234c, LEG_SWELL 0.3 x 1.5 mm, INFLAM_COL 0.80,0.40,0.38.
