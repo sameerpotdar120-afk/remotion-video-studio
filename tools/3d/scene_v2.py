@@ -991,13 +991,17 @@ if _shoe:
     # half-width, height of the upper's top above the sole, per station heel -> toe
     wk = np.interp(ss, [0, 0.1, 0.35, 0.7, 0.9, 1.0], [0.036, 0.042, 0.043, 0.050, 0.040, 0.020])
     hk = np.interp(ss, [0, 0.12, 0.3, 0.5, 0.75, 0.9, 1.0], [0.100, 0.105, 0.090, 0.075, 0.050, 0.040, 0.030])
+    # SHOE_FORM='hscale,top_exp,side_exp,wscale' (Dec 19): hscale scales the heights; top_exp < 0.7 squares the top's
+    # shoulders (vertical walls, flatter top: a leather upper instead of a dome); side_exp the plan's squareness
+    _sf = [float(v) for v in os.environ.get('SHOE_FORM', '1,0.7,0.5,1').split(',')]
+    hk = hk * _sf[0]; wk = wk * _sf[3]
     env = np.sqrt(np.clip(ss / 0.06, 0, 1)) * np.sqrt(np.clip((1 - ss) / 0.07, 0, 1))
     G = np.zeros((len(ss), len(aa), 3))
     for i, s in enumerate(ss):
         w = wk[i] * (0.3 + 0.7 * env[i]); h = hk[i] * (0.25 + 0.75 * env[i])
         ca, sa = np.cos(aa), np.sin(aa)
-        x = w * np.sign(ca) * np.abs(ca) ** 0.5
-        zt = np.where(sa >= 0, h * np.abs(sa) ** 0.7, 0.012 * env[i] * -np.abs(sa) ** 3)   # domed top, flat sole
+        x = w * np.sign(ca) * np.abs(ca) ** _sf[2]
+        zt = np.where(sa >= 0, h * np.abs(sa) ** _sf[1], 0.012 * env[i] * -np.abs(sa) ** 3)   # domed top, flat sole
         c = heel + (0.008 + s * s_len) * fdir
         G[i] = c[None, :] + x[:, None] * rdir[None, :] + zt[:, None] * np.array([0, 0, 1.0])[None, :]
     shoe_ob = mesh_from_grid('Shoe', G, wrap_k=True)
