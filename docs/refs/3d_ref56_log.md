@@ -696,3 +696,5 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
   THREAD_R .0005 5.709; both 5.789. The reference gap is a wide bright-red band with a red-orange rim (ours a thin dark
   slit) and a straight thread tail runs to the bottom right. k78: WOUND_W .0024/.0034, TAIL_MM 40, on SUT_SPAN 2,1.8.
 - u251a (30 s, SH_SHADE .6,-.8,0,.9): 6.494 (u250c 6.649).
+- k78 result (on k77a): WOUND_W .0024 5.476, .0034 5.906 (wider gap reads dark magenta, not the ref's orange-red);
+  TAIL_MM 40 **5.325** (the tail line lands where the reference's is); W .0024 + tail 5.390. k79: orange WOUND_DEEP.
