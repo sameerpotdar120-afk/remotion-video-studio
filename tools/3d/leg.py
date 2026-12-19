@@ -74,7 +74,16 @@ class Leg:
     # ------------------------------------------------------------------ shape
     def axis(self, z):
         z = np.asarray(z, float)
-        return 0.004 * np.sin((z - 0.30) * 5.0), 0.010 * ((z - 0.30) / 0.30) ** 2
+        ax, ay = 0.004 * np.sin((z - 0.30) * 5.0), 0.010 * ((z - 0.30) / 0.30) ** 2
+        # (Dec 19) LEG_BEND='z0,kx,ky': the thigh leans off the shin's line above z0 (a bent knee): the axis moves
+        # kx, ky metres per metre of height past z0, eased in over 4 cm (30 s: the reference's thigh climbs to the right)
+        _lb = os.environ.get('LEG_BEND', '')
+        if _lb:
+            z0, kx, ky = (float(v) for v in _lb.split(','))
+            u = np.maximum(z - z0, 0.0)
+            d = np.where(u < 0.04, u * u / 0.08, u - 0.02)
+            ax, ay = ax + kx * d, ay + ky * d
+        return ax, ay
 
     def base_radius(self, z):
         zk = np.array([0.00, 0.06, 0.12, 0.18, 0.24, 0.30, 0.36, 0.42, 0.48, 0.54, 0.62])
