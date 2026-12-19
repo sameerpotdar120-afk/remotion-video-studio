@@ -1545,6 +1545,24 @@ if _strands:
     tob = bpy.data.objects.new('Strands', tcu); scn.collection.objects.link(tob); tcu.materials.append(tmat)
     print('STRANDS lines %d (missed points %d)' % (_nl, _nmiss))
 
+# (Dec 19) FARLEG='dx,dy,dz,rx,ry,rz[,mirror]': the other leg as a linked copy of ours (leg, hair, sock, shoe, laces),
+# mirrored in X (left leg) unless mirror=0, rotated (deg, XYZ) about the knee (axis at z 0.55) for the stride, then
+# moved by (dx,dy,dz) m. Replaces the 2D far-leg tubes (set OTHER_LEG=0) once the shot shows the whole far shin (30 s)
+_fl = os.environ.get('FARLEG', '')
+if _fl:
+    from mathutils import Matrix, Euler, Vector
+    _fv = [float(v) for v in _fl.split(',')]
+    _mir = (len(_fv) < 7) or _fv[6] != 0
+    kx, ky = leg.axis(0.55); piv = Vector((float(kx), float(ky), 0.55))
+    Mf = (Matrix.Translation(piv + Vector(_fv[0:3])) @ Euler([np.radians(v) for v in _fv[3:6]], 'XYZ').to_matrix().to_4x4()
+          @ (Matrix.Scale(-1, 4, Vector((1, 0, 0))) if _mir else Matrix.Identity(4)) @ Matrix.Translation(-piv))
+    _src = [o for o in list(scn.objects) if o.type in ('MESH', 'CURVE') and
+            (o.name in ('Leg', 'LegHair', 'Sock', 'Shoe') or o.name.startswith('Lace'))]
+    for o in _src:
+        c = o.copy(); c.name = 'Far' + o.name; c.matrix_world = Mf @ o.matrix_world
+        scn.collection.objects.link(c)
+    print('FARLEG', [o.name for o in _src])
+
 # PROBE_ATTR='name;x,y;x,y...' (diagnostic): print a leg mesh attribute where the render camera's pixel rays meet the
 # skin (nearest vertex), e.g. which 'cutz' a reference row sits at. Use with NORENDER=1
 if os.environ.get('PROBE_ATTR'):
