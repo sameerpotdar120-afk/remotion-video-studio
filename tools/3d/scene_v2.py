@@ -1556,8 +1556,9 @@ if _fl:
     kx, ky = leg.axis(0.55); piv = Vector((float(kx), float(ky), 0.55))
     Mf = (Matrix.Translation(piv + Vector(_fv[0:3])) @ Euler([np.radians(v) for v in _fv[3:6]], 'XYZ').to_matrix().to_4x4()
           @ (Matrix.Scale(-1, 4, Vector((1, 0, 0))) if _mir else Matrix.Identity(4)) @ Matrix.Translation(-piv))
-    _src = [o for o in list(scn.objects) if o.type in ('MESH', 'CURVE') and
-            (o.name in ('Leg', 'LegHair', 'Sock', 'Shoe') or o.name.startswith('Lace'))]
+    _keep = ('Leg', 'LegHair', 'Sock', 'Shoe') + (('Shorts',) if os.environ.get('FARLEG_SHORTS', '1') == '1' else ())
+    _src = [o for o in list(scn.objects) if o.type in ('MESH', 'CURVE', 'CURVES') and
+            (o.name in _keep or o.name.startswith('Lace'))]
     for o in _src:
         c = o.copy(); c.name = 'Far' + o.name; c.matrix_world = Mf @ o.matrix_world
         scn.collection.objects.link(c)
