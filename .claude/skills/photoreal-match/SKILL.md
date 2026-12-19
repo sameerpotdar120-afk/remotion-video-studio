@@ -146,3 +146,32 @@ Every stop: the score table, a side-by-side at 2x of the worst region, and in pl
   saw-tooth on the fill's edge (tone maps, fill relief) that one green crop showed was the traced clot map.
 - Traced feature maps (match/veinmap.py) pick up shadows and cracks too: keep compact blobs only and look at the kept
   boxes over the reference before raising them.
+
+## 6. Lessons from 22-28 s (stitches shot, pulling back to a wide)
+
+- **Never reuse a tag** (frame3.sh refuses). After a container restart, check what survived and relaunch the missing
+  rounds under NEW tags (round.sh <ref> <prev> <src_cache> <new_cache> <name> ENV...).
+- **Score crops after post** (crop render, then the same post.py as the full frame), never raw: raw crop scores
+  rank dials differently. Split full-frame scores by region (left / lobe / right columns) to see what a change moved.
+- **Prefer local albedo over global light.** A colour wrong in one place (a strand, a fill) is fixed on that
+  material; changing a lamp moves every cell.
+- **Thin dark features**: `VEINMAP_ORANGE` thresholds per frame trace them; the traced map lives in skin coordinates
+  (LEG_VEIN), so one trace carries to the next frames. `VEIN_SSS=0` keeps them dark red (subsurface turned them tan).
+  Height maps stair-step above ~1 mm; STRANDS (bevelled tubes cast onto the skin) give the shape but lost to the map.
+- **Big camera moves**: check with legmask.py's left/right edges per row (the real pipeline), not camorbit.py
+  (it gave the wrong orbit sign at 26 s). Close-up skin maps smear in a wide shot: build whole-leg maps
+  (SM_TEXEL / SM_TH0 / SM_U_SPAN / SM_V0 / SM_V_SPAN) into a new cache before the first wide frame.
+- **The story changes the world**: NO_THREAD=1 once healed, SOCK for the ankle sock, LEG_LOW_K to widen the leg
+  below the calf when the wide shot shows it (measure with legmask rows first).
+- **Clothes are geometry first.** At 28 s the shorts went 8.05 -> 5.50 from shape alone: SH_TILT (hem plane),
+  SH_F_DIR (flare on one side only: a round flare skirted out over the sky), SH_F_POW 0 (straight tube, no cone),
+  the far leg moved into view (OL_K_DX, OL_SH_END). Then texture: SH_TEX creases (scale 15, 6 mm, darkness 0.7).
+  Measure the hem as the lowest cloth pixel per column on both images before tilting it.
+- **A flat untextured surface reads as blur.** The shorts "looked out of focus"; raw contrast there was 0.59 against
+  2.9 on the calf. Post blur dials did nothing: it needed texture.
+- **Post settings fitted on one frame can wreck another.** VIG_RGB_BOT (bottom-edge blue cut) and BG_RIM_L turned the
+  28 s sock grey; `match/postsweep.sh <tag> <t> "name:K=V|K=V"` re-posts a saved raw render in seconds (5.933 ->
+  5.794). Run it on every new best. The skin-fitted grade also greys blues: give a blue object a brighter, bluer
+  albedo worked back through the grade (gain, power per channel) instead of changing the grade.
+- **Env files are one line.** `grep -v` on them drops everything: split on spaces first (postsweep.sh does).
+- **Run at most ~6 crops at once**: eleven together lost two silently (no traceback, the watcher waited 2 h).
