@@ -871,7 +871,9 @@ if os.environ.get('SHORTS', '1') == '1':
         if os.environ.get('SH_F_DIR'):
             _f0, _fk = (float(v) for v in os.environ['SH_F_DIR'].split(','))
             fb = fb * np.maximum(0.0, 1.0 + _fk * np.cos(dth - np.radians(_f0)))
-        gap = 0.005 + (SH_F - 0.005) * fb * (1 - sv) ** 1.6 + 0.0012 * folds   # 3 mm folds scalloped the hem
+        # SH_F_POW (Dec 19): how fast the flare fades up the leg; 0 keeps it the whole way (a straight wide tube, as
+        # the 28 s reference's shorts are; the 1.6 cone read as a skirt there)
+        gap = 0.005 + (SH_F - 0.005) * fb * (1 - sv) ** float(os.environ.get('SH_F_POW', 1.6)) + 0.0012 * folds   # 3 mm folds scalloped the hem
         ax, ay = leg.axis(z)
         R = leg.radius(ths, z) + gap
         G[i] = np.stack([ax + R * np.cos(ths), ay + R * np.sin(ths), z], -1)
