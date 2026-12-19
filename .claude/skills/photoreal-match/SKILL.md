@@ -175,3 +175,26 @@ Every stop: the score table, a side-by-side at 2x of the worst region, and in pl
   albedo worked back through the grade (gain, power per channel) instead of changing the grade.
 - **Env files are one line.** `grep -v` on them drops everything: split on spaces first (postsweep.sh does).
 - **Run at most ~6 crops at once**: eleven together lost two silently (no traceback, the watcher waited 2 h).
+
+## 7. Lessons from 30 s (the full-body wide: both legs, shorts, sneakers)
+
+- **Make a cell map before choosing what to fix.** Lab dE per 90x160 px cell between the reference and the
+  posted frame shows where the error lives; at 30 s the leg itself was 1-9 while the shorts, the far leg and the
+  shoes were 15-58. Fix the worst cells first.
+- **When the clothes refuse to fit, check the body under them.** Narrowing the shorts made the score much worse
+  (15 -> 20-24): the thigh under them was in the wrong place. The reference's knee is bent; `LEG_BEND=z0,kx,ky`
+  leans the leg axis above z0 (in the camera's screen-right direction), and it cut the shorts crop 15.3 -> 9.8 and
+  the full frame 9.09 -> 6.78. Work out screen right from the CAMDUMP r vector.
+- **Whites need light, not just albedo.** Under the skin-fitted grade a 0.8 white rendered (182,163,157) against the
+  reference's (253,252,249). A bluer albedo (0.9,1,1) plus a small self-glow (`SHOE_EMIT` ~1.2) got it there
+  (shoe crop 10.4 -> 8.3). Measure a lit patch in both before guessing.
+- **A copied far limb needs its own pose and light.** The far leg (FARLEG) is fitted to the shin line by least
+  squares; then the foot needs its own flex (`FARSHOE=rx,ry,rz[,dx,dy,dz]`) because the stride tilt also tips
+  the shoe, and its own light (`FARLEG_FILL`, a sun light-linked to the far leg only), because the rig's lights aim
+  at the near leg. The copy also carries the near leg's wound: fine while the far layer is blurred.
+- **Fitted maps remember old framing.** The tone maps (skin_ery*) were fitted where the reference showed shorts;
+  raising the hem bared a red line and a yellow streak. `SKIN_ERY_ZMAX=z0,z1` fades them out above a height.
+- **The score can prefer blur while the shapes are wrong.** Sharpening the far layer scored worse every time;
+  fix the far shapes first, then revisit the blur.
+- **Tone rounds b/c barely move a frame whose errors are geometry** (u247-u249: under 0.03). Put the time into
+  crops of the worst cells instead, and launch the next full frame as soon as a crop win is found.
