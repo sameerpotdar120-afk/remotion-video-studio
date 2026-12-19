@@ -79,7 +79,17 @@ class Leg:
     def base_radius(self, z):
         zk = np.array([0.00, 0.06, 0.12, 0.18, 0.24, 0.30, 0.36, 0.42, 0.48, 0.54, 0.62])
         rk = np.array([0.032, 0.031, 0.036, 0.043, 0.049, 0.052, 0.052, 0.049, 0.047, 0.049, 0.054])
-        return np.interp(z, zk, rk)
+        r = np.interp(z, zk, rk)
+        # (Dec 19) LEG_LOW_K = 'z0,z1,k': the lower leg was never seen until the 26-30 s pull back; there the reference's
+        # shin/ankle is ~25 % wider than this profile (28 s, row 1700: 274 px against ~205). Scale by k below z0,
+        # easing back to 1 at z1
+        _lk = os.environ.get('LEG_LOW_K', '')
+        if _lk:
+            z0, z1, k = (float(v) for v in _lk.split(','))
+            w = np.clip((z1 - np.asarray(z, float)) / max(z1 - z0, 1e-6), 0, 1)
+            w = w * w * (3 - 2 * w)
+            r = r * (1.0 + (k - 1.0) * w)
+        return r
 
     def radius(self, th, z):
         th = np.asarray(th, float); z = np.asarray(z, float)
