@@ -1021,6 +1021,11 @@ if _shoe:
                   1.0, 'MULTIPLY')
     shL2.new(col, sbs.inputs['Base Color'])
     sbs.inputs['Roughness'].default_value = float(os.environ.get('SHOE_ROUGH', 0.45))
+    # SHOE_EMIT=k (Dec 19): the reference's white leather is near clipped in full sun, brighter than a 1.0 albedo
+    # gets under our light and grade; a small self-glow in the shoe colour makes up the difference
+    if os.environ.get('SHOE_EMIT'):
+        sbs.inputs['Emission Color'].default_value = _scol + (1,)
+        sbs.inputs['Emission Strength'].default_value = float(os.environ['SHOE_EMIT'])
     shL2.new(snb.bump(snb.noise(900, 3, 0.6, 0.2).outputs['Fac'], 0.3, 0.0003), sbs.inputs['Normal'])
     shoe_ob.data.materials.append(shm)
     # SHOE_SOLE='h,flare' (Dec 19): a separate sole slab under the upper, its footprint flared out by `flare` and h (m)
