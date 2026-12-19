@@ -886,6 +886,22 @@ if os.environ.get('SHORTS', '1') == '1':
     # is 0-20: sheen 0.03, cloth 0.03
     cm = principled('Cotton', tuple(float(v) for v in os.environ.get('SH_COL', '0.03,0.03,0.04').split(',')) + (1,),
                     0.9, 0.0, **{'Sheen Weight': float(os.environ.get('SH_SHEEN', 0.03)), 'Sheen Roughness': 0.5})
+    # SH_TEX='crease_scale,crease_mm,weave_scale,crease_dark' (Dec 19, 28 s): the plain cotton read as a smooth soft
+    # shell where the reference's shorts show creases running up from the hem and a fine weave. Creases: noise stretched
+    # along the leg (z squeezed 0.3x) as bump and as darkening; weave: fine noise bump
+    _shx = os.environ.get('SH_TEX', '')
+    if _shx:
+        _cs, _cmm, _ws, _cd = (float(v) for v in _shx.split(','))
+        cm, shN, shL = new_mat('CottonTex'); shb = NB(shN, shL); shp = shN['Principled BSDF']
+        _col = tuple(float(v) for v in os.environ.get('SH_COL', '0.03,0.03,0.04').split(','))
+        _cr = shb.noise(_cs, 4, 0.55, 0.4, stretch=(1.0, 1.0, 0.3))
+        shL.new(shb.mix(_col + (1,), shb.ramp(_cr.outputs['Fac'], [(0.35, (1 - _cd,) * 3), (0.65, (1.0, 1.0, 1.0))]),
+                        1.0, 'MULTIPLY'), shp.inputs['Base Color'])
+        shp.inputs['Roughness'].default_value = 0.9
+        shp.inputs['Sheen Weight'].default_value = float(os.environ.get('SH_SHEEN', 0.03))
+        _n1 = shb.bump(_cr.outputs['Fac'], 1.0, _cmm * 1e-3)
+        shL.new(shb.bump(shb.noise(_ws, 2, 0.5, 0.2).outputs['Fac'], 0.4, 0.0002, normal=_n1), shp.inputs['Normal'])
+        print('SH_TEX', _shx)
     sh_ob.data.materials.append(cm)
     Pp = project(G[0][::10])
     # the other leg, far behind and out of focus (reference: grey shorts from (1000,100) to (1080,480) at the right
