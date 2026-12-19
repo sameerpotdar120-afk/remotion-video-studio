@@ -710,3 +710,7 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
 - k80a (2.5 s, f070s, SUT_KEEP 8, lead): 9.403. The lead sank into the leg (left skin nearer than the start's depth),
   fixed by walking lead points toward the camera; the reference stitches span more height and the gap is wider/redder.
 - u252a (4.5 s full frame): 3.343 (k76 3.353).
+- k80b/c, k81 (2.5 s): lead now lies on the skin. CAM_DAZ is azimuth: daz 0 8.978, -1.5 10.264, -3 11.422.
+- k82 (2.5 s): the camsim affine framed ~1.12x too close (leg and wound longer than the reference's). Affine scaled
+  about (540, 900): s .89 **7.014**, s .93 7.100. k83: s .85; SUT_SPAN 3,2.6 (the 2.5 s loops are wider than ours).
+- u252b (4.5 s): **2.741**.
