@@ -657,3 +657,4 @@ k45 (FARSHORTS, from u246c): 0.5,0.75,0,0,0,0 10.291; 0.45,0.8,0.05,0,0,-20 10.6
 k46 (sole crops x 0-1080 y 1300-1920, from u246c): base 10.360; SHOE_SOLE 0.022,0.06 10.694; 0.03,0.08 10.681 — both worse, left off. By eye the shoe is still a bulky grey dome; the reference is a low white leather sneaker with a padded collar and a bunched periwinkle sock.
 k47 (shoe form crops, same window, from u246c without the far leg; base k47z): SHOE_FORM a .75,.35,.35,1 + COL .92; b form only; c COL .95; d .6,.3,.3,.95 + COL .92.
 k48a: SOCK_BUNCH=4,3,0.03,0.095 (new knob: slouched sock rolls).
+k47 result (post cell dE, base k47z 11.427): a 11.167, b 11.188, c 11.356, **d 11.093**; k48a SOCK_BUNCH 11.529 (worse, off). Shoe after the grade measures (182,163,157) against the reference white (253,252,249): it needs a bluer, maximal albedo. k49 (with far leg, from u246c): z base; a form d + COL .9,1,1; b COL 1,1,1; c heading 200; d heading 215.
