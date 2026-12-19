@@ -1561,8 +1561,16 @@ if _fl:
     _keep = ('Leg', 'LegHair', 'Sock', 'Shoe') + (('Shorts',) if os.environ.get('FARLEG_SHORTS', '1') == '1' else ())
     _src = [o for o in list(scn.objects) if o.type in ('MESH', 'CURVE', 'CURVES') and
             (o.name in _keep or o.name.startswith('Lace'))]
+    # FARSHORTS='dx,dy,dz,rx,ry,rz' (Dec 19): the far shorts' own placement (same form as FARLEG). The shorts hang
+    # from the hip, so they keep the leg's position but not the stride tilt (30 s: tilted with the shin, they hung at
+    # the knee where the reference's far shorts drop straight from the frame's top to y ~680)
+    Ms = Mf
+    if os.environ.get('FARSHORTS'):
+        _sv2 = [float(v) for v in os.environ['FARSHORTS'].split(',')]
+        Ms = (Matrix.Translation(piv + Vector(_sv2[0:3])) @ Euler([np.radians(_sv2[3]), np.radians(_sv2[4]), 0.0], 'XYZ').to_matrix().to_4x4()
+              @ Euler([0.0, 0.0, np.radians(_sv2[5])], 'XYZ').to_matrix().to_4x4() @ Matrix.Translation(-piv))
     for o in _src:
-        c = o.copy(); c.name = 'Far' + o.name; c.matrix_world = Mf @ o.matrix_world
+        c = o.copy(); c.name = 'Far' + o.name; c.matrix_world = (Ms if o.name == 'Shorts' else Mf) @ o.matrix_world
         scn.collection.objects.link(c)
     print('FARLEG', [o.name for o in _src])
     _ax, _ay = leg.axis(0.0)
