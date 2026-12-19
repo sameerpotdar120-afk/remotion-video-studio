@@ -1598,8 +1598,17 @@ if _fl:
         _sv2 = [float(v) for v in os.environ['FARSHORTS'].split(',')]
         Ms = (Matrix.Translation(piv + Vector(_sv2[0:3])) @ Euler([np.radians(_sv2[3]), np.radians(_sv2[4]), 0.0], 'XYZ').to_matrix().to_4x4()
               @ Euler([0.0, 0.0, np.radians(_sv2[5])], 'XYZ').to_matrix().to_4x4() @ Matrix.Translation(-piv))
+    # FARSHOE='rx,ry,rz' (Dec 19): flex the far foot at the ankle (in the near leg's frame, before Mf): the stride tilt
+    # also pitches the copied shoe, where the reference's far sneaker lies near level, toe forward
+    Mfoot = Mf
+    if os.environ.get('FARSHOE'):
+        _fr = [np.radians(float(v)) for v in os.environ['FARSHOE'].split(',')]
+        _a0x, _a0y = leg.axis(0.0); _ank = Vector((float(_a0x), float(_a0y), 0.0))
+        Mfoot = Mf @ Matrix.Translation(_ank) @ Euler(_fr, 'XYZ').to_matrix().to_4x4() @ Matrix.Translation(-_ank)
     for o in _src:
-        c = o.copy(); c.name = 'Far' + o.name; c.matrix_world = (Ms if o.name == 'Shorts' else Mf) @ o.matrix_world
+        _isfoot = o.name in ('Shoe', 'Sole') or o.name.startswith('Lace')
+        c = o.copy(); c.name = 'Far' + o.name
+        c.matrix_world = (Ms if o.name == 'Shorts' else Mfoot if _isfoot else Mf) @ o.matrix_world
         scn.collection.objects.link(c)
     print('FARLEG', [o.name for o in _src])
     _ax, _ay = leg.axis(0.0)
