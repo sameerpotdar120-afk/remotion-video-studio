@@ -1,0 +1,650 @@
+# ref56 photoreal match: round log (continued from the Dec 13 handoff)
+
+Grid = mean CIEDE2000 over 576 cells of 60 px (`fit/allgrid.py`). Start: p98 1.273 (reproduced here: 1.274, camera
+solve identical, `CAM dist 0.4881 top [560.3 429.4] bot [ 575.6 1419.4]`).
+
+| render | grid | what changed | kept |
+|---|---|---|---|
+| p98 | 1.274 | baseline from the handoff (cache v12l) | - |
+| s0-s6t (crops) | - | bow A 0.008/0.005/0.006, tipA 6 mm, fine map cleaned (v12n) | no |
+| p100 | 1.361 | bow A 0.004, cache v12n (fine map cleaned round shadows), before any tone round | step |
+| p101 | 1.406 | + KEY_ANGLE 1.0: sharper scissor shadows, but costs ~34 cell-dE away from the scissors | no |
+| p102 | 1.299 | tone round 1 from p100 (v12o) | step |
+| p103 | 1.308 | far knee: OL_SH_END 310, knee top 300, own colour, no slope: a pink column down the edge | no |
+| p104 | 1.270 | tone round 2 (v12p) + knee slope 0.35 from y 330 | step |
+| p105 | 1.252 | tone round 3 (v12q) + knee slope 0.25 from y 370 | yes |
+| p105 + post rim | **1.094** | sky rim beside the leg in post (BG_RIM_R / BG_RIM_L), sky cells 1.97 -> 1.38 | yes (defaults) |
+
+## Findings
+
+- **Under the pivot.** At 2x with contrast, the reference's lit patch right of the dark stroke is open skin running
+  down to the frame's bottom, not ring A's hole. The stroke is shank B's shadow and runs into ring B's capsule; ring A
+  casts no visible shadow. Bow 0.004 hides ring A's shadow under shank B. Still different: the reference's stroke is
+  ~50 px wide and steeper than ours (~25-40 px), the small lit notch at (655-690, 1565-1595), the dark band under
+  blade A at x 720-860, and edge sharpness (reference ~5 px, ours 15-20 px on the far side of each shadow; the raw
+  render is as soft, so it is the light or geometry, not post; KEY_ANGLE 0.5 sharpens it; SSS_W 0 changes nothing).
+- **The cheap shadow model** (`shadow_fit.predict`) does not match our own render in the pivot box (IoU 0.16), so
+  its grid over pivot/tipA/bow is not trustworthy there.
+- **Sky beside the leg.** The reference's sky darkens and saturates right beside the leg: right edge 3 px out
+  ~(90-112, 124-149, 189-218) and 10 px out ~(111-140, 152-196, 247-255) against (150,212,255) further out; the left
+  edge has a narrow lavender fringe. Ours went skin -> pale grey-blue -> flat sky. A distance-from-edge multiplier on
+  the sky in post fixed most of it (fitted by post-only runs, ~30 s each, no re-render).
+- Cache generations: v12n (fine map cleaned round shadows, from p98), v12o/v12p/v12q (tone rounds from p100, p102,
+  p104). Render with SKIN_MAPS=out/3d_cache_v12q SKIN_PIG=3.2; everything else is a default now.
+| p106 | **1.082** | tone round with the clean-skin thresholds lowered (SKIN_RB_MIN 6, SKIN_L_MIN 15; cache v12r) | yes |
+
+- **Dark skin.** Binned by the reference's lightness, its darkest skin looked deeper and warmer than ours (L < 30:
+  (35,14,8) vs (45,25,24)), but binned by OUR value the mapping is identity within 1-3 levels (except red +8 at
+  35-56): the difference is where the dark pixels are, not a tone curve. A shadow LUT in post made the grid worse
+  (1.082 -> 1.118-1.142) and was removed. The top-right patch under the shorts (x 840-960, y 60-180) did not move with
+  the wider tone fit: those leg points likely sit outside the texture's UV range at the top of the calf.
+
+## Dec 14, later rounds
+
+| Render | Grid dE | Change | Kept |
+|---|---|---|---|
+| p107 | 1.140 | feathered flag (FLAG_FEATHER, nested inset layers) + KEY_ANGLE 0.7 | no |
+| p108 | 1.134 | as p107, other feather width | no |
+| p109 | 1.092 | KEY_ANGLE 0.7 + FLAG_D 0.28 (flag farther off the skin), cache v12r: crisper scissor edges, pivot 2.43 / rest 0.948 | tie with p106 |
+| p110 | 1.156 | fine_clean + tone rounds from p109 (v12t) | no |
+| p111 | 1.105 | tone rounds from p109, no clean (v12u) | no |
+
+- Cleaning the fine tone map hurts every time (p95, p110): the fine map is holding real shadow detail.
+- **Bump density.** Small bright bumps (3-25 px, 10 % over a 15 px median) are 3-4x denser in the reference at
+  x 240-600, y 1320-1920. Added a sparse papule layer: `papules.py` builds `skin_paph.png` (jittered 3 mm lattice,
+  lognormal radius 0.18 mm, 80-200 um), `fit_skin_tone.py --only=papule` fits a per-texel zone `skin_papz.png` from the
+  density ratio; `PAP2_K` scales it. Off unless the cache holds `skin_paph.png`.
+- **Ring B capsule.** The reference's shank-B shadow ends in a rounded capsule closing at y ~1915 (x 558-566);
+  ours runs off the frame. The cheap model's best ring-B twist/tilt is the current twist with SC_TILT_B +1e-5
+  (IoU 0.47 -> 0.51), being tested in crops.
+
+| Render | Grid dE | Change | Kept |
+|---|---|---|---|
+| p112-p116 | 1.10-1.15 | papule layer with a pale cap tint (PAP2_W), uniform, zone-fitted, mean-neutral (PAP2_M) | no |
+| d_new (post only) | 1.086 | left DOF 900:0.80 1200:0.90, grain 0.6,1.5 | yes (defaults) |
+| p117 | 1.012 | tone round with SKIN_CUT_XMAX 760 (cache v13a) | yes |
+| p118 | **0.981** | second round (v13b) | yes |
+
+- **Papules.** Ring-B tilt (SC_TILT_B) made the pivot worse in crops (3.05 -> 3.22-4.01). Bump height alone never
+  makes the reference's pinpoints; a pale cap tint does (count 160 -> 291-310 vs the reference's 339) but reads as
+  white milia on the defocused left, and every full frame scored worse. Left off (PAP2_W 0).
+- **Focus.** Fine contrast ours/reference per 120 px block: ours 1.3-1.7x too sharp at x 120-480, y 840-1320 (the
+  reference is defocused there); the left DOF knots now match it (0.97-0.99).
+- **Grain.** The reference's flat sky has hp noise B 0.94 G 0.56 R 0.78 levels, mostly chroma (4:2:0); ours had
+  0.4-0.65. Seeded luma + half-size chroma noise in post, faded near 0 and 1 (clipped blue sky otherwise darkens).
+- **Top-right shade.** The fit's cut test (G < 45, dilated 25 px) also removed the dark shaded skin under the shorts,
+  so it was never fitted (both maps held 1.0 there). With the cut test limited to x < 760 the patch is fitted:
+  cells (2,14) 7.8 -> 5.5, (1,14) 7.0 -> 3.9.
+| p119 | 0.972 | third tone round (v13c) | yes |
+| p120 | 0.974 | skin base rebuilt with SM_FLK_K 0.3 (v13d): the baked pale dashes were the horizontal streaks | yes (look) |
+| p121 | **0.966** | tone round on v13d (v13e) | **current best** |
+| p122 | 0.977 | KEY_ANGLE 0.7 + FLAG_D 0.28 on v13e: pivot box 1.79 -> 1.85 | no |
+
+- **Streaks.** Switching layers off in crops (flake, crumb, detail, fine tone, iso, all relief) left the streaks:
+  they were in the base albedo, the baked `flake` term of skin_maps.py. Rebuilt with the handoff recipe plus
+  `SM_FLK_K=0.3` into a side folder (pigment, crease, roughness, follicles came out byte-identical), copied albedo
+  (as raw) and height into v13d, and re-matched the broad tone to v13c's albedo (downsampled 8x, blurred 115/8).
+- **Still different at ref56 (0.966):** ring B is a thicker, rounder band in the reference; its shadow is a crisp
+  bar into a narrow filled capsule (ours a broad soft blob, with a greenish core and an orange rim in places);
+  edge width 6-12 px vs our 20-50; the wall/sky boundary at the far right (x 1020, y 360-420).
+- Render ref56 now: `SKIN_MAPS=out/3d_cache_v13e SKIN_PIG=3.2`, everything else default.
+
+## Next frames of the shot (Dec 14): 7.0 s
+
+The clip is one continuous 31 s move (no cuts): 0-2 s wide, 3-9 s close on the cut with the snip at 5.6, 10-18 push
+in + inflammation, 19-24 healing tissue, 25-30 pull back to walking legs. Walk outward from ref56: 7.0 s first.
+
+| Render | Grid dE (vs 7.0 s) | Change |
+|---|---|---|
+| f070a | 5.74 | CAM_SIM from a global ECC affine, SCISSORS=0 (pan only: the outline 40 px off, moving the wrong way) |
+| f070b | 2.48 | + orbit CAM_DAZ 4.5 (match/camorbit.py, outline 4.5 px rms) |
+| f070c-d | 1.86, 1.63 | tone rounds; tail trimmed from the last hole; pink stain of ring B's old shadow corrections |
+| f070e-g | 1.75-1.85, 1.67 | unstain.py (both signs) + a round: stain gone |
+| f070i | 2.22 | lights and the far leg through the hero camera (sky 4.07 -> 2.43: no far knee where the reference shows sky) |
+| f070l-n | 2.67-2.18 | restart from the hero maps (world-fixed lighting) + unstain + round; a 40 % dark block at the top remained |
+| f070p-s | 2.46 -> **1.57** | the flag's offset and the kick directions also from the hero camera (the card was pushed toward a lamp derived from the moved camera) + three rounds |
+
+Camera orbit per frame (outline fit): 7.0 s +4.5 deg, 8.0 s +6, 9.0 s +8 (2.6-2.9 px rms); at 10.0 s the leg fills the
+frame width, no outline to fit (trend ~ +10).
+
+## 8.0 s (fit3/frame.sh 8.0 6 3d_cache_f071g f080)
+
+Starts from 7.0 s's final cache; CAM_SIM from match/anchors.py (similarity), CAM_DAZ 6. legmask with the new camera,
+then two tone rounds.
+
+| Render | Grid dE (vs 8.0 s) | sky | rest |
+|---|---|---|---|
+| f080a | 2.462 | 3.54 | 2.356 |
+| f080b | 2.182 | 3.53 | 2.048 |
+| f080c | **1.965** | 3.46 | 1.816 |
+
+Reused the 7.0 s world with no new fixes: one frame.sh run reached 1.97 (7.0 s needed 18 renders to reach 1.57).
+Still different: ours slightly darker and more saturated on the right third; sky edge on the left.
+
+## 9.0 s (from 8.0 s's cache, CAM_DAZ 8 then 8.5)
+
+| Render | Grid dE (vs 9.0 s) | sky | rest | Change |
+|---|---|---|---|---|
+| f090a | 2.845 | 5.79 | 2.484 | frame.sh first render |
+| f090b | 2.501 | 5.64 | 2.115 | tone round |
+| f090c | 2.271 | 5.64 | 1.857 | tone round |
+| f090d | **1.858** | 2.46 | 1.783 | measured sky (match/skyprof.py), back-left hem raised, orbit 8.5 + legmask rebuilt, tone round |
+
+- The sky is not one profile for the whole shot: at 9.0 s the top is deep blue (R 66 against the hero's 118).
+  Re-posting with the measured profile alone took the sky from 5.79 to 4.85.
+- The rest of the sky error was the shorts' back-left hem, never visible in the hero frame, showing as a black patch in
+  the top-left corner where the reference has sky. SH_PRINT lists the on-screen hem points; raised dth -150..-100 by 5 cm
+  (now the default).
+- The leg's left edge drifted outward each frame (7.0 s -4..-10 px, 9.0 s -5..-14): camorbit scored only rows where
+  both edges were in frame. Now each edge counts on its own; 8.5 deg fits 3.8 px against 8's 5.7.
+- 10.0 s pre-fit: CAM_DAZ 11.5, CAM_BETA 10 (2.4 px, left edge only).
+
+## 10.0 s and the healing stages (Dec 15)
+
+From 9.0 s's cache (f090d), CAM_DAZ 11.5, CAM_BETA 10, measured sky. f100a 3.081 (sky 1.37, rest 3.28), f100b 2.443.
+The rest is the cut: from 9.5 to 10 s the reference closes the gap (25 -> ~10 px) and puffs both lips into rounded
+ridges that hide the thread crossings; from 11 s the lips are glossy red lobes (median sRGB ~(200,102,97), 80-100 px
+across, 130-166 px by 14 s) with a thin yellow-orange halo, pinched at each stitch.
+
+New world dials (off by default): LEG_GAP_K (gap width scale), LEG_SWELL='amp,width,offset,lobe' (m), INFLAM (0..1,
+colours the swell mask; INFLAM_COL, INFLAM_HALO, INFLAM_CORE, INFLAM_HB). Crop tests at 10.0 s (cut area, 30 px cells,
+against a crop with the dials off, 6.15): swell 0.4 mm 5.67, 0.9 mm x 2 mm 5.49, 1.6 mm x 1.3 mm 5.97 (too deep a fold).
+11.0 s camera: anchors scale 1.10 (the push-in starts), orbit 14.5, beta 7 (2.3 px).
+
+10.0 s passes: f100c 2.317, f100d **2.095** (LEG_GAP_K 0.4, LEG_SWELL 0.0009,0.0020,0.0010,0.3, legmask rebuilt).
+
+### 11.0 s crop tests (cut area x 420-780, y 500-1300, 30 px cells)
+
+| Crop | dE | Change |
+|---|---|---|
+| c110i1 | 7.36 | swell 1.4 mm x 2.8 mm, lobe 0.5, gap 0.3, INFLAM 1 (colour 0.58,0.13,0.12): pinker than the reference |
+| c110i2 | **6.21** | colour 0.61,0.10,0.076 (red median 183,98,83 against 191,97,80), swell 1.8 mm, pigment dots / relief / roughness faded on the swell |
+| c110i3 | 6.36 | SUT_TIGHT 0.8 + THREAD_R 0.45 mm: loops straight and tight like the reference's, cells about even |
+
+The thread thickens through the shot: 6.4 px at 5.6 s, 10 px at 11 s (the push-in alone gives ~7).
+Tone rounds from 11 s on use SKIN_INFLAM_RG=75 so the modelled red stays out of the skin maps.
+
+## 11.0 s (from 10.0 s's cache, CAM_DAZ 14.5, CAM_BETA 7, anchors scale 1.10)
+
+| Render | Grid dE | Change |
+|---|---|---|
+| f110a-c | 2.507, 2.227, 2.071 | swell + INFLAM (one band the cut's length), tight thicker thread, two tone rounds |
+| f110d | 2.098 | LEG_SWELL_Z / _ZW: two lobes with a waist (match/redprof.py), halo 0.3: gap nearly hidden at GAP_K 0.3 |
+| f110d re-post | 1.992 | focus following the camera (0.451 m against the hero's 0.488): the cut was 4-6x too soft |
+| f110e | **1.903** | GAP_K 0.5, wider lobes, deeper red, POST_DOF_K 95 and a blurrier bottom |
+
+Still different: white thread crossings show in the gap (the reference hides them); the reference's lobes are glossier
+and hug the gap more tightly.
+12.0 s: anchors scale 1.20, orbit 18, beta 7 (4.0 px); same swell profile, 10 % stronger.
+
+### 11.0 s thread vs swelling (crops at f110e settings, baseline 5.908)
+
+The loops seemed to stop at the gap. They did not: the simulation reaches every right hole (loop ends within 2-3 px
+of the hole's projection). Our right lobe ran ~40 px past the holes, where the reference's ends at them, so the loops
+looked cut. SUT_TIGHT 0.8 -> 0.4: 5.815; SUT_DRAPE (loops lifted out of the swell): 5.791, no visible change;
+LEG_SWELL_R 0.55 (right lobe narrower): 5.771, loops now reach the lobe's edge. Swell moved inward (1.6 mm wide, offset
+0.3 mm): 6.058, red too thin.
+
+## 12.0 s (from f110e, CAM_DAZ 18, CAM_BETA 7, anchors scale 1.20)
+
+f120a 2.384, f120b 2.052, f120c **1.927**; f120d 2.010 with LEG_SWELL_R 0.55 + SUT_TIGHT 0.4: at 12 s the reference's
+right lobe is as wide and red as the left, so narrowing it removed red the reference has (cut box 2.71 -> 3.08), and
+a greenish patch showed at the lower right. 12.0 s final: f120c.
+
+13.0 s: the bottom anchor tracked badly (cc 0.49, moving up against the push-in), so the bottom end comes from the
+trend (y 1463 -> 1497 -> 1545 -> ~1600); scale 1.33, orbit 19, beta 4 (2.5 px). Lower lobe 150-220 px wide, peak
+lower on the cut: LEG_SWELL 2.2 mm x 4.0 mm, knots moved down.
+
+## 13.0 s and 14.0 s
+
+13.0 s: f130a 3.309 was blurred all over: legmask marched rays from a fixed 0.40 m and the camera had pushed in to
+0.377 m, so every depth read 0.40 (fixed: relative to the camera). Re-post with the fixed depth 3.252; the rest was
+the swell, 136k red px against the reference's 75k. Restarted as f131 (swell 2.0 mm x 2.7 mm, lobe 0.25, lighter red):
+f131a 3.052, f131b 2.808, f131c **2.298**; a further round f131d 2.514 overshot (the right side brightened 1-2 dE,
+mean dL -0.24 -> +0.71): the tone rounds oscillate after three; keep the best.
+
+14.0 s: both anchors tracked poorly (cc 0.38 / 0.52); the cut's ends read off the frame against a row grid
+(top ~(660,160), bottom ~(585,1790)): scale 1.65, orbit ~23, beta ~0 (only the top-left outline is in frame).
+The lobes measure the same physical size as at 13 s (lower ~160 px / scale, upper ~90), so the 13 s dials carry over.
+
+14.0 s passes: f140a 4.634, f140b 3.526, f140c3 **2.827** (a container restart killed f140c; the first rerun f140c2 4.681
+lost its dials: a hand-written restart script left BG_PROFILE's ';' unquoted and bash ran the rest as a new command.
+Quote every env value with printf %q when writing a launcher.)
+
+## 14.5-18 s: camera by frame-to-frame tracking, and the healing fill
+
+The anchors fail as the camera pushes in, but SIFT between frames 0.5 s apart keeps 580-1050 RANSAC inliers on the skin
+texture (estimateAffinePartial2D, 4 px): chained from 13.0 s it gives 14.0 s at scale 1.662 / rot 3.8 deg against the
+row-grid fit's 1.645 / 3.5, so 14.5-18 s are chained from the fitted 14.0 s sim (scale 2.14 at 15 s, 2.73 at 16,
+3.09 at 17, 3.42 at 18). Only a corner of sky is left from 15 s on, so the orbit follows the trend (15 s: daz 26, beta -3).
+
+From 15 s a yellow layer rises in the gap (reference median sRGB (240,188,68), p10 (204,156,37)): 3k px at 15 s, 13k at
+16, 32k at 17, 53k at 18. Modelled as leg LEG_FILL (the gap's floor raised to a flat top face, level 0..1 of the
+depth, inside the walls only: unrestricted it spread up the sloped left shoulder), LEG_FILL_Z along the cut,
+scene FILL_COL / FILL_ROUGH (satin), and fit_skin_tone SKIN_FILL_GB keeps the yellow out of the skin maps.
+
+## 15.0 s
+
+Camera chained by SIFT (scale 2.14), orbit 26 / beta -3 from the trend. First passes (wound crop 30 px cells):
+f150a 4.328 (14 s dials + LEG_FILL 0.3: an olive strip all along the gap), f151a 4.522 / f152a 4.722 (thread
+0.6 mm and narrowed lobes, both by eye: wound 7.41 -> 7.82 -> 8.06), f153a **4.303** (thread 0.40 mm = 18.4 px as
+measured, bluish-white, lobe pinch 0.4, INFLAM_SMOOTH 0.95).
+
+The first tone round changed nothing (f153b = f153a to 3 decimals): rig.Cam.skin_depth marched from a fixed 0.30 m
+and the camera was nearer than that, so every ray "hit" at once and fit_skin_tone splatted the whole frame onto the
+map's edge column (56 texels of 12288). Fixed (start 6 cm before the solved distance): 951 texels; rounds f153b2
+3.638, c2 3.630, d2 **3.443** (best, 15.0 s final).
+
+Up close the reference's gap is black on the left with a yellow strip on the right: the right wall (fat) seen
+side-on, not a fill. WALL_FAT (scene) colours leg's rwall mask. f154a (gap 0.7) 3.528, the wall hidden under the
+lobe; f155a (gap 1.0, LEG_RWALL_IN 1.2 mm, thread crossing buried at 2x the cut depth) looks right up close (black +
+yellow, no white thread bits) but scores 3.673, then 3.925 / 3.703 (the round moved the right skin's hue 1-2 dE).
+16.0 s starts from f153d2's maps with the f155 gap set-up.
+
+## 16.0 s, and the stitch-anchored camera
+
+f160a 6.545 (gap 1.2: a wide lit red floor where the reference is black + a yellow strip), f163a 6.744 (darker floor;
+two launches lost WOUND_DEEP after its ';' again: match/mkgo.py now writes launchers with every value quoted).
+The stitches sat 40-80 px low in mid-frame at 15-16 s: the SIFT chain (skin texture) under-reads the zoom by ~5% this
+close. match/camstitch.py fits the cut's end targets + orbit so the projected stitch anchors (hole midpoints, 1 mm
+up, plus the render's own per-stitch offset) land on the reference's stitch centroids: 15 s 37.9 -> 14.6 px (scale
+2.26 not 2.14, beta +6 not -3), 16 s 49.1 -> 18.2 px (beta +4.6). The camera must be re-solved on the leg before the
+healing dials, as rig.setup does, or the x=0 camera differs (49.6 vs 37.9 px).
+f164 (stitch camera, gap 0.7): a 6.477, b 5.149, c 4.484, d **4.305**. 17-18 s are chained from the 16 s stitch fit
+(refvid simst_*.txt; frame.sh REFSIM=simst).
+
+## 17.0 s
+
+The yellow is now a layer filling the gap (reference 32k px, bright (240,188,68)). f170a 6.426 (chained camera,
+stitches 49 px off), f171a 6.912 (stitch camera, LEG_FILL 0.9: yellow 6k px, dull), f172a 6.615 (refit camera:
+stitches 22.6 px; fill flush, FILL_COL 0.85,0.55,0.06, gap 1.0: yellow 26k), f173a 6.578 (lobes LEG_SWELL width 2.3 mm,
+INFLAM_COL 0.66,0.09,0.10: red area 235k against 236k; at 2.7 mm it was 269k), f174 (+SUT_CUT_ENTRY, no effect)
+a 6.571, b 5.613, c 5.265, d **4.875** (d adds SUT_HIDE_BLIPS 3,0.8).
+White blobs right of the right lobe: a dry run with DEBUG_THREAD showed short runs 0.2-0.5 mm above the skin where
+each loop starts at its right hole, beyond the swollen lobe (the loops themselves stand 1.8-3.4 mm proud).
+SUT_HIDE_BLIPS buries runs shorter than 3 mm and lower than 0.8 mm. (SUT_CUT_ENTRY, cutting the loop's far end, was
+aimed at the wrong end.)
+
+## 18.0 s
+
+f180a 5.505 (camera chained from the 17 s stitch fit; yellow 23k px against 53k), f181a 7.396 (stitch refit with
+only 6 stitches: tilt +6 deg exposed the leg's edge, left column 3.7 -> 8.1 dE; gap 1.4), f182a 6.033 (back to the
+chained camera, gap 1.2: the wider strip still sat 40-60 px right of the reference's below mid-frame).
+The yellow strip's centre line is the better anchor this close: fitted x(y) lines, ours -0.111 against the
+reference's -0.136 px/px; rotating the similarity 1.45 deg about the strip at row 960 put it on the line
+(692.7 against 691.9 at y=0). f183 a 5.670, b 5.385, c **5.207**, d 5.219.
+
+## 19-24 s, planned
+
+19 s the yellow turns orange (~(229,148,76)) with dark clots, 19.5 s the gap is closed, 20-22 s a bright orange
+network (~(255,70,20)) grows over the seam, 23-24 s it turns dark red-brown. The network is traced from each frame
+onto the skin (match/veinmap.py: a coverage map over d, z) and raised and coloured (LEG_VEIN, VEIN_*). Camera 18.5-24 s
+chained from the 18 s roll fit (360-1270 inliers a step; the zoom levels off at ~4.5 from 21 s).
+
+### 19.0 s, f191 (Dec 16)
+- f191a 5.927 (f190a 5.711). The healing fill reads too dark and too narrow: ref median (227,147,73) over 46k px,
+  ours (186,115,49) over 25k px; the yellow centre line still sits ~21 px right of the reference's.
+- Bug found: the scene's front fill light read its colour from FILL_COL, the same name as the healing fill's material
+  colour, so every render from 15 s that set FILL_COL also had an orange front light. The light now reads
+  FILL_LIGHT_COL (default 0.78,0.90,1.20); pass FILL_LIGHT_COL=<old FILL_COL> to reproduce an older render.
+- New dial FILL_EMIT: emission of FILL_COL on the fill, so it holds its brightness in the lobes' shade.
+- f192 (light fix + FILL_EMIT 0.35): a 6.216, b 5.932, c 5.919. Scene too light (L 135 vs 130.6) without the orange
+  front light; right lobe darker/bluer than the reference (95,51,53 vs 134,50,44).
+- f193 (FILL_LIGHT_COL back to the warm 0.85,0.42,0.06 on purpose, INFLAM_COL 0.85,0.10,0.07, FILL_EMIT 0.7):
+  a 5.915, b 5.724, **c 5.610**, the best 19 s so far (BEST19 = f193c).
+- veinmap.py clot mode: 15 dark-red blobs traced from the 19 s reference (local darkness 22 L, a* > 150, 250-3000 px);
+  f194 raises them through LEG_VEIN (amp 0.5 mm) with VEIN_COL 0.2,0.015,0.012.
+- f194 (clots, amp 0.5 mm, soft 0.3): a 5.608, b 5.548, **c 5.519** (BEST19 = f194c). The clots land where the
+  reference's are (checked by projecting the map's cells) but read as faint smudges: too low and too dark against the
+  lobe's shaded inner slope. f195: amp 1.5 mm, soft 0.15, VEIN_COL 0.3,0.026,0.02.
+- f195 (clots amp 1.5 mm, soft 0.15): a 5.557, b 5.529, **c 5.480** (BEST19 = f195c). The taller clots catch the key
+  and read shiny tan, not dark red. The fill also meets the lobes in a 15-20 px saw-tooth edge (the skin's
+  lips/dimple/folds relief rides on the fill's top face): new LEG_FILL_FLAT. f196: LEG_FILL_FLAT=1,
+  VEIN_COL 0.22,0.02,0.015, VEIN_ROUGH 0.45.
+- f196a 5.484: LEG_FILL_FLAT and a matte darker VEIN_COL changed nothing visible (teeth and tan clots stayed).
+  f197a (tone maps' chroma clamped to +-20 %) 6.203 with the same teeth: the tone maps are not the cause.
+  The leg's masks (fill, vein) are clean (checked by projecting every vertex's mask onto the frame). Cause: above the
+  fill's level the gap's walls keep the skin's beige, and the fill's contour across their relief draws the teeth; the
+  clots raised on the 0.35..0.65 coverage ramp keep beige flanks. New: leg mask 'gapin' + scene LEG_FILL_WALLS=1
+  (the whole gap takes FILL_COL); LEG_VEIN_CLO='lo,hi' (the vein colour mask's own ramp). f198 tries both.
+- f198a 5.472 (LEG_FILL_WALLS, LEG_VEIN_CLO): teeth turned yellow, clots still tan. Diagnostic crop render
+  (BORDER, VEIN_COL green, FILL_COL blue) showed the teeth are the CLOT map: veinmap's clot mode had taken thread
+  shadows and cracks along the left lobe as clots, and its grey_closing across d turned every blob into a comb of
+  ridges. Clot mode now keeps compact blobs only (bbox aspect < 2.2, > 45 % filled), smooths at sigma 2.5 and skips
+  the closing: 7 blobs (the clots and a shadow or two). f199 uses it. Lesson: a one-crop diagnostic render with
+  loud mask colours finds the source in one go; three full renders guessing did not.
+- f199a 5.469: the clean clot map removed the saw-tooth; the fill's edges are smooth. The clots read tan: a crop
+  diagnostic showed subsurface scattering (skin radius) carrying the lit lobe's light through the 1.5 mm blobs.
+  New VEIN_SSS (subsurface weight on the traced feature): VEIN_SSS=0 gives dark red, glossy clots like the reference.
+- f199: a 5.469, b 5.435, **c 5.416** (BEST19 = f199c). f200 = f199c + VEIN_SSS=0.
+- f200: a 5.432, b 5.409, **c 5.397** (BEST19 = f200c). Clots now dark red and glossy like the reference.
+- 19 s lobe texture: the reference's right lobe has 2-5x our 1.5 px detail (patch high-pass std, x 500-740). Our raw
+  render was already smooth there (the post blur then halves it); INFLAM_SMOOTH 0.95 -> 0.2 changed nothing in a BORDER
+  crop, so the skin maps carry no relief on the lobe. New LOBE_CRACK (scene_v2.py): noise-iso-line fissures squashed
+  along the leg and broken into dashes (a voronoi net read as crocodile tiles), plus noise lumps, on the inflamed core.
+  Crops: lumps at 1800/m need ~0.5-1 mm amplitude before they read as the reference's bark; 0.04-0.2 mm was invisible.
+  INFLAM_GLOSS=0 (matte core) matches the reference's dry lobe better than the glossy default.
+  f201 = f200c + INFLAM_GLOSS=0 LOBE_CRACK=0.00012,900,0.02,0.0006,1800,0.85 LOBE_CRACK_Z=5 LOBE_CRACK_KEEP=0.52.
+- Post DOF at 19 s (post-only re-runs of f200c.png, new tools/3d/match/sharpgrid.py): POST_DOF_K 95 / 70 / 50 / 30 /
+  20 / 10 -> fine 0.464 / 0.405 / 0.345 / **0.323** / 0.346 / 0.370, mid 0.558 / 0.428 / 0.327 / **0.281** / 0.286 /
+  0.297; colour 5.397 -> 5.388. The depth floor put sigma 2-3 on the right lobe, which the reference keeps sharp.
+  More left blur (POST_DOF knots up) did not help. Use POST_DOF_K=30 from 19 s on.
+- f201a 5.326 (LOBE_CRACK + matte core; was 5.397). Re-posted at POST_DOF_K=30: colour 5.323, sharpness fine 0.300,
+  mid 0.263 (f200c at K=30: 0.323 / 0.281). Rounds b, c running at K=95; the final gets the K=30 post.
+- f201: a 5.326, b 5.312, c 5.302; f201c re-posted at POST_DOF_K=30 (f201ck30.jpg) **5.299** = BEST19, sharpness
+  fine 0.300 mid 0.263. Lobes now rough and matte; ours a fine fuzzy grain where the reference's lumps are larger.
+- Lump crops (from f201c): 4-octave noise lumps read as hairy streaks; the reference's are broad soft lumps plus fine
+  roughness. New LOBE_LUMP_DETAIL (octaves) and LOBE_LUMP2='amp,scale,detail' (a second, finer layer). Best crop:
+  lumps 1.2 mm at 600/m, 2 octaves, plus 0.3 mm at 2500/m. f202 = f201c + that + POST_DOF_K=30.
+- f202 (broad lumps LOBE_LUMP_DETAIL 2 + LOBE_LUMP2, POST_DOF_K=30 in the rounds): a 5.323, b **5.296**, c 5.300;
+  sharpness c fine 0.290 mid 0.252 (best). The lobes read as the reference's bark. 19 s final = f202c.
+  Left at 19 s: the right of the wound matches in median Lab (the tone maps painted the reference's lobe shadow in),
+  but the fill strip's centre wanders +-20-38 px from the reference's row by row and is 2-4x too wide below row 1400;
+  the stitches' left ends curl more.
+
+### 19.5 s (Dec 16)
+The gap is still open: the fill turns salmon (ref median (221,121,107) against 19 s (231,150,94)) and the clots grow
+into ~7 pointed red scabs, red like the lobes, so no colour rule finds them. New veinmap mode mask:<png> (a hand-drawn
+mask, ellipses placed from a gridded zoom; kept in b3d/veins). FILL_COL scaled by the measured linear change
+(0.85,0.42,0.06 -> 0.77,0.26,0.08). CAM_DAZ 46.5 (trend +1 deg/s).
+h1950 = f202c + LEG_VEIN flake_19.5 (1.5 mm) VEIN_COL 0.55,0.06,0.03 VEIN_SSS 0.3 + that fill.
+
+### 19.5 s, h1950 → h1951 (Dec 16)
+- h1950 (traced scab mask through LEG_VEIN): a 6.332, b 5.820, c 5.641; sharp c fine 0.302, mid 0.277. The scabs came out
+  as flat olive patches: the reference's are plump red shards standing off the skin, lit on top and casting shadows.
+- New `SCABS` in scene_v2: 'bx,by,tx,ty,wid,lift[,curl];...' in reference pixels. Each scab is a tapered rounded body whose
+  spine is placed station by station on the real displaced skin mesh along the render camera's pixel rays (a straight
+  spine from base to tip buried itself in the swollen lobe it crossed). SCAB_COL (0.45,0.05,0.025), SCAB_ROUGH 0.3,
+  SCAB_FAT 0.5 (thickness/width), SSS 0.4 with a short red radius. Crop tests sc1-sc3 (thin sheet → body → draped).
+- h1951 = h1950c with LEG_VEIN off and five SCABS placed from gridded zooms of the reference.
+- h1951: a 5.759, b 5.695, c 5.586 (h1950c 5.641). Scabs now stand off the skin; two of five sit behind our steeper stitch.
+- Lobe colour: lit lobes read (226,144,149) in the reference, ours (221,130,102); shade matched. A cool fill light
+  (crop lt1) and INFLAM_GLOSS 0.5 (lt2) changed nothing, so it is a roll-off of strong reds, added as post
+  `POST_REDLIFT='rg0,rg1,r0,r1,kg,kb'`. Fitted as post-only re-runs: 65,85,100,160,0,0.2 gives f202c 5.300 → 5.141,
+  h1950c 5.641 → 5.333, h1951c 5.586 → 5.312.
+- h1952 = h1951c + POST_REDLIFT, FILL_COL 0.95,0.36,0.17 / FILL_EMIT 0.8 (the fill is pinker and brighter in the
+  reference, rows 700-1000 (235,148,152) vs ours (206,123,110)), SCAB_COL 0.62,0.06,0.03, SCAB_FAT 0.7, wider scabs.
+- h1952: a 5.482, b 5.469, c 5.448 (worse than h1951c + REDLIFT 5.312). Per cell: the pink fill helped rows 600-1000
+  but hurt below ~1000, where the reference's fill stays orange. New FILL_COL2 + FILL_COL_Z (blend along the leg's
+  'cutz'), and PROBE_ATTR (diagnostic) to read cutz per row: at 19.5 s row 100 → 0.77, 700 → 0.61, 1000 → 0.54,
+  1300 → 0.47, 1900 → 0.33. h1953 = h1952c + FILL_COL2 0.77,0.26,0.08 below cutz 0.50, FILL_COL above 0.56.
+- h1953: a 5.298, b 5.291, c 5.287 (best 19.5 s yet). Rows 0-3 got worse: the reference's fill is orange again above
+  row ~400. FILL_COL_Z takes four values now (z0,z1,z2,z3: FILL_COL between z1 and z2 only).
+- Post-only DOF refit on h1953c: top knots lower (the reference's top is sharper than the 15 s fit). POST_DOF
+  0:1.2,300:1.2,600:0.9,..., POST_DOF_R 0:1.3,300:1.2,600:1.0,900:0.9,... with K 30: colour 5.287 → 5.277, sharp fine
+  0.306 → 0.263, mid 0.294 → 0.279 (K 20 overshoots: ours sharper than the reference).
+- h1954 = h1953c + FILL_COL_Z 0.50,0.56,0.68,0.71 + those DOF knots.
+
+| h1954 | 5.227 / **5.223** / 5.231 | FILL_COL_Z four knots (0.50,0.56,0.68,0.71: orange again above row ~400) + refit POST_DOF/POST_DOF_R (top sharper). Sharp fine 0.306 -> 0.262, mid 0.294 -> 0.277. Gain all in rows 0-240. Next: the stitch bars hook down into the left lobe where the reference's lie straight; testing SUT_TIGHT 1.0 and SUT_TIGHT_EXIT/ENTRY 0 in crops |
+| h1955 | 5.599 / 5.602 / 5.581 | INVALID: meant SUT_TIGHT 1.0, but mkgo dropped the key when it was both in --drop and set, so the loops ran loose (default 0): long hooked loops, +13 dE on the stitch cells. mkgo fixed (explicit KEY=VAL beats --drop). Re-run as h1956 |
+| h1956 | **5.204** / 5.209 / 5.212 | SUT_TIGHT 1.0 (properly passed this time): straight stitch bars, no hook. Sharp fine 0.267, mid 0.275. BEST195 = h1956a |
+
+### 20.0 s (Dec 16-17)
+- veinmap orange from ref_20.0 with simst_20.0 and CAM_DAZ 47: 70k mask px, cover 0.018, z 252-359 mm (private:
+  veins/vein_20.0.npz). Reference orange median (255,55,0): saturated, reads emissive. SCABS dropped (the orange takes
+  their place). Crop tests VEIN_EMIT 1 vs 3 first.
+- Crop tests (raw, 300-800 x 300-1300): orange IoU with the reference 0.15 at first; VEINMAP_DX=-25 (the strands landed
+  ~25 px right) + VEIN_SMOOTH=1 (no cracks, lumps or pigment specks on the strands) 0.40.
+- MISTAKE: the first full 20 s run was tagged f200, a tag the 19 s work had already used. It overwrote the old f200a env,
+  log and legmask (cp -r into the existing cache nested a copy of h1956a inside it) before I caught it; its "scores" were
+  the old run's lines in the appended log. Stopped; old legmask regenerated (identical to f200b's), old env rebuilt from
+  f200b's; my files kept as *.mine_20s; only the old f200a render log is lost. frame.sh now refuses a tag in use.
+  Re-run as t200.
+- t200 (h1956a world + vein_20.0 dx -25, VEIN_COL 1,0.05,0, EMIT 3, SMOOTH, SCABS off): a 5.525, b 5.414, **c 5.320**.
+  Orange IoU 0.32. Our orange reads (242,100,75) raw where the reference's is (255,86,21): too pale before post.
+  New POST_REDLIFT 'gb0,gb1' guard (spare orange from the lift) cost 0.01-0.15 on t200c (our orange is still partly in
+  the wrong place), unused. Per-band offset in the full frame: upper strands now 20-50 px LEFT, lower ones on: dx -25
+  overcorrected; re-traced at -10.
+- t201 = t200c + vein dx -10, VEIN_EMIT 8, VEIN_SSS 0, VEIN_ROUGH 0.45.
+- t201a 5.574 (t200a 5.525); a container restart then killed its round b. VEIN_EMIT 8 spread the orange (85k px vs
+  55k, IoU 0.22). Correction: I had misread t200's raw orange; the render's strands ARE (255,75-86,13-21). The post
+  GRADE (linear power ~0.68 on G and 0.74 on B, fitted on skin) lifts their low G/B: raw (255,75,13) -> (254,104,74).
+  To land at the reference's (255,57,0) the raw G must be ~30: VEIN_COL 1.0,0.01,0.0.
+- t202 = t200c + vein dx -10 + VEIN_COL 1.0,0.01,0.0 (EMIT 3).
+
+### t202 (20 s): vein map dx10 + VEIN_COL 1.0,0.01,0.0
+- Scores a 5.456, b 5.408, c 5.385. Worse than t200c (5.320).
+- At the reference's orange pixels, ours is now (240,89,85), against t200c's (253,115,82). Less green, but the place is wrong: orange IoU fell from 0.26 to 0.17.
+- So the dx10 re-trace placed the strands worse than dx25. The per-band offsets were misleading.
+- Next, t203: t200c env (dx25 map) with only VEIN_COL 1.0,0.01,0.0 changed, to test the colour on its own.
+
+### t203 (20 s): t200c + VEIN_COL 1.0,0.01,0.0 (dx25 map). NEW BEST 20 s
+- Scores a 5.342, b 5.295, c **5.274**. Beats t200c's 5.320. Orange IoU 0.30; ours at the reference's orange is (253,82,83).
+- Raw render where both images are orange: (255,44,15), close to the reference's (255,54,0). Post moved it to (253,65,69).
+- Most of that blue came from POST_REDLIFT's kb=0.2: it pushes B 20% toward R on every strong red, orange included.
+- The orange gate fixes it: POST_REDLIFT 65,85,100,160,0,0.2,20,50 (leave pixels with G-B > 20..50 alone).
+- Scores of the re-post (t203r, no new render): none 5.274; 5,20 5.231; 10,25 5.217; 15,35 5.187; **20,50 5.164**; 25,50 5.166; 30,70 5.205; 50,100 5.258. kb 0 everywhere: 5.243.
+- t203r: IoU 0.39, both-orange colour (254,69,38). Sharp fine/mid 0.280 / 0.300.
+- At 19.5 s, the gate was tested on reds with G ~ B, where it did nothing. Here the orange is what it is for.
+- Seen next: one stitch is missing at rows ~1200-1500 (the reference shows 5 in frame, we show 4). The thread mask there shows only 123 px. Crop renders are testing whether SUT_HIDE_BLIPS buries it.
+- Crop test (rows 1100-1600): SUT_HIDE_BLIPS=5,1.0 buried a whole stitch at 20 s. At this frame its loop rises less than 1 mm over a short run, so the blip rule took it for a blip. With the option off, the stitch is back where the reference has it, and no new white blobs show in the crop.
+- t204 = t203r env without SUT_HIDE_BLIPS, cache from 3d_cache_t203c.
+
+### t204 (20 s): t203r without SUT_HIDE_BLIPS
+- Scores a 5.259, b 5.252, c 5.243. Worse than t203r's 5.164.
+- The missing stitch came back, but a real blip did too: a big white thread blob top-right, cells (y180, x840-900) +25-30 dE.
+- SUT_BLIP_DEBUG=1 prints every run above the skin. The missing stitch is one 8.6 mm loop that touches the skin at one point. That split it into runs of 4.6 and 4.0 mm, both under the 5 mm blip length, so both halves were buried.
+- New in suture.py: SUT_HIDE_BLIPS takes a 3rd value, join_mm, so runs split by a dip shorter than join_mm count as one. With 5,1.0,0.5 the loop is one 8.73 mm run and stays; 3 real blips are still buried (0.35, 2.22, 0.76 mm).
+- t205 = t203r env with SUT_HIDE_BLIPS=5,1.0,0.5.
+
+### t205 (20 s): t203r + SUT_HIDE_BLIPS=5,1.0,0.5. NEW BEST 20 s
+- Scores a 5.133, b 5.114, c **5.109** (t203r 5.164). 5 stitches in frame, as in the reference. The top-right blob stays hidden; 3 runs buried.
+- Cells that got worse: (1260-1320, 420-540), +7-8 dE. Our restored stitch sits a little higher than the reference's.
+- Still different:
+  - The reference's stitches lie flatter, ~35 deg from horizontal on the lower ones against our ~55.
+  - The pale gap line.
+  - The right lobe is busier.
+  - The right-hand band is lighter than the reference's dark blur.
+  - Droplet dots.
+- Crop tests running on the stitch slant (rows 1150-1920): CAM_DAZ 40 / 55, CAM_BETA 0 / 14.
+
+### 20 s surface crop tests (rows 1150-1920, t205c env)
+- Mean dE of the raw crop against the reference: base 15.14.
+  - A, LOBE_CRACK* + LOBE_LUMP2 off: **14.89**. The lobes turn smooth, as the reference's are.
+  - B, dark fill + FILL_EMIT 0.2: 15.45.
+  - C, A + B: 15.10.
+  - D, A + WALL_FAT off: identical to A (0.03 mean px diff).
+  - E, cracks off but LUMP2 kept: identical to A, because LUMP2 only works inside LOBE_CRACK.
+- Camera crops (CAM_DAZ 40 / 55, CAM_BETA 0 / 14) hardly change the stitch slant. The flatter stitches in the reference are geometry, not the camera.
+- The pale gap line: PROBE_ATTR says fill=1 / gapin=1 there, so it is the gap fill.
+- The fill is brown in ours, (135-159, 64-82, 37-52), where the reference's middle band is pink, (185-201, 86-106, 71-107).
+- Testing a pink fill over the whole column (x 250-800): F FILL_COL=FILL_COL2=0.85,0.30,0.28; G 0.95,0.42,0.40.
+- Pink fill, whole column (raw mean dE): base 15.72 (top 16.77 / low 14.67); F 14.79; **G 14.65** (top 15.04 / low 14.26).
+- t206 = t205c env with smooth lobes (LOBE_CRACK*, LOBE_LUMP* dropped) and FILL_COL=FILL_COL2=0.95,0.42,0.40, FILL_LIGHT_COL=0.85,0.35,0.30. Cache from 3d_cache_t205c.
+- A thin cream line remains on the gap's left wall.
+
+### t206 (20 s): t205c + smooth lobes + pink fill G
+- gridf (cell-mean dE) a 5.325, b 5.278, c 5.253. Worse than t205c's 5.109.
+- Per-pixel mean dE is better, 8.244 against 8.326, and sharp fine/mid 0.303 / 0.315.
+- So the crop test's per-pixel gain did not carry to the cell means: the lower cells at x 420-600 lost 3-9 dE.
+- Lesson: crop tests should be judged on cell means (gridf on the crop), not only per-pixel mean.
+- t207 = t205c + smooth lobes only (old fill), to separate the two changes.
+
+### t207 (20 s): t205c + smooth lobes only
+- gridf a 5.167, b 5.150, c 5.141. Per-pixel 8.277 (t205c 8.326).
+- Like t206, it is better per pixel and worse on cell means. The cracks' darker texture keeps the lobes' cell-mean colour closer.
+- **BEST20 stays t205c (5.109).** Known differences left at 20 s: the gap fill is brown where the reference is pink, a cream line on the gap's left wall, the stitches' slant (~55 deg against ~35), and the right band is lighter.
+
+## 20.5 s
+- Camera orbit trend: CAM_DAZ 46 (19 s), 46.5 (19.5 s), 47 (20 s), so 47.5 here.
+- Orange map vein_20.5_dx25.npz is traced from ref_20.5 with VEINMAP_DX=-25, carried over from 20 s.
+- First frame u205 = t205c env + this map, cache from 3d_cache_t205c.
+- u205: a 5.225, b 5.131, c **5.103**. First try at 20.5 s.
+  - Orange IoU 0.45; colour where both images are orange (253,67,32).
+  - Mean x of the orange by row band, ref / ours: rows 0-640 match within 6 px, rows 960-1600 ours 7-19 px right.
+- veinmap.py: VEINMAP_DX now takes 'y:dx,...' knots, a shift per row. vein_20.5_dxrow.npz uses 0:-25,640:-25,960:-44,1280:-38,1600:-32,1920:-32.
+- u206 = u205c env + the dxrow map, cache from 3d_cache_u205c.
+- u206: a 5.161, b 5.139, c 5.123. Orange IoU 0.472 (up from 0.454), lower bands now 4-9 px off, per-pixel |diff| 20.81 vs 20.86.
+  The main metric (cell means) is still worse than u205c, so **BEST205 stays u205c (5.103)**. Better overlap alone does not lower gridf.
+
+## 21 s
+- CAM_DAZ 48 (+0.5 per 0.5 s). Orange map vein_21.0_dx25.npz traced from ref_21.0 with the u205c env and VEINMAP_DX=-25.
+- u210 (u205c env + vein_21.0_dx25, CAM_DAZ 48): a 5.418, b 5.364, c 5.325. Orange IoU 0.495, row bands within 7-13 px.
+  Worst cells are orange in the reference but pink in ours, e.g. (540,720): ref (249,59,2), ours (217,152,155).
+- PROBE_ATTR now takes several names: 'fill,rim,gapin,vein;x,y;...'. At the pink pixels vein=1 and rim=0.3-0.7,
+  wdepth 0: the orange sits on the lifted lip, which keeps full skin subsurface (wc=0). Its red-heavy scatter washes
+  the orange out to pink. Where the orange is deep in the wound (wdepth 0.19) it stays orange. Test: VEIN_SSS=0.
+- Crop test VEIN_SSS=0 (420-720 x 300-1000): cell dE 13.92 vs 13.53, so no help. The raw render was already orange.
+  The "pink" cells are the white thread averaged with orange: our stitches sit in other places than the reference's.
+- Stitch measure (white blobs > 800 px, PCA angle), 20.5 s and 21 s alike: reference angles -12, -12, (hidden), -41, -33 deg;
+  ours -20, -32, -53, -46, -53. The reference's 3rd stitch is mostly under the tissue (only a 60 px end shows).
+- PROBE_ATTR now prints the hit point (loc_mm). Probing the stitch ends maps our visible stitches to REF_STITCHES 3-7.
+  Reference vs ours (z mm, left end -> right end): #4 316.9->317.8 vs 315.3->318.3; #6 298.2->303.3 vs 297.4->303.5;
+  #7 290.7->294.5 vs 290.9->295.3.
+- u211 = u210c + REF_ST='4:zA=0.3168;6:zA=0.2976;7:zB=0.2948' (per-frame stitch holes; the table was fitted at 5.6 s).
+- u211: a 5.367, b 5.335, c **5.305** (u210c 5.325). Stitch #4 now sits at the reference's height (y 464-488 vs 453).
+  #7 is still steep (-50 vs -32 deg) and its left end is 65 px right of the reference's.
+- Worst cells now: our right orange strand reads pink, (233,153,147) vs (219,73,35): a sheen on the glossy strand
+  (VEIN_ROUGH 0.3). The reference's strands at 21 s are flat matte orange. Between the strands the reference is a dark
+  red cavity (108-128, 44-55, 36-54); ours is the pale glowing fill (190-200, ~100, ~100).
+- Crop tests (300-720 x 540-1920): VEIN_ROUGH 0.8 (matte); FILL_EMIT 0 with FILL_COL/FILL_COL2 0.45,0.12,0.08.
+- Crop scores (raw, cell dE over 300-720 x 540-1920): u211c 10.769; VEIN_ROUGH 0.8 **10.706**; dark fill (no emit) 11.069 (rejected).
+- Next crops: matte + VEIN_EMIT 1.0 (a hot-pink band right of the orange looks like the strands' glow lighting the
+  lip); matte + REF_ST 7:dA=-0.0047 (stitch #7's left end 65 px too far right).
+- Crops: matte + VEIN_EMIT 1.0 12.259 (the glow keeps the orange; rejected); matte + 7:dA=-0.0047 **10.344**.
+  #7's left end now overshoots (too low and left); #5's left end is ~80 px below the reference's (z 304.0 vs 305.6).
+- Next: 7:dA=-0.0040, 7:zA=0.2897, 5:zA=0.3055; and VEIN_EMIT 5.0 with the 10.344 settings.
+- Crops: 7:dA=-0.0040,zA=0.2897 + 5:zA=0.3055 10.283; VEIN_EMIT 5.0 10.229 (st7 base 10.344). Both kept.
+- u212 = u211c + REF_ST 4:zA=0.3168;6:zA=0.2976;7:zB=0.2948;7:dA=-0.0040;7:zA=0.2897;5:zA=0.3055 + VEIN_ROUGH 0.8 + VEIN_EMIT 5.0.
+- u212: a 5.268, b 5.225, c **5.201 = BEST21** (u211c 5.305).
+- u207 = 20.5 s re-render with the 21 s lessons (u205c env + the u212 REF_ST, VEIN_ROUGH 0.8, VEIN_EMIT 5.0): do the
+  stitch holes and the orange finish carry back a frame?
+- u207: a 5.272, b 5.247, c 5.227, worse than u205c (5.103). The 21 s stitch holes and orange finish do NOT carry back
+  to 20.5 s: the reference's stitches and strands change between frames, so fit them per frame. BEST205 stays u205c.
+
+## 21.5 s
+- Orange map vein_21.5_dx25.npz (166k mask px, cover 0.042), traced with the u212c env and CAM_DAZ 48.5.
+- u215 = u212c env + this map, cache from 3d_cache_u212c.
+- u215: a 5.682, b 5.518, c 5.476 (BEST21 5.201). Orange IoU 0.50. Stitches close except #7 (left end 50 px low).
+- Worst cells: the right lobe, dark smooth red-brown in the reference (104-124, 26-56, 9-39), bright pink bark in ours
+  (columns x 540-660 L +9..+12); and the right orange strand still pink after post, (253,160,155).
+- Why pink: raw (560,740) was (255,162,150) glossy, (255,88,76) with VEIN_ROUGH 0.8; the reference is (250,58,2).
+  The blue left over is skin specular + coat on the strand; the post's red lift (G-B < 20, so the gate is open) then
+  turns it pink. New scene_v2 knob VEIN_SPEC=k (the strands keep k of the specular and coat). Crops: VEIN_SPEC 0;
+  VEIN_SPEC 0 + 7:zA=0.2907.
+- Crops (300-720 x 240-1920, raw cell dE): u215c 10.351; VEIN_SPEC 0 **10.297**; + 7:zA 0.2907 10.629 (rejected).
+- The reference's right side at 21.5 s shows a dark smooth wall between the orange and the lobe, as if the cut has
+  opened. Crops: LEG_GAP_K 1.4 and 1.8 (with VEIN_SPEC 0).
+- Crops: LEG_GAP_K 1.4 11.186, 1.8 12.769 (rejected: a wider gap shows more pale fill floor).
+- Raw vs posted at the worst cells, e.g. (540,1620): ref (114,35,27), raw (175,78,60), post (201,105,102). The post
+  brightens, but the raw is already too light: the pale fill line right of the orange, where the reference is shadow.
+  Crops: LEG_FILL off; LEG_FILL 0.5.
+- Crops: LEG_FILL off 11.413, 0.5 11.062 (rejected: without the fill the orange map lands on the walls and floor and
+  covers far too much; the fill is the surface the strands need).
+- u216 = u215c + VEIN_SPEC 0.
+
+### u216 (21.5 s) result
+u215c env + VEIN_SPEC=0 (strands lose skin specular/coat): 5.354 / 5.341 / **5.333** vs u215c 5.476. New best at 21.5 s: u216c. Matte orange carries forward.
+
+## 22 s
+Vein map traced from u216c env (CAM_DAZ 49, VEINMAP_DX=-25).
+u220 = u216c env + vein_22.0_dx25.npz (147k px), CAM_DAZ 49: 5.906 / 5.913 / **5.847**. Worst cells: right lobe, ref dark smooth maroon (144,68,64)-(109,33,26) vs ours pink (204,155,156)-(203,106,104); orange in ref is a thin lacy net with dark gaps, ours a broad strip with a pale floor line. Crops x 420-840: INFLAM_COL darker, INFLAM_CORE wider.
+Lobe crops (x 420-840, raw vs ref, lower better): base 11.140, INFLAM_COL 0.55,0.06,0.045 11.569, INFLAM_CORE 0.05,0.30 11.647 (both rejected). The lobe is excluded from tone rounds (SKIN_INFLAM_RG), so its tone is lighting: per-cell L* shows our lit crest too bright (45-55 vs 25-48) and the shadow right of it too dark (9-20 vs 21-33). The reference is flatter. Next crops: FILL_E 0.9, WORLD_E 0.45, KEY_E 7.5 + FILL_E 0.9.
+Lighting crops (same region): FILL_E 0.9 10.403, WORLD_E 0.45 10.510, KEY_E 7.5+FILL_E 0.9 10.462, FILL_E 1.4 10.173, FILL_E 2.0 10.396, **FILL_E 0.9 + WORLD_E 0.45 10.025**. u221 = u220c + FILL_E 0.9 + WORLD_E 0.45 (full frame, tone rounds refit the skin under the new light).
+u221 died in render a (container restart); same settings relaunched as u222.
+u222 (= u221 settings): 6.449 / 6.182 / 6.150, worse than u220c 5.847. Our lobe crest (x 540-660) was already too bright and the fill lit it more.
+**Lesson: score crops AFTER post** (post.py on the crop with POST_X0/POST_Y0 = border origin, POST_STEEL='' POST_THREAD='' POST_GRAIN=''). Raw crop scores ranked the lighting wrong. Post-crop scores track the full frame: u220c region 9.632 vs crop 9.530; u222c 10.438 vs crop 10.142. Post-crop re-scores: base 9.530, INFLAM_COL 0.55,0.06,0.045 **9.453**, INFLAM_CORE 9.953, WORLD_E 0.45 9.561, KEY_E 7.5 + FILL_E 0.9 9.531, FILL_E 0.9 9.877, FILL_E 0.9 + WORLD_E 0.45 10.142, FILL_E 1.4 10.667, FILL_E 2.0 11.787. Next: INFLAM_COL 0.45,0.04,0.03; KEY_E 7.5; RIM_PALE off.
+Post-crop: INFLAM_COL 0.45,0.04,0.03 9.484, **KEY_E 7.5 9.269**, RIM_PALE off 9.496. Next: KEY_E 7.5 + INFLAM_COL 0.55 + RIM_PALE off; KEY_E 6.0; KEY_E 6.0 + same.
+Post-crop: KEY_E 7.5 + INFLAM_COL 0.55 + RIM_PALE off 9.232, **KEY_E 6.0 9.123**, KEY_E 6.0 + same 9.171. u223 = u220c + KEY_E 6.0 (full frame).
+u223 (u220c + KEY_E 6.0): 6.887 / 6.228 / 6.342, worse overall. By region (cell dE): lobe x 420-840 9.63 -> 8.82 (better), left skin x 0-420 3.53 -> 5.51 (much worse), right 3.28 -> 3.46. The tone fit moves skin at most ~15% per round (LUM 0.85-1.15), too slow for a 37% key change. Lesson: a global light change needs many tone rounds; prefer local changes. Running two more rounds (u223d, u223e) to see if the skin catches up.
+Extra tone rounds on KEY_E 6: u223d 6.322, u223e 6.266; left skin stays 5.65 (vs 3.53), turning yellower. Global key change dropped. The lobe gain sat in one strip, x 540-660, y 780-1920: ref (110-135, 33-49, 26-46), ours (200,105,100). PROBE: it is the right lobe's inner lip (rim 0.5-0.9, swell 0.6-0.8) and the right gap wall (rwall 1, fill 1, painted as WALL_FAT). Local crops: RIM_PALE used to darken (0.0,0.05,0.8,0.25,0.05,0.04), WALL_FAT 0.5, both.
+Post-crop: **RIM_PALE dark 9.338**, WALL_FAT 0.5 9.526, both 9.339. Next: darker rim (1.0, 0.18,0.035,0.03), dark rim + INFLAM_COL 0.55, darker rim + INFLAM_COL 0.55.
+Post-crop: **darker rim 9.243**, dark rim + INFLAM 0.55 9.317, darker rim + INFLAM 0.55 9.245. u224 = u220c + RIM_PALE=0.0,0.05,1.0,0.18,0.035,0.03 (full frame).
+u224 (u220c + dark rim): 5.729 / 5.692 / **5.666**, new best at 22 s. Regions: lobe 9.63 -> 9.30, left 3.53 -> 3.44, right 3.28 -> 3.19. A local albedo change keeps the skin, unlike a light change.
+Next crops (x 240-840, post-scored): dark fill (FILL_EMIT 0, FILL_COL/COL2 0.30,0.06,0.04; the pale line between strands), smooth lobe (LOBE_CRACK and LOBE_LUMP2 off), INFLAM_GLOSS 0.7.
+Post-crop (x 240-840): base 8.326, **dark fill 7.912** (rejected at 21.5 s on raw scores, which were misleading), smooth lobe 8.663, INFLAM_GLOSS 0.7 8.287. Next: fill darker 0.18, lighter 0.45, dark fill + gloss.
+Post-crop: fill 0.18 7.969, fill 0.45 7.921, **dark fill 0.30 + INFLAM_GLOSS 0.7 7.869**. u225 = u224c + FILL_EMIT 0, FILL_COL/COL2 0.30,0.06,0.04, INFLAM_GLOSS 0.7 (full frame).
+
+u225 (u224c + dark fill FILL_EMIT 0, FILL_COL/COL2 0.30,0.06,0.04, INFLAM_GLOSS 0.7): 5.404 / 5.386 / **5.368**, new best at 22 s (was 5.666). Regions: left 3.44 -> 3.32, lobe 9.30 -> 8.66, right 3.19 -> 3.19. The post-scored crop (7.87 vs 8.33) predicted the gain.
+Remaining at 22 s (medians ref vs ours): right lobe mid (104,53,24) vs (142,74,61), bottom (110,40,24) vs (171,84,84): ours too bright and too blue, with specular sparkle the reference lacks; left lobe orange (221,60,10) vs (254,81,31). Crops k2a-k2d on u225c: INFLAM_COL 0.55,0.06,0.02 / 0.45,0.05,0.015, SKIN_SPEC 0.1, INFLAM_COL 0.55 + INFLAM_GLOSS 0.4 (k2z = base).
+k2 crops (post-scored, x 420-840, base k2z 8.812): INFLAM_COL 0.55,0.06,0.02 8.834, 0.45 8.912, SKIN_SPEC 0.1 8.917, INFLAM_COL 0.55 + INFLAM_GLOSS 0.4 8.850. All worse: the lobe colour is not the gap. Worst cells are shape: the reference's orange is raised rounded strands in a Y over the seam, ours flat patches with the fill strip showing between them. Probe: the tan strip at x 545-548, y 200-280 is fill (fill 1, vein 0, cutz 0.65), rendered (194,148,109) where the reference shows mauve (210,133,151); lower down the dark fill is right. k3 crops: FILL_ROUGH 0.7, mauve FILL_COL 0.40,0.16,0.20, both, LEG_VEIN amp 0.7 mm soft 0.25.
+k3 results (base 8.812): FILL_ROUGH 0.7 8.825, mauve fill 8.772, mauve + rough 8.768, **LEG_VEIN amp 0.7 mm soft 0.25 8.746**. k4: both; amp 1.0 soft 0.3; brighter mauve 0.50,0.22,0.27 + amp 0.7; mauve + amp 1.0.
+k4 (base 8.812): **mauve rough fill + LEG_VEIN 0.7 mm/0.25 8.679**, amp 1.0/0.3 8.756, brighter mauve + amp 0.7 8.749, mauve + amp 1.0 8.703. u226 = u225c + FILL_ROUGH 0.7, FILL_COL/COL2 0.40,0.16,0.20, LEG_VEIN vein_22.0_dx25,0.0007,0.25 (full frame).
+u226: 5.385 / 5.375 / **5.350**, new best at 22 s (u225c 5.368). Regions: left 3.32 -> 3.38, lobe 8.66 -> 8.58, right 3.19 -> 3.14. The crop predicted -0.13 on the lobe; the full frame gave -0.08 there. Gains at 22 s are small now; moving to 22.5 s from u226c (vein_22.5_dx25 traced with CAM_SIM simst_22.5, CAM_DAZ 49.5, VEINMAP_DX -25).
+
+## 22.5 s
+Reference 22.5 s: the camera pans right (the wound ~200 px further right), the orange network thinner and a darker red. vein_22.5_dx25.npz: mask 61,798 px, cover 0.0168 (22 s: 146,893, 0.0359). u227 = frame3.sh 22.5 49.5 from u226c, LEG_VEIN vein_22.5_dx25,0.0007,0.25.
+u227 (22.5 s, from u226c): 5.719 / 5.713 / **5.629**. The traced orange came out thin: at 22.5 s the strands darken to ~(162,27,0) and the default orange rule kept 51k of their ~123k px. New VEINMAP_ORANGE='rmin,gmax,bmax,rgmin' in veinmap.py; '150,110,90,100' traces the strands cleanly (vein_22.5_dx25_o2: mask 135,457 px, cover 0.0338). Crops on u227c x 300-720: base, o2 map, o2 + VEIN_EMIT 2.5, o2 + VEIN_EMIT 1.0.
+Also seen at 22.5 s: a pink glowing column in the blurred background at x ~920 (reference grey-brown shadow); the left skin has yellow-green patches (left 3.75).
+k5 (22.5 s crops, post-scored): base 9.536, o2 map 10.452, o2 + VEIN_EMIT 2.5 9.915, **o2 + VEIN_EMIT 1.0 9.372**. The darker 22.5 s strands want less glow. k6: o2 + EMIT 0 / 0.5 / 1.0 with VEIN_COL 0.75,0.01,0; old map + EMIT 1.0.
+k6: o2 + EMIT 0 10.653, EMIT 0.5 9.552, EMIT 1.0 + VEIN_COL 0.75 9.378, old map + EMIT 1.0 9.756. Best stays o2 + VEIN_EMIT 1.0 (9.372). u228 = u227c + LEG_VEIN vein_22.5_dx25_o2,0.0007,0.25 + VEIN_EMIT 1.0 (full frame).
+u228: 5.441 / 5.391 / **5.350**, best at 22.5 s (u227c 5.629). Regions: left 3.75 -> 3.50, lobe 8.94 -> 8.61, right 3.12 -> 2.87. Probe of the right background (x 940-1000): plain skin, swell ~0, colour already close to the reference. Two extra tone rounds u228d/u228e for the left skin's yellow-green patches.
+Tone rounds: u228d 5.313, **u228e 5.287** (left 3.43, lobe 8.59, right 2.76), best at 22.5 s.
+
+## 23 s
+Reference 23-24 s: the same strand network, now dark red-brown (median (118,35,26) at 23 s), the camera panning further right. A colour mask (R-G > 70, B < 70, R > 100) also takes lobe patches, so u229 reuses the 22.5 s map (vein_22.5_dx25_o2, in skin coordinates, camera-free) with VEIN_COL 0.35,0.03,0.015, VEIN_EMIT 0, VEIN_ROUGH 0.5: frame3.sh 23.0 50 from u228e.
+u229: 5.890 / 5.840 / **5.834** (left 3.90, lobe 9.54, right 2.74). The strands rendered tan (raw (127,84,45)) where the reference is dark red (117,20,0). Probe: vein 1 there, and VEIN_COL is mixed last, so not the fill. It is the 19 s clot problem again: with no emission the dark strands take the lit lobe's light through the skin's subsurface scattering. Crops k7 on u229c: VEIN_SSS 0, 0.2, 0 + VEIN_COL 0.5,0.05,0.03.
+k7 (23 s crops x 300-720, base 10.805): VEIN_SSS 0 11.290 (strands now dark red (92,22,11), ref (117,20,0)), VEIN_SSS 0.2 10.846, SSS 0 + VEIN_COL 0.5 10.789. Right colour, worse score: the strands sit in the wrong place. Side by side (also 22.5 s u228e): the reference's seam is closed, the strands lie on top of it as raised tubes; ours keeps a ~2 mm trench between the swollen lobes (LEG_SWELL 2 mm, fill at skin level) with the 0.7 mm strands down in it, reading as flat paint on the trench walls. k8: VEIN_SSS 0 + LEG_VEIN amp 2 mm / 3 mm (soft 0.3), SSS 0.2 + 2 mm, 2 mm alone.
+k8 (23 s, base 10.805): LEG_VEIN 2 mm + SSS 0 14.166, 3 mm + SSS 0 17.614, 2 mm + SSS 0.2 13.208, 2 mm 12.507. Raised that high the leg mesh steps the strands into stair blocks with stretched walls: a height map can't carry them.
+New: strands as real tubes. match/strandtrace.py (mask -> skeleton -> centre lines in reference pixels, radius from the distance transform; 22.5 s: 124k mask px, 234 usable lines, radius median 11 px) and STRANDS='npz,sink,rscale' in scene_v2.py (each point cast along its camera ray onto the skin like the scabs, a bevelled curve through them, STRAND_COL/ROUGH/EMIT/SSS). Crops k9 at 22.5 s on u228e: tubes in place of LEG_VEIN (emit 1.0; emit 0.5 + darker), tubes on top of LEG_VEIN.
+k9 (22.5 s, base k9z 9.354): tubes instead of LEG_VEIN, emit 1.0 9.680; emit 0.5 + darker 10.246; tubes over LEG_VEIN 9.548. The tubes have the reference's network shape, unlike any map version, but render too thin and pale salmon with white highlights. k10: rscale 1.5 / 1.8, STRAND_COL 1.0,0.06,0, rough 0.5, emit 2.5 / 4.0, and 1.5 over LEG_VEIN.
+k10 (base 9.354): rscale 1.5 emit 2.5 11.118, 1.8 11.581, 1.5 emit 4.0 12.056, 1.5 over LEG_VEIN 11.217: thick tubes read as strings of glowing orange beads (the skeleton radius swings point to point). Added STRAND_RSMOOTH (running median of the radius). k11 (STRAND_COL 1.0,0.03,0, rough 0.6, RSMOOTH 7, no LEG_VEIN): rscale 1.0 / 1.25 emit 1.0, 1.25 emit 0.5, sink 0.6 rscale 1.25.
+k11 (base 9.354; STRAND_COL 1.0,0.03,0, rough 0.6, RSMOOTH 7, no LEG_VEIN): rscale 1.0 9.701, 1.25 9.692, 1.25 emit 0.5 9.869, sink 0.6 rscale 1.25 9.666. Tubes set aside: they draw the right network but lose on cell means to the map, which already fills the cells where the reference's strands sit. They stay available (STRANDS) for a later look at the closed-seam geometry.
+23 s: tone rounds u229d/u229e on u229c with VEIN_SSS 0 + VEIN_COL 0.5,0.05,0.03 (k7c 10.789 vs 10.805).
+u229 tone rounds (VEIN_SSS 0, VEIN_COL 0.5,0.05,0.03): u229d 5.765, **u229e 5.754** (left 3.80, lobe 9.43, right 2.74), best at 23 s.
+
+## 23.5 s
+u230 = frame3.sh 23.5 50.5 from u229e (same strand map and colour).
+u230: a 5.7xx / **b 5.732**; a container restart killed round c mid-render. Relaunched it from u230b as u230f (new tag, round.sh).
+u230a 6.160, u230b 5.732, **u230f 5.656** (left 3.45, lobe 9.14, right 3.43), best at 23.5 s.
+
+## 24 s
+u231 = frame3.sh 24.0 51 from u230f (same strand map and colour).
+u231 (24 s, from u230f): a 6.124, b 5.991, **c 5.917** (left 3.82, lobe 9.59, right 3.15). Tone rounds u231d/u231e running.
+
+## 26 s (healed scar, pull back)
+Reference 26-30 s: the stitches are out; a thin raised pink ridge along the seam with a rough pink halo, hairy skin,
+the camera pulling back to the whole calf against the blue sky (28-30 s: the lower leg from behind, walking, grey
+shorts, blue socks, white sneakers). 0-5 s is the stitching itself (fewer stitches, a thread to the needle) in a wide
+shot with the shorts, the other leg and a sneaker.
+26 s camera: CAM_SIM from the scar's ends (ref56 cut ends -> (638,540), (587,1315)): 0.78187,-0.06336,227.39928,
+0.06336,0.78187,168.31413 (scale 0.78). camorbit on the leg's left outline (the right edge is off frame): daz -40
+beta 0 rms 4.7 px; daz -30 beta -14 6.7 px (one edge leaves daz/beta in a valley).
+New: NO_THREAD=1 hides the thread objects.
+Container restart killed u231d mid-render; relaunched the two tone rounds as u231g/u231h.
+u231g 5.898, **u231h 5.883**, best at 24 s.
+u232 (26 s, first try) = frame3.sh 26.0 -40 from u231h: CAM_SIM from the scar ends (refvid simst_26.0.txt, private), CAM_BETA 0, NO_THREAD 1, LEG_VEIN off, LEG_SWELL 0.8/0.9/0.4 mm, INFLAM_COL 0.75,0.25,0.28, FILL_COL/COL2 0.70,0.28,0.30 (pink ridge).
+u232a: 39.589. Wrong camera and wrong skin maps. The leg sat at x 0-695 with the scar on its right outline (reference: x ~330 to past the frame, scar facing the camera). camorbit.py's silhouette disagreed with the real leg mask at this zoom (it reported daz -40 at 4.7 px; legmask at daz -40 puts the left edge off frame). Scanning daz with legmask.py instead (scratchpad lmtest.sh): daz +30 beta 0 gives left edges 376/336/320 at rows 450/900/1500 against the reference's 364/334/326. Lesson: check a big camera change with legmask, not camorbit. The close-up tone maps (from u231h) smear into colour patches this far out; u233 starts from the hero frame's wide maps (3d_cache_v13e). u232 stopped after round a.
+u233 = frame3.sh 26.0 30 from 3d_cache_v13e, same healed-scar settings as u232.
+u233a: **6.182** (sky 3.01, rest 7.578; u232a 39.589). Leg outline and scar now line up. Left to do: the reference's scar sits in a wide raised pink halo (~120 px across), ours is a thin pink line; a smeared orange-purple patch low on our leg (the v13e maps' edge); the reference's skin is hairier. Tone rounds b, c running.
+u233: a 6.182, b 6.214, **c 5.130** (sky 3.02, rest 6.059), first 26 s best. Crops k12 on u233c (x 420-840, y 240-1500) for the scar's halo (reference ~7 mm each side at ~8.4 px/mm; ours LEG_SWELL width 0.9 mm): swell 1.2 mm x 3.5 mm, 1.0 x 5.0, 1.2 x 3.5 + INFLAM_COL 0.80,0.20,0.25 + INFLAM_HALO_K 0.6.
+k12 (base 4.712): **swell 1.2 x 3.5 mm 4.624**, 1.0 x 5.0 4.968, 1.2 x 3.5 + INFLAM_COL 0.80,0.20,0.25 + HALO_K 0.6 4.673. The reference's halo is narrower, a deeper pink-red, smooth. k13: 1.2 x 2.5; + INFLAM_COL 0.85,0.15,0.20; + LOBE_CRACK/LUMP2 off; 1.2 x 3.5 with both.
+k13 (base 4.712): swell 1.2 x 2.5 mm 4.487, **+ INFLAM_COL 0.85,0.15,0.20 4.471**, + LOBE_CRACK/LUMP2 off 4.658 (the texture helps), 1.2 x 3.5 with both 4.946. u234 = u233c + LEG_SWELL 0.0012,0.0025,0.0010,0.4 + INFLAM_COL 0.85,0.15,0.20 (full frame).
+u234: a 5.067, b 5.345, **c 4.814** (sky 3.02, rest 5.602), best at 26 s.
+
+## 28 s
+Reference: the healed scar is a faint thin pink line; the camera is behind the calf, knee (shorts hem) to ankle (blue sock), the other leg mid-stride. The scene has no foot, sock or sneaker yet (leg z 0..0.6). Camera: CAM_SIM from the faint scar's ends gave a leg 10-15 % too narrow; scaled x1.15 about the scar's centre (simst_28.0.txt, private) and legmask-scanned: daz 10 beta 0, edges 384-496 / 703-807 vs reference 384-480 / 754-817 (the ankle end ~40 px narrow: the profile is unfitted there).
+u235 = frame3.sh 28.0 10 from u234c, LEG_SWELL 0.3 x 1.5 mm, INFLAM_COL 0.80,0.40,0.38.
+u235a: 11.091 (sky 4.93, rest 18.84). The calf lines up, but: below z ~0.19 the leg is a smooth tube with streaked skin (the skin maps cover z 0.19-0.44 and one side only: they clamp beyond); the shorts render dark and blocky (reference: light grey cotton); the scar still reads as a raised cut (reference: a faint flat pink line); no sock. skin_maps.py now takes SM_TEXEL/SM_TH0/SM_U_SPAN/SM_V0/SM_V_SPAN; building whole-leg maps (texel 0.12 mm, z 0-0.6, all round) as 3d_cache_wide1.
+3d_cache_wide1 built in 77 s (SM_TEXEL 0.00012, TH0 -3.6, U_SPAN 0.38, V0 0, V_SPAN 0.6). u235 stopped after round a (its rounds were fitting the clamped maps). u236 = frame3.sh 28.0 10 from 3d_cache_wide1 + SH_COL 0.45,0.45,0.50 (light grey shorts) + LEG_GAP_K 0.4 (flatter scar).
+u236a: **8.957** (sky 4.29, rest 14.84; u235a 11.09). The whole-leg maps removed the streaks. Left: the shorts are a flat pale box with a straight hem (reference: grey cotton, folds, a hem that drops to the left); the scar is a whitish raised ridge (reference: a thin red-pink line); no sock; the other leg (mid-stride, top right in the reference) shows only as a blurred sliver. New: SOCK='z_top,thick_mm,r,g,b' (a sleeve offset off the leg, knit noise, sheen); 28 s sock cuff at z ~0.065 (from the scar's scale, 3.47 px/mm).
+u236: a 8.957, b 8.804, **c 8.635** (rest 14.12). Medians ref vs ours: shorts (160,158,175) vs (130,133,137); sock (112,131,189) vs none (149,110,77, skin); scar line (171,107,87) vs (172,119,109). Crops k14: shorts x 300-1080 y 0-600 (base, SH_COL 0.60,0.58,0.70, 0.75,0.72,0.88); sock x 300-900 y 1500-1920 (base, SOCK 0.065,2.0 with 0.20,0.28,0.70 / 0.30,0.38,0.85).
+k14: shorts crop base 24.223, SH_COL 0.60,0.58,0.70 23.374, **0.75,0.72,0.88 22.942** (still a flat shell: no folds or seams; the other leg's shorts are skin in ours); sock crop base 10.761, SOCK 0.065 dark blue 10.473, light blue 10.478: the cuff sits ~115 px low (reference y ~1760) and renders whitish (sheen). k15: cuff z 0.090-0.105, deeper blue 0.12,0.20,0.65, sheen 0-0.1, thickness 2-3 mm.
+k15 (sock crop, base 10.761): **cuff 0.098, 2 mm, 0.20,0.28,0.70, sheen 0.1 8.946**; 0.098 2.5 mm deeper blue 9.046; 0.090 sheen 0 8.986; 0.105 3 mm 9.530. u237 = u236c + SH_COL 0.75,0.72,0.88 + SOCK 0.098,2.0,0.20,0.28,0.70 + SOCK_SHEEN 0.1 (full frame).
+u237: a 8.194, b 8.209, **c 8.118** (u236c 8.635). Sock in place but greyish; the lower leg ~25 % narrow. New LEG_LOW_K='z0,z1,k' in leg.py (base radius x k below z0, smoothstep to 1 at z1): legmask at 0.10,0.24,1.35 gives rows 1300/1500/1700 at 440-759 / 448-751 / 456-751 against the reference's 450-783 / 480-754 / 480-754. Crops k16: lower leg x 300-900 y 1080-1920 (base, LOW_K 1.3, + sock 0.10,0.18,0.75); scar x 480-720 y 600-1200 (base, swell 0.1 mm + FILL_COL 0.70,0.25,0.22, + LEG_GAP_K 0.15).
+k16 (post cell dE): leg base 7.269, LOW_K 1.3 **7.117**, +sock 0.10,0.18,0.75 7.229 (bluer sock loses); scar base 2.995, swell 0.1 mm + FILL_COL 0.70,0.25,0.22 **2.973**, + GAP_K 0.15 2.978. u238 = u237c + LOW_K 1.3 + that scar.
+u238: a 8.149, b 8.129, **c 8.050** (28 s best). Still: shorts a flat pink shell, scar a raised pale lumpy ridge (reference: flat thin pink double line), sock grey (reference light periwinkle), the far leg missing at the right. k17 crops: scar without LOBE_LUMP2/LOBE_CRACK (+ detail 0, + pinker fill); shorts SH_COL 0.42,0.42,0.55 / 0.30,0.30,0.42 / + far leg OL_SH_END 640 OL_K_TOP 600 OL_K_Y0 700 OL_SHIFT 75; sock 0.32,0.38,0.80 / 0.42,0.46,0.85 + sheen 0.3.
+k17 (post cell dE): scar base 2.899, no lumps/cracks 3.041 (+detail 0 same), +pinker 3.099 -- the raised ridge scores better than a flat one. Shorts x 340-1080 y 0-700: base 21.427, SH_COL 0.42,0.42,0.55 22.613, 0.30,0.30,0.42 23.722, 0.42 + far leg to y 640 21.667 (far leg helps ~1, darker cloth hurts). Sock base 8.070, 0.32,0.38,0.80 8.114, 0.42,0.46,0.85 + sheen 0.3 8.374 (in the crop the sock colour is already close; it reads grey only in the full frame). k18 skin, lower leg: base 6.799, SKIN_ERY=0 7.024, SKIN_PIG 1.6 6.805, both 7.014. Hem measured (lowest cloth px per column): reference x 420-740 y 477 -> 589 straight down to the right, cloth also at x 820-900; ours level at ~460 to x 660 then the hero frame's V. New SH_TILT='dth0_deg,amp' in scene_v2.py; k19 tests it with flat knots.
+k19 hem (x 340-1080 y 0-900; flat knots 0.416): base 17.194, SH_TILT 40,-0.015 17.203 (slopes down right, 25 px vs reference 47), -40 17.518 (wrong way), 40 + SH_F 0.035 16.713, far leg alone 16.519. k20 (+ far leg): 40,-0.03 F.035 16.247; 40,-0.025 F.05 15.837; 60,-0.03 F.035 16.272 (traces the hem line best, 461->566); 40,-0.015 F.035 16.038. k21: 60,-0.03 F.05 16.001; **40,-0.025 F.07 15.355**; 60 F.07 15.622; 60 F.09 15.425. u239 = u238c + k21b + far leg (OL_SH_END 640 OL_K_TOP 600 OL_K_Y0 700 OL_SHIFT 75).
+u239: a 8.158, b 8.167, c 8.121 (u238c 8.050): rest 12.585 -> 10.880 but sky 4.45 -> 5.93 -- the round 0.07 flare skirts out over the sky on the left (reference: shorts flare only on the right). New SH_F_DIR='dth0_deg,k' (one-sided flare); k22 crops x 0-1080 y 0-900 from u239c.
+k22 (from u239c, post cell dE x 0-1080 y 0-900): base 14.258; F .05 DIR 40,1 12.387; **F .04 DIR 60,1.5 11.885**; F .05 DIR 80,1 11.957; F .035 DIR 40,1 + TILT 60,-.03 12.794. u240 = u239c + k22b.
+u240: a 6.953, b 6.950, **c 6.914** (28 s best; sky 4.12, rest 10.43). Still: shorts pinkish, flat and blurred at the top, hem flatter than the reference's; the far knee/shin missing under the far shorts; sock grey, no shoe; scar a raised pale ridge. k23 crops: POST_DOF sharper top, SH_COL 0.55,0.55,0.68 + sheen 0.3, SH_TILT 40,-0.035, SH_COL 0.62,0.62,0.74.
+k23 (from u240c, x 0-1080 y 0-900): base 11.865; POST_DOF sharper top 11.864 (no effect in crop post); SH_COL .55,.55,.68 + sheen .3 11.768; SH_TILT 40,-.035 12.096; **SH_COL .62,.62,.74 11.745**. k24: far knee OL_K_DX -250 / -400 slope .1 / -250 skin material, crop x 640-1080 y 300-1100.
+k24 (x 640-1080 y 300-1100, + SH_COL .62): base 10.176; **OL_K_DX -250 8.733**; -400 slope .1 12.374; -250 skin material 9.196. Seen: the reference has sky between our shorts' right edge (~(860,300) -> (760,610)) and the far leg; our one-sided flare covers it. Far knee in the reference x 950-1080 y 620-900. k25 (x 340-1080 y 0-1100): knee DX -300, flare .03, DIR 40, slope .4.
+k25 (x 340-1080 y 0-1100, SH_COL .62): DX -250 11.727; **DX -300 11.566**; -300 + F .03 12.309; -250 + DIR 40 11.877; -300 slope .4 11.875. u241 = u240c + SH_COL .62,.62,.74 + OL_K_DX -300. Our shorts still widen into a skirt at the hem where the reference's are a straight wide tube: new SH_F_POW (flare falloff up the leg, default 1.6, 0 = straight).
+k26 (x 340-1080 y 0-1100, from u240c + SH_COL .62 + DX -300 = 11.566): **SH_F_POW 0 9.837**; 0.5 9.980; 0 + F .03 10.336. Straight tube wins; goes into u242 after u241.
+u241: a 6.573, b 6.572, **c 6.551** (28 s best). Post only (match/postsweep.sh re-runs post.py on a raw render, seconds): the bottom vignette's blue weighting VIG_RGB_BOT 1.2,1.2,2.0 turned the sock grey (raw (73,81,117) -> posted (97,97,115), reference (105,123,178)). On u241c: VIG_RGB_BOT 1,1,1 6.512; + VIG_BOT 0 6.493; + BG_RIM_L= 6.417; + POST_REDLIFT= **6.413**; POST_DOF/POST_SHARPEN/BG_RIM_R changes ~0 (the soft look of the shorts is the untextured cloth, not blur: raw contrast at the top 0.59 vs 2.9 on the calf). New SH_TEX='crease_scale,crease_mm,weave_scale,crease_dark' (creases + weave on the shorts); k27 crops.
+SH_TEX crops (x 340-1080 y 0-700, u241c + SH_F_POW 0; base 14.086): 25,2,800,.25 13.536; 40,3,.35 13.444; 15,4,.3 13.195; 8,6,.3 13.630; 10,5,.45 13.383; 15,6,.4 12.950; 15,8,.5 12.751; 18,7,.45 12.792; 15,6,.55 12.638; **15,6,800,0.7 12.533**; 15,8,.65 12.553; 12,8,.6 13.407. u242a 5.951 (straight shorts).
+u242: a 5.951, b 5.946, c 5.933; post fixes (VIG_RGB_BOT 1,1,1, VIG_BOT 0, BG_RIM_L=, POST_REDLIFT=) on u242c **5.794** (28 s best). u243 = u242c + SH_TEX 15,6,800,0.7 + those post settings.
+k31 scar (x 480-720 y 700-1150, u242c): base 2.348; INFLAM_COL .75,.30,.30 + GLOSS .2 2.422; + no LOBE_CRACK/LUMP2 2.476; INFLAM_COL .70,.25,.25 + no cracks/lumps + LEG_SWELL .0001,.0008,.0010,.4 2.557. By eye k31c is far closer (a narrow smooth pink band, no pale crusty lobes); the crop score is dominated by the skin around it (ours darker and browner than the reference's peach there). To be judged on a full frame.
+u243: a 5.512, b 5.510, **c 5.504** (28 s best). The sock still reads grey: post's skin-fitted grade (r gain 1.11 pow .71, b .95 pow .74) pulls blue toward grey even with the vignette fixed: raw (73,81,117) -> (103,104,131), reference (105,123,178). Inverting the grade wants raw ~(71,99,167): k32 tests SOCK albedo .18,.42,1.0 (+ sheen .6) and .15,.35,.9.
+u244 (+ sock .18,.42,1.0, scar INFLAM_COL .70,.25,.25 GLOSS .2 no cracks/lumps LEG_SWELL .0001,.0008): a 5.455, **b 5.444**, c 5.446 (28 s best); regions vs u243c: lobe 6.40 -> 6.25 (the narrow pink scar wins on a full frame), left/right same. Sock (100,117,148) vs reference (105,123,178). Worst cells: the shorts' left edge (x 300-360, y 0-240), right of the hem (x 840-960, y 420-480), the lower leg's left edge (x 420, y 1380-1560). New LEG_LOW_DIR='d0_deg,kd' (one-sided LEG_LOW_K, from the cut's line): legmask with 90,0.5 + LEG_LOW_K .10,.30,1.3 gives 1100 416-807 / 1300 432-783 / 1500 456-767 / 1700 480-759 against 424-817 / 450-783 / 480-754 / 480-754. Shorts by eye: the reference's hem slopes (330,473) -> (773,620), ours renders near level; its inner edge rises from that corner with sky between the legs; broad soft folds where ours streak; lavender grey vs our pinkish white. k33 crops: SH_TILT -0.05/-0.06, flare .03, DIR 90, SH_TEX scale 6.
+k33 (x 240-1080 y 0-700, u244b; base 11.874): SH_TILT 40,-.05 13.817; 70,-.05 + F .03 14.754; 40,-.06 F .03 DIR 90 17.112; 40,-.05 + SH_TEX scale 6 14.521 -- tilting about 40 deg moves the hem toward/away from the camera, barely on screen. k34 (tilt about 90 deg = screen right, the side LEG_LOW_DIR 90 widened): 90,-.03 13.480; + knots .398 14.277; 90,-.045 knots .39 14.070 (hem y ~467 -> 583, reference 467 -> 617); 110,-.03 14.682. The slope is right now, but raising the left hem uncovers a green-yellow tone-map patch at the knee (fitted under the cloth), which crops cannot fix: u245 = u244b + k34c + LEG_LOW_DIR 90,0.5 + LEG_LOW_K .10,.30,1.3, letting the tone rounds refit it.
+u245 (+ SH_TILT 90,-.045 knots .39 + LEG_LOW_DIR 90,.5 LEG_LOW_K .10,.30,1.3): a 6.722 b 6.695 c 6.583 -- worse (right 6.39 -> 9.83, sky 3.80 -> 5.22): the hem's right side hangs to ~y 740 (reference 620) and out over the sky, and the knee patch stayed. 28 s stays u244b 5.444; the shorts can come back later.
+
+## 30 s (whole lower leg, sneakers)
+
+Reference: the full lower leg down to a white lace-up sneaker (toe to the left, y ~1700-1920) over the periwinkle sock (y ~1600-1780), the far leg's knee and shin on the right with its own sneaker at (830-1080, 1500-1680), more of the shorts (pocket seam). Scar ends (a* rise over the row median, x 540-640): 28 s (587,756)-(599,1095), 30 s (583,796)-(608,1065): 0.80x, +3.3 deg. simst_30.0 = that scar-to-scar similarity applied to the (1.15-scaled) 28 s camera. legmask edges at daz 0: 700 376-695 / 900 408-735 / 1100 440-735 / 1300 472-711 / 1500 488-719 against the reference's 370-686 / 424-730 / 444-746 / 482-710 / 502-700 (daz 10 sits 30 px right). k35a: diagnostic full frame (32 samples) to place the ankle before modelling the foot and shoe.
+k35a (30 s diagnostic, u244b env + simst_30 + daz 0 + the 30 s sky): the scar and the sock top land where the reference has them; below the sock our leg just continues as a tube (no foot), the far leg is a pink cone ending ~y 900 (reference: knee, shin and a sneaker at the right), the shorts wider than the reference's. New SHOE='dir_deg,len,heel_back,sole_z' in scene_v2.py: a lofted superellipse sneaker (domed upper, flat sole band by object z, five laces), SHOE_COL / SHOE_SOLE_COL / SHOE_ROUGH. k36: toe heading 150 / 165 / 135 deg.
+k36 (sole z -0.075): the shoe sat ~290 px under the sock top, only its laces in frame; the reference's collar is ~110 px under it (~3 cm). k37 (sole -0.03..-0.04): placed; toe heading 180 (straight screen left) is closest (k37b: 180,0.28,0.08,-0.03). Still: ours greyer (crops skip the grade), the reference's sock bulges at the ankle where ours is a straight tube. New FARLEG='dx,dy,dz,rx,ry,rz[,mirror]': the far leg as a mirrored linked copy of ours (leg, hair, sock, shoe, laces), rotated about the knee; k38 tries three placements with OTHER_LEG=0.
+k38 (mirrored FARLEG, k37b shoe, OTHER_LEG=0): a far shin reads at last; 0.22,0.35,0.02,-15,-25,20 best placed, but the mirror turned its toe right (the reference's far toe points left) and the copied scar shows on its calf. k39 (mirror 0): toe left; the far leg's top now sticks out above our shorts (no far shorts) and the scar still faces the camera. FARLEG now also copies the shorts (FARLEG_SHORTS=0 to skip) and the hair (type CURVES); k40 turns the far leg 60-90 deg.
