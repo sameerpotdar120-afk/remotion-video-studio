@@ -198,3 +198,23 @@ Every stop: the score table, a side-by-side at 2x of the worst region, and in pl
   fix the far shapes first, then revisit the blur.
 - **Tone rounds b/c barely move a frame whose errors are geometry** (u247-u249: under 0.03). Put the time into
   crops of the worst cells instead, and launch the next full frame as soon as a crop win is found.
+
+## 8. Lessons from 0.5-4.5 s (walking back from the hero to the start of the shot)
+- **Check the camsim scale by eye.** The ECC affine against the hero framed 2.5 s and 3.5 s ~12% too close (the
+  wound and leg came out longer than the reference's). Scaling the affine by 0.89 about (540, 900) took 2.5 s from
+  8.98 to 7.01 and 3.5 s from 5.62 to 4.31. Measure the wound's top and bottom rows in both before the full frame.
+- **Chain the camera when the jump is big.** Against the hero, 1.5 s and 0.5 s fit at cc 0.64-0.68 (garbage).
+  Fitting 2.5 -> 1.5 -> 0.5 neighbour to neighbour (cc 0.93, 0.95) and composing the affines worked.
+- **CAM_DAZ is an azimuth, not a distance.** Turning it does not zoom.
+- **Stitching in progress: cut the finished thread, don't rebuild it.** `SUT_KEEP=N` keeps the top N stitches of
+  the simulated path (walk the holes in path order: a nearest-point search can land on the stub and cut the whole
+  loop), and `THREAD_LEAD=cx,cy,ex,ey,dz` adds the free thread as its own curve from the first stitch's left hole,
+  pushed out of the skin toward the camera so it lies over the leg.
+- **Wide shots need maps for the whole leg.** Maps built for a close-up (z 0.19-0.44) clamp into vertical streaks
+  below their edge and their fitted tone maps leave a band at it. Start a wide frame from whole-leg maps
+  (`3d_cache_wide1`: texel 0.12 mm, z 0-0.6, all round) and let the tone rounds fit them (1.5 s crop 6.00 -> 5.84,
+  full frame 7.37). `SKIN_ERY_ZMIN=z0,z1` fades old tone maps in from below when you must keep them.
+- **A limb fitted at one moment doesn't carry to another.** The 30 s far leg, shorts and shoe placed at 0.5 s scored
+  much worse (9.8 -> 13.4): the stride had changed. Reuse colours (light shorts helped, 13.06 -> 11.32), refit poses.
+- **The early wound is open.** Before the stitches pull it shut the reference's gap is wider and brighter red; a
+  wider gap in our render read dark magenta and scored worse, so match its colour and lighting, not only its width.
