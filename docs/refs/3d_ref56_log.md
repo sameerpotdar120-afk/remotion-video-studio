@@ -785,3 +785,6 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
 - u266 (4.5 s, wide wound): a 2.401, b 2.210, **c 2.122** (was u252c 2.309). New best at 4.5 s.
 - u267 (1.5 s, wide wound): a 6.435, b 6.448, **c 6.375** (was u257c 6.402). Small gain; new best at 1.5 s.
 - u268 (0.5 s, wide wound): a 9.237, b 9.179, **c 9.139** (was u256c 9.217). New best at 0.5 s. All five early frames improved with the wide wound set.
+- 0.5 s check: the post blur isn't the gap (POST_DOF_K no effect; POST_FAR_SIGMA 14 best). Cell errors sit at the top
+  right (shorts, far leg), the leg's left edge, and the bottom right (no shoe). Our leg is ~6% narrower and ~16 px right
+  of the reference's, so u269 renders with the camera affine scaled 1.06 about (490,1100) and moved 16 px left.
