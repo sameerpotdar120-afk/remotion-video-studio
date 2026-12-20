@@ -815,3 +815,5 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
   queued after u277.
 - u277 (4.5 s, OL_K_SLOPE .8): a 2.735, b 2.623, c 2.588, worse than u266c 2.122 (sky 4.50 -> 7.22). Kept u266c;
   4.5 s needs its own slope (crops next).
+- Far-knee crops at 4.5 s (760,0,1080,1100, base u266c): slope .25 (base) 4.449, .15 4.913, **.4 4.195**, .5 4.202,
+  .6 4.241. u279 = 4.5 s with .4, queued after u278.
