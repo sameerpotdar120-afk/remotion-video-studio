@@ -753,3 +753,6 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
   = refvid/simz_3.5.txt, TAIL_MM 20) **4.309**. u258 (3.5 s full frame, + SUT_SPAN 3,2.6) queued after u257.
 - u256a (0.5 s): 9.950. Near shorts now too pale and pink and hang low (reference hem ~y 280 left rising right, grey
   with folds); the far foot's white sneaker (bottom right) is missing.
+- k96 (0.5 s, top 800 rows, u256a): z 15.783; SH_COL .45,.48,.62 16.239; + hem raised (SH_KNOTS .46) 18.676; + SH_TEX
+  19.284. All worse; the top's error is the shorts' and far leg's shape (and crops skip the far blur). Left as is.
+  Skill section 8 (lessons from 0.5-4.5 s) added.
