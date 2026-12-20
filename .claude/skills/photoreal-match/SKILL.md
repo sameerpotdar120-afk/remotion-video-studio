@@ -221,3 +221,7 @@ Every stop: the score table, a side-by-side at 2x of the worst region, and in pl
 - **Material knobs must not move the camera.** `CAM_SIM` re-solves the camera from the leg outline; once the solve
   read the wound gap, so `WOUND_W=.0035` shifted the leg 21 px and scored worse (3.53 -> 4.20). rig.py now solves at
   the default width and rebuilds. If a "material only" change moves an outline, check the camera first.
+- **Measure the framing on every frame, not by eye.** `python3 tools/3d/match/legedge.py ref.png render.jpg` gives
+  the near leg's width ratio and centre shift. camsim left the wide frames 3-7% narrow (0.5 s 1.06, 1.5 s 1.069,
+  3.5 s ~1.035). Scaling the camera affine (A' = sA, t' = s t + (1-s) c + (dx, 0)) gave the biggest single gains of
+  the early frames: 0.5 s 9.14 -> 8.64, 1.5 s 6.38 -> 5.47. Remap THREAD_LEAD pixels by the same transform.
