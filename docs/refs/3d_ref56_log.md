@@ -800,3 +800,7 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
 - u273 (3.5 s, camera x1.035, -4 px): a 3.903, b 3.745, c 3.580 (best stays u264c 3.334). Leg "rest" improved
   3.175 -> 2.703 but the sky went 4.63 -> 10.72: legedge says width 0.995 but centre +14 px (the leg now covers the
   left sky strip; the affine scale isn't a pure pixel scale about c). u274 = same camera moved 14 px right (simx_3.5).
+- u274 (3.5 s, u273 camera moved 14 px right): a 2.970, b 2.738, **c 2.673** (was u264c 3.334). legedge 0.995 / -0.2.
+  Left column now fine; the top-right column (far shorts and knee) is the biggest error: ours ~140/168 grey/knee
+  against the reference's ~100/125, and our knee runs down to y ~900 where the reference's leaves the frame by ~600.
+  Crops m01-m03 test darker OL_COL / OL_K_COL and a steeper OL_K_SLOPE.
