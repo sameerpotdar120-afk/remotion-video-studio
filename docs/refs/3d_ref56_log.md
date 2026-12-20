@@ -740,3 +740,6 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
   a global nearest search for B1 cut after the stub. SUT_KEEP now walks the holes in path order; THREAD_LEAD is its
   own curve from A1 (the reference's free thread meets the top stitch's left end). k90a (0.5 s), k90b (1.5 s) retest.
   u255 rounds b/c pick up the new code.
+- k90 (fixed code): 0.5 s 9.757 (loop and lead now there); 1.5 s with wide1 maps **7.536**. u256 (0.5 s full frame,
+  wide1, SUT_KEEP 1) queued after u255. Biggest 0.5-1.5 s miss: the far leg (ours a pale 2D tube, the reference a lit
+  tanned calf with a white sneaker) and the shorts. k91a: 0.5 s with the 30 s far leg, shorts, sock and shoe knobs.
