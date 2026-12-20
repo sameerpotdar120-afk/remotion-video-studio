@@ -971,6 +971,42 @@ if os.environ.get('SHORTS', '1') == '1':
             _s = np.abs(_kq[:, 1] - _y) < 6
             if _s.any():
                 print('OTHER KNEE row', _y, 'x %.0f-%.0f' % (_kq[_s, 0].min(), _kq[_s, 0].max()))
+        # OL_SHOE='fx,fy,rx,ry[,dz,r,g,b,tilt_deg,emit]' (Dec 20): the far foot's white sneaker, which the reference shows at
+        # the bottom right of the wide frames (0.5 s: ~(640-1080, 1660-1920)). An ellipsoid facing the camera,
+        # centred on frame pixel (fx,fy) with half sizes rx,ry in frame px, at depth OL_D+dz (m); its depth axis is
+        # as deep as rx. The hero pixel for (fx,fy) is found by projecting and correcting (no affine assumed).
+        if os.environ.get('OL_SHOE'):
+            _ov = [float(_vv) for _vv in os.environ['OL_SHOE'].split(',')]
+            _fx, _fy, _rx, _ry = _ov[:4]
+            _dz = _ov[4] if len(_ov) > 4 else 0.0
+            _scol = tuple(_ov[5:8]) if len(_ov) >= 8 else (0.8, 0.8, 0.8)
+            _tilt = math.radians(_ov[8]) if len(_ov) > 8 else 0.0
+            _dep = OL_D + _dz
+            _hx, _hy = _fx, _fy
+            for _ in range(8):
+                _q = project(np.array([ray_point(_hx, _hy, _dep)]))[0]
+                # one hero px moves the frame point by ~s; estimate s from a 10 px step
+                _q2 = project(np.array([ray_point(_hx + 10, _hy, _dep)]))[0]
+                _sc = max(abs(_q2[0] - _q[0]) / 10.0, 1e-3)
+                _hx += (_fx - _q[0]) / _sc; _hy += (_fy - _q[1]) / _sc
+            _ctr = ray_point(_hx, _hy, _dep)
+            _qa = project(np.array([ray_point(_hx + 10, _hy, _dep)]))[0]
+            _mpp = np.linalg.norm(ray_point(_hx + 10, _hy, _dep) - _ctr) / max(np.hypot(*(_qa - _q)), 1e-6)   # m per frame px
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=1.0)
+            _sho = bpy.context.active_object; _sho.name = 'OtherShoe'
+            _axr, _axu, _axf = np.array(cam_h.r), np.cross(np.array(cam_h.f), np.array(cam_h.r)), np.array(cam_h.f)
+            _cs, _sn = math.cos(_tilt), math.sin(_tilt)
+            _axr, _axu = _cs * _axr + _sn * _axu, -_sn * _axr + _cs * _axu
+            _M = np.column_stack([_axr * _rx * _mpp, _axu * _ry * _mpp, _axf * _rx * _mpp])
+            for _vv in _sho.data.vertices:
+                _vv.co = Vector(_M @ np.array(_vv.co[:]) + _ctr)
+            for _pp in _sho.data.polygons:
+                _pp.use_smooth = True
+            _sem = _ov[9] if len(_ov) > 9 else 0.0   # 10th value: emission strength in the shoe's own colour (lifts the shade side)
+            _sho.data.materials.append(principled('ShoeFar', _scol + (1,), 0.55, 0.0,
+                                                  **({'Emission Color': _scol + (1,), 'Emission Strength': _sem} if _sem > 0 else {})))
+            print('OTHER SHOE frame', project(np.array([_ctr]))[0].round(1).tolist(), 'hero', round(_hx, 1), round(_hy, 1),
+                  'mm/px %.3f' % (_mpp * 1e3))
     print('SHORTS hem proj x', Pp[:, 0].round().astype(int).tolist()[:36], 'y', Pp[:, 1].round().astype(int).tolist()[:36])
     if os.environ.get('SH_PRINT'):   # every 10 deg of the hem ring with its angle from the cut line, on-screen ones only
         _d = np.degrees(np.angle(np.exp(1j * (ths[::10] - tc))))
