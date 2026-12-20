@@ -784,3 +784,4 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
 - u265 (2.5 s, wide wound + SKIN_ERY_ZMIN .21,.23): a 4.673, b 4.395, **c 4.217** (was u253c 4.559). New best at 2.5 s.
 - u266 (4.5 s, wide wound): a 2.401, b 2.210, **c 2.122** (was u252c 2.309). New best at 4.5 s.
 - u267 (1.5 s, wide wound): a 6.435, b 6.448, **c 6.375** (was u257c 6.402). Small gain; new best at 1.5 s.
+- u268 (0.5 s, wide wound): a 9.237, b 9.179, **c 9.139** (was u256c 9.217). New best at 0.5 s. All five early frames improved with the wide wound set.
