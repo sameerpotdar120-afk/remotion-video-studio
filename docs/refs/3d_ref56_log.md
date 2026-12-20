@@ -771,3 +771,7 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
 - k98 (3.5 s wound, + TOP_DARK 1, SPEC .4): W .0035 bright bed 5.166; **W .0035 bed .3,.05,.02;.2,.03,.01 4.979**;
   W .0025 bright 4.986; W .0035 bright + STOPS .05,.1 5.159. The coarse cell score ties (k97c 4.973) but by eye the
   wide red bed (k98b) is far closer; ours keeps a pale lit right wall. k99: + STOPS .05,.1; + THREAD_R .0005; W .0045.
+- k99 (on k98b): WOUND_STOPS .05,.1 **4.974**; THREAD_R .0005 5.275; W .0045 5.377. Wide wound set = WOUND_W .0035,
+  WOUND_DEEP .3,.05,.02;.2,.03,.01, WOUND_TOP_DARK 1, WOUND_SPEC .4, WOUND_STOPS .05,.1. Chained full frames with it
+  (fit3/chain_u259.sh): u259 3.5 s (u258c), u260 2.5 s (u253c + SKIN_ERY_ZMIN .21,.23), u261 4.5 s (u252c), u262 1.5 s
+  (u257c), u263 0.5 s (u256c).
