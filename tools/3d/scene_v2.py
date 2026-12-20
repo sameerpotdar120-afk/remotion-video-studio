@@ -282,6 +282,13 @@ def skin_material():
         _ez0, _ez1 = (float(v) for v in os.environ['SKIN_ERY_ZMAX'].split(','))
         _esep = N.new('ShaderNodeSeparateXYZ'); L.new(nb.tc.outputs['Object'], _esep.inputs['Vector'])
         _ery_fac = nb.maprange(_esep.outputs['Z'], _ez0, _ez1, 1.0, 0.0)
+    # SKIN_ERY_ZMIN='z0,z1' (Dec 20): the same fade at the bottom, x1 below z0 up to full at z1. The 7 s fit's maps end
+    # at z ~0.214 (map rows 0.91), which showed as an orange band across the lower leg in the wider 0.5-2.5 s frames
+    if os.environ.get('SKIN_ERY_ZMIN'):
+        _ez0, _ez1 = (float(v) for v in os.environ['SKIN_ERY_ZMIN'].split(','))
+        _esep2 = N.new('ShaderNodeSeparateXYZ'); L.new(nb.tc.outputs['Object'], _esep2.inputs['Vector'])
+        _lo = nb.maprange(_esep2.outputs['Z'], _ez0, _ez1, 0.0, 1.0)
+        _ery_fac = _lo if isinstance(_ery_fac, float) else nb.math('MULTIPLY', _ery_fac, _lo)
     if os.environ.get('SKIN_ERY', '1') != '0' and os.path.exists(os.path.join(SKIN_DIR, 'skin_ery.png')):
         ery_t = skin_map(N, L, 'skin_ery.png')
         eryv = N.new('ShaderNodeVectorMath'); eryv.operation = 'SCALE'; L.new(ery_t.outputs['Color'], eryv.inputs[0])

@@ -725,3 +725,6 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
 - u253 (2.5 s full frame): a 6.330, b 5.487, **c 4.559**. Left: pale horizontal streaks over the skin (the reference
   is smooth with fine hair), a faint orange band low on the leg (old map edge), loops a little short. k86 (u253c,
   window 0,300,1080,1800): SKIN_CREASE=0 / SKIN_FLAKE=0 / SKIN_DETAIL=0. u254 (1.5 s) running.
+- k86 result (2.5 s, u253c): z 4.157; SKIN_CREASE=0 4.143; SKIN_FLAKE=0 4.244; SKIN_DETAIL=0 4.251 (streaks stay).
+  The low orange band is the 7 s maps' bottom edge (skin_ery rows ~0.91, z ~0.214). New SKIN_ERY_ZMIN='z0,z1' fades
+  the tone maps in from below. k87: ZMIN .21,.23; + SKIN_RELIEF=0; + SKIN_CREASE=0 SKIN_SPECK=0.
