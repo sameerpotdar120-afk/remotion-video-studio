@@ -743,3 +743,7 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
 - k90 (fixed code): 0.5 s 9.757 (loop and lead now there); 1.5 s with wide1 maps **7.536**. u256 (0.5 s full frame,
   wide1, SUT_KEEP 1) queued after u255. Biggest 0.5-1.5 s miss: the far leg (ours a pale 2D tube, the reference a lit
   tanned calf with a white sneaker) and the shorts. k91a: 0.5 s with the 30 s far leg, shorts, sock and shoe knobs.
+- k91a (0.5 s, the 30 s FARLEG/FARSHORTS/shoe set): 13.392 (window 0,300..): hard grey shorts tubes, far leg off;
+  the 30 s stride does not carry to 0.5 s. k92/k93 (full window): z 13.059; far-leg colour OL_K_COL .36,.16,.09 +
+  OL_COL .35,.35,.45 13.564; light near shorts SH_COL .68,.74,.96 + OL_COL .45,.45,.55 + OL_K_COL **11.319**.
+  u256 (0.5 s) now carries these. u255a (1.5 s): 8.935.
