@@ -728,3 +728,8 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
 - k86 result (2.5 s, u253c): z 4.157; SKIN_CREASE=0 4.143; SKIN_FLAKE=0 4.244; SKIN_DETAIL=0 4.251 (streaks stay).
   The low orange band is the 7 s maps' bottom edge (skin_ery rows ~0.91, z ~0.214). New SKIN_ERY_ZMIN='z0,z1' fades
   the tone maps in from below. k87: ZMIN .21,.23; + SKIN_RELIEF=0; + SKIN_CREASE=0 SKIN_SPECK=0.
+- k87 result (2.5 s): SKIN_ERY_ZMIN .21,.23 4.251 (band gone by eye; z 4.157); + SKIN_RELIEF=0 4.239; + CREASE/SPECK
+  off 4.244. Kept ZMIN for the visual artifact (a ~0.1 score cost).
+- u254a (1.5 s full frame): 9.077 (sky 3.66, rest 11.03). Below z ~0.19 the leg leaves the f071g maps (V0 .19) and
+  clamps into vertical streaks; the orange map-edge band shows too. k88 (u254a, rows 500-1920): z; SKIN_MAPS wide1
+  (raw whole-leg maps); SKIN_MAPS u251c with the 30 s tone maps off.
