@@ -733,3 +733,6 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
 - u254a (1.5 s full frame): 9.077 (sky 3.66, rest 11.03). Below z ~0.19 the leg leaves the f071g maps (V0 .19) and
   clamps into vertical streaks; the orange map-edge band shows too. k88 (u254a, rows 500-1920): z; SKIN_MAPS wide1
   (raw whole-leg maps); SKIN_MAPS u251c with the 30 s tone maps off.
+- k88 result (1.5 s): z 6.000; SKIN_MAPS wide1 **5.835** (streaks and band gone); u251c maps, tone off 5.835. u254
+  stopped after round a (its rounds would fit clamped maps); u255 = 1.5 s full frame from 3d_cache_wide1. Wide shots
+  (0.5-2.5 s, like 26-30 s) need the whole-leg maps. k89a: 0.5 s test (SUT_KEEP 1, lead, wide1).
