@@ -788,3 +788,5 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
 - 0.5 s check: the post blur isn't the gap (POST_DOF_K no effect; POST_FAR_SIGMA 14 best). Cell errors sit at the top
   right (shorts, far leg), the leg's left edge, and the bottom right (no shoe). Our leg is ~6% narrower and ~16 px right
   of the reference's, so u269 renders with the camera affine scaled 1.06 about (490,1100) and moved 16 px left.
+- u269 (0.5 s, camera x1.06): **a 8.898** (u268a 9.237). A container restart killed round b; resumed from u269a as
+  u270b/u270c (u269b's partial files left in place, tag not reused).
