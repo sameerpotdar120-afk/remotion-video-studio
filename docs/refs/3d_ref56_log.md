@@ -764,3 +764,7 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
   its loops are thicker and brighter; shorts (0.5-2.5 s) grey with folds, ours smooth and pale (or dark at 2.5 s);
   the far leg is a bent lit calf (ours a straight tube); the far foot's white sneaker (0.5-1.5 s) is missing; pale
   streaks in our skin at 2.5-4.5 s.
+- k97 (3.5 s wound window 360,360,720,1460, u258c): z 5.007; WOUND_TOP_DARK=1 5.000; + orange deep 5.037; + WOUND_SPEC
+  .4 4.973. Zoomed in, the reference's gap is ~3x ours: a flat, glossy red-orange bed with the loops and dash bars
+  over it. k98: WOUND_W .0035/.0025 with a bright bed (WOUND_DEEP .45,.08,.03;.35,.05,.02 or .3,.05,.02;.2,.03,.01),
+  WOUND_STOPS .05,.1.
