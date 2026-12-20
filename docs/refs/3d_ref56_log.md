@@ -747,3 +747,5 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
   the 30 s stride does not carry to 0.5 s. k92/k93 (full window): z 13.059; far-leg colour OL_K_COL .36,.16,.09 +
   OL_COL .35,.35,.45 13.564; light near shorts SH_COL .68,.74,.96 + OL_COL .45,.45,.55 + OL_K_COL **11.319**.
   u256 (0.5 s) now carries these. u255a (1.5 s): 8.935.
+- u255 (1.5 s full frame, wide1 maps): a 8.935, b 8.001, **c 7.372**. Shorts still dark (it predates the k93 shorts);
+  u257 = u255c + light shorts, queued after u256 (0.5 s, running). k94a: 3.5 s test from u252c (4.5 s world).
