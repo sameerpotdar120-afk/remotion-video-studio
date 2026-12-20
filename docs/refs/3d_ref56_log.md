@@ -807,3 +807,5 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
 - Far-leg crops at 3.5 s (window 760,0,1080,1000, base u274c): m01 base 10.787; darker OL_COL+OL_K_COL 11.099;
   +OL_K_SLOPE .5 8.260; **OL_K_SLOPE .8 6.863**; 1.0 6.935; .8+OL_SH_END 200 7.270 (open hem shows dark);
   .8+knee darker 7.048; .8+OL_K_DX -170 7.760. u275 = 3.5 s full frame with OL_K_SLOPE .8.
+- u275 (3.5 s, OL_K_SLOPE .8): a 1.941, b 1.878, **c 1.868** (was u274c 2.673; sky 7.98 -> 2.27). New best at 3.5 s.
+  Chain u276 (2.5 s from u265c) and u277 (4.5 s from u266c) try the same knee slope.
