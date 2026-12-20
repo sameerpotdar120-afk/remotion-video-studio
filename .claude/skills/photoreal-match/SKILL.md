@@ -225,3 +225,6 @@ Every stop: the score table, a side-by-side at 2x of the worst region, and in pl
   the near leg's width ratio and centre shift. camsim left the wide frames 3-7% narrow (0.5 s 1.06, 1.5 s 1.069,
   3.5 s ~1.035). Scaling the camera affine (A' = sA, t' = s t + (1-s) c + (dx, 0)) gave the biggest single gains of
   the early frames: 0.5 s 9.14 -> 8.64, 1.5 s 6.38 -> 5.47. Remap THREAD_LEAD pixels by the same transform.
+- **Carry the frame's azimuth.** frame3 takes CAM_DAZ as its 2nd argument and launch scripts drop it from the env
+  file, so a copied command with `0` silently turned 4.5 s by 1.5 deg (14 px off, 2.12 -> 2.86). Read CAM_DAZ from
+  the source frame's .env before launching, and run legedge on every result.

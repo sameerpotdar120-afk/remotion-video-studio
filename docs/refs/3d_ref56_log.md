@@ -823,3 +823,7 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
   .12 11.496; .045 10.421; K_DX -350 13.589; **K_DX -180 + .07 9.858**. u280 = 0.5 s with those, queued after u279.
 - Far-leg crops at 1.5 s (640,0,1080,1500, base u272c): base 11.587; OL_COL .07 8.064; .07+K_DX -180 8.690;
   .07+OL_K_SLOPE .5 10.549; **OL_COL .05,.05,.065 7.912**. u281 = 1.5 s with it, queued after u280.
+- u279 (4.5 s, OL_K_SLOPE .4): c 2.861, worse than u266c 2.122. Cause: my go scripts pass the azimuth as frame3's
+  2nd argument and I gave 0; 4.5 s uses CAM_DAZ 1.5 (legedge: centre +14 px). u277 had the same bug, so its
+  "slope .8 is worse at 4.5 s" isn't proven. 3.5 s also went 1.5 -> 0 at u273, but legedge re-centred it (u275 best).
+  u282 = 4.5 s, daz 1.5, slope .4, queued after u281.
