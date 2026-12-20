@@ -781,3 +781,4 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
   the re-solve uses the default width (0.0014) and the asked width is put back after (camera now identical, checked in
   plain Python). u260 stopped; the wide-wound frames redone as u264 3.5, u265 2.5, u266 4.5, u267 1.5, u268 0.5 s.
 - u264 (3.5 s, wide wound set after the camera fix): a 3.499, b 3.501, **c 3.334** (was u258c 3.529). New best at 3.5 s.
+- u265 (2.5 s, wide wound + SKIN_ERY_ZMIN .21,.23): a 4.673, b 4.395, **c 4.217** (was u253c 4.559). New best at 2.5 s.
