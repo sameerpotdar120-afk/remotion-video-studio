@@ -722,3 +722,6 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
 - k84/k85 (1.5 s): SUT_KEEP 4 8.267, 5 8.262; WOUND_W .0024 10.385 (+orange 10.329); SUT_SPAN 4,3.4 8.264.
   The reference's 5 loops spread over ~1/3 of the cut where ours bunch at the top; far leg and shorts differ
   (ours: pale hard-edged far leg, black band). u254 (1.5 s full frame, SUT_KEEP 5) queued after u253.
+- u253 (2.5 s full frame): a 6.330, b 5.487, **c 4.559**. Left: pale horizontal streaks over the skin (the reference
+  is smooth with fine hair), a faint orange band low on the leg (old map edge), loops a little short. k86 (u253c,
+  window 0,300,1080,1800): SKIN_CREASE=0 / SKIN_FLAKE=0 / SKIN_DETAIL=0. u254 (1.5 s) running.
