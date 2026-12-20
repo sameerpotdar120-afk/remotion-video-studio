@@ -749,3 +749,7 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
   u256 (0.5 s) now carries these. u255a (1.5 s): 8.935.
 - u255 (1.5 s full frame, wide1 maps): a 8.935, b 8.001, **c 7.372**. Shorts still dark (it predates the k93 shorts);
   u257 = u255c + light shorts, queued after u256 (0.5 s, running). k94a: 3.5 s test from u252c (4.5 s world).
+- 3.5 s: k94a (u252c world, camsim affine) 5.619, framed ~1.12x close like 2.5 s; k95a (affine x.89 about (540,900)
+  = refvid/simz_3.5.txt, TAIL_MM 20) **4.309**. u258 (3.5 s full frame, + SUT_SPAN 3,2.6) queued after u257.
+- u256a (0.5 s): 9.950. Near shorts now too pale and pink and hang low (reference hem ~y 280 left rising right, grey
+  with folds); the far foot's white sneaker (bottom right) is missing.
