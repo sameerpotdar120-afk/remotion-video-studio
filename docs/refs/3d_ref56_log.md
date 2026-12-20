@@ -790,3 +790,5 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
   of the reference's, so u269 renders with the camera affine scaled 1.06 about (490,1100) and moved 16 px left.
 - u269 (0.5 s, camera x1.06): **a 8.898** (u268a 9.237). A container restart killed round b; resumed from u269a as
   u270b/u270c (u269b's partial files left in place, tag not reused).
+- u270 failed at once (resume script lacked BLENDER; its tone maps for b were fine). Rendering them as u271b, then
+  round c as u271c. u270c's cache is unused.
