@@ -758,3 +758,9 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
   Skill section 8 (lessons from 0.5-4.5 s) added.
 - u256 (0.5 s full frame): a 9.950, b 9.457, **c 9.217**. u257 (1.5 s + light shorts) running, then u258 (3.5 s).
 - u257 (1.5 s, u255c + light shorts): a 6.645, b 6.555, **c 6.402** (u255c 7.372). u258 (3.5 s) running.
+- u258 (3.5 s full frame): a 4.300, b 3.899, **c 3.529**. Every 0-5 s keyframe now has a full frame:
+  0.5 u256c 9.217, 1.5 u257c 6.402, 2.5 u253c 4.559, 3.5 u258c 3.529, 4.5 u252c 2.309.
+  Still different across them: the reference's open wound is wider and brighter red-orange (ours a thin dark slit);
+  its loops are thicker and brighter; shorts (0.5-2.5 s) grey with folds, ours smooth and pale (or dark at 2.5 s);
+  the far leg is a bent lit calf (ours a straight tube); the far foot's white sneaker (0.5-1.5 s) is missing; pale
+  streaks in our skin at 2.5-4.5 s.
