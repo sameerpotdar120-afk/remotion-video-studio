@@ -445,10 +445,18 @@ def setup(Leg, plan, **leg_kw):
         # frames, refvid tools); the cut's ends are mapped through it and the camera alone is re-solved
         A = np.array([float(v) for v in _sim.split(',')]).reshape(2, 3)
         tp, bt = (A @ np.r_[q, 1.0] for q in (REF_TOP, REF_BOT))
+        # (Dec 20) the re-solve aims at the cut's ends on its centre line, which sit on the gap's floor: a wider WOUND_W
+        # moved them and so the camera (3.5 s, WOUND_W .0035: the leg's left outline 21 px right, the frame-edge
+        # cells +8 dE). Solve at the default visible width, then put the asked width back
+        _w_ask = leg.W
+        if abs(_w_ask - 0.0014) > 1e-9:
+            leg.W = 0.0014; leg.build()
         # CAM_DAZ / CAM_BETA (deg): the move also orbits the leg (7.0 s: the outline moved +30 px, the cut +12); fitted
         # on the silhouette with match/camorbit.py
         cam = solve_camera(leg, az + math.radians(float(__import__('os').environ.get('CAM_DAZ', 0.0))),
                            beta_deg=float(__import__('os').environ.get('CAM_BETA', 14.0)), top=tp, bot=bt)
+        if abs(leg.W - _w_ask) > 1e-9:
+            leg.W = _w_ask; leg.build()
     # (Dec 15) the healing stages, after every camera solve (the CAM_SIM re-solve
     # included: before it, the swell moved the 10.0 s camera from 0.476 to 0.454 m) so the camera stays put: LEG_GAP_K scales the gap's width (the lips
     # closing, 10 s on), LEG_SWELL = 'amp,width,offset,lobe' (m) raises both lips (leg.height)

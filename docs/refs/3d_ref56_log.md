@@ -775,3 +775,8 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
   WOUND_DEEP .3,.05,.02;.2,.03,.01, WOUND_TOP_DARK 1, WOUND_SPEC .4, WOUND_STOPS .05,.1. Chained full frames with it
   (fit3/chain_u259.sh): u259 3.5 s (u258c), u260 2.5 s (u253c + SKIN_ERY_ZMIN .21,.23), u261 4.5 s (u252c), u262 1.5 s
   (u257c), u263 0.5 s (u256c).
+- u259 (3.5 s, wide wound): a 4.465, b 4.372, c 4.198 (u258c 3.529): worse, all in the frame's left column (+8 dE):
+  the leg's left outline 21 px right. k100 (left edge crops): WOUND_W .0035 alone moves it 34 -> 55 px; the colour
+  knobs do not. Cause: rig.setup's CAM_SIM re-solve aims at the cut's ends on the gap floor, after WOUND_W. Fixed:
+  the re-solve uses the default width (0.0014) and the asked width is put back after (camera now identical, checked in
+  plain Python). u260 stopped; the wide-wound frames redone as u264 3.5, u265 2.5, u266 4.5, u267 1.5, u268 0.5 s.
