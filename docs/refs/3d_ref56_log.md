@@ -818,3 +818,6 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
 - Far-knee crops at 4.5 s (760,0,1080,1100, base u266c): slope .25 (base) 4.449, .15 4.913, **.4 4.195**, .5 4.202,
   .6 4.241. u279 = 4.5 s with .4, queued after u278.
 - u278 (2.5 s, OL_K_SLOPE .5): a 3.494, b 3.454, **c 3.410** (was u276c 3.879). New best at 2.5 s.
+- Far-leg crops at 0.5 s (640,0,1080,1500, base u271c): base 16.529; OL_K_SLOPE .5 19.911, .1 16.749; OL_K_DX -250
+  15.676. The far shorts read ~200 against the reference's ~80: OL_COL .07,.07,.09 + K_DX -250 **10.730**;
+  .12 11.496; .045 10.421; K_DX -350 13.589; **K_DX -180 + .07 9.858**. u280 = 0.5 s with those, queued after u279.
