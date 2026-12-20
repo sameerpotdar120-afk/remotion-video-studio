@@ -804,3 +804,6 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
   Left column now fine; the top-right column (far shorts and knee) is the biggest error: ours ~140/168 grey/knee
   against the reference's ~100/125, and our knee runs down to y ~900 where the reference's leaves the frame by ~600.
   Crops m01-m03 test darker OL_COL / OL_K_COL and a steeper OL_K_SLOPE.
+- Far-leg crops at 3.5 s (window 760,0,1080,1000, base u274c): m01 base 10.787; darker OL_COL+OL_K_COL 11.099;
+  +OL_K_SLOPE .5 8.260; **OL_K_SLOPE .8 6.863**; 1.0 6.935; .8+OL_SH_END 200 7.270 (open hem shows dark);
+  .8+knee darker 7.048; .8+OL_K_DX -170 7.760. u275 = 3.5 s full frame with OL_K_SLOPE .8.
