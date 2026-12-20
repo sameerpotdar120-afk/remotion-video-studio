@@ -832,3 +832,4 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
   pixel (hero pixel solved by projecting). Crops at 0.5 s (560,1440,1080,1920, base u280c): no shoe 9.199; grey
   shaded egg 11.7-12.4; white, no emission 11.225; emit .6 8.819, 1.2 7.725; **880,1900,280,150 tilt -25 emit 2
   6.829**. u283 = 0.5 s with it, queued after u282.
+- u281 (1.5 s, OL_COL .05,.05,.065): a 4.393, b 4.337, **c 4.329** (was u272c 5.474). New best at 1.5 s.
