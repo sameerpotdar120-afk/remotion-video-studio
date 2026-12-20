@@ -1133,41 +1133,50 @@ if not SCISSORS:
     _keep = (_last_in + int(np.searchsorted(_seg, _tmm * 1e-3)) + 1) if _tmm > 0 else max(1, _last_in - 4)
     print('SCISSORS off: thread', len(thread_path), '->', _keep, 'pts')
     thread_path = thread_path[:_keep]
-# SUT_KEEP=N (Dec 19, 0.5-3.5 s): the stitching in progress. Only the top N stitches are in: the path (top first once
-# SCISSORS=0 has turned the tail to the end) is cut a few points after stitch N's B hole, under the skin
+# SUT_KEEP=N (Dec 19, 0.5-3.5 s): the stitching in progress. Only the top N stitches are in. suture.path runs tail ->
+# bottom stitch -> ... -> top stitch -> stub, each loop A_i -> B_i with the dash B_i -> A_(i-1) under the gap; once
+# SCISSORS=0 has turned the tail to the end it reads stub, B1 -> A1, A1 ~> B2, B2 -> A2, ... The holes are walked in
+# that order (each searched only after the last: k89a, SUT_KEEP 1, a global nearest-point search for B1 landed on the
+# stub and cut the loop away) and the path is cut just under the skin past A_N
 if os.environ.get('SUT_KEEP'):
     _nk = int(os.environ['SUT_KEEP'])
     if _nk < leg.n_st:
         if np.linalg.norm(thread_path[0] - np.asarray(tail_target)) < np.linalg.norm(thread_path[-1] - np.asarray(tail_target)):
             thread_path = thread_path[::-1].copy()
-        _zB, _dB = leg.holes[2 * _nk - 1]
-        _pB = leg.frame_at(_dB, _zB)[0]
-        _iB = int(np.argmin(np.linalg.norm(thread_path - _pB, axis=1)))
+        _iB = 0
+        _win = max(40, 2 * len(thread_path) // max(1, leg.n_st))
+        for _i in range(_nk):
+            for _h in (2 * _i + 1, 2 * _i):          # B_i then A_i
+                _zh, _dh = leg.holes[_h]
+                _ph = leg.frame_at(_dh, _zh)[0]
+                _seg = thread_path[_iB:_iB + _win]
+                _iB = _iB + int(np.argmin(np.linalg.norm(_seg - _ph, axis=1)))
         _sdk = leg.sdf(thread_path)
         _in = np.nonzero(_sdk[_iB:] < -THREAD_R)[0]
         _cut = _iB + (int(_in[0]) if len(_in) else 0) + 2
         print('SUT_KEEP', _nk, ': thread', len(thread_path), '->', _cut, 'pts')
         thread_path = thread_path[:_cut]
-# THREAD_LEAD='cx,cy,ex,ey,dz[,n]' (Dec 19, 0.5-2.5 s): the free thread from the first stitch's left hole out of
-# frame (the reference's thread runs off left, rising into the top stitch). A quadratic Bezier from the path's start
-# through the control pixel (cx, cy) to the end pixel (ex, ey) (hero pixels), both at the start's view depth + dz
+# THREAD_LEAD='cx,cy,ex,ey,dz[,n]' (Dec 19, 0.5-2.5 s): the free thread out of frame left. The reference's rises
+# into the top stitch's LEFT end (A1), so it is its own curve from A1 (just under the skin) through the control pixel
+# (cx, cy) to the end pixel (ex, ey) (hero pixels), both at A1's view depth + dz; points inside the leg are walked
+# toward the camera so it lies over the skin (k80a: it vanished into the leg)
+lead_path = None
 if os.environ.get('THREAD_LEAD'):
     _lv = [float(v) for v in os.environ['THREAD_LEAD'].split(',')]
-    _p0 = thread_path[0]
+    _zA1, _dA1 = leg.holes[0]
+    _pA1, _nA1 = leg.frame_at(_dA1, _zA1)[:2]
+    _p0 = _pA1 - _nA1 * THREAD_R * 1.1
     _d0 = float(cam_h.depth(_p0)) + _lv[4]
     _pc = ray_point(_lv[0], _lv[1], _d0); _pe = ray_point(_lv[2], _lv[3], _d0)
-    _t = np.linspace(1.0, 0.0, int(_lv[5]) if len(_lv) > 5 else 160)[:, None][:-1]
-    _lead = (1 - _t) ** 2 * _p0 + 2 * (1 - _t) * _t * _pc + _t ** 2 * _pe
-    # the leg's skin left of the cut is nearer the camera than the start's depth: walk any point inside it toward
-    # the camera until it clears the skin, so the thread lies over the leg (k80a: the lead vanished into the leg)
+    _t = np.linspace(0.0, 1.0, int(_lv[5]) if len(_lv) > 5 else 160)[:, None]
+    lead_path = (1 - _t) ** 2 * _p0 + 2 * (1 - _t) * _t * _pc + _t ** 2 * _pe
     for _ in range(400):
-        _m = leg.sdf(_lead) < 1.5 * THREAD_R
+        _m = leg.sdf(lead_path) < 1.5 * THREAD_R
+        _m[:3] = False
         if not _m.any():
             break
-        _lead[_m] -= cam_h.f * 0.0002
-    print('THREAD_LEAD', len(_lead), 'pts')
-    thread_path = np.vstack([_lead, thread_path])
-
+        lead_path[_m] -= cam_h.f * 0.0002
+    print('THREAD_LEAD', len(lead_path), 'pts')
 
 def add_curve(name, P, radius, mat):
     cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'
@@ -1251,6 +1260,8 @@ def add_curve_segs(name, P, segs, radius, mat, fr):
 
 
 thr_ob = add_curve_segs('Thread', thread_path, segs_main, THREAD_R, mats['thread'], fr_all)
+if lead_path is not None:
+    add_curve('ThreadLead', lead_path, THREAD_R, mats['thread'])
 # THREAD_GAP_R (Dec 13): radius factor of the crossings in the gap. At 2x the reference's bars are ~5 px tall and shorter
 # than the gap; ours 7-8 px with rounded ends (1.0 = the thread's own radius, as before; 0.7 read ~5 px, crop cgp1)
 thr_gap_ob = add_curve_segs('ThreadGap', thread_path, segs_gap, THREAD_R, mats['thread'],

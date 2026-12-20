@@ -736,3 +736,7 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
 - k88 result (1.5 s): z 6.000; SKIN_MAPS wide1 **5.835** (streaks and band gone); u251c maps, tone off 5.835. u254
   stopped after round a (its rounds would fit clamped maps); u255 = 1.5 s full frame from 3d_cache_wide1. Wide shots
   (0.5-2.5 s, like 26-30 s) need the whole-leg maps. k89a: 0.5 s test (SUT_KEEP 1, lead, wide1).
+- k89a (0.5 s, SUT_KEEP 1): 9.752 but the loop was missing: the path (stub, B1 -> A1, A1 ~> B2, ...) starts at B1 and
+  a global nearest search for B1 cut after the stub. SUT_KEEP now walks the holes in path order; THREAD_LEAD is its
+  own curve from A1 (the reference's free thread meets the top stitch's left end). k90a (0.5 s), k90b (1.5 s) retest.
+  u255 rounds b/c pick up the new code.
