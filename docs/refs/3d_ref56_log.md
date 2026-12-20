@@ -797,3 +797,6 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
   best frames: 1.5 s 1.069 / -9 px, 2.5 s 1.00, 3.5 s ~1.035 (rows hitting the thread skipped), 4.5 s ~0.99.
   u272 = 1.5 s (u267c, camera x1.069, -9 px, lead remapped), u273 = 3.5 s (u264c, x1.035, -4 px). REFSIM=simy.
 - u272 (1.5 s, camera x1.069): a 5.799, b 5.537, **c 5.474** (was u267c 6.375). legedge after: 0.993 / -0.3 px.
+- u273 (3.5 s, camera x1.035, -4 px): a 3.903, b 3.745, c 3.580 (best stays u264c 3.334). Leg "rest" improved
+  3.175 -> 2.703 but the sky went 4.63 -> 10.72: legedge says width 0.995 but centre +14 px (the leg now covers the
+  left sky strip; the affine scale isn't a pure pixel scale about c). u274 = same camera moved 14 px right (simx_3.5).
