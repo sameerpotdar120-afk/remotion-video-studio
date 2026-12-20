@@ -768,3 +768,6 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
   .4 4.973. Zoomed in, the reference's gap is ~3x ours: a flat, glossy red-orange bed with the loops and dash bars
   over it. k98: WOUND_W .0035/.0025 with a bright bed (WOUND_DEEP .45,.08,.03;.35,.05,.02 or .3,.05,.02;.2,.03,.01),
   WOUND_STOPS .05,.1.
+- k98 (3.5 s wound, + TOP_DARK 1, SPEC .4): W .0035 bright bed 5.166; **W .0035 bed .3,.05,.02;.2,.03,.01 4.979**;
+  W .0025 bright 4.986; W .0035 bright + STOPS .05,.1 5.159. The coarse cell score ties (k97c 4.973) but by eye the
+  wide red bed (k98b) is far closer; ours keeps a pale lit right wall. k99: + STOPS .05,.1; + THREAD_R .0005; W .0045.
