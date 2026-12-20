@@ -218,3 +218,6 @@ Every stop: the score table, a side-by-side at 2x of the worst region, and in pl
   much worse (9.8 -> 13.4): the stride had changed. Reuse colours (light shorts helped, 13.06 -> 11.32), refit poses.
 - **The early wound is open.** Before the stitches pull it shut the reference's gap is wider and brighter red; a
   wider gap in our render read dark magenta and scored worse, so match its colour and lighting, not only its width.
+- **Material knobs must not move the camera.** `CAM_SIM` re-solves the camera from the leg outline; once the solve
+  read the wound gap, so `WOUND_W=.0035` shifted the leg 21 px and scored worse (3.53 -> 4.20). rig.py now solves at
+  the default width and rebuilds. If a "material only" change moves an outline, check the camera first.
