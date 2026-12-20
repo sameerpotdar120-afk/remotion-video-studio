@@ -813,3 +813,5 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
 - Far-knee crops at 2.5 s (760,0,1080,1100, base u276c): slope .8 11.604, .6 10.535, **.5 9.832**, .4 10.009,
   .3 11.675. The best slope differs per moment (3.5 s .8, 2.5 s .5): the far leg moves. u278 = 2.5 s with .5,
   queued after u277.
+- u277 (4.5 s, OL_K_SLOPE .8): a 2.735, b 2.623, c 2.588, worse than u266c 2.122 (sky 4.50 -> 7.22). Kept u266c;
+  4.5 s needs its own slope (crops next).
