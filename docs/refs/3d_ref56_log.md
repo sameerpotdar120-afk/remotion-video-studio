@@ -792,3 +792,7 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
   u270b/u270c (u269b's partial files left in place, tag not reused).
 - u270 failed at once (resume script lacked BLENDER; its tone maps for b were fine). Rendering them as u271b, then
   round c as u271c. u270c's cache is unused.
+- u271 (0.5 s, camera x1.06, resumed from u269a): b 8.692, **c 8.642** (was u268c 9.139). New best at 0.5 s.
+- New tool `tools/3d/match/legedge.py ref render`: near-leg edges per row, width ratio and centre shift. Against the
+  best frames: 1.5 s 1.069 / -9 px, 2.5 s 1.00, 3.5 s ~1.035 (rows hitting the thread skipped), 4.5 s ~0.99.
+  u272 = 1.5 s (u267c, camera x1.069, -9 px, lead remapped), u273 = 3.5 s (u264c, x1.035, -4 px). REFSIM=simy.
