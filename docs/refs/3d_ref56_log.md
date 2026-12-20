@@ -827,3 +827,4 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
   2nd argument and I gave 0; 4.5 s uses CAM_DAZ 1.5 (legedge: centre +14 px). u277 had the same bug, so its
   "slope .8 is worse at 4.5 s" isn't proven. 3.5 s also went 1.5 -> 0 at u273, but legedge re-centred it (u275 best).
   u282 = 4.5 s, daz 1.5, slope .4, queued after u281.
+- u280 (0.5 s, OL_COL .07,.07,.09 + OL_K_DX -180): a 6.705, b 6.674, **c 6.656** (was u271c 8.642). New best at 0.5 s.
