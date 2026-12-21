@@ -228,3 +228,25 @@ Every stop: the score table, a side-by-side at 2x of the worst region, and in pl
 - **Carry the frame's azimuth.** frame3 takes CAM_DAZ as its 2nd argument and launch scripts drop it from the env
   file, so a copied command with `0` silently turned 4.5 s by 1.5 deg (14 px off, 2.12 -> 2.86). Read CAM_DAZ from
   the source frame's .env before launching, and run legedge on every result.
+
+## 9. Lessons from carrying one fix across many frames
+- **Measure the outline before materials.** At 0.5 s the biggest single gain was the shorts' hem and the sky in the
+  top-left corner (hem row per column, outline x per row), not any skin or wound knob.
+- **A camera move drags everything placed from it.** The far leg, lights, shoe and shorts are fitted to a frame's
+  camera. Moving the camera to put one feature right (the 0.5 s wound) lost far more than it gained (4.6 -> 7.3+).
+- **The orbited camera changes world directions.** A direction that suits one frame (SHOE dir) can point the
+  object behind the leg after the camera has swung round. Re-derive it per frame.
+- **A crop must cover everything the change touches.** A lip change scored well on a mid-wound crop at 22 s but
+  lost in the full frame, at the wound's ends outside the crop. Crop the whole length (e.g. x 300-1000, full height).
+- **Re-test a winning change on each neighbour; don't assume it carries.** Lips smoothed and less glossy won at 20,
+  23, 23.5, 24 s and lost at 21, 21.5, 22, 22.5 s. A new wound look won at 0.5, 1.5, 2.5 s and not at 3.5 s.
+- **When something is misplaced, score its look with an aligned metric.** The cell grid rewards shrinking a
+  misplaced feature (a thinner wound = less wrong area). `tools/3d/match/woundalign.py` centres each row on each
+  image's own wound and compares Lab profiles; it showed the sky sheen greying the wound, which the grid hid.
+- **Base every test on the true best tag.** Extra tone rounds (d, e) carry the same settings under a new tag; a test
+  from the "c" round started 0.06 behind and could never win.
+- **Tone rounds saturate.** After a, b, c the next two rounds gave ~0.01 each. Stop there and look for a structural
+  difference instead.
+- **Watch memory.** Each Blender crop needs ~2.5 GB (more for full-height crops). 8 at once, or 6 full-height, got
+  OOM-killed with no error in the log: a waiter that only looks for "Blender quit" then waits forever. Also stop
+  waiting when no Blender process is left.
