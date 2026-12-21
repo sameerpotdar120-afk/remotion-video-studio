@@ -878,3 +878,4 @@ Best "all" per time: 0.5 6.004 u285c | 1.5 4.329 u281c | 2.5 3.410 u278c | 3.5 1
 
 - u287c (20 s, t205c + LOBE_LUMP2= LOBE_CRACK= INFLAM_GLOSS=0.4): all 5.086 (a 5.109, b 5.097), the new best at 20 s (was t205c 5.109). Small, but the crop gain carried over. Next: same lip settings at 24 s and 17 s.
 - Lip crops (300,300,900,1000), both bump layers off + gloss 0.4: 24 s 9.364 -> 8.713 (base u231h); 17 s 7.815 -> 7.799 (base f174d, too small to render). u288 launched: full 24 s from u231h with the lip change (best there u231h 5.883).
+- u288c (24 s, u231h + lips off/gloss 0.4): all 5.711 (a 5.726, b 5.716), the new best at 24 s (was u231h 5.883). Lip crops launched at 22.0 (u226c), 22.5 (u228c), 23.0 (u229e), 23.5 (u230f).
