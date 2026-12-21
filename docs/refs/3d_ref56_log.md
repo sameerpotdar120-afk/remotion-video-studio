@@ -855,3 +855,6 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
 - Still off: our shorts widen to the top-left (outline x ~60 at row 0) where the reference's narrow (~150). New knob LEG_SIL_TOPL='z0,z1,amp' (rig.py) tapers the leg's left side above z0, and the shorts follow. Crops sh05m-p test it.
 - sh05m-p (LEG_SIL_TOPL): .42,.60,.02 10.064; .42,.60,.04 9.977 (best); .42,.52,.03 10.065; .40,.60,.06 10.468. Crop total 11.434 -> 9.977.
 - u285: full 0.5 s from u283c with SH_KNOTS refit + SH_F_DIR=90,1.0 + LEG_SIL_TOPL=0.42,0.60,0.04.
+- u285c all 6.004 (was u283c 6.554), sky 5.54 -> 4.07. New best for 0.5 s. legedge unchanged (ratio 0.993, shift -1.3 px): the left taper did not move the camera.
+- Lesson: when a region scores badly, measure its outline (hem row per column, which corner is sky) before trying materials; texture/colour tests on the shorts all lost, geometry won 1.4 on the crop.
+- 1.5 s has the same pattern: hem row ref 88,130,134,138,144,180,236,302,380 at x 100..700 vs ours 171,147,132,123,119,121,131,168,383 (ours a V, ref high-left dropping right). Next: crops of the 0.5 s shorts fix at 1.5 s.
