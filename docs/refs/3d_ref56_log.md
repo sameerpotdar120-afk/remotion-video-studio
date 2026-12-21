@@ -851,3 +851,5 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
 - Measured instead: the hem row per column (first skin row) is ref 288,294,300,304,306,324,352,394,438,488 at x 200..650 vs ours 321,310,302,296,292,291,295,305,352,494, so the reference's hem is high on the left and drops right; ours is level then dips. And the frame's top-left (0-120, 0-250) is sky in the reference but shorts in ours (flare too wide on the left).
 - sh05e-h: refit SH_KNOTS dth -60..40 (two px->m scales), plus SH_F_DIR=90,0.8 or SH_F=0.012 for the left flare.
 - sh05e-h scores: knots A (2.5e-4 m/px) 11.217; knots B (1.5e-4) 11.323; A + SH_F_DIR=90,0.8 10.580 (best); A + SH_F=0.012 11.323. The left flare matters more than the hem. sh05i-l push the flare: F_DIR 90,1.0 / 120,0.9 / 90,0.8+SH_F .015 / 60,1.0.
+- sh05i-l: SH_F_DIR 90,1.0 10.376 (best); 60,1.0 10.465; 120,0.9 10.666; 90,0.8+SH_F .015 10.746.
+- Still off: our shorts widen to the top-left (outline x ~60 at row 0) where the reference's narrow (~150). New knob LEG_SIL_TOPL='z0,z1,amp' (rig.py) tapers the leg's left side above z0, and the shorts follow. Crops sh05m-p test it.

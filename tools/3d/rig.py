@@ -437,6 +437,16 @@ def setup(Leg, plan, **leg_kw):
         zz = np.unique(np.r_[zk, np.linspace(0.38, 0.50, 61)])
         leg.sil_tab = (zz, np.interp(zz, zk, dl), np.interp(zz, zk, dr) - amp * np.clip((zz - z0) / (z1 - z0), 0, 1))
         leg.build()
+    _stl = __import__('os').environ.get('LEG_SIL_TOPL', '')
+    if _stl:
+        # (Dec 21) the same taper on the LEFT side (z0, z1, amp m). At 0.5 s the reference's shorts narrow toward the
+        # top-left (outline x 100 at the hem -> ~150 at row 0) where ours widened with the thigh (-> ~60) and covered
+        # the sky in the frame's top-left corner. The shorts follow the leg's radius, so they taper too
+        z0, z1, amp = (float(v) for v in _stl.split(','))
+        zk, dl, dr = leg.sil_tab
+        zz = np.unique(np.r_[zk, np.linspace(0.38, 0.60, 89)])
+        leg.sil_tab = (zz, np.interp(zz, zk, dl) - amp * np.clip((zz - z0) / (z1 - z0), 0, 1), np.interp(zz, zk, dr))
+        leg.build()
     leg.cam_hero = cam      # the hero frame's camera: things placed from its pixels (lights, far leg) stay world-fixed
     _sim = __import__('os').environ.get('CAM_SIM', '')
     if _sim:
