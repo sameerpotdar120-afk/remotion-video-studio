@@ -835,3 +835,7 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
 - u281 (1.5 s, OL_COL .05,.05,.065): a 4.393, b 4.337, **c 4.329** (was u272c 5.474). New best at 1.5 s.
 - OL_SHOE at 1.5 s (560,1600,1080,1920, base u281c): none 3.331; 920,1990,280,110 3.430; **920,2010,300,120
   tilt -15 emit 2 3.168** (only the shoe's top shows). u284 = 1.5 s with it, queued after u283.
+
+### u282 (4.5 s, correct azimuth daz 1.5, OL_K_SLOPE .4)
+- u282c all 1.899 (was u266c 2.122). New best for 4.5 s. legedge: rows match within 2-10 px except y 1100, where the reference has a gap in the leg (thread/shadow), so the -38 px mean is that one row.
+- Lesson confirmed: with the right azimuth, the far-knee slope fitted on a crop carries to the full frame.
