@@ -839,3 +839,7 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
 ### u282 (4.5 s, correct azimuth daz 1.5, OL_K_SLOPE .4)
 - u282c all 1.899 (was u266c 2.122). New best for 4.5 s. legedge: rows match within 2-10 px except y 1100, where the reference has a gap in the leg (thread/shadow), so the -38 px mean is that one row.
 - Lesson confirmed: with the right azimuth, the far-knee slope fitted on a crop carries to the full frame.
+
+### u283 (0.5 s from u280c, OL_SHOE=880,1900,280,150,0,1,1,1,-25,2)
+- u283c all 6.554 (was u280c 6.656). New best for 0.5 s. legedge width ratio 0.993, centre shift -1.3 px.
+- The emissive far shoe fitted on a crop carries to the full frame, but only gives about 0.1 overall: the big errors at 0.5 s are still the near shorts and the stitch loops.
