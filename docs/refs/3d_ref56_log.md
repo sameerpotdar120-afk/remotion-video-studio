@@ -843,3 +843,7 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
 ### u283 (0.5 s from u280c, OL_SHOE=880,1900,280,150,0,1,1,1,-25,2)
 - u283c all 6.554 (was u280c 6.656). New best for 0.5 s. legedge width ratio 0.993, centre shift -1.3 px.
 - The emissive far shoe fitted on a crop carries to the full frame, but only gives about 0.1 overall: the big errors at 0.5 s are still the near shorts and the stitch loops.
+
+### u284 (1.5 s from u281c, OL_SHOE=920,2010,300,120,0,1,1,1,-15,2)
+- u284c all 4.339 vs u281c 4.329: no gain on the full frame (the crop's 0.16 gain did not carry). u281c stays best for 1.5 s.
+- Next: near shorts at 0.5 s (top cells 17-30). Ours are smooth pale lilac; the reference's are grey cotton with creases and a stitched hem. Crops sh05a-d test SH_TEX / greyer SH_COL / SH_SHADE on 0,0,1080,700.
