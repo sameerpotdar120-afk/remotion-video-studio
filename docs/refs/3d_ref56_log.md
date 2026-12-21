@@ -847,3 +847,6 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
 ### u284 (1.5 s from u281c, OL_SHOE=920,2010,300,120,0,1,1,1,-15,2)
 - u284c all 4.339 vs u281c 4.329: no gain on the full frame (the crop's 0.16 gain did not carry). u281c stays best for 1.5 s.
 - Next: near shorts at 0.5 s (top cells 17-30). Ours are smooth pale lilac; the reference's are grey cotton with creases and a stitched hem. Crops sh05a-d test SH_TEX / greyer SH_COL / SH_SHADE on 0,0,1080,700.
+- sh05 shorts crops (post cell dE, 0,0,1080,700, base u283c): none 11.434; SH_TEX 12.048; +greyer 12.606; +SH_SHADE 12.949. Texture is not the problem at 0.5 s.
+- Measured instead: the hem row per column (first skin row) is ref 288,294,300,304,306,324,352,394,438,488 at x 200..650 vs ours 321,310,302,296,292,291,295,305,352,494, so the reference's hem is high on the left and drops right; ours is level then dips. And the frame's top-left (0-120, 0-250) is sky in the reference but shorts in ours (flare too wide on the left).
+- sh05e-h: refit SH_KNOTS dth -60..40 (two px->m scales), plus SH_F_DIR=90,0.8 or SH_F=0.012 for the left flare.
