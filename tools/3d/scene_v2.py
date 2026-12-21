@@ -323,7 +323,11 @@ def skin_material():
     wd = nb.attr('wdepth'); wc = nb.attr('wcut')
     # the rim's top keeps skin (SSS, colour): the reference's right lip reads (225,167,147) right up to the gap, so the
     # wound treatment only starts once the wall has dropped a little
-    wc = nb.math('MULTIPLY', wc, nb.maprange(wd, 0.02, 0.10, 0.0, 1.0))
+    # WOUND_WC = 'd0,d1' (Dec 21): the wall depth over which the wound colour fades in. At 0.5 s the reference's lit
+    # right wall is saturated orange-red right up to the skin (wound-aligned profile +20 px: L 47 a 32 b 32) where the
+    # default kept skin there and read as a pale rim (L 57 a 23 b 23)
+    _wwc = [float(v) for v in os.environ.get('WOUND_WC', '0.02,0.10').split(',')]
+    wc = nb.math('MULTIPLY', wc, nb.maprange(wd, _wwc[0], _wwc[1], 0.0, 1.0))
     tissue_n = nb.noise(900, 6, 0.7, 0.4).outputs['Fac']
     # (reference: the sloped right wall reads as pale cut skin for most of its height, the floor dark maroon)
     # (reference, row 990: the lip keeps the skin's colour, the wall turns dark within a few px and the gap's core is
@@ -344,7 +348,11 @@ def skin_material():
     # the cut keeps the old pale upper wall (the reference's right wall shows lit beige there, dark lower down)
     _wt = [float(v) for v in os.environ.get('WOUND_TOP', '0.45,0.6,-3').split(',')]
     wd_c = wd if _wt[2] == 0 else nb.math('MULTIPLY', wd, nb.math('SUBTRACT', 1.0, nb.math('MULTIPLY', nb.maprange(nb.attr('cutz'), _wt[0], _wt[1], 0.0, 1.0), _wt[2])))
-    wcol = nb.ramp(wd_c, [(0.0, (0.60, 0.38, 0.31)), (_ws0, (0.54, 0.31, 0.25)), (_ws1, _wd1), (1.0, _wd2)])
+    # WOUND_PALE = 'r,g,b;r,g,b' (Dec 21): the two upper-wall stops (cut epidermis, dermis). The 0.5 s reference's upper
+    # wall is orange-red, not pale pink (see WOUND_WC)
+    _wp0, _wp1 = (tuple(float(v) for v in s.split(',')) for s in
+                  os.environ.get('WOUND_PALE', '0.60,0.38,0.31;0.54,0.31,0.25').split(';'))
+    wcol = nb.ramp(wd_c, [(0.0, _wp0), (_ws0, _wp1), (_ws1, _wd1), (1.0, _wd2)])
     wcol = nb.mix(wcol, nb.ramp(tissue_n, [(0.3, (0.75, 0.70, 0.70)), (0.7, (1.15, 1.1, 1.1))]), 1.0, 'MULTIPLY')
     # blood pools and clots: the reference's gap is blotchy (patches from ~(60,27,26) to (30,0,0)), never an even tube
     clot_n = nb.noise(float(os.environ.get('CLOT_SCALE', 160)), 3, 0.6, 0.6).outputs['Fac']
