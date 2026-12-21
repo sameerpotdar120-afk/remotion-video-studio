@@ -853,3 +853,5 @@ k76 (4.5 s from f070s): daz 0 4.624; **daz 1.5 3.353** (stains gone). The 4.5 s 
 - sh05e-h scores: knots A (2.5e-4 m/px) 11.217; knots B (1.5e-4) 11.323; A + SH_F_DIR=90,0.8 10.580 (best); A + SH_F=0.012 11.323. The left flare matters more than the hem. sh05i-l push the flare: F_DIR 90,1.0 / 120,0.9 / 90,0.8+SH_F .015 / 60,1.0.
 - sh05i-l: SH_F_DIR 90,1.0 10.376 (best); 60,1.0 10.465; 120,0.9 10.666; 90,0.8+SH_F .015 10.746.
 - Still off: our shorts widen to the top-left (outline x ~60 at row 0) where the reference's narrow (~150). New knob LEG_SIL_TOPL='z0,z1,amp' (rig.py) tapers the leg's left side above z0, and the shorts follow. Crops sh05m-p test it.
+- sh05m-p (LEG_SIL_TOPL): .42,.60,.02 10.064; .42,.60,.04 9.977 (best); .42,.52,.03 10.065; .40,.60,.06 10.468. Crop total 11.434 -> 9.977.
+- u285: full 0.5 s from u283c with SH_KNOTS refit + SH_F_DIR=90,1.0 + LEG_SIL_TOPL=0.42,0.60,0.04.
