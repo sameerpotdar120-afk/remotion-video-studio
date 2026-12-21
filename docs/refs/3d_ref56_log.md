@@ -875,3 +875,5 @@ Best "all" per time: 0.5 6.004 u285c | 1.5 4.329 u281c | 2.5 3.410 u278c | 3.5 1
 ### Late-frame lips (20 s, crop 300,300,900,1000, base t205c, post cell dE)
 - lip20a base 8.728; LOBE_LUMP2 off 8.418; + LOBE_CRACK off 8.006; + INFLAM_GLOSS .4 **7.738**. The fine bump layers fitted at 19 s ("bark") read as pore speckle here; the reference's lips are smooth satin. lip20e-h push gloss .7 / INFLAM_SMOOTH 1 / LOBE_LUMP_DETAIL 1.
 - lip20e-h: gloss .7 7.828; smooth 1.0 7.739; lump detail 1 7.738; all three 7.817. Plateau at lip20d (7.738). u287 = t205c + LOBE_LUMP2= LOBE_CRACK= INFLAM_GLOSS=0.4 (full 20 s, daz 47).
+
+- u287c (20 s, t205c + LOBE_LUMP2= LOBE_CRACK= INFLAM_GLOSS=0.4): all 5.086 (a 5.109, b 5.097), the new best at 20 s (was t205c 5.109). Small, but the crop gain carried over. Next: same lip settings at 24 s and 17 s.
