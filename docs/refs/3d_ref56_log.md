@@ -921,3 +921,4 @@ Best "all" per time: 0.5 6.004 u285c | 1.5 4.329 u281c | 2.5 3.410 u278c | 3.5 1
 - u299 (1.5 s, from u295g, OL_COL .02,.035,.12 + OL_SHEEN 0): a 3.877, b 3.870, c 3.862 (was 4.242). Sky unchanged, rest 4.076.
 - u300 (2.5 s, from u294e, same overrides): a 3.091, b 3.089, c 3.078 (was 3.361).
 - Far-shorts colour is the largest single gain of the early frames. Next: extra tone rounds f/g on u298c, u299c, u300c.
+- Tone rounds f/g: 0.5 s u298g 5.430 (from 5.442), 1.5 s u299g 3.850 (from 3.862), 2.5 s u300g 3.068 (from 3.078). Tone is near its floor; what remains is shape.
