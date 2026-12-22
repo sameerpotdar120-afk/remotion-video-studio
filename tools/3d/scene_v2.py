@@ -973,7 +973,9 @@ if os.environ.get('SHORTS', '1') == '1':
         ky0, kslope, kdx = (float(os.environ.get(k, d)) for k, d in (('OL_K_Y0', 370), ('OL_K_SLOPE', 0.25), ('OL_K_DX', -127)))
         yk = np.linspace(float(os.environ.get('OL_K_TOP', 300)), 1500, 30)
         # the knee and shin go off to the right (the far leg steps back): shift grows below the hem
-        kn = tube('OtherKnee', yk, np.full(len(yk), R_k), lambda y: kslope * np.maximum(y - ky0, 0) + (R_sh - R_k) / s_ol + kdx,
+        # (Dec 22) the knee is placed from the default shorts radius 0.085, so OL_RSH narrows only the shorts' right edge;
+        # with R_sh here u302 (RSH .06) slid the whole far shin ~140 px left (cells +20-29)
+        kn = tube('OtherKnee', yk, np.full(len(yk), R_k), lambda y: kslope * np.maximum(y - ky0, 0) + (0.085 - R_k) / s_ol + kdx,
                   mats['skin'] if os.environ.get('OL_K_COL', '0.30,0.12,0.10') == '' else
                   principled('KneeFar', tuple(float(v) for v in os.environ.get('OL_K_COL', '0.30,0.12,0.10').split(',')) + (1,), 0.6, 0.0))
         _kv = np.array([v.co[:] for v in kn.data.vertices]); _kq = project(_kv)
