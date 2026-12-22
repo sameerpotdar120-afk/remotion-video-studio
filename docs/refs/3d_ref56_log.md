@@ -934,3 +934,7 @@ Best "all" per time: 0.5 6.004 u285c | 1.5 4.329 u281c | 2.5 3.410 u278c | 3.5 1
 - wd25 wound crops at 2.5 s (post cell, base z 5.213): DEEP .42,.06,.025;.18,.02,.01 5.178; W .0031 5.477; both + SPEC .3 5.284; DEEP .55.. 5.211; + SPEC .3 5.182; **DEEP .42.. + W .0022 5.121**; DEEP .70.. 5.281. (cropscorep fixed: crops can come out 1 px narrow; the reference window now follows the crop size.)
 - th25 thread crops (on wd25f, 5.121): THREAD_R .00045 5.322, .0006 5.749, THREAD_SHADOW_T 0 5.163, both 5.454. Thicker thread looks closer but our loops are hooks in other places (the reference's are flat arcs crossing the wound, rising right, with long curved shadows), so more white costs. The loop shape is the gap (suture sim), not width.
 - u307 (2.5 s from u300g) and u308 (1.5 s from u306c) = + WOUND_DEEP .42,.06,.025;.18,.02,.01 + WOUND_W .0022.
+
+### Dec 22: narrow bright wound in full frames
+- u307 (2.5 s, from u300g + WOUND_DEEP .42,.06,.025;.18,.02,.01 + WOUND_W .0022): 3.049 (was 3.068).
+- u308 (1.5 s, from u306c, same two): 3.599 (was 3.621). Small wins, kept. Next: same at 0.5 s (u309), then stitch-loop shape.
