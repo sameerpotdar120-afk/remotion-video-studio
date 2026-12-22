@@ -1165,8 +1165,12 @@ Ts = time.time()
 # thread radius: the reference's strokes are ~6 px wide where ours were 11 at 0.52 mm
 THREAD_R = float(os.environ.get('THREAD_R', 0.0003))    # p18: 0.29 mm read 6.0 px; Dec 11 FWHM at matched brightness: ref 6.0 px (lower loops), 0.27 reads 6.75;
 # Dec 13, desaturation FWHM (thread_width.py --total, which takes in the grey underside): mid loops ref 7.85 px, 0.27 mm 7.17, 0.30 mm 7.82
+# SUT_LEAN 0..1 (Dec 22): tip each loop's plane toward the camera. 2.5 s: SUT_TIGHT .4 flattened the loops like the
+# reference's but cut their shadows (cells right of the gap +0.2-0.7), so the reference's loops stand up, leaning at us
+_lean = float(os.environ.get('SUT_LEAN', 0.0))
 sim = suture.simulate(leg, tail_target, tail_via=[J], capsules=capsules, loop_model='elastica', slack=1.5, thread_r=THREAD_R,
-                      exit_deg=20.0, entry_deg=40.0)
+                      exit_deg=20.0, entry_deg=40.0, lean=_lean,
+                      lean_to=-np.asarray(cam.f, float) if _lean else None)
 print('SIM', round(time.time() - Ts, 1), 's  stretch %', np.round(sim['stretch'] * 100, 2))
 thread_path = suture.path(sim, leg, THREAD_R + 0.00015)
 # (Dec 14) SCISSORS=0: the frames after the snip (6.2 s on): the scissors are gone and the tail is cut. The thread is
