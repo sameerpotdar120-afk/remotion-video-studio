@@ -1724,6 +1724,11 @@ if _fl:
         _fr = [np.radians(v) for v in _fv2[:3]]; _fd = Vector(_fv2[3:6]) if len(_fv2) >= 6 else Vector((0, 0, 0))
         _a0x, _a0y = leg.axis(0.0); _ank = Vector((float(_a0x), float(_a0y), 0.0))
         Mfoot = Mf @ Matrix.Translation(_ank + _fd) @ Euler(_fr, 'XYZ').to_matrix().to_4x4() @ Matrix.Translation(-_ank)
+    # FARSHOE_PRE='rz_deg' (Dec 22): turn the copied shoe about the ankle's vertical before the flex. The far shoe
+    # shares the near shoe's mesh, so a new near SHOE heading also turned the far one; this turns it back
+    if os.environ.get('FARSHOE_PRE'):
+        _a0x, _a0y = leg.axis(0.0); _ank = Vector((float(_a0x), float(_a0y), 0.0))
+        Mfoot = Mfoot @ Matrix.Translation(_ank) @ Euler([0.0, 0.0, np.radians(float(os.environ['FARSHOE_PRE']))], 'XYZ').to_matrix().to_4x4() @ Matrix.Translation(-_ank)
     # FARLEG_BEND='z0,kx,ky' (Dec 19): bend the far leg's own copy above z0 (in the near leg's frame, before Mf), like
     # LEG_BEND: the 30 s reference's far knee is bent (thigh near upright under the shorts, shin swinging out), where
     # a straight copy fitted to the shin line puts the thigh on the shin's slant
