@@ -942,3 +942,4 @@ Best "all" per time: 0.5 6.004 u285c | 1.5 4.329 u281c | 2.5 3.410 u278c | 3.5 1
   Tighter loops read as the reference's flat arcs rising right (ours were tall arches with a right hook). Bracketing next.
 - Bracket: SUT_TIGHT .2 4.910, .4 4.877 (best), .3 + SUT_TIGHT_EXIT -20 4.910, .3 + THREAD_R .0004 4.915.
   Queued full renders with SUT_TIGHT .4: u310 (2.5 s from u307c), u311 (1.5 s from u308c), after u309 (0.5 s wound).
+- u309 (0.5 s, from u305c + the narrow bright wound): 5.023 (was 5.035). Queued u312 = u309c + SUT_TIGHT .4 after u310/u311.
