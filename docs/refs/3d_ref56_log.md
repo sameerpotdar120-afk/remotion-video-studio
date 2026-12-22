@@ -899,3 +899,12 @@ Best "all" per time: 0.5 6.004 u285c | 1.5 4.329 u281c | 2.5 3.410 u278c | 3.5 1
 - u294 d 3.377, e 3.361: 2.5 s best is now u294e 3.361. Container restart cut off u295d; redone as u295f/u295g (new tags).
 - u295 f 4.248, g 4.242: 1.5 s best is now u295g 4.242.
 - u293 f 5.962, g 5.944: 0.5 s best is now u293g 5.944.
+
+### Dec 22: 30 s healed scar
+- By eye the reference's 30 s scar is a flat, soft pink-red band (~20 px) with a thin pale line inside; ours was a raised pale tube with two ridges and red only at the bottom.
+- sc30 crops (window 450,650,850,1150 from u286c; post cell / woundalign 540,660 rows 790-1060):
+  base 4.847 / 5.711; GAP_K .15 + LEG_LIP .00005 4.863 / 6.001; + LEG_SWELL .00003,.0025,.0005,0 + INFLAM_HB .03,.25,.6 4.927 / 2.675;
+  GAP .06 + pale INFLAM_COL 5.009 / 2.827. Band colour profile: the reference's band ~(183,112,87) on skin (197,136,105), ours too light and blue (192,125,107).
+- Darker: **d INFLAM_COL .46,.15,.09 4.797 / 2.504**; d + narrow swell .0018 4.847 / 4.707; .50,.17,.10 + halo 4.789 / 2.828; .40,.12,.07 + narrow + SMOOTH .5 4.867 / 4.720.
+- From d: flat LEG_SWELL_Z/ZW 4.822 / 3.520 (the top half still shows no band); + GAP .08 4.827 / 3.531; + darker FILL_COL 4.831 / 3.486; + INFLAM_COL .42,.11,.07 4.857 / 4.174.
+- u296 = u286c + set d (LEG_GAP_K .15, LEG_LIP .00005, INFLAM_HB .03,.25,.6, LEG_SWELL .00003,.0025,.0005,0, INFLAM_COL .46,.15,.09), full 30 s.
