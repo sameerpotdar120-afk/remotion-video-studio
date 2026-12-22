@@ -978,7 +978,11 @@ if os.environ.get('SHORTS', '1') == '1':
         # the knee and shin go off to the right (the far leg steps back): shift grows below the hem
         # (Dec 22) the knee is placed from the default shorts radius 0.085, so OL_RSH narrows only the shorts' right edge;
         # with R_sh here u302 (RSH .06) slid the whole far shin ~140 px left (cells +20-29)
-        kn = tube('OtherKnee', yk, np.full(len(yk), R_k), lambda y: kslope * np.maximum(y - ky0, 0) + (0.085 - R_k) / s_ol + kdx,
+        # OL_K_BULGE='amp,yc,sigma' (Dec 22, hero px): push the knee left by amp*exp(-((y-yc)/sigma)^2). At 1.5 s the
+        # reference's far knee edge curves (764 at frame y 600, 838 at 700, then ~45 px per 100) where a straight tube can't
+        _kb = [float(v) for v in os.environ.get('OL_K_BULGE', '0,0,1').split(',')]
+        kn = tube('OtherKnee', yk, np.full(len(yk), R_k), lambda y: kslope * np.maximum(y - ky0, 0) + (0.085 - R_k) / s_ol + kdx
+                  - _kb[0] * np.exp(-((y - _kb[1]) / _kb[2]) ** 2),
                   mats['skin'] if os.environ.get('OL_K_COL', '0.30,0.12,0.10') == '' else
                   principled('KneeFar', tuple(float(v) for v in os.environ.get('OL_K_COL', '0.30,0.12,0.10').split(',')) + (1,), 0.6, 0.0))
         _kv = np.array([v.co[:] for v in kn.data.vertices]); _kq = project(_kv)
