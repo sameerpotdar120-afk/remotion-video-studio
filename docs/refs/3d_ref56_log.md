@@ -896,3 +896,4 @@ Best "all" per time: 0.5 6.004 u285c | 1.5 4.329 u281c | 2.5 3.410 u278c | 3.5 1
 - u294 (2.5 s, from u278c, WOUND_W=0.0025 WOUND_SPEC=0.1 WOUND_DEEP=...): a 3.424, b 3.408, c 3.383 (was 3.410). New best.
 - u295 (1.5 s, from u281c, same set): a 4.294, b 4.266, c 4.262 (was 4.329). New best.
 - d/e rounds queued on both.
+- u294 d 3.377, e 3.361: 2.5 s best is now u294e 3.361. Container restart cut off u295d; redone as u295f/u295g (new tags).
