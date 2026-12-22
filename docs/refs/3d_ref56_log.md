@@ -916,3 +916,8 @@ Best "all" per time: 0.5 6.004 u285c | 1.5 4.329 u281c | 2.5 3.410 u278c | 3.5 1
 - ol05 (post cell, base z 12.094): RSH .065 12.206; + RK .045 12.414; **OL_COL .05,.05,.09 11.288**; all three 11.620; RSH .045 15.410, .03 22.610 (thinner far shorts bare worse things behind); .04,.045,.10 10.858; SHEEN 0 11.083; .04,.045,.10 + SHEEN 0 10.624; .03,.04,.11 10.291; .03,.035,.08 10.492; .05,.055,.12 10.801; **.02,.035,.12 10.191**; .025,.04,.14 10.359. Far sneaker (540,1500,1080,1920): base 7.320; OL_SHOE emit 5 6.558; 10 6.530. u298 = u293g + OL_COL .02,.035,.12 + OL_SHEEN 0 + OL_SHOE emit 8 (0.5 s, simy, daz 0).
 - **u298 (0.5 s): a 5.459, b 5.454, c 5.442** (u293g 5.944): new 0.5 s best u298c. o15/o25: the same far-shorts colour at 1.5 s (u295g has OL_COL .05,.05,.065) and 2.5 s (u294e, default).
 - o15 (1.5 s, from u295g, window 540,0,1080,1000): base 9.239, OL_COL .02,.035,.12 + SHEEN 0 **7.748**. o25 (2.5 s, from u294e): 8.122 -> **6.479**. Queued u299 (1.5 s) and u300 (2.5 s) with that colour.
+
+## Dec 22: bluer far shorts, full renders at 1.5 s and 2.5 s
+- u299 (1.5 s, from u295g, OL_COL .02,.035,.12 + OL_SHEEN 0): a 3.877, b 3.870, c 3.862 (was 4.242). Sky unchanged, rest 4.076.
+- u300 (2.5 s, from u294e, same overrides): a 3.091, b 3.089, c 3.078 (was 3.361).
+- Far-shorts colour is the largest single gain of the early frames. Next: extra tone rounds f/g on u298c, u299c, u300c.
