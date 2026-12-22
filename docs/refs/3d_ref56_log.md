@@ -898,3 +898,4 @@ Best "all" per time: 0.5 6.004 u285c | 1.5 4.329 u281c | 2.5 3.410 u278c | 3.5 1
 - d/e rounds queued on both.
 - u294 d 3.377, e 3.361: 2.5 s best is now u294e 3.361. Container restart cut off u295d; redone as u295f/u295g (new tags).
 - u295 f 4.248, g 4.242: 1.5 s best is now u295g 4.242.
+- u293 f 5.962, g 5.944: 0.5 s best is now u293g 5.944.
