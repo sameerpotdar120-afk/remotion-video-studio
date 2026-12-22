@@ -969,7 +969,10 @@ if os.environ.get('SHORTS', '1') == '1':
         # OL_COL (Dec 13): the reference's panel reads (123,116,129), L 50 b* -6; (0.36,0.35,0.42) rendered (156,141,145)
         cm_far = principled('CottonFar', tuple(float(v) for v in os.environ.get('OL_COL', '0.216,0.214,0.285').split(',')) + (1,),
                             0.85, 0.0, **{'Sheen Weight': float(os.environ.get('OL_SHEEN', 0.6)), 'Sheen Roughness': 0.5})
-        tube('OtherShorts', ys, np.full(len(ys), R_sh) * (1 + 0.08 * (ys - 400) / -1300), lambda y: 0.0 * y, cm_far)
+        # OL_RSH_TAPER (Dec 22): how much wider the far shorts grow toward the top (0.08 = 8% per 1300 hero px). At 0.5 s
+        # the reference's sky strip narrows upward (right edge x ~1010 at y 500, ~1062 at y 100); RSH .05 alone opened it wide at the top
+        tube('OtherShorts', ys, np.full(len(ys), R_sh) * (1 + float(os.environ.get('OL_RSH_TAPER', 0.08)) * (ys - 400) / -1300),
+             lambda y: 0.0 * y, cm_far)
         ky0, kslope, kdx = (float(os.environ.get(k, d)) for k, d in (('OL_K_Y0', 370), ('OL_K_SLOPE', 0.25), ('OL_K_DX', -127)))
         yk = np.linspace(float(os.environ.get('OL_K_TOP', 300)), 1500, 30)
         # the knee and shin go off to the right (the far leg steps back): shift grows below the hem
