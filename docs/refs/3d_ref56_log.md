@@ -938,3 +938,5 @@ Best "all" per time: 0.5 6.004 u285c | 1.5 4.329 u281c | 2.5 3.410 u278c | 3.5 1
 ### Dec 22: narrow bright wound in full frames
 - u307 (2.5 s, from u300g + WOUND_DEEP .42,.06,.025;.18,.02,.01 + WOUND_W .0022): 3.049 (was 3.068).
 - u308 (1.5 s, from u306c, same two): 3.599 (was 3.621). Small wins, kept. Next: same at 0.5 s (u309), then stitch-loop shape.
+- Loop shape at 2.5 s (crops st25, window 400,560,700,1360 on u307c, base wd25f 5.121): SUT_TIGHT .3 4.888, .55 4.912, .8 4.985.
+  Tighter loops read as the reference's flat arcs rising right (ours were tall arches with a right hook). Bracketing next.
