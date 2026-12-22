@@ -946,7 +946,9 @@ if os.environ.get('SHORTS', '1') == '1':
     if os.environ.get('OTHER_LEG', '1') == '1':
         OL_D = float(os.environ.get('OL_D', 0.95))
         s_ol = OL_D / rig.F_PX
-        R_sh, R_k = 0.085, 0.055
+        # OL_RSH / OL_RK (Dec 22): the far shorts' and knee's tube radii (m). At 0.5 s the reference shows sky at the right
+        # edge (x 1020-1080, y 0-600) where our 0.085 shorts and 0.055 knee ran off the frame
+        R_sh, R_k = float(os.environ.get('OL_RSH', 0.085)), float(os.environ.get('OL_RK', 0.055))
         def edge_x(y):
             # Dec 12: slope 0.10 and shift 37 put the sky strip's right edge within 1-4 px of the reference's at
             # y 180-330 (slope 80/380, shift 75 left it 15-42 px short: the strip too narrow)
