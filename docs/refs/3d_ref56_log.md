@@ -946,3 +946,5 @@ Best "all" per time: 0.5 6.004 u285c | 1.5 4.329 u281c | 2.5 3.410 u278c | 3.5 1
 - u310 (2.5 s, u307c + SUT_TIGHT .4): 3.050 (flat vs 3.049). Cell map: x 360-480 gains up to 1.2, x 480-600 loses 0.2-0.7 (rows y 480-1080):
   the tight loops lost the long shadows right of the gap. New knob SUT_LEAN (tip loops toward the camera: stand high, read flat); crops ln25.
 - Lean crops (2.5 s, on u307c): SUT_LEAN .5 5.048, .8 5.009, .6 + TIGHT .2 4.802 (best; longer shadows right of the gap). Bracketing ln25d-f.
+- Bracket: LEAN .8/TIGHT .2 4.828, .6/.3 4.802, .7/.12 4.818 -> plateau at LEAN .6, TIGHT .2-.3. Chose .6/.25.
+  Queue: u311 (1.5 s TIGHT .4) running; u312 (0.5 s) changed to LEAN .6 + TIGHT .25; u313 (2.5 s from u307c, same) after.
