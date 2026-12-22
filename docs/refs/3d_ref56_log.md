@@ -891,3 +891,8 @@ Best "all" per time: 0.5 6.004 u285c | 1.5 4.329 u281c | 2.5 3.410 u278c | 3.5 1
 - wr05x1-3: WOUND_WC 0,.03 and WOUND_PALE orange barely change anything (aligned 13.125 -> 13.106; pixel diffs <= 31 levels), so the "pale rim" is not the wall colour: in the aligned profile the reference's red region spans ~-10..+25 px, ours ~-8..+15, and our +20 px is plain lit skin. Width retest with SPEC .1: W .0030 cell 5.382 / aligned 13.594, .0035 5.474 / 14.756: wider is worse on both. Best set: WOUND_W .0025, WOUND_SPEC .1, WOUND_DEEP .30,.04,.02;.12,.01,.008 (cell 5.268 vs 5.320, aligned 13.13 vs 14.97). u293 launched: full 0.5 s from u285c with it (best u285c 6.004).
 - u293c (0.5 s, u285c + WOUND_W .0025, SPEC .1, redder DEEP): all 5.960 (rest 6.732 -> 6.705), the new best (was u285c 6.004). 1.5/2.5/3.5 s use the same old wound (W .0035, SPEC .4); crops wr15/wr25 (200,400,900,1500) testing the new set.
 - New wound set (W .0025, SPEC .1, redder DEEP) at the early frames, crops 200,400,900,1500: 1.5 s 5.157 -> 5.114 (u281c), 2.5 s 3.534 -> 3.350 (u278c). Queued full u294 (2.5 s from u278c, simz) then u295 (1.5 s from u281c, simy). 3.5 s crops wr35 running.
+
+### Dec 22: new wound set carried to 2.5 s and 1.5 s
+- u294 (2.5 s, from u278c, WOUND_W=0.0025 WOUND_SPEC=0.1 WOUND_DEEP=...): a 3.424, b 3.408, c 3.383 (was 3.410). New best.
+- u295 (1.5 s, from u281c, same set): a 4.294, b 4.266, c 4.262 (was 4.329). New best.
+- d/e rounds queued on both.
